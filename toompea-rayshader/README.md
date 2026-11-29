@@ -6,6 +6,8 @@ A separate, headless rendering PoC for the [Toompea Digital Atlas](https://jaakl
 
 The image above was actually rendered and visually inspected on 2026-11-29: 1800 × 1350 pixels, 256 samples per pixel, neutral materials, no vertical exaggeration. [Render report](docs/neutral-render-report.json) · [R session](docs/sessionInfo.txt). The full-resolution run took 636 seconds wall time in the tested environment, partly sharing CPU capacity with a second render. Neutral materials are intentionally muted; this is not a reproduction of the original photographic building textures.
 
+[View the actual orthophoto variant](docs/toompea-orthophoto.png) · [Its render report](docs/orthophoto-render-report.json) · [Validation and remaining limits](docs/VALIDATION.md). This second 1800 × 1350, 256-sample render also completed and was visually inspected. Its 807-second wall time includes shared CPU use and a deliberate pause, so it is not an isolated performance benchmark.
+
 ## What is reused
 
 All inputs come from `jaakla/openmapstack-samples` commit `3ef60511a7a6ddf8e2c744e6c2b747fae52366b5`. `inputs.lock.json` pins 401 files by Git blob hash and size; acquisition additionally records SHA-256 hashes. No live GIS service, new building estimate, replacement DEM, generated geographic imagery or hand-built landmark is used.
