@@ -1,4 +1,4 @@
 city_id,shared_core_loc,shared_pipeline_view_loc,city_adapter_py_loc,city_config_yaml_loc,city_specific_total_loc,city_specific_share_pct,core_forks,pinned_sources_count
-riga,2071,1119,82,44,126,3.8,0,9
-tallinn,2071,1119,110,52,162,4.83,0,10
-tartu,2071,1119,89,47,136,4.09,0,9
+riga,2074,1119,82,44,126,3.8,0,9
+tallinn,2074,1119,110,52,162,4.83,0,10
+tartu,2074,1119,89,47,136,4.09,0,9

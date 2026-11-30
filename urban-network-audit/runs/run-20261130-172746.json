@@ -1,10 +1,10 @@
 {
-  "run_id": "run-20261130-165451",
-  "started_at": "2026-11-30T16:54:51.663594+00:00",
-  "completed_at": "2026-11-30T16:55:51.625661+00:00",
+  "run_id": "run-20261130-172746",
+  "started_at": "2026-11-30T17:27:46.506669+00:00",
+  "completed_at": "2026-11-30T17:28:44.592605+00:00",
   "status": "warning",
-  "inputs_hash": "sha256:dc0c066cd9d9fa28bd873bae2b93bcc2756124e5da9534d4a85493ebfdabbf68",
-  "outputs_hash": "sha256:0d82733a962a9d1b864ae5a15cefa1c785d1b2dfe01b548e2082077f16f3ed30",
+  "inputs_hash": "sha256:f3b83710b3a6240ffa00d09d545afe8a3a1f9a393faaff6a6755b361797f0e67",
+  "outputs_hash": "sha256:1a38c360a66ec53f32773737538c464a6c8fa9c0d04b2287e1b147cfbb390003",
   "validation_report": "validation/latest-report.json",
   "environment": {
     "python": "3.14.4",
@@ -15,18 +15,18 @@
   },
   "headline": {
     "tartu_quality_index": 84.7,
-    "tallinn_quality_index": 85.7,
-    "riga_quality_index": 74.0,
+    "tallinn_quality_index": 86.6,
+    "riga_quality_index": 74.6,
     "tartu_cycling_quality_index": 84.1,
     "tallinn_cycling_quality_index": 86.0,
     "riga_cycling_quality_index": 57.3,
-    "tartu_defects": 1046,
-    "tallinn_defects": 6048,
-    "riga_defects": 8661,
+    "tartu_defects": 1039,
+    "tallinn_defects": 5845,
+    "riga_defects": 8469,
     "tartu_cycling_defects": 608,
     "tallinn_cycling_defects": 1713,
     "riga_cycling_defects": 2318,
-    "tartu_precision_pct": 90.8,
+    "tartu_precision_pct": 89.2,
     "tallinn_adapter_share_pct": 4.83,
     "riga_adapter_share_pct": 3.8
   },
@@ -77,7 +77,7 @@
     },
     {
       "path": "core/network.py",
-      "sha256": "sha256:20ba02f41574868aee5c36a2fc266562a014337e4bfb058ce308f6577bc5e249"
+      "sha256": "sha256:0b9913c2e4e761bb50fe1d55a6cad1e9d83ec76af16bbd48604e40f651122b80"
     },
     {
       "path": "core/precision.py",
@@ -225,15 +225,15 @@
     },
     {
       "path": "reviews/riga_defect_review.csv",
-      "sha256": "sha256:8b91e53b89ac0cca166b8cdc5c743f902259baa0ec42a3b923517b6f1b92ed50"
+      "sha256": "sha256:bed11a7ba4d62832819dd3d77a5e7c168215bfb99727f79f29878061bd93db2a"
     },
     {
       "path": "reviews/tallinn_defect_review.csv",
-      "sha256": "sha256:c866800532db17a39fd51b4d8d98aa65a9bb5a94f5a282b3a5dc513952815849"
+      "sha256": "sha256:d986bf414f05b49c5ba741e85620c2bb5e29df8efd74b94ab4c7396545312b9a"
     },
     {
       "path": "reviews/tartu_defect_review.csv",
-      "sha256": "sha256:7e84f1cc658d1522b6804a1cfb2c8bd1eb55a3a218117a5a7fc8c7177f8e1d4d"
+      "sha256": "sha256:b5aec6e11333a07275debfedafaa6fcb61e41eb5c564002f5ddb14836023ad5a"
     },
     {
       "path": "vendor/maplibre-gl.css",
@@ -251,19 +251,19 @@
   "outputs": [
     {
       "path": "dashboard.html",
-      "sha256": "sha256:81f5620a9cce47552b8c8563137dfcd88fc9b93df2dce93e94e006a0149d42a8"
+      "sha256": "sha256:925595a4938b931defa1a0c7eb36c6f1314b3e95d643ce87244c3ea06c704c3b"
     },
     {
       "path": "data/derived/benchmark-scores.json",
-      "sha256": "sha256:a0b13419cb9d362dabde6eef53c6d72c348080b59ab20f9c3f11a6a422ae9280"
+      "sha256": "sha256:24370d923bf82e5f152b57699f077068e7f2221c4eac5c532e2ed762fd07798a"
     },
     {
       "path": "data/derived/city-scorecard.csv",
-      "sha256": "sha256:651b889b18ac9d8c7582448d6d738a0ce6dbf6b7ed43d84116ae8dec60abf7e8"
+      "sha256": "sha256:7b963e59ddfe880ea337e22d844a906a304bbe2a524b0287abb4b6182874a461"
     },
     {
       "path": "data/derived/city-scorecard.xlsx",
-      "sha256": "sha256:10aea2a58d39fe6595672d8083c2c577c029e2b2a74282973c096e9f517d0f3f"
+      "sha256": "sha256:52bfe4fe777f19a18d09d58029b53986d8a47e53b9c1b9fc355fc70db83702a8"
     },
     {
       "path": "data/derived/cycling-defect-class-summary.csv",
@@ -271,7 +271,7 @@
     },
     {
       "path": "data/derived/cycling-defect-class-summary.xlsx",
-      "sha256": "sha256:f60c7b6ecc7dddc0bbb4c9aad6de4039bbd007616fee1a13d34406cc7fc79da1"
+      "sha256": "sha256:8e0efe8d67cdbe7d4021bbcee58c1185def655502dcf76fcc255c2704c85f8f3"
     },
     {
       "path": "data/derived/cycling-district-summary.csv",
@@ -279,7 +279,7 @@
     },
     {
       "path": "data/derived/cycling-district-summary.xlsx",
-      "sha256": "sha256:77ae57bb5fb5f7f19ccc6aa02a865603548f5b72d9fd15a95af63d373ecc2bb2"
+      "sha256": "sha256:fb5081793d7771a1950759e9c938454343864f19afb5e9a38849d438e0831f6b"
     },
     {
       "path": "data/derived/cycling-scorecard.csv",
@@ -287,7 +287,7 @@
     },
     {
       "path": "data/derived/cycling-scorecard.xlsx",
-      "sha256": "sha256:05149c048aef37723d0e7da06245d4e87649b2a69e6c62a9d1c3af9edda8909b"
+      "sha256": "sha256:ccc24f281bd6f3521c2dd085ed654df7f4834ddbe014494ace03de1848e9ce98"
     },
     {
       "path": "data/derived/cycling-stress-gaps.geojson",
@@ -295,55 +295,55 @@
     },
     {
       "path": "data/derived/defect-class-summary.csv",
-      "sha256": "sha256:0c187a2491d0ec15e46e93378bbc631c4b8a64cb11a18604c56ccae503840af5"
+      "sha256": "sha256:bf7027f9404249cf9c473241717f8eea596b081e0afb3e147fbc0874ea3a29a5"
     },
     {
       "path": "data/derived/defect-class-summary.xlsx",
-      "sha256": "sha256:0e2acb8ecab210793d24326749ac515dc9262d2c5d1813757b4b1a28ca623fce"
+      "sha256": "sha256:4d87f74af11a0df7048aa55e1a4979993648bed7a329c935cf7e20d2ffe72327"
     },
     {
       "path": "data/derived/district-summary.csv",
-      "sha256": "sha256:9ba0afb7eeb6405d85790d02dbf8f10c7a00353ea9c11c4f4e6fccf6a9a622e8"
+      "sha256": "sha256:5069d0d3aec09b1fdaf5386e291b96b08e227a40cbc8c7e5a90ed60623fd6238"
     },
     {
       "path": "data/derived/district-summary.xlsx",
-      "sha256": "sha256:b74230dafab203543b78d6ff467780a673bc061f6afd630e9021e416092a2c5c"
+      "sha256": "sha256:3fe4f3db0ecadac0d1e8b9e1dd94468173938dced7f7854d6fc3f6c4d1775312"
     },
     {
       "path": "data/derived/districts-summary.geojson",
-      "sha256": "sha256:91526005704c0734d8501e87491e98f9fccff485c4f8af0e84ae6f878959435a"
+      "sha256": "sha256:da293fa50d4cb7db344e097853a920fdcd98d040828517cc92c5bb3e0f5fe06b"
     },
     {
       "path": "data/derived/mode-scorecard.csv",
-      "sha256": "sha256:e3416662b953bac22d8f768d16211cd978f0f554ea9b81d43a5b4f55ab4c26e5"
+      "sha256": "sha256:e733e4cc4bb09dd49fd979164b6c762a5140327546ede0d9f8a986d4e93678c1"
     },
     {
       "path": "data/derived/mode-scorecard.xlsx",
-      "sha256": "sha256:e78de037287eb0c336de89b357536f8a14c959ba6ccee92f6d9ff3879ed4d9c7"
+      "sha256": "sha256:d2ca2f34ded579ac2f2d7155c7b6e2020a1431710d9d204fce1ae593d37f9636"
     },
     {
       "path": "data/derived/portability-metrics.csv",
-      "sha256": "sha256:43086ecc18019676f24757b14a5be7b0d6db95c1ddc0143dbdb75cbb4ad858c2"
+      "sha256": "sha256:dc61df23bd087d47e1b853dc01d0aa851cf406098f03730669df13ec29e83527"
     },
     {
       "path": "data/derived/portability-metrics.xlsx",
-      "sha256": "sha256:1fc701f76a38c0541a12ba7c9dae5eddcd6477f93674f9e61d36877dd3a00949"
+      "sha256": "sha256:c04d2318c64793df2def53e402b387aa41e09738469d27c142f57a88831426ce"
     },
     {
       "path": "data/derived/precision-audit.csv",
-      "sha256": "sha256:a4edea3e7ee731f21ba699aaa3af65175094d130dad29c2a0e739054aa1905e8"
+      "sha256": "sha256:9020c0fa1caad60c015f6643dc43530a1018b71982a04f0619e37d146fb5c8a9"
     },
     {
       "path": "data/derived/precision-audit.xlsx",
-      "sha256": "sha256:b0e293ade7ea861c709de1cff4739b4afdf7c4c5fc03b9babc0b1182d9491a97"
+      "sha256": "sha256:a9343479d14269de3f9cdc81a613115101ddf39d05f79615ba6cbec6a4f6f7f4"
     },
     {
       "path": "data/derived/review-sample.csv",
-      "sha256": "sha256:25717b541f3dc4bf5ef976ccb51b4e941d641f70cc6943ac645541ab7a680647"
+      "sha256": "sha256:2e195eb790a8689d77a316ff9110ec58556af1dc1062a5e2a52c02bf3454fe69"
     },
     {
       "path": "data/derived/review-sample.xlsx",
-      "sha256": "sha256:ea461abf753552a7b116b70d6adcfc0b9f4e293d5ee6d03756d0f32a6d570d03"
+      "sha256": "sha256:53ffe1da87f8e3fef4d3555cae0ff434ce765e380241afb958f4766293c7b5b5"
     },
     {
       "path": "data/derived/riga-cycling-defects.geojson",
@@ -355,11 +355,11 @@
     },
     {
       "path": "data/derived/riga-defects.geojson",
-      "sha256": "sha256:4f870bf8cbeb666a1710bb52ff0993421dcba7bd69a351bdb2a1e3054214def6"
+      "sha256": "sha256:f33047d0510a66b0f7ffffb44a60f15e4f8254d9d6e6af506c348a5ff88b5e2c"
     },
     {
       "path": "data/derived/riga-defects.parquet",
-      "sha256": "sha256:2cce002b358347b24ff021e778188bf4aa4f6aefe0205d0fb1f65c78efdb0a96"
+      "sha256": "sha256:e71a9b62beefeace908bbb0dd2e23114099ae147e68c821bd54b7ba2141ffd8e"
     },
     {
       "path": "data/derived/schools.geojson",
@@ -375,11 +375,11 @@
     },
     {
       "path": "data/derived/tallinn-defects.geojson",
-      "sha256": "sha256:9009280a5a55a7203e00bb6090be92f14ea59362cddfb3c3e8bd06e7460cec94"
+      "sha256": "sha256:b7beaa661952f372c346f0df053bdf2117ad2d203875559fe0b67ed7d5e55e22"
     },
     {
       "path": "data/derived/tallinn-defects.parquet",
-      "sha256": "sha256:c0625847d8d9d1e235fefefeda5e62dac862866b6974094386ade14c809f006b"
+      "sha256": "sha256:bde1614080ad85258ce438101b09120a7c037200fdae0da28716e660bf33b749"
     },
     {
       "path": "data/derived/tartu-cycling-defects.geojson",
@@ -391,11 +391,11 @@
     },
     {
       "path": "data/derived/tartu-defects.geojson",
-      "sha256": "sha256:c0f4fe1c06c12493d1391cae23134f7e0776af57ea1d64a2e8f53cfce9751dd4"
+      "sha256": "sha256:d80e90becff20f440004a1ea045262031fa43af1a63d16e9d8a92b4f80bc43a0"
     },
     {
       "path": "data/derived/tartu-defects.parquet",
-      "sha256": "sha256:c5a1d2a30bca21111f6236d7135a8997f339b240a727d1986972ca9ceaa68a6c"
+      "sha256": "sha256:0f2ad9004ee41c59c2a75cdbe53590b0afcfeddd76ee2c53a12ad6e597a73100"
     },
     {
       "path": "data/derived/transit-stops.geojson",
@@ -403,15 +403,15 @@
     },
     {
       "path": "delivery/dashboard-evidence.json",
-      "sha256": "sha256:0bdaed4a17455f589631c4083d3d3de4baab1a6d551b1b8b473bd7104466183d"
+      "sha256": "sha256:6c7b9237c06f5e13b82e77b294127df2f5dfb65ce462f8402f359c3a17c96c4d"
     },
     {
       "path": "delivery/findings.md",
-      "sha256": "sha256:c83396081d367c691317c5964bc7ad908e974982e4c75f30c444d4dc746d43ef"
+      "sha256": "sha256:205d80e32251e1fdd156e399ebcf783c71e72ae43ab1d8d2cb738bc8ff42e5a5"
     },
     {
       "path": "findings.md",
-      "sha256": "sha256:77d8fe97b1c3a3f799e7abb7e8be857db8725e75363004b7e1f21f0dcebc6a15"
+      "sha256": "sha256:af2f48b30a41fb71abefac1312b555157c4e5dd0b7b2e85e55e4e0797bb64127"
     }
   ]
 }

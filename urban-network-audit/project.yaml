@@ -36,7 +36,7 @@ project:
     centerlines) across Tartu, Tallinn, and Riga, how do topology defects and national traffic laws shape transit
     and school accessibility, and how cleanly does one shared engine port across cities?
   created_at: '2026-11-30T10:30:00+00:00'
-  updated_at: '2026-11-30T16:55:51.625661+00:00'
+  updated_at: '2026-11-30T17:28:44.592605+00:00'
   status: warning
   aoi:
     bbox:
@@ -70,10 +70,12 @@ interpretation:
     rationale: Matches how real OSM pedestrian routing engines (OSRM, Valhalla) behave and ensures un-noded crossings
       surface as genuine routing defects.
   - id: A3
-    statement: Walkable OSM edges exclude ways with foot=no/private/use_sidepath, access=no/private (unless foot
-      is explicitly permitted), and streets tagged sidewalk=separate.
-    rationale: Preserves OSM pedestrian access semantics and avoids double-routing pedestrians onto carriageways
-      when separate sidewalks exist.
+    statement: Walkable OSM edges exclude ways with foot=no/private/use_sidepath and access=no/private (unless foot
+      is explicitly permitted). Streets tagged sidewalk=separate without foot=use_sidepath remain connected in the
+      walkable graph.
+    rationale: Matches standard OSM pedestrian routing semantics (Valhalla/OSRM); sidewalk=separate indicates separately
+      mapped sidewalks without legally forbidding crossings or artificially severing slip-lanes and driveways into
+      false islands.
   - id: A4
     statement: Missing road crossings are flagged only where dedicated non-step walkway dead-ends face across a
       carriageway within 6–26 m, have no mapped OSM crossing node within 14 m, and incur a >120 m graph detour or
@@ -2255,13 +2257,13 @@ runtime:
     - requests>=2.32
 runs:
   latest:
-    id: run-20261130-165451
-    started_at: '2026-11-30T16:54:51.663594+00:00'
-    completed_at: '2026-11-30T16:55:51.625661+00:00'
+    id: run-20261130-172746
+    started_at: '2026-11-30T17:27:46.506669+00:00'
+    completed_at: '2026-11-30T17:28:44.592605+00:00'
     status: warning
-    inputs_hash: sha256:dc0c066cd9d9fa28bd873bae2b93bcc2756124e5da9534d4a85493ebfdabbf68
-    outputs_hash: sha256:0d82733a962a9d1b864ae5a15cefa1c785d1b2dfe01b548e2082077f16f3ed30
+    inputs_hash: sha256:f3b83710b3a6240ffa00d09d545afe8a3a1f9a393faaff6a6755b361797f0e67
+    outputs_hash: sha256:1a38c360a66ec53f32773737538c464a6c8fa9c0d04b2287e1b147cfbb390003
     record:
-      path: runs/run-20261130-165451.json
+      path: runs/run-20261130-172746.json
     validation_report:
       path: validation/latest-report.json

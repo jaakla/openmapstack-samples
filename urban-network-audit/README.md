@@ -44,8 +44,8 @@ To re-acquire fresh upstream snapshots from live open endpoints (not needed for 
 
 ## Precision audit and limits
 
-- **Tartu (`reviews/tartu_defect_review.csv`):** 72 stratified defects were audited via cross-register desk inspection against OSM tags and authoritative ETAK / municipal geometry (59 true positives, 6 false positives, 7 unclear cases requiring orthophoto confirmation; **90.8% precision**, 95% Wilson CI 81.3%–95.7%).
-- **Riga (`reviews/riga_defect_review.csv`):** 72 stratified defects are generated with clickable LGIA orthophoto and OSM links and kept explicitly `unreviewed` (`not_testable` in validation) until a local reviewer signs off.
+- **Tartu (`reviews/tartu_defect_review.csv`):** 72 stratified defects were audited via cross-register desk inspection against OSM tags and authoritative ETAK / municipal geometry (58 true positives, 7 false positives, 7 unclear cases requiring orthophoto confirmation; **89.2% precision**, 95% Wilson CI 79.4%–94.7%).
+- **Tallinn (`reviews/tallinn_defect_review.csv`) & Riga (`reviews/riga_defect_review.csv`):** 72 stratified defects each are generated with clickable Maa-amet / LGIA orthophoto and OSM links and kept explicitly `unreviewed` (`not_testable` in validation) until local reviewers sign off.
 - **Authoritative register scope:** Riga's open street register covers named streets and built cycleways without courtyard/park footpaths, lowering reverse OSM-to-authoritative overlap compared with Tartu's full ETAK topographic database.
 - **Repaired-graph sensitivity:** Topology-repaired accessibility deltas are an upper bound assuming candidate crossing and gap bridges are physically passable.
 

@@ -80,6 +80,9 @@ def classify_osm_ways(osm_ways: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     foot = df["foot"].map(_clean_str) if "foot" in df.columns else pd.Series("", index=df.index)
     access = df["access"].map(_clean_str) if "access" in df.columns else pd.Series("", index=df.index)
     sidewalk = df["sidewalk"].map(_clean_str) if "sidewalk" in df.columns else pd.Series("", index=df.index)
+    sw_l = df["sidewalk_left"].map(_clean_str) if "sidewalk_left" in df.columns else pd.Series("", index=df.index)
+    sw_r = df["sidewalk_right"].map(_clean_str) if "sidewalk_right" in df.columns else pd.Series("", index=df.index)
+    sw_b = df["sidewalk_both"].map(_clean_str) if "sidewalk_both" in df.columns else pd.Series("", index=df.index)
     footway = df["footway"].map(_clean_str) if "footway" in df.columns else pd.Series("", index=df.index)
     bridge = df["bridge"].map(_clean_str) if "bridge" in df.columns else pd.Series("", index=df.index)
     tunnel = df["tunnel"].map(_clean_str) if "tunnel" in df.columns else pd.Series("", index=df.index)
@@ -88,9 +91,11 @@ def classify_osm_ways(osm_ways: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     foot_denied = foot.isin(DENIED_VALUES)
     access_denied = access.isin({"no", "private"}) & ~foot.isin({"yes", "designated", "permissive"})
 
+    # Respect OSM pedestrian access semantics: exclude ways with foot=no/private/use_sidepath or
+    # access=no/private. Keep streets tagged sidewalk=separate (without foot=use_sidepath) connected
+    # so road intersections, slip-lanes, and driveways are not artificially severed into false islands.
     is_dedicated = hw.isin(DEDICATED_WALKWAY_HW) & ~foot_denied & ~access_denied
-    # Sidewalk=separate on a street means pedestrians are routed on the mapped parallel footway, not the carriageway
-    is_walk_street = hw.isin(WALKABLE_STREET_HW) & ~foot_denied & ~access_denied & (sidewalk != "separate")
+    is_walk_street = hw.isin(WALKABLE_STREET_HW) & ~foot_denied & ~access_denied
     is_walkable = is_dedicated | is_walk_street
     is_carriageway = hw.isin(CARRIAGEWAY_HW)
     is_crossing_way = (footway == "crossing") | (

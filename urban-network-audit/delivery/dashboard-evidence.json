@@ -21,8 +21,8 @@
           },
           {
             "id": "A3",
-            "statement": "Walkable OSM edges exclude ways with foot=no/private/use_sidepath, access=no/private (unless foot is explicitly permitted), and streets tagged sidewalk=separate.",
-            "rationale": "Preserves OSM pedestrian access semantics and avoids double-routing pedestrians onto carriageways when separate sidewalks exist."
+            "statement": "Walkable OSM edges exclude ways with foot=no/private/use_sidepath and access=no/private (unless foot is explicitly permitted). Streets tagged sidewalk=separate without foot=use_sidepath remain connected in the walkable graph.",
+            "rationale": "Matches standard OSM pedestrian routing semantics (Valhalla/OSRM); sidewalk=separate indicates separately mapped sidewalks without legally forbidding crossings or artificially severing slip-lanes and driveways into false islands."
           },
           {
             "id": "A4",
@@ -2711,27 +2711,27 @@
       ]
     },
     "analytical_outputs": {
-      "tartu_defects": "sha256:c5a1d2a30bca21111f6236d7135a8997f339b240a727d1986972ca9ceaa68a6c",
-      "riga_defects": "sha256:2cce002b358347b24ff021e778188bf4aa4f6aefe0205d0fb1f65c78efdb0a96",
+      "tartu_defects": "sha256:0f2ad9004ee41c59c2a75cdbe53590b0afcfeddd76ee2c53a12ad6e597a73100",
+      "riga_defects": "sha256:e71a9b62beefeace908bbb0dd2e23114099ae147e68c821bd54b7ba2141ffd8e",
       "tartu_cycling_defects": "sha256:30c385926d870ea7a4754624f90f1b204040191ed197687d31bc98945c5a895b",
       "riga_cycling_defects": "sha256:b400295da7b5cd0d6988051b808ec19d9d76758c02063f9d67e8fc6a9b8cc8a5",
-      "districts_summary": "sha256:91526005704c0734d8501e87491e98f9fccff485c4f8af0e84ae6f878959435a",
+      "districts_summary": "sha256:da293fa50d4cb7db344e097853a920fdcd98d040828517cc92c5bb3e0f5fe06b",
       "transit_stops": "sha256:84944540ef174bbdca7eaf83d580aae39a961508909c6f7b55c45f5a6fed22f3",
       "schools": "sha256:68bf8c325b917f1a6e96b1651c9fe89174696dc94d8e962b632d2d5023ec3563",
-      "mode_scorecard": "sha256:e3416662b953bac22d8f768d16211cd978f0f554ea9b81d43a5b4f55ab4c26e5",
-      "city_scorecard": "sha256:651b889b18ac9d8c7582448d6d738a0ce6dbf6b7ed43d84116ae8dec60abf7e8",
-      "district_summary": "sha256:9ba0afb7eeb6405d85790d02dbf8f10c7a00353ea9c11c4f4e6fccf6a9a622e8",
-      "defect_class_summary": "sha256:0c187a2491d0ec15e46e93378bbc631c4b8a64cb11a18604c56ccae503840af5",
+      "mode_scorecard": "sha256:e733e4cc4bb09dd49fd979164b6c762a5140327546ede0d9f8a986d4e93678c1",
+      "city_scorecard": "sha256:7b963e59ddfe880ea337e22d844a906a304bbe2a524b0287abb4b6182874a461",
+      "district_summary": "sha256:5069d0d3aec09b1fdaf5386e291b96b08e227a40cbc8c7e5a90ed60623fd6238",
+      "defect_class_summary": "sha256:bf7027f9404249cf9c473241717f8eea596b081e0afb3e147fbc0874ea3a29a5",
       "cycling_defect_class_summary": "sha256:9fc08d5e265ac8a7e6e92c823901f32e1d0dad69c1420c56e1bbfdbccfe03f71",
-      "precision_audit": "sha256:a4edea3e7ee731f21ba699aaa3af65175094d130dad29c2a0e739054aa1905e8",
-      "review_sample": "sha256:25717b541f3dc4bf5ef976ccb51b4e941d641f70cc6943ac645541ab7a680647",
-      "portability_metrics": "sha256:43086ecc18019676f24757b14a5be7b0d6db95c1ddc0143dbdb75cbb4ad858c2",
+      "precision_audit": "sha256:9020c0fa1caad60c015f6643dc43530a1018b71982a04f0619e37d146fb5c8a9",
+      "review_sample": "sha256:2e195eb790a8689d77a316ff9110ec58556af1dc1062a5e2a52c02bf3454fe69",
+      "portability_metrics": "sha256:dc61df23bd087d47e1b853dc01d0aa851cf406098f03730669df13ec29e83527",
       "cycling_stress_gaps": "sha256:2b91c8c7bde50c567cfb362b7732e8573166623bcce50ecfaa69ff51f15e6308",
       "cycling_scorecard": "sha256:ea6a3b2cf41594438d7ce38b7caddd69f95816a810ab533d43d6146babac9a51",
       "cycling_district_summary": "sha256:5479807f81253b737bed6505bf9377a2ba614d5d4722617db1fe91640438986e",
-      "tallinn_defects": "sha256:c0625847d8d9d1e235fefefeda5e62dac862866b6974094386ade14c809f006b",
+      "tallinn_defects": "sha256:bde1614080ad85258ce438101b09120a7c037200fdae0da28716e660bf33b749",
       "tallinn_cycling_defects": "sha256:9eb14f800789db3b24867e2f55730393bad04ecbb733cbedffc2a8da56c9136b"
     }
   },
-  "view_sha256": "sha256:81f5620a9cce47552b8c8563137dfcd88fc9b93df2dce93e94e006a0149d42a8"
+  "view_sha256": "sha256:925595a4938b931defa1a0c7eb36c6f1314b3e95d643ce87244c3ea06c704c3b"
 }

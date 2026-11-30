@@ -1,19 +1,19 @@
 city_id,city_name,defect_class,label,category,defect_count,residents_within_150m,median_severity,sampled_count,reviewed_count,precision_pct
 tartu,Tartu,disconnected_island,Disconnected walkway island,topology,39,11344,31.0,12,12,90.0
-tartu,Tartu,missing_crossing,Missing road crossing,topology,24,8057,85.0,12,12,100.0
-tartu,Tartu,near_miss_node,Near-miss / un-noded junction,topology,147,62184,82.0,12,12,91.7
-tartu,Tartu,auth_osm_mismatch,Authoritative-vs-OSM mismatch,conflation,213,25154,41.9,12,12,100.0
+tartu,Tartu,missing_crossing,Missing road crossing,topology,23,7943,85.0,12,12,100.0
+tartu,Tartu,near_miss_node,Near-miss / un-noded junction,topology,144,61547,82.0,12,12,91.7
+tartu,Tartu,auth_osm_mismatch,Authoritative-vs-OSM mismatch,conflation,210,25117,41.8,12,12,88.9
 tartu,Tartu,missing_semantics,Missing pedestrian semantics,semantics,598,197767,32.2,12,12,91.7
 tartu,Tartu,building_reach_gap,Building reach gap,accessibility,25,426,45.0,12,12,75.0
-tallinn,Tallinn,disconnected_island,Disconnected walkway island,topology,242,78119,32.0,12,0,
-tallinn,Tallinn,missing_crossing,Missing road crossing,topology,106,95739,85.0,12,0,
-tallinn,Tallinn,near_miss_node,Near-miss / un-noded junction,topology,495,291624,80.0,12,0,
-tallinn,Tallinn,auth_osm_mismatch,Authoritative-vs-OSM mismatch,conflation,2199,398882,41.0,12,0,
+tallinn,Tallinn,disconnected_island,Disconnected walkway island,topology,226,66483,32.0,12,0,
+tallinn,Tallinn,missing_crossing,Missing road crossing,topology,75,47267,85.0,12,0,
+tallinn,Tallinn,near_miss_node,Near-miss / un-noded junction,topology,345,173868,80.0,12,0,
+tallinn,Tallinn,auth_osm_mismatch,Authoritative-vs-OSM mismatch,conflation,2195,397565,41.0,12,0,
 tallinn,Tallinn,missing_semantics,Missing pedestrian semantics,semantics,2790,1045242,31.8,12,0,
-tallinn,Tallinn,building_reach_gap,Building reach gap,accessibility,216,698,45.0,12,0,
-riga,Riga,disconnected_island,Disconnected walkway island,topology,335,74990,33.5,12,0,
-riga,Riga,missing_crossing,Missing road crossing,topology,288,99669,85.0,12,0,
-riga,Riga,near_miss_node,Near-miss / un-noded junction,topology,640,220506,80.0,12,0,
-riga,Riga,auth_osm_mismatch,Authoritative-vs-OSM mismatch,conflation,230,16901,54.2,12,0,
+tallinn,Tallinn,building_reach_gap,Building reach gap,accessibility,214,696,45.0,12,0,
+riga,Riga,disconnected_island,Disconnected walkway island,topology,333,74355,33.5,12,0,
+riga,Riga,missing_crossing,Missing road crossing,topology,236,73272,85.0,12,0,
+riga,Riga,near_miss_node,Near-miss / un-noded junction,topology,503,154638,80.0,12,0,
+riga,Riga,auth_osm_mismatch,Authoritative-vs-OSM mismatch,conflation,229,16389,54.4,12,0,
 riga,Riga,missing_semantics,Missing pedestrian semantics,semantics,5579,1621953,31.7,12,0,
 riga,Riga,building_reach_gap,Building reach gap,accessibility,1589,15591,55.5,12,0,

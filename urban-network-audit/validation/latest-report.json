@@ -1,11 +1,11 @@
 {
-  "run_id": "run-20261130-165451",
+  "run_id": "run-20261130-172746",
   "status": "warning",
   "checks": [
     {
       "id": "geometry_valid",
       "status": "passed",
-      "features_checked": 25660,
+      "features_checked": 25258,
       "invalid_or_empty": {
         "tartu_defects": 0,
         "tartu_cycling_defects": 0,
@@ -88,11 +88,11 @@
       "id": "row_count_gt_zero",
       "status": "passed",
       "rows": {
-        "tartu_defects": 1046,
+        "tartu_defects": 1039,
         "tartu_cycling_defects": 608,
-        "tallinn_defects": 6048,
+        "tallinn_defects": 5845,
         "tallinn_cycling_defects": 1713,
-        "riga_defects": 8661,
+        "riga_defects": 8469,
         "riga_cycling_defects": 2318,
         "districts_summary": 160,
         "cycling_stress_gaps": 1756,
@@ -110,7 +110,7 @@
     {
       "id": "no_duplicate_defect_id",
       "status": "passed",
-      "total_defects": 20394,
+      "total_defects": 19992,
       "duplicates": 0
     },
     {
@@ -297,10 +297,10 @@
       "status": "passed",
       "reviewed": 72,
       "decided": 65,
-      "precision_pct": 90.8,
+      "precision_pct": 89.2,
       "ci95_pct": [
-        81.3,
-        95.7
+        79.4,
+        94.7
       ],
       "note": "Stratified 72-defect Tartu desk-audit precision against OSM tags and authoritative ETAK/municipal geometry (orthophoto field sign-off pending)."
     },
@@ -327,7 +327,7 @@
       "tallinn_city_specific_share_pct": 4.83,
       "riga_city_specific_loc": 126,
       "riga_city_specific_share_pct": 3.8,
-      "shared_core_loc": 2071,
+      "shared_core_loc": 2074,
       "core_forks": 0,
       "note": "Both Tallinn and Riga adapt the shared audit core with zero core forks and <15% city-specific code/config."
     },
@@ -365,21 +365,21 @@
   ],
   "headline": {
     "tartu_quality_index": 84.7,
-    "tallinn_quality_index": 85.7,
-    "riga_quality_index": 74.0,
+    "tallinn_quality_index": 86.6,
+    "riga_quality_index": 74.6,
     "tartu_cycling_quality_index": 84.1,
     "tallinn_cycling_quality_index": 86.0,
     "riga_cycling_quality_index": 57.3,
-    "tartu_defects": 1046,
-    "tallinn_defects": 6048,
-    "riga_defects": 8661,
+    "tartu_defects": 1039,
+    "tallinn_defects": 5845,
+    "riga_defects": 8469,
     "tartu_cycling_defects": 608,
     "tallinn_cycling_defects": 1713,
     "riga_cycling_defects": 2318,
-    "tartu_precision_pct": 90.8,
+    "tartu_precision_pct": 89.2,
     "tallinn_adapter_share_pct": 4.83,
     "riga_adapter_share_pct": 3.8
   },
-  "inputs_hash": "sha256:dc0c066cd9d9fa28bd873bae2b93bcc2756124e5da9534d4a85493ebfdabbf68",
-  "outputs_hash": "sha256:0d82733a962a9d1b864ae5a15cefa1c785d1b2dfe01b548e2082077f16f3ed30"
+  "inputs_hash": "sha256:f3b83710b3a6240ffa00d09d545afe8a3a1f9a393faaff6a6755b361797f0e67",
+  "outputs_hash": "sha256:1a38c360a66ec53f32773737538c464a6c8fa9c0d04b2287e1b147cfbb390003"
 }
