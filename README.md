@@ -41,7 +41,7 @@ The planning atlas retains its accepted canonical snapshot in `published/`;
 `prepare-pages.mjs` records the added script's source/served HTML hashes in
 `delivery-transform.json` without altering analytical inputs or geometries.
 The two externally hosted Worker demos linked from the gallery, the Tartu school walking
-coverage dashboard, the Tallinn tram options dashboard and the Estonia nuclear site screening dashboard (committed pipeline outputs) are not instrumented;
+coverage dashboard, the Tallinn tram options dashboard, the Estonia nuclear site screening dashboard and the Urban walking network audit dashboard (committed pipeline outputs) are not instrumented;
 their outbound gallery clicks are counted.
 
 Run `node --test shared/analytics.test.mjs` to check the collection guards and
@@ -91,6 +91,15 @@ Which land is left for a nuclear power plant when Estonia's official siting crit
 
 - [Open the dashboard](https://jaakla.github.io/openmapstack-samples/nuclear-siting/)
 - [Criteria prestudy, method, limits, sources and reproducible pipeline](nuclear-siting/README.md)
+
+## Urban walking & cycling network quality & accessibility audit (Tartu + Riga)
+
+How accurately do OpenStreetMap street, walkway, and cycling networks represent active-mobility infrastructure compared with open authoritative municipal and national registers, how do country-specific traffic laws and everyday riding practices bridge fragmented dedicated bikeways, and how cleanly does one shared engine port across borders? Audited across **Tartu** (`EPSG:3301`, walking index 84.7/100, cycling index 83.5/100; 10-min school bike reach 51.5% dedicated → 90.9% legal low-stress → 93.1% everyday under Estonia's *Liiklusseadus* § 31–32; 90.8% desk-audit precision on a 72-defect stratified sample) and **Riga** (`EPSG:3059`, walking index 74.0/100, cycling index 54.7/100; 146 disconnected dedicated cycling islands & 343.1 km of unprotected arterial gaps; 10-min school bike reach 18.9% dedicated → 77.0% legal low-stress → 86.8% everyday under Latvia's *Ceļu satiksmes noteikumi*), with Riga adapted via a thin city config/adapter (~4.5% of total codebase, zero core forks) and an accompanying OpenMapBench evaluation task pack.
+
+[![Urban walking network quality and accessibility audit dashboard for Tartu and Riga](gallery/urban-network-audit-preview.png)](https://jaakla.github.io/openmapstack-samples/urban-network-audit/)
+
+- [Open the dashboard](https://jaakla.github.io/openmapstack-samples/urban-network-audit/)
+- [Method, findings, OpenMapBench tasks and reproducible pipeline](urban-network-audit/README.md)
 
 ## Solar Atlas
 

@@ -1,0 +1,336 @@
+{
+  "tartu_districts": {
+    "path": "data/source/tartu/districts.geojson",
+    "size_bytes": 40619,
+    "sha256": "sha256:387975ac349439039239d4a0b1622b50c0a7b23631ec34de7e9f74b9889fa8cf",
+    "captured_at": "2026-11-30T10:38:04.282948+00:00",
+    "source_url": "https://gis.tartulv.ee/arcgis/rest/services/Aluskaardid/KT_haldusjaotus/MapServer/1",
+    "row_count": 18,
+    "column_count": 3,
+    "completeness": {
+      "matched": 18,
+      "returned": 18,
+      "page_size": 1000,
+      "pages": 1,
+      "retrieved_at": "2026-11-30T10:38:04.269136+00:00"
+    }
+  },
+  "tartu_auth_walkways": {
+    "path": "data/source/tartu/auth_walkways_tartu.parquet",
+    "size_bytes": 275757,
+    "sha256": "sha256:4c15424854f195a11d4673eb66ed543e1e75f6980792e2600696f399224a2846",
+    "captured_at": "2026-11-30T10:38:08.870972+00:00",
+    "source_url": "https://gis.tartulv.ee/arcgis/rest/services/Kergliiklus/LI_kergliiklusteed/MapServer/0",
+    "row_count": 3514,
+    "column_count": 13,
+    "completeness": {
+      "matched": 3514,
+      "returned": 3514,
+      "page_size": 1000,
+      "pages": 4,
+      "retrieved_at": "2026-11-30T10:38:08.836278+00:00"
+    }
+  },
+  "tartu_etak_roads": {
+    "path": "data/source/tartu/etak_roads.parquet",
+    "size_bytes": 1757255,
+    "sha256": "sha256:8160cb18d48616479220533a9865f2ccf57ad3bc69d9160620c2d18a5f7aeef4",
+    "captured_at": "2026-11-30T10:38:17.564368+00:00",
+    "source_url": "https://gsavalik.envir.ee/geoserver/etak/ows",
+    "type_name": "etak:e_501_tee_j",
+    "bbox": "6469257.6,655374.2,6478157.4,664217.9,urn:ogc:def:crs:EPSG::3301",
+    "row_count": 16162,
+    "column_count": 42,
+    "completeness": {
+      "matched": 16162,
+      "returned": 16162,
+      "page_size": 2500,
+      "pages": 7,
+      "retrieved_at": "2026-11-30T10:38:17.396935+00:00"
+    }
+  },
+  "tartu_etak_buildings": {
+    "path": "data/source/tartu/etak_buildings.parquet",
+    "size_bytes": 3042462,
+    "sha256": "sha256:3cadcc9f871b5ba0581b83d2a6eb3d6a6ef42584d208d681e3a7010e41513311",
+    "captured_at": "2026-11-30T10:38:36.175747+00:00",
+    "source_url": "https://gsavalik.envir.ee/geoserver/etak/ows",
+    "type_name": "etak:e_401_hoone_ka",
+    "bbox": "6469257.6,655374.2,6478157.4,664217.9,urn:ogc:def:crs:EPSG::3301",
+    "row_count": 24171,
+    "column_count": 7,
+    "completeness": {
+      "matched": 24171,
+      "returned": 24171,
+      "page_size": 2500,
+      "pages": 10,
+      "retrieved_at": "2026-11-30T10:38:36.034508+00:00"
+    }
+  },
+  "tartu_schools": {
+    "path": "data/source/tartu/schools.geojson",
+    "size_bytes": 27527,
+    "sha256": "sha256:d18be1cc0df1d5019c7008a84ca94688c787f85cb3e63f2489bf3c86c181c6cb",
+    "captured_at": "2026-11-30T10:38:36.628779+00:00",
+    "source_url": "https://gis.tartulv.ee/arcgis/rest/services/Haridus/LU_haridus_avalik/MapServer/0",
+    "row_count": 42,
+    "column_count": 18,
+    "completeness": {
+      "matched": 42,
+      "returned": 42,
+      "page_size": 1000,
+      "pages": 1,
+      "retrieved_at": "2026-11-30T10:38:36.616993+00:00"
+    }
+  },
+  "tartu_transit_stops": {
+    "path": "data/source/tartu/transit_stops.geojson",
+    "size_bytes": 104065,
+    "sha256": "sha256:e8e2f22757ee9f252e2512e666ec1776794faa2eacc7bc2b79fd96d0f15775f5",
+    "captured_at": "2026-11-30T10:38:36.711775+00:00",
+    "source_url": "https://eu-gtfs.remix.com/tartu.zip",
+    "row_count": 394,
+    "column_count": 7,
+    "upstream_meta": {
+      "url": "https://eu-gtfs.remix.com/tartu.zip",
+      "final_url": "https://eu-gtfs.remix.com/tartu.zip",
+      "last_modified": "Wed, 30 Sep 2026 10:52:03 GMT",
+      "etag": "\"f7fa24df1c82ce95f87a45498d2ebc2d\"",
+      "retrieved_at": "2026-11-30T10:37:47.822828+00:00",
+      "size_bytes": 1825932
+    }
+  },
+  "tartu_population_grid": {
+    "path": "data/source/tartu/population_grid_1km.parquet",
+    "size_bytes": 17716,
+    "sha256": "sha256:b8b23a729f04d88822e26eed1331e874b15b96baf85b9f393efd79e8b21939e5",
+    "captured_at": "2026-11-30T10:38:37.147527+00:00",
+    "source_url": "https://inspire.geoportaal.ee/geoserver/PD_rahvastikutihedus/wfs",
+    "row_count": 196,
+    "column_count": 3,
+    "total_population_in_frame": 119772
+  },
+  "tartu_osm_ways": {
+    "path": "data/source/tartu/osm_ways.parquet",
+    "size_bytes": 2619363,
+    "sha256": "sha256:031a3a48320c9a44fc802886dda2ccfb4a5015b0f32cd424d5b2c9833c998a62",
+    "captured_at": "2026-11-30T10:39:44.717946+00:00",
+    "source_url": "https://download.geofabrik.de/europe/estonia-latest.osm.pbf",
+    "bbox_wgs84": [
+      26.653279697696675,
+      58.33300889519452,
+      26.810493835483896,
+      58.416082134299224
+    ],
+    "row_count": 18117,
+    "column_count": 31,
+    "upstream_meta": {
+      "url": "https://download.geofabrik.de/europe/estonia-latest.osm.pbf",
+      "final_url": "https://download.geofabrik.de/europe/estonia/estonia-261129.osm.pbf",
+      "last_modified": "Mon, 30 Nov 2026 00:38:42 GMT",
+      "etag": "\"7712fc0-66173a1b929e4\"",
+      "retrieved_at": "2026-11-30T10:39:01.026648+00:00",
+      "size_bytes": 124858304
+    }
+  },
+  "tartu_osm_crossings": {
+    "path": "data/source/tartu/osm_crossings.parquet",
+    "size_bytes": 75423,
+    "sha256": "sha256:097ee490c98801ecd0f5580b48fc4dd293feb3267384a14c9803776d741ea5a5",
+    "captured_at": "2026-11-30T10:39:44.724341+00:00",
+    "source_url": "https://download.geofabrik.de/europe/estonia-latest.osm.pbf",
+    "bbox_wgs84": [
+      26.653279697696675,
+      58.33300889519452,
+      26.810493835483896,
+      58.416082134299224
+    ],
+    "row_count": 2513,
+    "column_count": 8,
+    "upstream_meta": {
+      "url": "https://download.geofabrik.de/europe/estonia-latest.osm.pbf",
+      "final_url": "https://download.geofabrik.de/europe/estonia/estonia-261129.osm.pbf",
+      "last_modified": "Mon, 30 Nov 2026 00:38:42 GMT",
+      "etag": "\"7712fc0-66173a1b929e4\"",
+      "retrieved_at": "2026-11-30T10:39:01.026648+00:00",
+      "size_bytes": 124858304
+    }
+  },
+  "riga_districts": {
+    "path": "data/source/riga/districts.geojson",
+    "size_bytes": 206623,
+    "sha256": "sha256:3efea020c5585cedb1dd625db65002614a23bd6157adb3580f13e22bb3a3bcff",
+    "captured_at": "2026-11-30T10:39:44.976214+00:00",
+    "source_url": "https://data.gov.lv/dati/dataset/ddc24ef1-4db4-46ce-a035-258b6ed69d91/resource/7c652b48-c5ca-44a9-8dd2-32e869253f29/download/apkaimes.gpkg",
+    "row_count": 58,
+    "column_count": 3,
+    "upstream_meta": {
+      "url": "https://data.gov.lv/dati/dataset/ddc24ef1-4db4-46ce-a035-258b6ed69d91/resource/7c652b48-c5ca-44a9-8dd2-32e869253f29/download/apkaimes.gpkg",
+      "final_url": "https://data.gov.lv/dati/dataset/ddc24ef1-4db4-46ce-a035-258b6ed69d91/resource/7c652b48-c5ca-44a9-8dd2-32e869253f29/download/apkaimes.gpkg",
+      "last_modified": "Mon, 12 Oct 2026 12:17:34 GMT",
+      "etag": "\"1791807454.2253058-196608-1113724283\"",
+      "retrieved_at": "2026-11-30T10:39:44.928598+00:00",
+      "size_bytes": 196608
+    }
+  },
+  "riga_auth_streets": {
+    "path": "data/source/riga/auth_streets_riga.parquet",
+    "size_bytes": 1044374,
+    "sha256": "sha256:50031c6f280fe6739f2d7cd3bebce62523dc6d8ccc3819e60483dd5d57577d54",
+    "captured_at": "2026-11-30T10:39:45.357790+00:00",
+    "source_url": "https://data.gov.lv/dati/dataset/4e2bd2d1-69e1-4598-b2f0-713e963e55e3/resource/a0cf4fdc-22f9-46ec-8b60-42d6ef23b1fd/download/ielas.gpkg",
+    "row_count": 11352,
+    "column_count": 7,
+    "upstream_meta": {
+      "url": "https://data.gov.lv/dati/dataset/4e2bd2d1-69e1-4598-b2f0-713e963e55e3/resource/a0cf4fdc-22f9-46ec-8b60-42d6ef23b1fd/download/ielas.gpkg",
+      "final_url": "https://data.gov.lv/dati/dataset/4e2bd2d1-69e1-4598-b2f0-713e963e55e3/resource/a0cf4fdc-22f9-46ec-8b60-42d6ef23b1fd/download/ielas.gpkg",
+      "last_modified": "Sun, 15 Nov 2026 05:45:01 GMT",
+      "etag": "\"1794721501.2713165-2748416-1415255687\"",
+      "retrieved_at": "2026-11-30T10:39:45.283761+00:00",
+      "size_bytes": 2748416
+    }
+  },
+  "riga_auth_velo": {
+    "path": "data/source/riga/auth_velo_riga.parquet",
+    "size_bytes": 153895,
+    "sha256": "sha256:4675b6666110f95e0fa89f3407e5ad342ae48357197272a768c48bc871cb4da9",
+    "captured_at": "2026-11-30T10:39:45.569068+00:00",
+    "source_url": "https://data.gov.lv/dati/dataset/2334b2aa-c65d-4d33-9f67-c718f08e0b2a/resource/b05f7f9b-4a4f-4095-8674-1062354cb4ab/download/veloinfrastruktura.gpkg",
+    "row_count": 434,
+    "column_count": 5,
+    "upstream_meta": {
+      "url": "https://data.gov.lv/dati/dataset/2334b2aa-c65d-4d33-9f67-c718f08e0b2a/resource/b05f7f9b-4a4f-4095-8674-1062354cb4ab/download/veloinfrastruktura.gpkg",
+      "final_url": "https://data.gov.lv/dati/dataset/2334b2aa-c65d-4d33-9f67-c718f08e0b2a/resource/b05f7f9b-4a4f-4095-8674-1062354cb4ab/download/veloinfrastruktura.gpkg",
+      "last_modified": "Sun, 29 Nov 2026 10:46:46 GMT",
+      "etag": "\"1795949206.393667-323584-1068373354\"",
+      "retrieved_at": "2026-11-30T10:39:45.543653+00:00",
+      "size_bytes": 323584
+    }
+  },
+  "riga_auth_addresses": {
+    "path": "data/source/riga/auth_addresses_riga.parquet",
+    "size_bytes": 1562423,
+    "sha256": "sha256:c65a53bf1bbbc501bcb068af96c918dfc1aa5f332509a86fc9aa2c503c6022b8",
+    "captured_at": "2026-11-30T10:39:45.998084+00:00",
+    "source_url": "https://data.gov.lv/dati/dataset/4e2bd2d1-69e1-4598-b2f0-713e963e55e3/resource/7fc97d43-2c34-4301-8776-a5682273115e/download/adreses.gpkg",
+    "row_count": 48775,
+    "column_count": 5,
+    "upstream_meta": {
+      "url": "https://data.gov.lv/dati/dataset/4e2bd2d1-69e1-4598-b2f0-713e963e55e3/resource/7fc97d43-2c34-4301-8776-a5682273115e/download/adreses.gpkg",
+      "final_url": "https://data.gov.lv/dati/dataset/4e2bd2d1-69e1-4598-b2f0-713e963e55e3/resource/7fc97d43-2c34-4301-8776-a5682273115e/download/adreses.gpkg",
+      "last_modified": "Sun, 29 Nov 2026 10:21:11 GMT",
+      "etag": "\"1795947671.845689-6688768-916395187\"",
+      "retrieved_at": "2026-11-30T10:39:45.833385+00:00",
+      "size_bytes": 6688768
+    }
+  },
+  "riga_schools_iksd": {
+    "path": "data/source/riga/schools_iksd.geojson",
+    "size_bytes": 464648,
+    "sha256": "sha256:77710fb3c1eaded93eb853ad12f6892cac61c9d41a067a1151818383df2cdf6e",
+    "captured_at": "2026-11-30T10:39:46.228482+00:00",
+    "source_url": "https://data.gov.lv/dati/dataset/cb4eb967-9c89-4a44-8e3f-a52ee057dd38/resource/c94f9e66-38bb-400d-a87a-c4b573b7c7f8/download/iksd_lietosana_nodotas_teritorijas.gpkg",
+    "row_count": 324,
+    "column_count": 5,
+    "upstream_meta": {
+      "url": "https://data.gov.lv/dati/dataset/cb4eb967-9c89-4a44-8e3f-a52ee057dd38/resource/c94f9e66-38bb-400d-a87a-c4b573b7c7f8/download/iksd_lietosana_nodotas_teritorijas.gpkg",
+      "final_url": "https://data.gov.lv/dati/dataset/cb4eb967-9c89-4a44-8e3f-a52ee057dd38/resource/c94f9e66-38bb-400d-a87a-c4b573b7c7f8/download/iksd_lietosana_nodotas_teritorijas.gpkg",
+      "last_modified": "Sun, 15 Nov 2026 05:42:02 GMT",
+      "etag": "\"1794721322.3781264-352256-1212683787\"",
+      "retrieved_at": "2026-11-30T10:39:46.201395+00:00",
+      "size_bytes": 352256
+    }
+  },
+  "riga_transit_stops": {
+    "path": "data/source/riga/transit_stops.geojson",
+    "size_bytes": 402002,
+    "sha256": "sha256:62c05a812ac6e2643e18a4f762bcd0b0898f5450e051be2587ec0e14e6aa2b0f",
+    "captured_at": "2026-11-30T10:39:46.564611+00:00",
+    "source_url": "https://data.gov.lv/dati/dataset/6d78358a-0095-4ce3-b119-6cde5d0ac54f/resource/2e3e9182-f294-48e5-a133-b45cec6ceda4/download/marsrutusaraksti10_2026.zip",
+    "row_count": 1621,
+    "column_count": 6,
+    "upstream_meta": {
+      "url": "https://data.gov.lv/dati/dataset/6d78358a-0095-4ce3-b119-6cde5d0ac54f/resource/2e3e9182-f294-48e5-a133-b45cec6ceda4/download/marsrutusaraksti10_2026.zip",
+      "final_url": "https://data.gov.lv/dati/dataset/6d78358a-0095-4ce3-b119-6cde5d0ac54f/resource/2e3e9182-f294-48e5-a133-b45cec6ceda4/download/marsrutusaraksti10_2026.zip",
+      "last_modified": "Thu, 19 Nov 2026 08:24:57 GMT",
+      "etag": "\"1795076697.9716651-2365428-1037571581\"",
+      "retrieved_at": "2026-11-30T10:39:46.522941+00:00",
+      "size_bytes": 2365428
+    }
+  },
+  "riga_population_grid": {
+    "path": "data/source/riga/population_grid_1km.parquet",
+    "size_bytes": 39784,
+    "sha256": "sha256:1f88d2539f465a5b9eb0d02ca8f8ac6b2f3725b3db818559c40968336bbe58a6",
+    "captured_at": "2026-11-30T10:39:51.521567+00:00",
+    "source_url": "https://data.gov.lv/dati/lv/dataset/f17c8da9-4002-45f6-a069-fb82de73b767/resource/9d24d973-7e0c-418d-b197-a2c20f90edd5/download/grid_lv_1k.zip + https://data.gov.lv/dati/dataset/ac38cc49-fb8c-492f-817b-4595a3576c04/resource/6a61c9a2-c303-4cb0-b4ee-23a530927801/download/ter010_01.csv",
+    "row_count": 930,
+    "column_count": 4,
+    "pop_year": 2026,
+    "total_population_in_frame": 702032,
+    "upstream_meta": {
+      "grid": {
+        "url": "https://data.gov.lv/dati/lv/dataset/f17c8da9-4002-45f6-a069-fb82de73b767/resource/9d24d973-7e0c-418d-b197-a2c20f90edd5/download/grid_lv_1k.zip",
+        "final_url": "https://data.gov.lv/dati/lv/dataset/f17c8da9-4002-45f6-a069-fb82de73b767/resource/9d24d973-7e0c-418d-b197-a2c20f90edd5/download/grid_lv_1k.zip",
+        "last_modified": "Fri, 19 Mar 2021 14:36:37 GMT",
+        "etag": "\"1616164597.0-1719343-1071781328\"",
+        "retrieved_at": "2026-11-30T10:39:46.820943+00:00",
+        "size_bytes": 1719343
+      },
+      "pop": {
+        "url": "https://data.gov.lv/dati/dataset/ac38cc49-fb8c-492f-817b-4595a3576c04/resource/6a61c9a2-c303-4cb0-b4ee-23a530927801/download/ter010_01.csv",
+        "final_url": "https://data.gov.lv/dati/dataset/ac38cc49-fb8c-492f-817b-4595a3576c04/resource/6a61c9a2-c303-4cb0-b4ee-23a530927801/download/ter010_01.csv",
+        "last_modified": "Wed, 29 Jul 2026 15:05:13 GMT",
+        "etag": "\"1785337513.6870286-167646623-1117066578\"",
+        "retrieved_at": "2026-11-30T10:39:49.616357+00:00",
+        "size_bytes": 167646623
+      }
+    }
+  },
+  "riga_osm_ways": {
+    "path": "data/source/riga/osm_ways.parquet",
+    "size_bytes": 16190393,
+    "sha256": "sha256:5846284e325d8155d0b59e563a78f57960f7b2c3eb91d5ac9d8c793ed78cc239",
+    "captured_at": "2026-11-30T10:41:30.644782+00:00",
+    "source_url": "https://download.geofabrik.de/europe/latvia-latest.osm.pbf",
+    "bbox_wgs84": [
+      23.92524666139376,
+      56.852757659643636,
+      24.333818068096257,
+      57.09069529172093
+    ],
+    "row_count": 114889,
+    "column_count": 31,
+    "upstream_meta": {
+      "url": "https://download.geofabrik.de/europe/latvia-latest.osm.pbf",
+      "final_url": "https://download.geofabrik.de/europe/latvia/latvia-261129.osm.pbf",
+      "last_modified": "Mon, 30 Nov 2026 00:37:11 GMT",
+      "etag": "\"87635b9-661739c4b0b82\"",
+      "retrieved_at": "2026-11-30T10:40:37.499034+00:00",
+      "size_bytes": 141964729
+    }
+  },
+  "riga_osm_crossings": {
+    "path": "data/source/riga/osm_crossings.parquet",
+    "size_bytes": 204004,
+    "sha256": "sha256:ddd94c97e425ff60152ccd9d98329b61ed6abbbc71ea895bb39476020540c323",
+    "captured_at": "2026-11-30T10:41:30.654768+00:00",
+    "source_url": "https://download.geofabrik.de/europe/latvia-latest.osm.pbf",
+    "bbox_wgs84": [
+      23.92524666139376,
+      56.852757659643636,
+      24.333818068096257,
+      57.09069529172093
+    ],
+    "row_count": 7269,
+    "column_count": 8,
+    "upstream_meta": {
+      "url": "https://download.geofabrik.de/europe/latvia-latest.osm.pbf",
+      "final_url": "https://download.geofabrik.de/europe/latvia/latvia-261129.osm.pbf",
+      "last_modified": "Mon, 30 Nov 2026 00:37:11 GMT",
+      "etag": "\"87635b9-661739c4b0b82\"",
+      "retrieved_at": "2026-11-30T10:40:37.499034+00:00",
+      "size_bytes": 141964729
+    }
+  }
+}

@@ -1,0 +1,3 @@
+city_id,shared_core_loc,shared_pipeline_view_loc,city_adapter_py_loc,city_config_yaml_loc,city_specific_total_loc,city_specific_share_pct,core_forks,pinned_sources_count
+riga,2025,1070,82,44,126,3.91,0,9
+tartu,2025,1070,89,47,136,4.21,0,9

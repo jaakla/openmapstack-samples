@@ -120,6 +120,11 @@ jobs:
           python3 -m venv /tmp/nuclear-siting-env
           /tmp/nuclear-siting-env/bin/pip install 'openmapstack==0.5.0'
           /tmp/nuclear-siting-env/bin/openmapstack validate nuclear-siting/project.yaml
+      - name: Verify the committed Urban walking network audit run
+        run: |
+          python3 -m venv /tmp/urban-audit-ci-env
+          /tmp/urban-audit-ci-env/bin/pip install 'openmapstack==0.5.0'
+          /tmp/urban-audit-ci-env/bin/openmapstack validate urban-network-audit/project.yaml
       - name: Assemble the site
         run: |
           mkdir -p _site/toompea-3d _site/battlefield-visibility _site/pv-location _site/tallinn-transit _site/gallery
@@ -144,6 +149,11 @@ jobs:
           cp nuclear-siting/findings.md nuclear-siting/project.yaml nuclear-siting/criteria.yaml _site/nuclear-siting/
           cp -a nuclear-siting/vendor nuclear-siting/runs nuclear-siting/validation nuclear-siting/delivery _site/nuclear-siting/
           cp -a nuclear-siting/data/derived _site/nuclear-siting/data/
+          mkdir -p _site/urban-network-audit/data
+          cp urban-network-audit/dashboard.html _site/urban-network-audit/index.html
+          cp urban-network-audit/findings.md urban-network-audit/project.yaml _site/urban-network-audit/
+          cp -a urban-network-audit/vendor urban-network-audit/runs urban-network-audit/validation urban-network-audit/delivery urban-network-audit/reviews urban-network-audit/benchmark _site/urban-network-audit/
+          cp -a urban-network-audit/data/derived _site/urban-network-audit/data/
           mkdir -p _site/shared
           cp shared/analytics.js _site/shared/analytics.js
           cp -a gallery/. _site/gallery/

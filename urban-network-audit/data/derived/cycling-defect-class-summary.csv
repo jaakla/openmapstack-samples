@@ -1,0 +1,13 @@
+city_id,city_name,defect_class,label,category,defect_count,residents_within_200m,median_severity
+tartu,Tartu,cycle_disconnected_island,Disconnected bikeway island,continuity,55,25693,48.9
+tartu,Tartu,cycle_arterial_stress_gap,Unprotected >=50 km/h arterial,protection,117,46561,58.5
+tartu,Tartu,cycle_steps_barrier,Steps / dismount barrier,barrier,83,56554,72.0
+tartu,Tartu,cycle_auth_mismatch,Registered bikeway missing in OSM,conflation,338,155631,48.3
+tartu,Tartu,cycle_rough_or_untagged_surface,Rough or untagged bike surface,surface,27,15004,41.3
+tartu,Tartu,cycle_dedicated_reach_gap,Dedicated bikeway reach gap,accessibility,34,7273,49.3
+riga,Riga,cycle_disconnected_island,Disconnected bikeway island,continuity,144,67489,44.4
+riga,Riga,cycle_arterial_stress_gap,Unprotected >=50 km/h arterial,protection,1325,634846,59.4
+riga,Riga,cycle_steps_barrier,Steps / dismount barrier,barrier,208,88265,72.0
+riga,Riga,cycle_auth_mismatch,Registered bikeway missing in OSM,conflation,50,36887,78.2
+riga,Riga,cycle_rough_or_untagged_surface,Rough or untagged bike surface,surface,54,24143,54.0
+riga,Riga,cycle_dedicated_reach_gap,Dedicated bikeway reach gap,accessibility,644,353990,67.6

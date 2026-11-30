@@ -1,0 +1,287 @@
+{
+  "run_id": "run-20261130-141601",
+  "status": "warning",
+  "checks": [
+    {
+      "id": "geometry_valid",
+      "status": "passed",
+      "features_checked": 16462,
+      "invalid_or_empty": {
+        "tartu_defects": 0,
+        "riga_defects": 0,
+        "tartu_cycling_defects": 0,
+        "riga_cycling_defects": 0,
+        "districts_summary": 0,
+        "transit_stops": 0,
+        "schools": 0,
+        "cycling_stress_gaps": 0
+      }
+    },
+    {
+      "id": "crs_known",
+      "status": "passed",
+      "analysis_crs_by_city": {
+        "tartu": "EPSG:3301",
+        "riga": "EPSG:3059"
+      },
+      "files": {
+        "tartu-defects.parquet": "EPSG:3301",
+        "riga-defects.parquet": "EPSG:3059",
+        "tartu-cycling-defects.parquet": "EPSG:3301",
+        "riga-cycling-defects.parquet": "EPSG:3059",
+        "tartu-defects.geojson": "EPSG:4326",
+        "riga-defects.geojson": "EPSG:4326",
+        "tartu-cycling-defects.geojson": "EPSG:4326",
+        "riga-cycling-defects.geojson": "EPSG:4326",
+        "districts-summary.geojson": "EPSG:4326",
+        "transit-stops.geojson": "EPSG:4326",
+        "schools.geojson": "EPSG:4326",
+        "cycling-stress-gaps.geojson": "EPSG:4326"
+      },
+      "known_locations": {
+        "tartu": {
+          "landmark": "Tartu Town Hall Square (Raekoja plats)",
+          "expected_district": "Kesklinna",
+          "matched_districts": [
+            "Kesklinna"
+          ],
+          "ok": true
+        },
+        "riga": {
+          "landmark": "Freedom Monument (Brīvības piemineklis)",
+          "expected_district": "Centrs",
+          "matched_districts": [
+            "Centrs"
+          ],
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "layers_within_aoi",
+      "status": "passed",
+      "aoi_wgs84": [
+        23.85,
+        56.8,
+        26.9,
+        58.46
+      ],
+      "layers_checked": 8,
+      "outside": {}
+    },
+    {
+      "id": "row_count_gt_zero",
+      "status": "passed",
+      "rows": {
+        "tartu_defects": 1046,
+        "riga_defects": 8661,
+        "tartu_cycling_defects": 654,
+        "riga_cycling_defects": 2425,
+        "districts_summary": 76,
+        "cycling_stress_gaps": 1442,
+        "city_scorecard": 2,
+        "cycling_scorecard": 2,
+        "mode_scorecard": 4,
+        "cycling_district_summary": 76,
+        "defect_class_summary": 12,
+        "cycling_defect_class_summary": 12,
+        "precision_audit": 14,
+        "review_sample": 144,
+        "portability_metrics": 2
+      }
+    },
+    {
+      "id": "no_duplicate_defect_id",
+      "status": "passed",
+      "total_defects": 12786,
+      "duplicates": 0
+    },
+    {
+      "id": "source_semantics_verified",
+      "status": "passed",
+      "predicates_checked": 8,
+      "values_seen": {
+        "tartu_auth_walkways.Liik": [
+          "13",
+          "15",
+          "18"
+        ],
+        "tartu_etak_roads.tyyp": [
+          "10",
+          "20",
+          "30",
+          "40",
+          "50",
+          "60",
+          "70",
+          "80"
+        ],
+        "tartu_etak_buildings.tyyp": [
+          "10",
+          "20",
+          "30",
+          "40",
+          "50"
+        ],
+        "tartu_schools.Liik": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "6"
+        ],
+        "tartu_osm_ways.highway": "19 distinct values",
+        "riga_auth_velo.veloinfra": [
+          "Dalīti gājēju un velosipēdu ceļi",
+          "Kopīgi gājēju un velosipēdu ceļi",
+          "Kopīgs sab.transp. un velosatiksmes savienojums",
+          "Plānotā veloinfrastruktūra",
+          "Rekomendējošās velojoslas",
+          "Velo maršruts",
+          "Veloinfrastruktūru savienojošs maršruts",
+          "Velojoslas",
+          "Velosipēdu ceļi"
+        ],
+        "riga_schools_iksd.izgl_iesta": "259 distinct values",
+        "riga_osm_ways.highway": "19 distinct values"
+      },
+      "problems": [],
+      "unknown_kept_unknown": "Unlabelled OSM surface/lit/sidewalk tags remain missing (flagged as semantic defects) and Riga unreviewed sample rows remain unreviewed rather than assumed true."
+    },
+    {
+      "id": "source_result_complete",
+      "status": "passed",
+      "sources_checked": 18,
+      "hash_mismatch": [],
+      "incomplete": []
+    },
+    {
+      "id": "overrides_applied",
+      "status": "passed",
+      "results": [
+        {
+          "id": "OVERRIDE-001",
+          "status": "applied",
+          "target_in_source": true,
+          "excluded_from_effective": true
+        },
+        {
+          "id": "OVERRIDE-002",
+          "status": "applied",
+          "target_in_source": true,
+          "excluded_from_effective": true
+        }
+      ],
+      "review_samples": {
+        "tartu_reviewed": 72,
+        "riga_unreviewed": 72
+      }
+    },
+    {
+      "id": "manifest_graph_resolves",
+      "status": "passed",
+      "steps": 6,
+      "problems": []
+    },
+    {
+      "id": "view_controls_match_pipeline",
+      "status": "passed",
+      "controls": 17,
+      "problems": []
+    },
+    {
+      "id": "repaired_accessibility_monotonic",
+      "status": "passed",
+      "violations": [],
+      "note": "Adding topology repair bridges to the OSM walkable graph never increases walking time for any residential building."
+    },
+    {
+      "id": "all_six_defect_classes_detected",
+      "status": "passed",
+      "missing": [],
+      "walk_classes": [
+        "disconnected_island",
+        "missing_crossing",
+        "near_miss_node",
+        "auth_osm_mismatch",
+        "missing_semantics",
+        "building_reach_gap"
+      ],
+      "cycling_classes": [
+        "cycle_disconnected_island",
+        "cycle_arterial_stress_gap",
+        "cycle_steps_barrier",
+        "cycle_auth_mismatch",
+        "cycle_rough_or_untagged_surface",
+        "cycle_dedicated_reach_gap"
+      ]
+    },
+    {
+      "id": "tartu_precision_above_target",
+      "status": "passed",
+      "reviewed": 72,
+      "decided": 65,
+      "precision_pct": 90.8,
+      "ci95_pct": [
+        81.3,
+        95.7
+      ],
+      "note": "Stratified 72-defect Tartu desk-audit precision against OSM tags and authoritative ETAK/municipal geometry (orthophoto field sign-off pending)."
+    },
+    {
+      "id": "riga_precision_review_status",
+      "status": "not_testable",
+      "sampled": 72,
+      "reviewed": 0,
+      "unreviewed": 72,
+      "reason": "Riga 72-item stratified sample is generated with LGIA orthophoto links in reviews/riga_defect_review.csv and awaits local orthophoto review."
+    },
+    {
+      "id": "portability_thin_adapter",
+      "status": "passed",
+      "riga_city_specific_loc": 126,
+      "riga_city_specific_share_pct": 3.91,
+      "shared_core_loc": 2025,
+      "core_forks": 0,
+      "note": "Riga adapts the shared audit core with zero core forks and <15% city-specific code/config."
+    },
+    {
+      "id": "cycling_tiers_monotonic",
+      "status": "passed",
+      "violations": [],
+      "tartu_school_10min_tiers_pct": [
+        51.5,
+        90.9,
+        93.1
+      ],
+      "riga_school_10min_tiers_pct": [
+        18.9,
+        77.0,
+        86.8
+      ],
+      "note": "Nested 3-tier cycling accessibility (dedicated <= legal low-stress <= everyday practical) is monotonically non-decreasing in both cities."
+    },
+    {
+      "id": "manifest_report_parity",
+      "status": "passed",
+      "declared": 17,
+      "reported": 17,
+      "missing_or_repeated": [],
+      "undeclared": []
+    }
+  ],
+  "headline": {
+    "tartu_quality_index": 84.7,
+    "riga_quality_index": 74.0,
+    "tartu_cycling_quality_index": 83.5,
+    "riga_cycling_quality_index": 54.7,
+    "tartu_defects": 1046,
+    "riga_defects": 8661,
+    "tartu_cycling_defects": 654,
+    "riga_cycling_defects": 2425,
+    "tartu_precision_pct": 90.8,
+    "riga_adapter_share_pct": 3.91
+  },
+  "inputs_hash": "sha256:b30931f1aabee36bb9ca6d34dcaaf6c38fbeb63571fb8bb34ebfefd2be775f8a",
+  "outputs_hash": "sha256:2b5062f87a84e22d20992756f3894089a4d5b313505348f368acc6d85ee3de09"
+}

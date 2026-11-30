@@ -1,0 +1,5 @@
+city_id,city_name,mode,mode_label,analysis_crs,overall_score,subscore_1_label,subscore_1,subscore_2_label,subscore_2,subscore_3_label,subscore_3,subscore_4_label,subscore_4,defects_total,primary_network_km,transit_access_pct,school_access_pct
+tartu,Tartu,walk,Walking,EPSG:3301,84.7,Topology,89.9,Auth. alignment,91.6,Semantics,67.9,Accessibility,84.8,1046,1155.12,83.7,75.3
+tartu,Tartu,cycling,Cycling,EPSG:3301,83.5,Dedicated continuity,78.8,Arterial protection,68.1,Register & surface,91.0,Law-aware access,95.1,654,145.6,99.3,90.9
+riga,Riga,walk,Walking,EPSG:3059,74.0,Topology,89.1,Auth. alignment,61.7,Semantics,59.0,Accessibility,80.0,8661,6505.2,73.4,75.4
+riga,Riga,cycling,Cycling,EPSG:3059,54.7,Dedicated continuity,27.7,Arterial protection,19.1,Register & surface,87.3,Law-aware access,85.1,2425,165.3,93.2,77.0

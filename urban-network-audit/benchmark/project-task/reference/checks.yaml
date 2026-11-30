@@ -1,0 +1,61 @@
+schema_version: openmapbench-openmapstack-checks/v1
+check_api: openmapstack-check-api/v1
+min_package_version: 0.5.0
+package_version: 0.5.0
+verify_rerun: false
+checks:
+- check: project.schema_is
+  args:
+    schema: openmapstack-project/v1
+- check: project.conforms_to_schema
+- check: project.parses
+- check: project.graph_resolves
+- check: project.assumptions_have_rationale
+- check: project.declared_files_exist
+  args:
+    files:
+    - project.yaml
+    - pipeline.py
+    - dashboard.html
+    - delivery/dashboard-evidence.json
+    - findings.md
+    - validation/latest-report.json
+- check: provenance.every_source_has_provider_and_access
+- check: provenance.every_source_pinned
+- check: provenance.license_present_where_required
+- check: provenance.rationale_present
+- check: geodata.crs_not_used_for_metrics
+- check: geodata.dataset_crs_is
+  args:
+    path: data/derived/tartu-defects.parquet
+    expected: EPSG:3301
+- check: geodata.dataset_crs_is
+  args:
+    path: data/derived/riga-defects.parquet
+    expected: EPSG:3059
+- check: geodata.row_count
+  args:
+    path: data/derived/tartu-defects.parquet
+    at_least: 500
+- check: geodata.row_count
+  args:
+    path: data/derived/riga-defects.parquet
+    at_least: 3000
+- check: geodata.geometry_all_valid
+  args:
+    path: data/derived/tartu-defects.parquet
+- check: geodata.geometry_all_valid
+  args:
+    path: data/derived/riga-defects.parquet
+- check: geodata.no_duplicate_ids
+  args:
+    path: data/derived/tartu-defects.parquet
+    id_field: defect_id
+- check: geodata.no_duplicate_ids
+  args:
+    path: data/derived/riga-defects.parquet
+    id_field: defect_id
+- check: validation.required_all_present
+- check: validation.no_implicit_pass
+- check: validation.run_record_matches
+- check: presentation.controls_match_pipeline

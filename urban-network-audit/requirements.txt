@@ -1,0 +1,13 @@
+openmapstack==0.5.0
+geopandas==1.2.0
+shapely==2.2.0
+pyproj==3.8.0
+pyogrio==0.13.0
+pyarrow==26.0.1
+scipy==1.18.1
+numpy==2.5.5
+pandas==3.1.1
+openpyxl==3.1.5
+PyYAML==6.0.4
+requests>=2.32
+osmium>=4.0
