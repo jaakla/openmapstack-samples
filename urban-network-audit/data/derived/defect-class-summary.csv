@@ -5,6 +5,12 @@ tartu,Tartu,near_miss_node,Near-miss / un-noded junction,topology,147,62184,82.0
 tartu,Tartu,auth_osm_mismatch,Authoritative-vs-OSM mismatch,conflation,213,25154,41.9,12,12,100.0
 tartu,Tartu,missing_semantics,Missing pedestrian semantics,semantics,598,197767,32.2,12,12,91.7
 tartu,Tartu,building_reach_gap,Building reach gap,accessibility,25,426,45.0,12,12,75.0
+tallinn,Tallinn,disconnected_island,Disconnected walkway island,topology,242,78119,32.0,12,0,
+tallinn,Tallinn,missing_crossing,Missing road crossing,topology,106,95739,85.0,12,0,
+tallinn,Tallinn,near_miss_node,Near-miss / un-noded junction,topology,495,291624,80.0,12,0,
+tallinn,Tallinn,auth_osm_mismatch,Authoritative-vs-OSM mismatch,conflation,2199,398882,41.0,12,0,
+tallinn,Tallinn,missing_semantics,Missing pedestrian semantics,semantics,2790,1045242,31.8,12,0,
+tallinn,Tallinn,building_reach_gap,Building reach gap,accessibility,216,698,45.0,12,0,
 riga,Riga,disconnected_island,Disconnected walkway island,topology,335,74990,33.5,12,0,
 riga,Riga,missing_crossing,Missing road crossing,topology,288,99669,85.0,12,0,
 riga,Riga,near_miss_node,Near-miss / un-noded junction,topology,640,220506,80.0,12,0,

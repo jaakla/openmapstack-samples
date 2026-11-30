@@ -1,14 +1,14 @@
 ---
 schema: openmapstack-findings/v1
 project_id: urban-network-audit
-question: How accurately do OpenStreetMap street and walkway networks represent walkable
-  urban infrastructure compared with authoritative municipal and national registers
-  in Tartu and Riga, which topology and semantic defects most distort pedestrian access
-  to transit and schools, and how little engineering effort is needed to port the
-  audit workflow across national borders?
-run_id: run-20261130-141601
-scope: Urban districts of Tartu (18 districts, EPSG:3301) and Riga (58 neighbourhoods,
-  EPSG:3059).
+question: How accurately do OpenStreetMap street, walkway, and cycling networks represent
+  active-mobility infrastructure compared with open authoritative municipal and national
+  registers (including Tallinn TAR and prepared walkway centerlines) across Tartu,
+  Tallinn, and Riga, how do topology defects and national traffic laws shape transit
+  and school accessibility, and how cleanly does one shared engine port across cities?
+run_id: run-20261130-165451
+scope: Urban neighbourhoods of Tartu (18 districts, EPSG:3301), Tallinn (84 asumid,
+  EPSG:3301), and Riga (58 apkaimes, EPSG:3059).
 validation:
   status: warning
   checks:
@@ -40,6 +40,8 @@ validation:
     status: passed
   - id: riga_precision_review_status
     status: not_testable
+  - id: tallinn_precision_review_status
+    status: not_testable
   - id: portability_thin_adapter
     status: passed
   - id: cycling_tiers_monotonic
@@ -47,12 +49,13 @@ validation:
   - id: manifest_report_parity
     status: passed
 validation_report: validation/latest-report.json
-context_sha256: sha256:441d54df351b96774df30f17ffb8e48e2f38ba6ddea989c71a3761bde86459a7
+context_sha256: sha256:f377ed6a399fa19abd9c72972c5c9c1d0e1b576ba1c37939d1d15d92e58b7cb6
 assumptions:
 - id: A1
   statement: 'Each city''s geometry, distances, and graph lengths are measured strictly
-    in its own national projected CRS: EPSG:3301 (L-EST97) for Tartu and EPSG:3059
-    (LKS-92) for Riga; EPSG:4326 is used for interchange/web delivery only.'
+    in its own national projected CRS: EPSG:3301 (L-EST97) for Tartu and Tallinn,
+    and EPSG:3059 (LKS-92) for Riga; EPSG:4326 is used for interchange/web delivery
+    only.'
   rationale: Avoids Web Mercator or geographic degree distortion across two different
     Baltic UTM/TM zones.
 - id: A2
@@ -86,22 +89,25 @@ assumptions:
     feasibility of each crossing must be verified on orthophoto or in the field.
 - id: A7
   statement: Population from each 1 km official statistical grid cell is allocated
-    dasymetrically to residential ETAK buildings (area × estimated floors) in Tartu
-    and equally across authoritative municipal address points inside each cell in
-    Riga.
+    dasymetrically to residential ETAK buildings (area × estimated floors) in Tartu,
+    ETAK+EHR residential buildings (net floor area or footprint × floors) in Tallinn,
+    and equally across authoritative municipal address points in Riga.
   rationale: Uses the highest-resolution open authoritative population and residential
     location registers available in each country.
 - id: A8
-  statement: Authoritative conflation compares Tartu against both ETAK e_501_tee_j
-    (streets, paths, walkways) and municipal LI_kergliiklusteed, whereas Riga is compared
-    against municipal named streets (ielas.gpkg) and built cycleways (veloinfrastruktura.gpkg
+  statement: Authoritative conflation compares Tartu against ETAK e_501_tee_j and
+    municipal LI_kergliiklusteed; Tallinn against public TAR t10_31_t2navav6rk, prepared
+    paved walkway centerlines derived from TAR t02_51_maakate (tyyp_id=410), and municipal/state
+    cycleway registers (Kergliiklusteed Tallinnas + ETAK/Teeregister); and Riga against
+    municipal named streets (ielas.gpkg) and built cycleways (veloinfrastruktura.gpkg
     excluding planned corridors).
   rationale: Uses the best open authoritative network register published by each city;
     scope differences in courtyard/park path coverage are reported explicitly in findings.
 - id: A9
   statement: Tartu's 72-item stratified review sample was audited via cross-register
-    desk inspection of OSM tags and authoritative ETAK/municipal geometry; Riga's
-    72-item sample is preserved as unreviewed pending local orthophoto inspection.
+    desk inspection of OSM tags and authoritative ETAK/municipal geometry; Tallinn's
+    and Riga's 72-item samples are preserved as unreviewed pending local orthophoto
+    inspection.
   rationale: 'Maintains strict audit honesty: verified evidence is recorded per feature
     and unreviewed items remain explicitly unreviewed rather than assumed true.'
 - id: A10
@@ -155,12 +161,24 @@ warnings:
     unprotected arterials does not mean safe dedicated bike infrastructure exists.
   mitigation: Use the high-stress arterial gap layer and dedicated-only reach alongside
     low-stress reach to prioritise protected bikeway corridors.
+- id: DATA-002
+  severity: low
+  layer: tallinn_defects
+  issue: tallinn_tar_sidewalk_granularity
+  statement: Tallinn's authoritative network includes 77,605 TAR polygon-derived paved
+    walkway centerlines (1,774 km), making Tallinn's authoritative-vs-OSM conflation
+    benchmark substantially more granular than Tartu's ETAK or Riga's named street
+    register.
+  mitigation: Interpret Tallinn's higher conflation mismatch count (2,199) as genuine
+    sidewalk-detail gaps in OSM (especially along wide boulevards and courtyards)
+    rather than missing streets.
 findings:
-- id: two_city_benchmark
-  statement: Across the two Baltic test cities, Tartu scores 84.7/100 on walking network
-    quality (1,046 walk defects across 1,155.1 km) and 83.5/100 on cycling (654 cycling
-    defects across 6 classes), while Riga scores 74.0/100 on walking (8,661 walk defects
-    across 6,505.2 km) and 54.7/100 on cycling (2,425 cycling defects).
+- id: three_city_benchmark
+  statement: Across the three Baltic cities, Tallinn leads slightly on both modes
+    (85.7/100 walking across 4,075.8 km with 6,048 walk defects; 86.0/100 cycling
+    with 1,713 cycling defects), closely followed by Tartu (84.7/100 walking, 1,046
+    defects; 84.1/100 cycling, 608 defects), while Riga trails on both walking (74.0/100,
+    8,661 defects) and especially cycling (57.3/100, 2,318 defects).
   evidence:
   - mode_scorecard
   - city_scorecard
@@ -168,20 +186,36 @@ findings:
   - defect_class_summary
   - cycling_defect_class_summary
   limitations:
-  - Riga's conflation score (61.7 vs Tartu's 91.6) reflects narrower scope in Riga's
-    open authoritative street register (named streets and cycleways without park/courtyard
-    footpaths) rather than poorer OSM street completeness (95.2% of Riga authoritative
-    streets match OSM within 20 m).
+  - 'Authoritative network scope differs by city: Tallinn includes 77,605 TAR polygon-derived
+    paved walkway centerlines (1,774 km), Tartu combines national ETAK roads/paths
+    with municipal LI_kergliiklusteed, and Riga''s open street register covers named
+    streets and built cycleways without courtyard/park footpaths.'
+- id: tallinn_tar_conflation
+  statement: Conflating OSM against Tallinn's public TAR street register (t10_31_t2navav6rk,
+    31,756 axes) plus the prepared paved walkway centerline network derived from TAR
+    t02_51_maakate polygons (77,605 centerlines / 1,774 km) and municipal/state cycleway
+    registers (4,480 segments) matches 94.0% of authoritative length within 20 m while
+    flagging 2,199 walking conflation mismatches (mostly unmapped curbside sidewalks
+    and courtyard walkways in OSM) and 90.1% OSM match on registered cycleways.
+  evidence:
+  - city_scorecard
+  - defect_class_summary
+  - tallinn_defects
+  - tallinn_cycling_defects
+  limitations:
+  - Tallinn's prepared TAR walkway centerlines represent individual curbside sidewalks
+    on both sides of streets; OSM streets with sidewalk tags but no separately drawn
+    footway can still fall within 20 m of the carriageway centerline, whereas wide
+    boulevards (>20 m) surface as conflation mismatches.
 - id: cycling_network_and_law_gap
-  statement: 'Dedicated cycling networks are heavily fragmented—especially in Riga
-    (165.3 km across 146 islands, only 14.9% in the main component, leaving 343.1
-    km / 80.9% of arterials unprotected) versus Tartu (145.6 km, 64.9% main component,
-    25.0 km arterial gaps). Consequently, 10-minute cycling reach to schools jumps
-    dramatically when country-specific traffic laws and real Baltic riding practices
-    (calm ≤30 km/h streets + legal arterial sidewalk fallback under Estonia''s Liiklusseadus
-    § 31–32 and Latvia''s CSN) are modelled: Tartu rises from 51.5% (dedicated only)
-    → 90.9% (legal low-stress) → 93.1% (everyday), and Riga rises from 18.9% → 77.0%
-    → 86.8%.'
+  statement: 'Dedicated cycling continuity varies sharply across the three cities:
+    Tallinn has 509.4 km (81.3% main component, 90.5 km unprotected arterials), Tartu
+    has 156.5 km (62.2% main component, 21.6 km gaps), and Riga has 184.3 km fragmented
+    across 146 islands (15.3% main, 319.6 km / 77.7% of arterials unprotected). Modelling
+    country-specific traffic laws and everyday riding practices (Estonia''s Liiklusseadus
+    § 31–32 and Latvia''s CSN) lifts 10-minute cycling access to schools from 53.8%
+    → 91.1% → 93.2% in Tartu, 66.9% → 92.8% → 97.8% in Tallinn, and 22.6% → 77.8%
+    → 86.8% in Riga.'
   evidence:
   - cycling_scorecard
   - cycling_district_summary
@@ -194,13 +228,14 @@ findings:
 - id: topology_accessibility_impact
   statement: Bridging candidate OSM topology defects (disconnected islands, missing
     road crossings, and near-miss junctions) improves walking access for up to 945
-    residents in Tartu (+336 newly within 5 min of GTFS transit, +598 newly within
-    15 min of a basic school) and up to 16,853 residents in Riga (+3,399 newly within
-    5 min of Rīgas Satiksme transit, +2,331 newly within 15 min of a general school).
+    residents in Tartu (+336 within 5 min transit, +598 within 15 min school), up
+    to 13,362 residents in Tallinn (+3,092 transit, +2,884 school), and up to 16,853
+    residents in Riga (+3,399 transit, +2,331 school).
   evidence:
   - city_scorecard
   - district_summary
   - tartu_defects
+  - tallinn_defects
   - riga_defects
   limitations:
   - Repaired-graph numbers are an upper-bound sensitivity test assuming all candidate
@@ -208,30 +243,29 @@ findings:
     required before treating any candidate crossing as buildable.
 - id: semantic_completeness_gap
   statement: 'Pedestrian lighting and surface tagging are the largest semantic gaps
-    in both cities: Tartu tags surface on 82.4% and lighting on 32.8% of dedicated
-    walkways (arterial sidewalk/parallel footway coverage 88.4%); Riga tags surface
-    on 66.9% and lighting on 21.9% (arterial sidewalk/parallel footway coverage 88.1%).'
+    across all three cities: surface/lighting tagging on dedicated walkways is 82.4%/32.8%
+    in Tartu, 76.7%/43.2% in Tallinn, and 66.9%/21.9% in Riga (arterial sidewalk/parallel
+    footway coverage: 88.4% Tartu, 92.6% Tallinn, 88.1% Riga).'
   evidence:
   - city_scorecard
   - defect_class_summary
 - id: precision_audit
   statement: 'On Tartu''s deterministic 72-defect stratified sample, cross-register
-    desk auditing confirms 59 true positives, 6 false positives, and 7 unclear cases
-    requiring orthophoto inspection, yielding 90.8% precision (95% Wilson CI: 81.3%–95.7%).
-    Riga''s 72-defect stratified sample is exported with LGIA orthophoto links and
-    remains unreviewed (72 pending).'
+    desk auditing confirms 59 true positives, 6 false positives, and 7 unclear cases,
+    yielding 90.8% precision (95% Wilson CI: 81.3%–95.7%). Deterministic 72-defect
+    stratified samples for Tallinn (72 pending, Maa-amet orthophoto links) and Riga
+    (72 pending, LGIA orthophoto links) are exported and kept explicitly unreviewed.'
   evidence:
   - precision_audit
   - review_sample
   limitations:
   - Tartu's desk audit verified tags and cross-register geometry; municipal orthophoto
-    field confirmation of the 7 unclear cases and all 72 Riga sample items remains
-    pending.
+    confirmation of Tartu's 7 unclear cases plus all 72 Tallinn and 72 Riga sample
+    items remains pending.
 - id: portability_effort
-  statement: Adapting the audit workflow from Tartu (EPSG:3301) to Riga (EPSG:3059)
-    required 126 non-blank lines of city-specific adapter and YAML config (3.9% of
-    total code) across 9 pinned open sources, with zero forks to the shared core engine
-    (2025 LOC).
+  statement: Scaling the shared audit core (2071 LOC, zero forks) from Tartu to Tallinn
+    and Riga required only 162 LOC (4.8% share) for Tallinn (10 pinned TAR/ETAK/GTFS/OSM
+    sources) and 126 LOC (3.8% share) for Riga (9 pinned open sources).
   evidence:
   - portability_metrics
 evidence:
@@ -292,9 +326,9 @@ evidence:
           unit: '%'
     files:
     - path: data/derived/mode-scorecard.csv
-      sha256: sha256:00fb7b8b6a2f319afc58c4a765c82a67087b5a4daec4acd518b27f7492cc118f
+      sha256: sha256:e3416662b953bac22d8f768d16211cd978f0f554ea9b81d43a5b4f55ab4c26e5
     - path: data/derived/mode-scorecard.xlsx
-      sha256: sha256:34e88a280aee2a860a8a14fb9f5852541aca5aa210a681cd1c3e075dda367bdd
+      sha256: sha256:e78de037287eb0c336de89b357536f8a14c959ba6ccee92f6d9ff3879ed4d9c7
   city_scorecard:
     definition:
       path: data/derived/city-scorecard.csv
@@ -365,9 +399,9 @@ evidence:
           unit: '%'
     files:
     - path: data/derived/city-scorecard.csv
-      sha256: sha256:0e8f1d299ea6e2655ce9cca266f03a90854aeafdb21863838560e2dbc69cfd03
+      sha256: sha256:651b889b18ac9d8c7582448d6d738a0ce6dbf6b7ed43d84116ae8dec60abf7e8
     - path: data/derived/city-scorecard.xlsx
-      sha256: sha256:06cc501632d9cbe4eaecf88825fd7486ed2515f144f2f24da08da649db81bc2e
+      sha256: sha256:10aea2a58d39fe6595672d8083c2c577c029e2b2a74282973c096e9f517d0f3f
   cycling_scorecard:
     definition:
       path: data/derived/cycling-scorecard.csv
@@ -448,9 +482,9 @@ evidence:
           unit: '%'
     files:
     - path: data/derived/cycling-scorecard.csv
-      sha256: sha256:6ebc22d273ac7a8cbded3d6da2f59a0a41dc281b08adaf7351720fba8ba3957a
+      sha256: sha256:ea6a3b2cf41594438d7ce38b7caddd69f95816a810ab533d43d6146babac9a51
     - path: data/derived/cycling-scorecard.xlsx
-      sha256: sha256:62508f2c147ff2cc93dabccee4a24e3562ca0352b1f63bde2b9c097b33574cba
+      sha256: sha256:05149c048aef37723d0e7da06245d4e87649b2a69e6c62a9d1c3af9edda8909b
   defect_class_summary:
     definition:
       path: data/derived/defect-class-summary.csv
@@ -489,9 +523,9 @@ evidence:
           unit: '%'
     files:
     - path: data/derived/defect-class-summary.csv
-      sha256: sha256:427e505b48b1569542d0391f3bc46b31325b531fba47331a62ac39f8c3716cb0
+      sha256: sha256:0c187a2491d0ec15e46e93378bbc631c4b8a64cb11a18604c56ccae503840af5
     - path: data/derived/defect-class-summary.xlsx
-      sha256: sha256:c6156069303af3f7c35eef40bfcbe8ae58ae116c2ba4ef18b8ed1f56999dd92d
+      sha256: sha256:0e2acb8ecab210793d24326749ac515dc9262d2c5d1813757b4b1a28ca623fce
   cycling_defect_class_summary:
     definition:
       path: data/derived/cycling-defect-class-summary.csv
@@ -523,9 +557,25 @@ evidence:
           label: Median sev.
     files:
     - path: data/derived/cycling-defect-class-summary.csv
-      sha256: sha256:5843bbb5e0a71fc78db785819dad908a1904f0cd3946df73cab7c53dbd17330d
+      sha256: sha256:9fc08d5e265ac8a7e6e92c823901f32e1d0dad69c1420c56e1bbfdbccfe03f71
     - path: data/derived/cycling-defect-class-summary.xlsx
-      sha256: sha256:ba89808f08fac58c1a9672282fe5d7d53f491ab4ed3596877b24594590fa9cf1
+      sha256: sha256:f60c7b6ecc7dddc0bbb4c9aad6de4039bbd007616fee1a13d34406cc7fc79da1
+  tallinn_defects:
+    definition:
+      path: data/derived/tallinn-defects.parquet
+      format: GeoParquet (EPSG:3301)
+      generated_by: export_results
+    files:
+    - path: data/derived/tallinn-defects.parquet
+      sha256: sha256:c0625847d8d9d1e235fefefeda5e62dac862866b6974094386ade14c809f006b
+  tallinn_cycling_defects:
+    definition:
+      path: data/derived/tallinn-cycling-defects.parquet
+      format: GeoParquet (EPSG:3301)
+      generated_by: export_results
+    files:
+    - path: data/derived/tallinn-cycling-defects.parquet
+      sha256: sha256:9eb14f800789db3b24867e2f55730393bad04ecbb733cbedffc2a8da56c9136b
   cycling_district_summary:
     definition:
       path: data/derived/cycling-district-summary.csv
@@ -579,9 +629,9 @@ evidence:
           unit: '%'
     files:
     - path: data/derived/cycling-district-summary.csv
-      sha256: sha256:cda40ea056a0709c962d8d4f483e1b95d4bbe373b1f362bc3f2dbe16735115c5
+      sha256: sha256:5479807f81253b737bed6505bf9377a2ba614d5d4722617db1fe91640438986e
     - path: data/derived/cycling-district-summary.xlsx
-      sha256: sha256:99e6c32d5b27a0cd8e49cb3471aae9973d996031b2a19c4e7e813e6945b74844
+      sha256: sha256:77ae57bb5fb5f7f19ccc6aa02a865603548f5b72d9fd15a95af63d373ecc2bb2
   cycling_stress_gaps:
     definition:
       path: data/derived/cycling-stress-gaps.geojson
@@ -589,7 +639,7 @@ evidence:
       generated_by: export_results
     files:
     - path: data/derived/cycling-stress-gaps.geojson
-      sha256: sha256:4d409aac68f06d68079227523e45e7a03dff2a9dc1bbbd55da9d131a01101489
+      sha256: sha256:2b91c8c7bde50c567cfb362b7732e8573166623bcce50ecfaa69ff51f15e6308
   district_summary:
     definition:
       path: data/derived/district-summary.csv
@@ -639,9 +689,9 @@ evidence:
           unit: '%'
     files:
     - path: data/derived/district-summary.csv
-      sha256: sha256:268ac21d777c4c109619351a9cb7815a6f6515ee70bc9bb357d381ea1c5d125f
+      sha256: sha256:9ba0afb7eeb6405d85790d02dbf8f10c7a00353ea9c11c4f4e6fccf6a9a622e8
     - path: data/derived/district-summary.xlsx
-      sha256: sha256:ffce9b2c39efd38a394b929de503cf435eccb2a5123777db9f3c176cdb95ace1
+      sha256: sha256:b74230dafab203543b78d6ff467780a673bc061f6afd630e9021e416092a2c5c
   tartu_defects:
     definition:
       path: data/derived/tartu-defects.parquet
@@ -707,9 +757,9 @@ evidence:
           unit: '%'
     files:
     - path: data/derived/precision-audit.csv
-      sha256: sha256:12b99d28464d23c99f64596176ecbc270d9052230d371aa5e1062ecf2710852e
+      sha256: sha256:a4edea3e7ee731f21ba699aaa3af65175094d130dad29c2a0e739054aa1905e8
     - path: data/derived/precision-audit.xlsx
-      sha256: sha256:961e0531bb2760775bba26146a4551b68af0a9f5aa7933e6747696686d93bc24
+      sha256: sha256:b0e293ade7ea861c709de1cff4739b4afdf7c4c5fc03b9babc0b1182d9491a97
   review_sample:
     definition:
       path: data/derived/review-sample.csv
@@ -743,9 +793,9 @@ evidence:
           label: Audit note
     files:
     - path: data/derived/review-sample.csv
-      sha256: sha256:8a7597b8aaa8f1827e35283fd33447b89a620cbd774a04ab24de3161d62e4014
+      sha256: sha256:25717b541f3dc4bf5ef976ccb51b4e941d641f70cc6943ac645541ab7a680647
     - path: data/derived/review-sample.xlsx
-      sha256: sha256:2fe96518be592962ff15a249def31764e882a928f405bb4eeda171171e836bf3
+      sha256: sha256:ea461abf753552a7b116b70d6adcfc0b9f4e293d5ee6d03756d0f32a6d570d03
   portability_metrics:
     definition:
       path: data/derived/portability-metrics.csv
@@ -786,19 +836,19 @@ evidence:
           label: Pinned sources
     files:
     - path: data/derived/portability-metrics.csv
-      sha256: sha256:f89022dfef7e3338f5cca4c6f694e690081a810f00ce74e6ceb18895d826dd63
+      sha256: sha256:43086ecc18019676f24757b14a5be7b0d6db95c1ddc0143dbdb75cbb4ad858c2
     - path: data/derived/portability-metrics.xlsx
-      sha256: sha256:aaa2141568841ee730e10f435593eacf3cc5c45e96e2a23ba602ed42924b4cef
+      sha256: sha256:1fc701f76a38c0541a12ba7c9dae5eddcd6477f93674f9e61d36877dd3a00949
 ---
 # Findings
 
-How accurately do OpenStreetMap street and walkway networks represent walkable urban infrastructure compared with authoritative municipal and national registers in Tartu and Riga, which topology and semantic defects most distort pedestrian access to transit and schools, and how little engineering effort is needed to port the audit workflow across national borders?
+How accurately do OpenStreetMap street, walkway, and cycling networks represent active-mobility infrastructure compared with open authoritative municipal and national registers (including Tallinn TAR and prepared walkway centerlines) across Tartu, Tallinn, and Riga, how do topology defects and national traffic laws shape transit and school accessibility, and how cleanly does one shared engine port across cities?
 
-Scope: Urban districts of Tartu (18 districts, EPSG:3301) and Riga (58 neighbourhoods, EPSG:3059).. Run: `run-20261130-141601`. Validation: **warning**.
+Scope: Urban neighbourhoods of Tartu (18 districts, EPSG:3301), Tallinn (84 asumid, EPSG:3301), and Riga (58 apkaimes, EPSG:3059).. Run: `run-20261130-165451`. Validation: **warning**.
 
-## two_city_benchmark
+## three_city_benchmark
 
-Across the two Baltic test cities, Tartu scores 84.7/100 on walking network quality (1,046 walk defects across 1,155.1 km) and 83.5/100 on cycling (654 cycling defects across 6 classes), while Riga scores 74.0/100 on walking (8,661 walk defects across 6,505.2 km) and 54.7/100 on cycling (2,425 cycling defects).
+Across the three Baltic cities, Tallinn leads slightly on both modes (85.7/100 walking across 4,075.8 km with 6,048 walk defects; 86.0/100 cycling with 1,713 cycling defects), closely followed by Tartu (84.7/100 walking, 1,046 defects; 84.1/100 cycling, 608 defects), while Riga trails on both walking (74.0/100, 8,661 defects) and especially cycling (57.3/100, 2,318 defects).
 
 Evidence:
 
@@ -813,11 +863,26 @@ Evidence:
 - [cycling_defect_class_summary](../data/derived/cycling-defect-class-summary.csv)
 - [cycling_defect_class_summary (xlsx)](../data/derived/cycling-defect-class-summary.xlsx)
 
-Limitation: Riga's conflation score (61.7 vs Tartu's 91.6) reflects narrower scope in Riga's open authoritative street register (named streets and cycleways without park/courtyard footpaths) rather than poorer OSM street completeness (95.2% of Riga authoritative streets match OSM within 20 m).
+Limitation: Authoritative network scope differs by city: Tallinn includes 77,605 TAR polygon-derived paved walkway centerlines (1,774 km), Tartu combines national ETAK roads/paths with municipal LI_kergliiklusteed, and Riga's open street register covers named streets and built cycleways without courtyard/park footpaths.
+
+## tallinn_tar_conflation
+
+Conflating OSM against Tallinn's public TAR street register (t10_31_t2navav6rk, 31,756 axes) plus the prepared paved walkway centerline network derived from TAR t02_51_maakate polygons (77,605 centerlines / 1,774 km) and municipal/state cycleway registers (4,480 segments) matches 94.0% of authoritative length within 20 m while flagging 2,199 walking conflation mismatches (mostly unmapped curbside sidewalks and courtyard walkways in OSM) and 90.1% OSM match on registered cycleways.
+
+Evidence:
+
+- [city_scorecard](../data/derived/city-scorecard.csv)
+- [city_scorecard (xlsx)](../data/derived/city-scorecard.xlsx)
+- [defect_class_summary](../data/derived/defect-class-summary.csv)
+- [defect_class_summary (xlsx)](../data/derived/defect-class-summary.xlsx)
+- [tallinn_defects](../data/derived/tallinn-defects.parquet)
+- [tallinn_cycling_defects](../data/derived/tallinn-cycling-defects.parquet)
+
+Limitation: Tallinn's prepared TAR walkway centerlines represent individual curbside sidewalks on both sides of streets; OSM streets with sidewalk tags but no separately drawn footway can still fall within 20 m of the carriageway centerline, whereas wide boulevards (>20 m) surface as conflation mismatches.
 
 ## cycling_network_and_law_gap
 
-Dedicated cycling networks are heavily fragmented—especially in Riga (165.3 km across 146 islands, only 14.9% in the main component, leaving 343.1 km / 80.9% of arterials unprotected) versus Tartu (145.6 km, 64.9% main component, 25.0 km arterial gaps). Consequently, 10-minute cycling reach to schools jumps dramatically when country-specific traffic laws and real Baltic riding practices (calm ≤30 km/h streets + legal arterial sidewalk fallback under Estonia's Liiklusseadus § 31–32 and Latvia's CSN) are modelled: Tartu rises from 51.5% (dedicated only) → 90.9% (legal low-stress) → 93.1% (everyday), and Riga rises from 18.9% → 77.0% → 86.8%.
+Dedicated cycling continuity varies sharply across the three cities: Tallinn has 509.4 km (81.3% main component, 90.5 km unprotected arterials), Tartu has 156.5 km (62.2% main component, 21.6 km gaps), and Riga has 184.3 km fragmented across 146 islands (15.3% main, 319.6 km / 77.7% of arterials unprotected). Modelling country-specific traffic laws and everyday riding practices (Estonia's Liiklusseadus § 31–32 and Latvia's CSN) lifts 10-minute cycling access to schools from 53.8% → 91.1% → 93.2% in Tartu, 66.9% → 92.8% → 97.8% in Tallinn, and 22.6% → 77.8% → 86.8% in Riga.
 
 Evidence:
 
@@ -831,7 +896,7 @@ Limitation: Legal sidewalk fallback in Estonia (Liiklusseadus § 32) and Latvia 
 
 ## topology_accessibility_impact
 
-Bridging candidate OSM topology defects (disconnected islands, missing road crossings, and near-miss junctions) improves walking access for up to 945 residents in Tartu (+336 newly within 5 min of GTFS transit, +598 newly within 15 min of a basic school) and up to 16,853 residents in Riga (+3,399 newly within 5 min of Rīgas Satiksme transit, +2,331 newly within 15 min of a general school).
+Bridging candidate OSM topology defects (disconnected islands, missing road crossings, and near-miss junctions) improves walking access for up to 945 residents in Tartu (+336 within 5 min transit, +598 within 15 min school), up to 13,362 residents in Tallinn (+3,092 transit, +2,884 school), and up to 16,853 residents in Riga (+3,399 transit, +2,331 school).
 
 Evidence:
 
@@ -840,13 +905,14 @@ Evidence:
 - [district_summary](../data/derived/district-summary.csv)
 - [district_summary (xlsx)](../data/derived/district-summary.xlsx)
 - [tartu_defects](../data/derived/tartu-defects.parquet)
+- [tallinn_defects](../data/derived/tallinn-defects.parquet)
 - [riga_defects](../data/derived/riga-defects.parquet)
 
 Limitation: Repaired-graph numbers are an upper-bound sensitivity test assuming all candidate topology bridges are physically passable; field or orthophoto verification is required before treating any candidate crossing as buildable.
 
 ## semantic_completeness_gap
 
-Pedestrian lighting and surface tagging are the largest semantic gaps in both cities: Tartu tags surface on 82.4% and lighting on 32.8% of dedicated walkways (arterial sidewalk/parallel footway coverage 88.4%); Riga tags surface on 66.9% and lighting on 21.9% (arterial sidewalk/parallel footway coverage 88.1%).
+Pedestrian lighting and surface tagging are the largest semantic gaps across all three cities: surface/lighting tagging on dedicated walkways is 82.4%/32.8% in Tartu, 76.7%/43.2% in Tallinn, and 66.9%/21.9% in Riga (arterial sidewalk/parallel footway coverage: 88.4% Tartu, 92.6% Tallinn, 88.1% Riga).
 
 Evidence:
 
@@ -857,7 +923,7 @@ Evidence:
 
 ## precision_audit
 
-On Tartu's deterministic 72-defect stratified sample, cross-register desk auditing confirms 59 true positives, 6 false positives, and 7 unclear cases requiring orthophoto inspection, yielding 90.8% precision (95% Wilson CI: 81.3%–95.7%). Riga's 72-defect stratified sample is exported with LGIA orthophoto links and remains unreviewed (72 pending).
+On Tartu's deterministic 72-defect stratified sample, cross-register desk auditing confirms 59 true positives, 6 false positives, and 7 unclear cases, yielding 90.8% precision (95% Wilson CI: 81.3%–95.7%). Deterministic 72-defect stratified samples for Tallinn (72 pending, Maa-amet orthophoto links) and Riga (72 pending, LGIA orthophoto links) are exported and kept explicitly unreviewed.
 
 Evidence:
 
@@ -866,11 +932,11 @@ Evidence:
 - [review_sample](../data/derived/review-sample.csv)
 - [review_sample (xlsx)](../data/derived/review-sample.xlsx)
 
-Limitation: Tartu's desk audit verified tags and cross-register geometry; municipal orthophoto field confirmation of the 7 unclear cases and all 72 Riga sample items remains pending.
+Limitation: Tartu's desk audit verified tags and cross-register geometry; municipal orthophoto confirmation of Tartu's 7 unclear cases plus all 72 Tallinn and 72 Riga sample items remains pending.
 
 ## portability_effort
 
-Adapting the audit workflow from Tartu (EPSG:3301) to Riga (EPSG:3059) required 126 non-blank lines of city-specific adapter and YAML config (3.9% of total code) across 9 pinned open sources, with zero forks to the shared core engine (2025 LOC).
+Scaling the shared audit core (2071 LOC, zero forks) from Tartu to Tallinn and Riga required only 162 LOC (4.8% share) for Tallinn (10 pinned TAR/ETAK/GTFS/OSM sources) and 126 LOC (3.8% share) for Riga (9 pinned open sources).
 
 Evidence:
 
@@ -879,20 +945,21 @@ Evidence:
 
 ## Assumptions and limitations
 
-- Each city's geometry, distances, and graph lengths are measured strictly in its own national projected CRS: EPSG:3301 (L-EST97) for Tartu and EPSG:3059 (LKS-92) for Riga; EPSG:4326 is used for interchange/web delivery only. Avoids Web Mercator or geographic degree distortion across two different Baltic UTM/TM zones.
+- Each city's geometry, distances, and graph lengths are measured strictly in its own national projected CRS: EPSG:3301 (L-EST97) for Tartu and Tallinn, and EPSG:3059 (LKS-92) for Riga; EPSG:4326 is used for interchange/web delivery only. Avoids Web Mercator or geographic degree distortion across two different Baltic UTM/TM zones.
 - OSM graph connectivity is constructed strictly from shared OSM node IDs, so geometrically crossing ways without a shared node remain disconnected in the as-mapped routing graph. Matches how real OSM pedestrian routing engines (OSRM, Valhalla) behave and ensures un-noded crossings surface as genuine routing defects.
 - Walkable OSM edges exclude ways with foot=no/private/use_sidepath, access=no/private (unless foot is explicitly permitted), and streets tagged sidewalk=separate. Preserves OSM pedestrian access semantics and avoids double-routing pedestrians onto carriageways when separate sidewalks exist.
 - Missing road crossings are flagged only where dedicated non-step walkway dead-ends face across a carriageway within 6–26 m, have no mapped OSM crossing node within 14 m, and incur a >120 m graph detour or disconnection. The detour and existing-crossing filters eliminate trivial driveway stubs and already-mapped crosswalks.
 - Walking speed is 4.8 km/h (80 m/min) with canonical thresholds of 5 min (400 m) to public transit stops and 15 min (1,200 m) to general-education schools, including straight-line building-to-node snap distances. Standard urban planning walking speed and thresholds, consistent with tartu-school-walk; sensitivity thresholds of 10 and 20 minutes are also computed.
 - The topology-repaired accessibility scenario adds candidate repair bridges for Classes 1–3 (short island gaps <= 25 m, missing crossings, and near-miss/un-noded junctions) as an upper-bound sensitivity test. Quantifies the maximum resident benefit of fixing topology defects; physical feasibility of each crossing must be verified on orthophoto or in the field.
-- Population from each 1 km official statistical grid cell is allocated dasymetrically to residential ETAK buildings (area × estimated floors) in Tartu and equally across authoritative municipal address points inside each cell in Riga. Uses the highest-resolution open authoritative population and residential location registers available in each country.
-- Authoritative conflation compares Tartu against both ETAK e_501_tee_j (streets, paths, walkways) and municipal LI_kergliiklusteed, whereas Riga is compared against municipal named streets (ielas.gpkg) and built cycleways (veloinfrastruktura.gpkg excluding planned corridors). Uses the best open authoritative network register published by each city; scope differences in courtyard/park path coverage are reported explicitly in findings.
-- Tartu's 72-item stratified review sample was audited via cross-register desk inspection of OSM tags and authoritative ETAK/municipal geometry; Riga's 72-item sample is preserved as unreviewed pending local orthophoto inspection. Maintains strict audit honesty: verified evidence is recorded per feature and unreviewed items remain explicitly unreviewed rather than assumed true.
+- Population from each 1 km official statistical grid cell is allocated dasymetrically to residential ETAK buildings (area × estimated floors) in Tartu, ETAK+EHR residential buildings (net floor area or footprint × floors) in Tallinn, and equally across authoritative municipal address points in Riga. Uses the highest-resolution open authoritative population and residential location registers available in each country.
+- Authoritative conflation compares Tartu against ETAK e_501_tee_j and municipal LI_kergliiklusteed; Tallinn against public TAR t10_31_t2navav6rk, prepared paved walkway centerlines derived from TAR t02_51_maakate (tyyp_id=410), and municipal/state cycleway registers (Kergliiklusteed Tallinnas + ETAK/Teeregister); and Riga against municipal named streets (ielas.gpkg) and built cycleways (veloinfrastruktura.gpkg excluding planned corridors). Uses the best open authoritative network register published by each city; scope differences in courtyard/park path coverage are reported explicitly in findings.
+- Tartu's 72-item stratified review sample was audited via cross-register desk inspection of OSM tags and authoritative ETAK/municipal geometry; Tallinn's and Riga's 72-item samples are preserved as unreviewed pending local orthophoto inspection. Maintains strict audit honesty: verified evidence is recorded per feature and unreviewed items remain explicitly unreviewed rather than assumed true.
 - Cycling quality and 10-minute accessibility are modelled across three nested regimes grounded in national traffic law and real Baltic riding practice: (1) dedicated_only (cycleways and bicycle-designated paths, 18/14 km/h), (2) legal_low_stress (adding calm <=30 km/h residential/living streets at 15 km/h plus legal arterial-adjacent sidewalk fallback under Estonia's Liiklusseadus § 31–32 at 10 km/h and Latvia's CSN at 9 km/h), and (3) everyday_practical (adding legally permitted urban arterial carriageways at 11.5–12 km/h and general sidewalk fallback). Evaluating dedicated infrastructure alone understates real-world cycling reach in cities where formal bikeways are fragmented, while evaluating everyday riding alone hides high-stress arterial gaps and pedestrian-cyclist conflicts.
 - Tartu precision (90.8% on 65 decided of 72 sampled items) reflects cross-register desk auditing of OSM tags and ETAK/municipal geometry; orthophoto field confirmation of the 7 unclear items and all 72 Riga sample items remains pending.
 - Topology-repaired accessibility gains are a sensitivity upper bound assuming all candidate crossing and gap bridges are physically passable.
 - Riga's open authoritative street register covers named streets and cycleways without courtyard/park footpaths, lowering reverse OSM-to-authoritative overlap compared with Tartu's full ETAK topographic database.
 - Legal sidewalk cycling in Estonia (Liiklusseadus § 32) and Latvia (Ceļu satiksmes noteikumi) is conditional on hampered or unsafe carriageways and requires yielding to pedestrians at walking speed; high low-stress or everyday reach along unprotected arterials does not mean safe dedicated bike infrastructure exists.
+- Tallinn's authoritative network includes 77,605 TAR polygon-derived paved walkway centerlines (1,774 km), making Tallinn's authoritative-vs-OSM conflation benchmark substantially more granular than Tartu's ETAK or Riga's named street register.
 
 [Project, sources and definitions](../project.yaml)
  · [Validation report](../validation/latest-report.json)

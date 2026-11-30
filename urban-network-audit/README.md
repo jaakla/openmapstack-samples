@@ -1,6 +1,6 @@
-# Urban Walking & Cycling Network Quality & Accessibility Audit (Tartu + Riga)
+# Urban Walking & Cycling Network Quality & Accessibility Audit (Tartu · Tallinn · Riga)
 
-An end-to-end **OpenMapStack + OpenMapBench** demonstration showing how municipalities can audit OpenStreetMap (OSM) street, walkway, and cycling networks against open authoritative public registers, detect actionable mode-specific topology, conflation, barrier, and semantic defects (6 walking defect classes + 6 cycling defect classes), compute mode-specific city scores and accessibility to transit and schools, and port the exact same engine across national borders.
+An end-to-end **OpenMapStack + OpenMapBench** demonstration showing how municipalities can audit OpenStreetMap (OSM) street, walkway, and cycling networks against open authoritative public registers (including Tallinn's public TAR base map and prepared walkway centerline network), detect actionable mode-specific topology, conflation, barrier, and semantic defects (6 walking defect classes + 6 cycling defect classes), compute mode-specific city scores and accessibility to transit and schools, and port the exact same engine across national borders.
 
 - **Canonical manifest:** [project.yaml](project.yaml) (`openmapstack-project/v1` + `openmapstack-delivery/v1`)
 - **Human-readable findings & caveats:** [findings.md](findings.md) *(pure Markdown report; machine-readable `openmapstack-findings/v1` frontmatter record lives at [delivery/findings.md](delivery/findings.md))*
@@ -23,6 +23,7 @@ Each city is a thin declarative profile + source normalizer in its own national 
 | City | CRS | Adapter + config | Core forks | Authoritative open sources |
 |---|---|---|---|---|
 | **Tartu, Estonia** | `EPSG:3301` (L-EST97) | `cities/tartu/` | `0` | Tartu GIS (`KT_haldusjaotus`, `LI_kergliiklusteed`, `LU_haridus_avalik`), Maa- ja Ruumiamet ETAK (`e_501_tee_j`, `e_401_hoone_ka`), Statistics Estonia 1 km INSPIRE grid, Tartu GTFS |
+| **Tallinn, Estonia** | `EPSG:3301` (L-EST97) | `cities/tallinn/` | `0` | Public Tallinn TAR (`t10_31_t2navav6rk`), prepared TAR paved walkway centerlines (`kergliiklustee_teljed_v2`, 77,605 lines / 1,774 km), municipal & ETAK/Teeregister cycleways (`HD III lisa 3 & 4`), Tallinn GIS (`asumid`, `ETAK_EHR_hooned`, schools), Tallinn GTFS, Statistics Estonia 1 km grid |
 | **Riga, Latvia** | `EPSG:3059` (LKS-92) | `cities/riga/` | `0` | `data.gov.lv` (`rigas_apkaimes`, `ielas.gpkg`, `adreses.gpkg`, `veloinfrastruktura.gpkg`, IKSD schools), Rīgas Satiksme GTFS (Oct 2026), CSB Latvia 2026 1 km population grid |
 
 ## Rebuild and verify

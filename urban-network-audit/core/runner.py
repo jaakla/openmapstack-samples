@@ -10,6 +10,7 @@ from pathlib import Path
 import geopandas as gpd
 import numpy as np
 import pandas as pd
+import shapely
 from shapely.geometry import Point
 
 from .accessibility import evaluate_accessibility_impact
@@ -64,8 +65,10 @@ def audit_city(inputs: CityInputs, params: dict, root: Path) -> CityAuditResult:
 
     # 1. Build OSM walkable graph
     graph = build_walk_graph(inputs.osm_ways, inputs.districts)
-    in_urban = graph.walkable_ways[graph.walkable_ways.geometry.intersects(graph.urban_union)].copy()
-    in_urban["ulen"] = in_urban.geometry.intersection(graph.urban_union).length
+    from .conflation import _fast_clip_geoms
+    keep_u, clip_u = _fast_clip_geoms(graph.walkable_ways.geometry.to_numpy(), graph.urban_union)
+    in_urban = graph.walkable_ways.loc[keep_u].copy()
+    in_urban["ulen"] = shapely.length(clip_u[keep_u])
     tot_km = float(in_urban["ulen"].sum()) / 1000.0
     main_km = float(in_urban.loc[in_urban["in_main_component"], "ulen"].sum()) / 1000.0
     ded_km = float(in_urban.loc[in_urban["is_dedicated_walkway"], "ulen"].sum()) / 1000.0

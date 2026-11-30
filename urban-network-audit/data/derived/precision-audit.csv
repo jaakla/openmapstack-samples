@@ -6,6 +6,13 @@ tartu,auth_osm_mismatch,12,12,9,0,3,0,100.0,70.1,100.0
 tartu,missing_semantics,12,12,11,1,0,0,91.7,64.6,98.5
 tartu,building_reach_gap,12,12,9,3,0,0,75.0,46.8,91.1
 tartu,ALL,72,72,59,6,7,0,90.8,81.3,95.7
+tallinn,disconnected_island,12,0,0,0,0,12,,,
+tallinn,missing_crossing,12,0,0,0,0,12,,,
+tallinn,near_miss_node,12,0,0,0,0,12,,,
+tallinn,auth_osm_mismatch,12,0,0,0,0,12,,,
+tallinn,missing_semantics,12,0,0,0,0,12,,,
+tallinn,building_reach_gap,12,0,0,0,0,12,,,
+tallinn,ALL,72,0,0,0,0,72,,,
 riga,disconnected_island,12,0,0,0,0,12,,,
 riga,missing_crossing,12,0,0,0,0,12,,,
 riga,near_miss_node,12,0,0,0,0,12,,,

@@ -59,3 +59,18 @@ checks:
 - check: validation.no_implicit_pass
 - check: validation.run_record_matches
 - check: presentation.controls_match_pipeline
+- check: geodata.dataset_crs_is
+  args:
+    path: data/derived/tallinn-defects.parquet
+    expected: EPSG:3301
+- check: geodata.row_count
+  args:
+    path: data/derived/tallinn-defects.parquet
+    at_least: 3000
+- check: geodata.geometry_all_valid
+  args:
+    path: data/derived/tallinn-defects.parquet
+- check: geodata.no_duplicate_ids
+  args:
+    path: data/derived/tallinn-defects.parquet
+    id_field: defect_id

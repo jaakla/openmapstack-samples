@@ -37,6 +37,10 @@ ROUGH_SURFACES = {"cobblestone", "sett", "unhewn_cobblestone", "unpaved", "grave
 CALM_STREET_HW = {"living_street", "residential", "unclassified", "service"}
 ARTERIAL_HW = {"primary", "primary_link", "secondary", "secondary_link", "tertiary", "tertiary_link"}
 BIKE_DENIED = {"no", "dismount", "private", "use_sidepath"}
+ONSTREET_TRACK_VALS = {"track", "opposite_track"}
+ONSTREET_LANE_VALS = {"lane", "opposite_lane", "share_busway", "shared_busway"}
+ONSTREET_SEPARATE_VALS = {"separate", "sidepath"}
+INLINE_SIDEWALK_VALS = {"yes", "both", "left", "right"}
 
 
 @dataclass
@@ -81,21 +85,40 @@ def _classify_cycling_ways(
     seg = df["segregated"].map(_clean_str) if "segregated" in df.columns else pd.Series("", index=df.index)
     surf = df["surface"].map(_clean_str) if "surface" in df.columns else pd.Series("", index=df.index)
     ms = df["maxspeed"].map(_parse_maxspeed) if "maxspeed" in df.columns else pd.Series(None, index=df.index)
+    cw = df["cycleway"].map(_clean_str) if "cycleway" in df.columns else pd.Series("", index=df.index)
+    cw_l = df["cycleway_left"].map(_clean_str) if "cycleway_left" in df.columns else pd.Series("", index=df.index)
+    cw_r = df["cycleway_right"].map(_clean_str) if "cycleway_right" in df.columns else pd.Series("", index=df.index)
+    cw_b = df["cycleway_both"].map(_clean_str) if "cycleway_both" in df.columns else pd.Series("", index=df.index)
+    bike_rd = df["bicycle_road"].map(_clean_str) if "bicycle_road" in df.columns else pd.Series("", index=df.index)
+    cyc_st = df["cyclestreet"].map(_clean_str) if "cyclestreet" in df.columns else pd.Series("", index=df.index)
+    sw = df["sidewalk"].map(_clean_str) if "sidewalk" in df.columns else pd.Series("", index=df.index)
+    sw_l = df["sidewalk_left"].map(_clean_str) if "sidewalk_left" in df.columns else pd.Series("", index=df.index)
+    sw_r = df["sidewalk_right"].map(_clean_str) if "sidewalk_right" in df.columns else pd.Series("", index=df.index)
+    sw_b = df["sidewalk_both"].map(_clean_str) if "sidewalk_both" in df.columns else pd.Series("", index=df.index)
 
     bike_denied = bike.isin(BIKE_DENIED) | (access.isin({"no", "private"}) & ~bike.isin({"yes", "designated", "official", "permissive"}))
     never_bike = hw.isin({"steps", "corridor", "trunk", "trunk_link", "motorway", "motorway_link"}) | bike_denied
 
+    has_onstreet_track = cw.isin(ONSTREET_TRACK_VALS) | cw_l.isin(ONSTREET_TRACK_VALS) | cw_r.isin(ONSTREET_TRACK_VALS) | cw_b.isin(ONSTREET_TRACK_VALS)
+    has_onstreet_lane = cw.isin(ONSTREET_LANE_VALS) | cw_l.isin(ONSTREET_LANE_VALS) | cw_r.isin(ONSTREET_LANE_VALS) | cw_b.isin(ONSTREET_LANE_VALS)
+    has_separate_cw = cw.isin(ONSTREET_SEPARATE_VALS) | cw_l.isin(ONSTREET_SEPARATE_VALS) | cw_r.isin(ONSTREET_SEPARATE_VALS) | cw_b.isin(ONSTREET_SEPARATE_VALS)
+    is_bicycle_road = (bike_rd == "yes") | (cyc_st == "yes")
+    has_inline_sidewalk = sw.isin(INLINE_SIDEWALK_VALS) | (sw_l == "yes") | (sw_r == "yes") | (sw_b == "yes")
+
     is_dedicated_cycleway = (hw == "cycleway") & ~never_bike
     is_shared_cycle_path = hw.isin({"footway", "path", "pedestrian"}) & bike.isin({"designated", "official", "yes"}) & ~never_bike
-    is_tier1_dedicated = is_dedicated_cycleway | is_shared_cycle_path
+    is_onstreet_dedicated = (has_onstreet_track | has_onstreet_lane | is_bicycle_road) & ~never_bike
+    is_tier1_dedicated = is_dedicated_cycleway | is_shared_cycle_path | is_onstreet_dedicated
 
     low_ms = float(policy.get("low_stress_maxspeed_kmh", 30))
     is_calm_street = (
         (hw.isin(CALM_STREET_HW) & (ms.isna() | (ms <= low_ms)))
-        | (hw.isin({"tertiary", "tertiary_link"}) & ms.notna() & (ms <= low_ms))
-    ) & ~never_bike
+        | (hw.isin(ARTERIAL_HW) & ms.notna() & (ms <= low_ms))
+    ) & ~is_tier1_dedicated & ~never_bike
 
-    is_arterial_street = hw.isin(ARTERIAL_HW) & ~is_calm_street & ~never_bike
+    # High-speed >=50 km/h urban arterials (untagged urban roads default to 50 km/h in EE/LV)
+    is_high_speed_arterial = hw.isin(ARTERIAL_HW) & (ms.isna() | (ms >= 50.0)) & ~never_bike
+    is_arterial_street = hw.isin(ARTERIAL_HW) & ~is_calm_street & ~is_tier1_dedicated & ~never_bike
     is_general_footway = hw.isin({"footway", "path", "pedestrian"}) & ~is_tier1_dedicated & ~never_bike
 
     art_or_rough = df[is_arterial_street | (hw.isin(CALM_STREET_HW) & surf.isin({"cobblestone", "sett", "unhewn_cobblestone"}))]
@@ -112,7 +135,7 @@ def _classify_cycling_ways(
             near_hostile_road[fw_idx] = d_art <= fallback_buf
 
     allow_sw_ls = bool(policy.get("sidewalk_allowed_in_low_stress_near_arterial", True))
-    is_legal_sidewalk_fallback = is_general_footway & near_hostile_road & allow_sw_ls
+    is_legal_sidewalk_fallback = ((is_general_footway & near_hostile_road) | (is_arterial_street & has_inline_sidewalk)) & allow_sw_ls
 
     tier1 = is_tier1_dedicated
     tier2 = tier1 | is_calm_street | is_legal_sidewalk_fallback
@@ -125,12 +148,15 @@ def _classify_cycling_ways(
     s_sw = float(policy.get("sidewalk_fallback_speed_kmh", 9.5))
 
     speed_kmh = np.where(
-        is_dedicated_cycleway | (is_shared_cycle_path & (seg == "yes")), s_ded,
+        is_dedicated_cycleway | has_onstreet_track | is_bicycle_road | (is_shared_cycle_path & (seg == "yes")), s_ded,
         np.where(
-            is_shared_cycle_path, s_shr,
+            has_onstreet_lane, s_clm,
             np.where(
-                is_calm_street, s_clm,
-                np.where(is_arterial_street, s_art, s_sw),
+                is_shared_cycle_path, s_shr,
+                np.where(
+                    is_calm_street, s_clm,
+                    np.where(is_arterial_street & ~has_inline_sidewalk, s_art, s_sw),
+                ),
             ),
         ),
     )
@@ -143,15 +169,19 @@ def _classify_cycling_ways(
     df["cycle_tier2_low_stress"] = tier2
     df["cycle_tier3_everyday"] = tier3
     df["cycle_is_calm_street"] = is_calm_street
-    df["cycle_is_arterial"] = is_arterial_street
+    df["cycle_is_arterial"] = is_high_speed_arterial
+    df["cycle_has_onstreet_facility"] = is_onstreet_dedicated | has_separate_cw
+    df["cycle_has_inline_sidewalk"] = has_inline_sidewalk
     df["cycle_is_sidewalk_fallback"] = is_legal_sidewalk_fallback
     df["cycle_is_general_footway"] = is_general_footway
     df["cycle_is_paved"] = surf.isin(PAVED_CYCLE_SURFACES)
     df["cycle_is_rough"] = surf.isin(ROUGH_SURFACES)
     df["cycle_speed_kmh"] = speed_kmh
     df["length_m"] = df.geometry.length
-    df["in_urban"] = df.geometry.intersects(urban_union)
-    df["urban_len_m"] = np.where(df["in_urban"], df.geometry.intersection(urban_union).length, 0.0)
+    from .conflation import _fast_clip_geoms
+    keep_u, clip_u = _fast_clip_geoms(df.geometry.to_numpy(), urban_union)
+    df["in_urban"] = keep_u
+    df["urban_len_m"] = np.where(keep_u, shapely.length(clip_u), 0.0)
     return df
 
 
@@ -330,8 +360,8 @@ def audit_city_cycling(
         if ulen < 20.0:
             continue
         arterial_total_km += ulen / 1000.0
-        protected = False
-        if t1_tree is not None:
+        protected = bool(row.cycle_has_onstreet_facility)
+        if not protected and t1_tree is not None:
             pts = _densified_xy(np.array([row.geometry], dtype=object), step_m=15.0)
             if len(pts) > 0:
                 d_cw, _ = t1_tree.query(pts, k=1)
@@ -355,6 +385,7 @@ def audit_city_cycling(
                     rep_pt = clip_g.representative_point()
                     if urban_prep.contains(rep_pt):
                         did = _stable_id(f"{cid}-cart", f"{row.osm_id}")
+                        sw_note = " (inline sidewalk=* only; no bike lane/track)" if row.cycle_has_inline_sidewalk else " (no bike lane/track within 22 m)"
                         defects.append({
                             "defect_id": did,
                             "city_id": cid,
@@ -365,7 +396,7 @@ def audit_city_cycling(
                             "gap_m": 0.0,
                             "segment_count": 1,
                             "severity_score": round(min(100.0, 45.0 + ulen / 10.0), 1),
-                            "summary": f"Unprotected {row.hw_clean} arterial ({nm}, {ulen:.0f} m) with no dedicated bikeway within 22 m",
+                            "summary": f"Unprotected >=50 km/h {row.hw_clean} arterial ({nm}, {ulen:.0f} m){sw_note}",
                             "geometry": rep_pt,
                         })
 
@@ -413,8 +444,10 @@ def audit_city_cycling(
         inputs.auth_network["auth_source"].isin(auth_sources)
         | inputs.auth_network["auth_subtype"].isin(auth_subtypes)
     ].copy()
-    auth_cyc = auth_cyc[auth_cyc.geometry.intersects(urban_union)].copy()
-    auth_cyc["geometry"] = auth_cyc.geometry.intersection(urban_union)
+    from .conflation import _fast_clip_geoms
+    keep_ac, clip_ac = _fast_clip_geoms(auth_cyc.geometry.to_numpy(), urban_union)
+    auth_cyc = auth_cyc.loc[keep_ac].copy()
+    auth_cyc["geometry"] = clip_ac[keep_ac]
     auth_cyc = auth_cyc[~auth_cyc.geometry.is_empty].copy()
     auth_cyc["length_m"] = auth_cyc.geometry.length
     auth_cyc_km = float(auth_cyc["length_m"].sum()) / 1000.0

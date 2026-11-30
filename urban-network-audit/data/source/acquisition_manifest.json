@@ -112,9 +112,9 @@
   },
   "tartu_osm_ways": {
     "path": "data/source/tartu/osm_ways.parquet",
-    "size_bytes": 2619363,
-    "sha256": "sha256:031a3a48320c9a44fc802886dda2ccfb4a5015b0f32cd424d5b2c9833c998a62",
-    "captured_at": "2026-11-30T10:39:44.717946+00:00",
+    "size_bytes": 2624902,
+    "sha256": "sha256:c137a5d6378d3cc425427a46b9a0c86818697612496748c8f93147b5c4f35372",
+    "captured_at": "2026-11-30T16:52:52.075655+00:00",
     "source_url": "https://download.geofabrik.de/europe/estonia-latest.osm.pbf",
     "bbox_wgs84": [
       26.653279697696675,
@@ -123,7 +123,7 @@
       58.416082134299224
     ],
     "row_count": 18117,
-    "column_count": 31,
+    "column_count": 37,
     "upstream_meta": {
       "url": "https://download.geofabrik.de/europe/estonia-latest.osm.pbf",
       "final_url": "https://download.geofabrik.de/europe/estonia/estonia-261129.osm.pbf",
@@ -289,9 +289,9 @@
   },
   "riga_osm_ways": {
     "path": "data/source/riga/osm_ways.parquet",
-    "size_bytes": 16190393,
-    "sha256": "sha256:5846284e325d8155d0b59e563a78f57960f7b2c3eb91d5ac9d8c793ed78cc239",
-    "captured_at": "2026-11-30T10:41:30.644782+00:00",
+    "size_bytes": 16199534,
+    "sha256": "sha256:76194da50d2305d21093fcbfdf69973e69205c2a7b01e8acf3cbb0426419d35f",
+    "captured_at": "2026-11-30T16:54:29.454056+00:00",
     "source_url": "https://download.geofabrik.de/europe/latvia-latest.osm.pbf",
     "bbox_wgs84": [
       23.92524666139376,
@@ -300,7 +300,7 @@
       57.09069529172093
     ],
     "row_count": 114889,
-    "column_count": 31,
+    "column_count": 37,
     "upstream_meta": {
       "url": "https://download.geofabrik.de/europe/latvia-latest.osm.pbf",
       "final_url": "https://download.geofabrik.de/europe/latvia/latvia-261129.osm.pbf",
@@ -331,6 +331,145 @@
       "etag": "\"87635b9-661739c4b0b82\"",
       "retrieved_at": "2026-11-30T10:40:37.499034+00:00",
       "size_bytes": 141964729
+    }
+  },
+  "tallinn_districts": {
+    "path": "data/source/tallinn/districts.geojson",
+    "size_bytes": 565819,
+    "sha256": "sha256:661837b2d2b21d351609af99f78a07f94816483eb0831b1d594906e6029e3c0b",
+    "captured_at": "2026-11-30T14:41:27.471680+00:00",
+    "source_url": "https://gis.tallinn.ee/arcgis/rest/services/Linnaosad_asumid/MapServer/0",
+    "row_count": 84,
+    "column_count": 6,
+    "completeness": {
+      "matched": 84,
+      "returned": 84,
+      "page_size": 2000,
+      "pages": 1
+    }
+  },
+  "tallinn_tar_streets": {
+    "path": "data/source/tallinn/tar_streets_tallinn.parquet",
+    "size_bytes": 3281392,
+    "sha256": "sha256:f48ac13533c474caa3cfd6c8ea308e498e21430cd06c4d46dae3a7c7db9ca9dc",
+    "captured_at": "2026-11-30T14:41:27.845065+00:00",
+    "source_url": "https://www.tallinn.ee/et/geoportaal/ruumiandmed",
+    "layer": "t10_31_t2navav6rk",
+    "row_count": 31756,
+    "column_count": 6
+  },
+  "tallinn_tar_walkways_prepared": {
+    "path": "data/source/tallinn/tar_walkways_prepared_tallinn.parquet",
+    "size_bytes": 5690234,
+    "sha256": "sha256:94506f608b5468538201d454e598a3e3d774811ed50c86cd81066500fc383ded",
+    "captured_at": "2026-11-30T14:41:28.242258+00:00",
+    "source_url": "https://www.tallinn.ee/et/geoportaal/ruumiandmed",
+    "layer": "kergliiklustee_teljed_v2.gpkg:kergliiklustee_telg",
+    "row_count": 77605,
+    "column_count": 7
+  },
+  "tallinn_auth_cycleways": {
+    "path": "data/source/tallinn/auth_cycleways_tallinn.parquet",
+    "size_bytes": 717284,
+    "sha256": "sha256:27ad77c2a61a10c991cadf1cd8bc717fe8aebc231fa9cc98e3db85f85f26c729",
+    "captured_at": "2026-11-30T14:41:28.418059+00:00",
+    "source_url": "https://www.tallinn.ee/et/geoportaal/ruumiandmed + https://riigihanked.riik.ee/rhr-web/#/procurement/10923324/general-info",
+    "row_count": 4480,
+    "column_count": 5
+  },
+  "tallinn_buildings": {
+    "path": "data/source/tallinn/buildings_tallinn.parquet",
+    "size_bytes": 7581241,
+    "sha256": "sha256:371800b762bb34655dab1d7d17c2c8ede1452ddaaa0136a2b0b167c5b3c07e24",
+    "captured_at": "2026-11-30T14:41:28.712427+00:00",
+    "source_url": "https://gis.tallinn.ee/arcgis/rest/services/valised_andmekogud/ETAK_EHR_hooned/MapServer/0",
+    "row_count": 50525,
+    "column_count": 9,
+    "completeness": {
+      "matched": 50525,
+      "returned": 50525,
+      "page_size": 2000,
+      "pages": 26
+    }
+  },
+  "tallinn_schools": {
+    "path": "data/source/tallinn/schools.geojson",
+    "size_bytes": 21614,
+    "sha256": "sha256:4d36059f8e9f496b46d819349814c7876818f612fc888624a19865af13a6fbcd",
+    "captured_at": "2026-11-30T14:41:28.724264+00:00",
+    "source_url": "https://gis.tallinn.ee/arcgis/rest/services/veebikaart/Haridus_veebikaart/MapServer/0 + /2",
+    "row_count": 83,
+    "column_count": 6,
+    "completeness": {
+      "matched": 83,
+      "returned": 83,
+      "page_size": 2000,
+      "pages": 2
+    }
+  },
+  "tallinn_transit_stops": {
+    "path": "data/source/tallinn/transit_stops.geojson",
+    "size_bytes": 221823,
+    "sha256": "sha256:b8981b27757940a3589e5cbcaf775a8d7f279e6b7ac3cae5e6ceba0a83d30807",
+    "captured_at": "2026-11-30T14:41:28.814824+00:00",
+    "source_url": "https://transport.tallinn.ee/data/gtfs.zip",
+    "row_count": 1111,
+    "column_count": 5
+  },
+  "tallinn_population_grid": {
+    "path": "data/source/tallinn/population_grid_1km.parquet",
+    "size_bytes": 29596,
+    "sha256": "sha256:5e6fabd7786fb40f706148a764124124d01ecf9a1e16069c10ca31426dd04312",
+    "captured_at": "2026-11-30T14:41:29.108061+00:00",
+    "source_url": "https://inspire.geoportaal.ee/geoserver/PD_rahvastikutihedus/wfs",
+    "row_count": 580,
+    "column_count": 3,
+    "total_population_in_frame": 538623
+  },
+  "tallinn_osm_ways": {
+    "path": "data/source/tallinn/osm_ways.parquet",
+    "size_bytes": 10833515,
+    "sha256": "sha256:6792e161511c7c7a5c302c6d8a9e93ec6e725c11b29df33d6c643921f3b2082d",
+    "captured_at": "2026-11-30T16:53:37.253290+00:00",
+    "source_url": "https://download.geofabrik.de/europe/estonia-latest.osm.pbf",
+    "bbox_wgs84": [
+      24.540096206925558,
+      59.34551197962866,
+      24.939478506232675,
+      59.5971434296555
+    ],
+    "row_count": 71657,
+    "column_count": 37,
+    "upstream_meta": {
+      "url": "https://download.geofabrik.de/europe/estonia-latest.osm.pbf",
+      "final_url": "https://download.geofabrik.de/europe/estonia/estonia-261129.osm.pbf",
+      "last_modified": "Mon, 30 Nov 2026 00:38:42 GMT",
+      "etag": "\"7712fc0-66173a1b929e4\"",
+      "retrieved_at": "2026-11-30T10:39:01.026648+00:00",
+      "size_bytes": 124858304
+    }
+  },
+  "tallinn_osm_crossings": {
+    "path": "data/source/tallinn/osm_crossings.parquet",
+    "size_bytes": 273488,
+    "sha256": "sha256:b528a8528fe528595f16f80f1950ed6e333e864fce30db1bde348cba753c0b7f",
+    "captured_at": "2026-11-30T14:42:15.789816+00:00",
+    "source_url": "https://download.geofabrik.de/europe/estonia-latest.osm.pbf",
+    "bbox_wgs84": [
+      24.540096206925558,
+      59.34551197962866,
+      24.939478506232675,
+      59.5971434296555
+    ],
+    "row_count": 9951,
+    "column_count": 8,
+    "upstream_meta": {
+      "url": "https://download.geofabrik.de/europe/estonia-latest.osm.pbf",
+      "final_url": "https://download.geofabrik.de/europe/estonia/estonia-261129.osm.pbf",
+      "last_modified": "Mon, 30 Nov 2026 00:38:42 GMT",
+      "etag": "\"7712fc0-66173a1b929e4\"",
+      "retrieved_at": "2026-11-30T10:39:01.026648+00:00",
+      "size_bytes": 124858304
     }
   }
 }

@@ -128,6 +128,7 @@ tr.clickable:hover { background: var(--oms-surface-2); }
     </div>
     <div class="city-switch" role="group" aria-label="City" id="citySwitch" data-oms-control="city">
       <button type="button" data-city="tartu" data-oms-value="tartu" aria-pressed="true">Tartu (EPSG:3301)</button>
+      <button type="button" data-city="tallinn" data-oms-value="tallinn" aria-pressed="false">Tallinn (EPSG:3301)</button>
       <button type="button" data-city="riga" data-oms-value="riga" aria-pressed="false">Riga (EPSG:3059)</button>
     </div>
   </div>
@@ -205,10 +206,10 @@ tr.clickable:hover { background: var(--oms-surface-2); }
 
     <section role="tabpanel" id="tab-bench" aria-labelledby="tabbtn-bench" hidden>
       <details open><summary>Mode-specific city scores (Walk vs Cycling)</summary><div id="tbl-mode_scorecard"></div></details>
-      <details open><summary>Two-city walking scorecard (Tartu vs Riga)</summary><div id="tbl-city_scorecard"></div></details>
-      <details open><summary>Two-city cycling &amp; law-regime scorecard (Tartu vs Riga)</summary><div id="tbl-cycling_scorecard"></div></details>
+      <details open><summary>Three-city walking scorecard (Tartu · Tallinn · Riga)</summary><div id="tbl-city_scorecard"></div></details>
+      <details open><summary>Three-city cycling &amp; law-regime scorecard (Tartu · Tallinn · Riga)</summary><div id="tbl-cycling_scorecard"></div></details>
       <details open><summary>Stratified precision audit (95% Wilson CI)</summary><div id="tbl-precision_audit"></div></details>
-      <details open><summary>Cross-city portability effort (Tartu → Riga)</summary><div id="tbl-portability_metrics"></div></details>
+      <details open><summary>Cross-city portability effort (Tartu → Tallinn → Riga)</summary><div id="tbl-portability_metrics"></div></details>
       <details open><summary>Map layers &amp; basemap</summary>
         <div id="layerToggles"></div>
         <div class="row" role="group" aria-label="Theme" id="themeSwitch" style="margin-top:6px">

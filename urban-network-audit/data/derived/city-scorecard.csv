@@ -1,3 +1,4 @@
 city_id,city_name,analysis_crs,osm_walkable_km,main_component_pct,total_defects,topology_defects,auth_osm_mismatch,missing_semantics,building_reach_gap,auth_matched_osm_pct,walkway_surface_pct,walkway_lit_pct,arterial_sidewalk_pct,buildings_within_50m_pct,transit_5min_raw_pct,transit_5min_repaired_pct,school_15min_raw_pct,school_15min_repaired_pct,residents_helped_by_repairs,sample_precision_pct,sample_reviewed,topology_score,conflation_score,semantic_score,accessibility_score,overall_quality_index
 tartu,Tartu,EPSG:3301,1155.12,99.42,1046,210,213,598,25,97.4,82.4,32.8,88.4,99.8,83.7,84.1,75.3,75.8,945,90.8,72,89.9,91.6,67.9,84.8,84.7
+tallinn,Tallinn,EPSG:3301,4075.85,98.47,6048,843,2199,2790,216,94.0,76.7,43.2,92.6,99.2,85.2,85.8,82.8,83.4,13362,,0,88.0,92.6,70.8,87.8,85.7
 riga,Riga,EPSG:3059,6505.2,99.19,8661,1263,230,5579,1589,95.2,66.9,21.9,88.1,96.7,73.4,74.0,75.4,75.8,16853,,0,89.1,61.7,59.0,80.0,74.0

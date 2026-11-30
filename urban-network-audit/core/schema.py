@@ -108,7 +108,7 @@ CYCLING_DEFECT_CLASS_META = {
         "label": "Unprotected >=50 km/h arterial",
         "category": "protection",
         "color": "#db2777",
-        "description": "Urban primary/secondary/tertiary arterial (>= 60 m) with no parallel dedicated bikeway within 22 m, forcing mixed traffic or sidewalk fallback.",
+        "description": "Urban >=50 km/h primary/secondary/tertiary arterial (>= 60 m) with no on-street bike lane/track (cycleway*=lane/track/separate) and no parallel dedicated bikeway within 22 m.",
     },
     "cycle_steps_barrier": {
         "label": "Steps / dismount barrier",

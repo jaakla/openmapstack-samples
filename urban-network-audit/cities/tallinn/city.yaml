@@ -1,0 +1,52 @@
+city_id: tallinn
+name: Tallinn
+country: Estonia
+analysis_crs: 3301
+aoi_wgs84: [24.5503, 59.3518, 24.9263, 59.5915]
+center_wgs84: [24.7536, 59.4370]
+default_zoom: 11.4
+landmark_name: Tallinn Town Hall Square (Raekoja plats)
+landmark_wgs84: [24.7453, 59.4372]
+landmark_expected_district: Vanalinn
+ortho_url_template: "https://xgis.maaamet.ee/xgis2/page/app/maainfo?lon={lon}&lat={lat}&zoom=18"
+source_keys:
+  - tallinn_districts
+  - tallinn_tar_streets
+  - tallinn_tar_walkways_prepared
+  - tallinn_auth_cycleways
+  - tallinn_buildings
+  - tallinn_schools
+  - tallinn_transit_stops
+  - tallinn_population_grid
+  - tallinn_osm_ways
+  - tallinn_osm_crossings
+school_exclude_names:
+  - "Tallinna Vanalinna Täiskasvanute Gümnaasium"
+  - "Tallinna Täiskasvanute Gümnaasium"
+tar_walkway_types: [250, 410, 420]
+tar_street_types: [120, 130, 210, 220, 230, 240]
+cycling_policy:
+  law_reference: "Estonian Traffic Act (Liiklusseadus § 31–32)"
+  law_summary: >-
+    Cyclists are vehicle drivers who must use dedicated cycle/shared paths or the carriageway.
+    Sidewalk riding is legally permitted for children under 10 and for adults when carriageway
+    riding is considerably hampered (heavy traffic, poor surface, winter), yielding to pedestrians
+    at walking speed. In practice, Tallinn combines suburban/coastal shared kergliiklusteed and
+    painted central lanes with heavy sidewalk fallback along wide uncalmed urban arterials.
+  dedicated_speed_kmh: 18.0
+  shared_path_speed_kmh: 14.0
+  calm_street_speed_kmh: 15.0
+  arterial_mixed_speed_kmh: 12.0
+  sidewalk_fallback_speed_kmh: 10.0
+  sidewalk_allowed_in_low_stress_near_arterial: true
+  arterial_sidewalk_fallback_buffer_m: 25.0
+  low_stress_maxspeed_kmh: 30
+  high_stress_arterial_hw: ["primary", "secondary", "tertiary"]
+  auth_cycleway_sources:
+    - "Tallinn_Kergliiklusteed"
+    - "ETAK_kergliiklustee"
+    - "Teeregister_Muutee"
+    - "Teeregister_Riikmuu"
+  auth_cycleway_subtypes:
+    - "TAR_410_Kergliiklustee"
+    - "TAR_420_Jalgrattatee"

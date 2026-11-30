@@ -25,23 +25,25 @@ delivery:
     - cycling_stress_gaps
     - cycling_scorecard
     - cycling_district_summary
+    - tallinn_defects
+    - tallinn_cycling_defects
     evidence: dashboard_evidence
 project:
   id: urban-network-audit
-  title: Urban Walking & Cycling Network Quality & Accessibility Audit (Tartu + Riga)
-  question: How accurately do OpenStreetMap street and walkway networks represent walkable urban infrastructure
-    compared with authoritative municipal and national registers in Tartu and Riga, which topology and semantic
-    defects most distort pedestrian access to transit and schools, and how little engineering effort is needed to
-    port the audit workflow across national borders?
+  title: Urban Walking & Cycling Network Quality & Accessibility Audit (Tartu · Tallinn · Riga)
+  question: How accurately do OpenStreetMap street, walkway, and cycling networks represent active-mobility infrastructure
+    compared with open authoritative municipal and national registers (including Tallinn TAR and prepared walkway
+    centerlines) across Tartu, Tallinn, and Riga, how do topology defects and national traffic laws shape transit
+    and school accessibility, and how cleanly does one shared engine port across cities?
   created_at: '2026-11-30T10:30:00+00:00'
-  updated_at: '2026-11-30T14:17:05.919523+00:00'
+  updated_at: '2026-11-30T16:55:51.625661+00:00'
   status: warning
   aoi:
     bbox:
     - 23.85
     - 56.8
     - 26.9
-    - 58.46
+    - 59.62
     crs: EPSG:4326
   author:
     name: Jaak Laineste
@@ -51,14 +53,15 @@ project:
     tool: OpenMapStack
     url: https://github.com/jaakla/openmapstack-skills
 interpretation:
-  objective: Ingest pinned OSM pedestrian/street graphs and open authoritative registers for Tartu (EPSG:3301) and
-    Riga (EPSG:3059) through one shared city-agnostic audit engine; detect six classes of topology, conflation,
-    semantic, and reach defects; quantify dual-graph pedestrian accessibility impact to GTFS transit stops and schools;
-    evaluate stratified review precision with 95% Wilson CIs; and measure cross-city portability effort.
+  objective: Ingest pinned OSM pedestrian/cycling/street graphs and open authoritative registers for Tartu (EPSG:3301),
+    Tallinn (EPSG:3301, including public TAR and prepared walkway centerlines), and Riga (EPSG:3059) through one
+    shared city-agnostic audit engine; detect six walking and six cycling defect classes; quantify dual-graph pedestrian
+    and 3-tier country-law cycling accessibility to GTFS transit stops and schools; evaluate stratified review precision
+    with 95% Wilson CIs; and measure cross-city portability effort.
   assumptions:
   - id: A1
     statement: 'Each city''s geometry, distances, and graph lengths are measured strictly in its own national projected
-      CRS: EPSG:3301 (L-EST97) for Tartu and EPSG:3059 (LKS-92) for Riga; EPSG:4326 is used for interchange/web
+      CRS: EPSG:3301 (L-EST97) for Tartu and Tallinn, and EPSG:3059 (LKS-92) for Riga; EPSG:4326 is used for interchange/web
       delivery only.'
     rationale: Avoids Web Mercator or geographic degree distortion across two different Baltic UTM/TM zones.
   - id: A2
@@ -88,20 +91,22 @@ interpretation:
       crossing must be verified on orthophoto or in the field.
   - id: A7
     statement: Population from each 1 km official statistical grid cell is allocated dasymetrically to residential
-      ETAK buildings (area × estimated floors) in Tartu and equally across authoritative municipal address points
-      inside each cell in Riga.
+      ETAK buildings (area × estimated floors) in Tartu, ETAK+EHR residential buildings (net floor area or footprint
+      × floors) in Tallinn, and equally across authoritative municipal address points in Riga.
     rationale: Uses the highest-resolution open authoritative population and residential location registers available
       in each country.
   - id: A8
-    statement: Authoritative conflation compares Tartu against both ETAK e_501_tee_j (streets, paths, walkways)
-      and municipal LI_kergliiklusteed, whereas Riga is compared against municipal named streets (ielas.gpkg) and
-      built cycleways (veloinfrastruktura.gpkg excluding planned corridors).
+    statement: Authoritative conflation compares Tartu against ETAK e_501_tee_j and municipal LI_kergliiklusteed;
+      Tallinn against public TAR t10_31_t2navav6rk, prepared paved walkway centerlines derived from TAR t02_51_maakate
+      (tyyp_id=410), and municipal/state cycleway registers (Kergliiklusteed Tallinnas + ETAK/Teeregister); and
+      Riga against municipal named streets (ielas.gpkg) and built cycleways (veloinfrastruktura.gpkg excluding planned
+      corridors).
     rationale: Uses the best open authoritative network register published by each city; scope differences in courtyard/park
       path coverage are reported explicitly in findings.
   - id: A9
     statement: Tartu's 72-item stratified review sample was audited via cross-register desk inspection of OSM tags
-      and authoritative ETAK/municipal geometry; Riga's 72-item sample is preserved as unreviewed pending local
-      orthophoto inspection.
+      and authoritative ETAK/municipal geometry; Tallinn's and Riga's 72-item samples are preserved as unreviewed
+      pending local orthophoto inspection.
     rationale: 'Maintains strict audit honesty: verified evidence is recorded per feature and unreviewed items remain
       explicitly unreviewed rather than assumed true.'
   - id: A10
@@ -389,9 +394,9 @@ sources:
       file:
         name: osm_ways.parquet
         format: GeoParquet (EPSG:4326)
-        size_bytes: 2619363
+        size_bytes: 2624902
         row_count: 18117
-        column_count: 31
+        column_count: 37
       request_spec: See acquire.py for bounded deterministic retrieval and pinning.
     version:
       identifier: Geofabrik estonia-latest.osm.pbf clip 2026-11-30
@@ -399,8 +404,8 @@ sources:
     pin:
       class: local_snapshot
       path: data/source/tartu/osm_ways.parquet
-      sha256: sha256:031a3a48320c9a44fc802886dda2ccfb4a5015b0f32cd424d5b2c9833c998a62
-      captured_at: '2026-11-30T10:39:44.717946+00:00'
+      sha256: sha256:c137a5d6378d3cc425427a46b9a0c86818697612496748c8f93147b5c4f35372
+      captured_at: '2026-11-30T16:52:52.075655+00:00'
     selection:
       filter: highway IN walkable/carriageway classes inside Tartu urban bbox + 500 m
       semantic_predicates:
@@ -690,9 +695,9 @@ sources:
       file:
         name: osm_ways.parquet
         format: GeoParquet (EPSG:4326)
-        size_bytes: 16190393
+        size_bytes: 16199534
         row_count: 114889
-        column_count: 31
+        column_count: 37
       request_spec: See acquire.py for bounded deterministic retrieval and pinning.
     version:
       identifier: Geofabrik latvia-latest.osm.pbf clip 2026-11-30
@@ -700,8 +705,8 @@ sources:
     pin:
       class: local_snapshot
       path: data/source/riga/osm_ways.parquet
-      sha256: sha256:5846284e325d8155d0b59e563a78f57960f7b2c3eb91d5ac9d8c793ed78cc239
-      captured_at: '2026-11-30T10:41:30.644782+00:00'
+      sha256: sha256:76194da50d2305d21093fcbfdf69973e69205c2a7b01e8acf3cbb0426419d35f
+      captured_at: '2026-11-30T16:54:29.454056+00:00'
     selection:
       filter: highway IN walkable/carriageway classes inside Riga bbox + 500 m
       semantic_predicates:
@@ -746,6 +751,364 @@ sources:
     schema:
       crs: EPSG:4326
     rationale: Mapped OSM crossing nodes used to avoid falsely flagging existing crossings in Riga.
+  tallinn_districts:
+    role: authoritative_input
+    provider: Tallinn Strategic Management Office (Tallinna Strateegiakeskus)
+    dataset: Tallinn official neighbourhoods (asumid, Linnaosad_asumid layer 0)
+    source_url: https://gis.tallinn.ee/arcgis/rest/services/Linnaosad_asumid/MapServer/0
+    access:
+      method: download
+      retrieved_at: '2026-11-30T14:41:27.471680+00:00'
+      downloaded_at: '2026-11-30T14:41:27.471680+00:00'
+      file:
+        name: districts.geojson
+        format: GeoJSON (EPSG:4326)
+        size_bytes: 565819
+        row_count: 84
+        column_count: 6
+      request_spec: See acquire.py (acquire_tallinn) for deterministic clipping and pinning.
+    version:
+      identifier: Linnaosad_asumid/0 snapshot 2026-11-24
+      published_at: '2026-11-30'
+    pin:
+      class: local_snapshot
+      path: data/source/tallinn/districts.geojson
+      sha256: sha256:661837b2d2b21d351609af99f78a07f94816483eb0831b1d594906e6029e3c0b
+      captured_at: '2026-11-30T14:41:27.471680+00:00'
+    selection:
+      filter: all 84 official asumid neighbourhoods
+      completeness:
+        matched: 84
+        returned: 84
+        page_size: 2000
+        pages: 1
+    license:
+      name: Tallinn open spatial data (public ArcGIS REST service)
+      url: https://www.tallinn.ee/et/geoportaal/ruumiandmed
+    schema:
+      crs: EPSG:4326
+    rationale: Defines the 84 official neighbourhoods (asumid) of Tallinn city.
+  tallinn_tar_streets:
+    role: authoritative_input
+    provider: Tallinn Strategic Management Office (Tallinna Strateegiakeskus)
+    dataset: Tallinn Base Map Register (TAR) street and walkway axes (t10_31_t2navav6rk)
+    source_url: https://www.tallinn.ee/et/geoportaal/ruumiandmed
+    access:
+      method: download
+      retrieved_at: '2026-11-30T14:41:27.845065+00:00'
+      downloaded_at: '2026-11-30T14:41:27.845065+00:00'
+      file:
+        name: tar_streets_tallinn.parquet
+        format: GeoParquet (EPSG:3301)
+        size_bytes: 3281392
+        row_count: 31756
+        column_count: 6
+      request_spec: See acquire.py (acquire_tallinn) for deterministic clipping and pinning.
+    version:
+      identifier: TAR_aluskaart_wgs84.gpkg t10_31_t2navav6rk (2026-11-03)
+      published_at: '2026-11-30'
+    pin:
+      class: local_snapshot
+      path: data/source/tallinn/tar_streets_tallinn.parquet
+      sha256: sha256:f48ac13533c474caa3cfd6c8ea308e498e21430cd06c4d46dae3a7c7db9ca9dc
+      captured_at: '2026-11-30T14:41:27.845065+00:00'
+    selection:
+      filter: all 31,756 street, footway, and cycleway centerlines reprojected to EPSG:3301
+      semantic_predicates:
+      - field: tyyp_id
+        domain_value: 250=Jalgtee, 410=Kergliiklustee, 420=Jalgrattatee; 120–240=street classes
+    license:
+      name: Tallinn public spatial register (TAR open spatial data)
+      url: https://www.tallinn.ee/et/geoportaal/ruumiandmed
+    schema:
+      crs: EPSG:3301
+    rationale: Official municipal street and path centerline register (TAR) for OSM conflation in Tallinn.
+  tallinn_tar_walkways_prepared:
+    role: authoritative_input
+    provider: Tallinn Strategic Management Office (TAR) / Tallinn Walkway Network Study
+    dataset: Prepared paved walkway & cycleway centerlines derived from TAR t02_51_maakate (tyyp_id=410)
+    source_url: https://www.tallinn.ee/et/geoportaal/ruumiandmed
+    access:
+      method: download
+      retrieved_at: '2026-11-30T14:41:28.242258+00:00'
+      downloaded_at: '2026-11-30T14:41:28.242258+00:00'
+      file:
+        name: tar_walkways_prepared_tallinn.parquet
+        format: GeoParquet (EPSG:3301)
+        size_bytes: 5690234
+        row_count: 77605
+        column_count: 7
+      request_spec: See acquire.py (acquire_tallinn) for deterministic clipping and pinning.
+    version:
+      identifier: kergliiklustee_teljed_v2.gpkg:kergliiklustee_telg (2026-11-19)
+      published_at: '2026-11-30'
+    pin:
+      class: local_snapshot
+      path: data/source/tallinn/tar_walkways_prepared_tallinn.parquet
+      sha256: sha256:94506f608b5468538201d454e598a3e3d774811ed50c86cd81066500fc383ded
+      captured_at: '2026-11-30T14:41:28.242258+00:00'
+    selection:
+      filter: all 77,605 paved walkway & cycleway medial-axis centerlines (1,774 km) with measured width and surface
+      semantic_predicates:
+      - field: kate
+        domain_value: 'Paved surfaces: A (asphalt), B (concrete), Pk/Mk (paving/cobble), puit, kumm, tehismuru'
+    license:
+      name: Tallinn public spatial register (TAR open spatial data)
+      url: https://www.tallinn.ee/et/geoportaal/ruumiandmed
+    schema:
+      crs: EPSG:3301
+    rationale: High-resolution authoritative sidewalk and walkway centerline layer prepared from TAR land-cover
+      polygons.
+  tallinn_auth_cycleways:
+    role: authoritative_input
+    provider: Tallinn City & Estonian Transport Administration (Transpordiamet / ETAK)
+    dataset: Tallinn municipal cycleways (Kergliiklusteed Tallinnas) + state ETAK/Teeregister kergliiklusteed
+    source_url: https://www.tallinn.ee/et/geoportaal/ruumiandmed
+    access:
+      method: download
+      retrieved_at: '2026-11-30T14:41:28.418059+00:00'
+      downloaded_at: '2026-11-30T14:41:28.418059+00:00'
+      file:
+        name: auth_cycleways_tallinn.parquet
+        format: GeoParquet (EPSG:3301)
+        size_bytes: 717284
+        row_count: 4480
+        column_count: 5
+      request_spec: See acquire.py (acquire_tallinn) for deterministic clipping and pinning.
+    version:
+      identifier: Tallinn Lisa 4 + State Lisa 3 kergliiklusteed (2026-11-04)
+      published_at: '2026-11-30'
+    pin:
+      class: local_snapshot
+      path: data/source/tallinn/auth_cycleways_tallinn.parquet
+      sha256: sha256:27ad77c2a61a10c991cadf1cd8bc717fe8aebc231fa9cc98e3db85f85f26c729
+      captured_at: '2026-11-30T14:41:28.418059+00:00'
+    selection:
+      filter: 1,007 Tallinn municipal cycleways/lanes + 3,473 ETAK/Muutee/Riikmuu kergliiklustee segments
+      semantic_predicates:
+      - field: source_layer
+        domain_value: Tallinn_Kergliiklusteed, ETAK_kergliiklustee, Teeregister_Muutee, Teeregister_Riikmuu
+    license:
+      name: CC BY 4.0 / Public Estonian open spatial data
+      url: https://www.tallinn.ee/et/geoportaal/ruumiandmed
+    schema:
+      crs: EPSG:3301
+    rationale: Official municipal and state cycleway/kergliiklustee layers for dedicated cycling conflation in Tallinn.
+  tallinn_buildings:
+    role: authoritative_input
+    provider: Tallinn Geoportal / Maa- ja Ruumiamet / EHR
+    dataset: Tallinn ETAK + EHR building footprints (ETAK_EHR_hooned layer 0)
+    source_url: https://gis.tallinn.ee/arcgis/rest/services/valised_andmekogud/ETAK_EHR_hooned/MapServer/0
+    access:
+      method: download
+      retrieved_at: '2026-11-30T14:41:28.712427+00:00'
+      downloaded_at: '2026-11-30T14:41:28.712427+00:00'
+      file:
+        name: buildings_tallinn.parquet
+        format: GeoParquet (EPSG:3301)
+        size_bytes: 7581241
+        row_count: 50525
+        column_count: 9
+      request_spec: See acquire.py (acquire_tallinn) for deterministic clipping and pinning.
+    version:
+      identifier: ETAK_EHR_hooned/0 snapshot 2026-11-24
+      published_at: '2026-11-30'
+    pin:
+      class: local_snapshot
+      path: data/source/tallinn/buildings_tallinn.parquet
+      sha256: sha256:371800b762bb34655dab1d7d17c2c8ede1452ddaaa0136a2b0b167c5b3c07e24
+      captured_at: '2026-11-30T14:41:28.712427+00:00'
+    selection:
+      filter: all 50,525 building footprints; pipeline keeps tyyp_tekst=Elu- või ühiskondlik hoone and area >= 40
+        m²
+      completeness:
+        matched: 50525
+        returned: 50525
+        page_size: 2000
+        pages: 26
+      semantic_predicates:
+      - field: tyyp_tekst
+        domain_value: Elu- või ühiskondlik hoone (residential/public) vs Kõrval- või tootmishoone
+    license:
+      name: CC BY 4.0 / Public Estonian register open data
+      url: https://geoportaal.maaruum.ee/eng/spatial-data/estonian-topographic-database-p305.html
+    schema:
+      crs: EPSG:3301
+    rationale: Authoritative building footprints with EHR floor counts and net floor area for dasymetric population
+      allocation.
+  tallinn_schools:
+    role: authoritative_input
+    provider: Tallinn Strategic Management Office (Tallinna Strateegiakeskus)
+    dataset: Tallinn municipal, private, and state general-education schools (Haridus_veebikaart layers 0 & 2)
+    source_url: https://gis.tallinn.ee/arcgis/rest/services/veebikaart/Haridus_veebikaart/MapServer/0
+    access:
+      method: download
+      retrieved_at: '2026-11-30T14:41:28.724264+00:00'
+      downloaded_at: '2026-11-30T14:41:28.724264+00:00'
+      file:
+        name: schools.geojson
+        format: GeoJSON (EPSG:4326)
+        size_bytes: 21614
+        row_count: 83
+        column_count: 6
+      request_spec: See acquire.py (acquire_tallinn) for deterministic clipping and pinning.
+    version:
+      identifier: Haridus_veebikaart/0+2 snapshot 2026-11-24
+      published_at: '2026-11-30'
+    pin:
+      class: local_snapshot
+      path: data/source/tallinn/schools.geojson
+      sha256: sha256:4d36059f8e9f496b46d819349814c7876818f612fc888624a19865af13a6fbcd
+      captured_at: '2026-11-30T14:41:28.724264+00:00'
+    selection:
+      filter: all 48 municipal + 35 private/state general-education schools (2 adult gymnasiums hidden by explicit
+        overrides)
+      completeness:
+        matched: 83
+        returned: 83
+        page_size: 2000
+        pages: 2
+      semantic_predicates:
+      - field: ownership
+        domain_value: municipal (48) and private_or_state (35)
+    license:
+      name: Tallinn open spatial data (public ArcGIS REST service)
+      url: https://www.tallinn.ee/et/geoportaal/ruumiandmed
+    schema:
+      crs: EPSG:4326
+    rationale: Authoritative municipal and state register of operating general-education schools in Tallinn.
+  tallinn_transit_stops:
+    role: authoritative_input
+    provider: Tallinna Transpordiamet (Tallinn GTFS)
+    dataset: Tallinn active public transit stops (GTFS stops.txt)
+    source_url: https://transport.tallinn.ee/data/gtfs.zip
+    access:
+      method: download
+      retrieved_at: '2026-11-30T14:41:28.814824+00:00'
+      downloaded_at: '2026-11-30T14:41:28.814824+00:00'
+      file:
+        name: transit_stops.geojson
+        format: GeoJSON (EPSG:4326)
+        size_bytes: 221823
+        row_count: 1111
+        column_count: 5
+      request_spec: See acquire.py (acquire_tallinn) for deterministic clipping and pinning.
+    version:
+      identifier: Tallinn GTFS snapshot 2026-11-24
+      published_at: '2026-11-30'
+    pin:
+      class: local_snapshot
+      path: data/source/tallinn/transit_stops.geojson
+      sha256: sha256:b8981b27757940a3589e5cbcaf775a8d7f279e6b7ac3cae5e6ceba0a83d30807
+      captured_at: '2026-11-30T14:41:28.814824+00:00'
+    selection:
+      filter: active stops referenced in stop_times.txt inside Tallinn urban frame + 500 m
+    license:
+      name: Estonian public open transport data
+      url: https://transport.tallinn.ee/
+    schema:
+      crs: EPSG:4326
+    rationale: Active scheduled bus, tram, trolleybus, and rail transit stops for accessibility routing in Tallinn.
+  tallinn_population_grid:
+    role: authoritative_input
+    provider: Statistics Estonia (Statistikaamet) via Maa- ja Ruumiamet INSPIRE WFS
+    dataset: Estonia 1 km x 1 km population grid clipped to Tallinn (PD.StatisticalDistribution)
+    source_url: https://inspire.geoportaal.ee/geoserver/PD_rahvastikutihedus/wfs
+    access:
+      method: download
+      retrieved_at: '2026-11-30T14:41:29.108061+00:00'
+      downloaded_at: '2026-11-30T14:41:29.108061+00:00'
+      file:
+        name: population_grid_1km.parquet
+        format: GeoParquet (EPSG:3301)
+        size_bytes: 29596
+        row_count: 580
+        column_count: 3
+      request_spec: See acquire.py (acquire_tallinn) for deterministic clipping and pinning.
+    version:
+      identifier: INSPIRE PD_rahvastikutihedus snapshot 2026-11-24
+      published_at: '2026-11-30'
+    pin:
+      class: local_snapshot
+      path: data/source/tallinn/population_grid_1km.parquet
+      sha256: sha256:5e6fabd7786fb40f706148a764124124d01ecf9a1e16069c10ca31426dd04312
+      captured_at: '2026-11-30T14:41:29.108061+00:00'
+    selection:
+      filter: cells intersecting Tallinn urban frame + 2 km
+    license:
+      name: CC0 1.0
+      url: https://creativecommons.org/publicdomain/zero/1.0/
+    schema:
+      crs: EPSG:3301
+    rationale: Official register-based 1 km population counts for weighting accessibility and defect impact in Tallinn.
+  tallinn_osm_ways:
+    role: authoritative_input
+    provider: OpenStreetMap contributors via Geofabrik
+    dataset: OpenStreetMap street, walkway, and cycleway ways (Estonia extract, Tallinn clip)
+    source_url: https://download.geofabrik.de/europe/estonia-latest.osm.pbf
+    access:
+      method: download
+      retrieved_at: '2026-11-30T14:42:15.773957+00:00'
+      downloaded_at: '2026-11-30T14:42:15.773957+00:00'
+      file:
+        name: osm_ways.parquet
+        format: GeoParquet (EPSG:4326)
+        size_bytes: 10833515
+        row_count: 71657
+        column_count: 37
+      request_spec: See acquire.py (acquire_tallinn) for deterministic clipping and pinning.
+    version:
+      identifier: Geofabrik estonia-latest.osm.pbf clip 2026-11-30
+      published_at: '2026-11-30'
+    pin:
+      class: local_snapshot
+      path: data/source/tallinn/osm_ways.parquet
+      sha256: sha256:6792e161511c7c7a5c302c6d8a9e93ec6e725c11b29df33d6c643921f3b2082d
+      captured_at: '2026-11-30T16:53:37.253290+00:00'
+    selection:
+      filter: highway IN walkable/cycling/carriageway classes inside Tallinn urban bbox + 500 m
+      semantic_predicates:
+      - field: highway
+        domain_value: OSM highway classes (footway, path, cycleway, pedestrian, steps, residential, primary, secondary,
+          tertiary, etc.)
+    license:
+      name: ODbL 1.0 (© OpenStreetMap contributors)
+      url: https://www.openstreetmap.org/copyright
+    schema:
+      crs: EPSG:4326
+    rationale: Primary audited street, pedestrian, and cycling network for Tallinn with exact OSM node IDs and tags.
+  tallinn_osm_crossings:
+    role: authoritative_input
+    provider: OpenStreetMap contributors via Geofabrik
+    dataset: OpenStreetMap pedestrian crossing nodes (Estonia extract, Tallinn clip)
+    source_url: https://download.geofabrik.de/europe/estonia-latest.osm.pbf
+    access:
+      method: download
+      retrieved_at: '2026-11-30T14:42:15.789816+00:00'
+      downloaded_at: '2026-11-30T14:42:15.789816+00:00'
+      file:
+        name: osm_crossings.parquet
+        format: GeoParquet (EPSG:4326)
+        size_bytes: 273488
+        row_count: 9951
+        column_count: 8
+      request_spec: See acquire.py (acquire_tallinn) for deterministic clipping and pinning.
+    version:
+      identifier: Geofabrik estonia-latest.osm.pbf clip 2026-11-30
+      published_at: '2026-11-30'
+    pin:
+      class: local_snapshot
+      path: data/source/tallinn/osm_crossings.parquet
+      sha256: sha256:b528a8528fe528595f16f80f1950ed6e333e864fce30db1bde348cba753c0b7f
+      captured_at: '2026-11-30T14:42:15.789816+00:00'
+    selection:
+      filter: highway = crossing OR crossing IS NOT NULL inside Tallinn urban bbox
+    license:
+      name: ODbL 1.0 (© OpenStreetMap contributors)
+      url: https://www.openstreetmap.org/copyright
+    schema:
+      crs: EPSG:4326
+    rationale: Mapped OSM crossing nodes used to avoid falsely flagging existing crossings in Tallinn.
 overrides:
 - id: OVERRIDE-001
   action: hide_source_feature
@@ -773,12 +1136,39 @@ overrides:
     value: https://www.ag.tartu.ee/
   created_at: '2026-11-30T10:45:00+00:00'
   created_by: analyst
+- id: OVERRIDE-003
+  action: hide_source_feature
+  target:
+    source: tallinn_schools
+    feature_id: muni:4830
+    feature_name: Tallinna Vanalinna Täiskasvanute Gümnaasium
+  rationale: Adult evening gymnasium serving adult learners rather than daytime school-age children, consistent
+    with OVERRIDE-002 in Tartu.
+  evidence:
+  - type: url
+    value: https://www.tvtg.ee/
+  created_at: '2026-11-30T14:42:00+00:00'
+  created_by: analyst
+- id: OVERRIDE-004
+  action: hide_source_feature
+  target:
+    source: tallinn_schools
+    feature_id: muni:4860
+    feature_name: Tallinna Täiskasvanute Gümnaasium
+  rationale: Adult gymnasium serving adult learners rather than daytime school-age children, consistent with OVERRIDE-002
+    in Tartu.
+  evidence:
+  - type: url
+    value: https://www.tg.edu.ee/
+  created_at: '2026-11-30T14:42:00+00:00'
+  created_by: analyst
 processing:
-  analysis_crs: EPSG:3301 (Tartu); EPSG:3059 (Riga)
+  analysis_crs: EPSG:3301 (Tartu, Tallinn); EPSG:3059 (Riga)
   storage_crs: EPSG:4326
   parameters:
     cities:
     - tartu
+    - tallinn
     - riga
     min_island_length_m: 15.0
     max_island_bridge_m: 25.0
@@ -821,6 +1211,21 @@ processing:
     - tartu_osm_crossings
     crs: EPSG:3301
     output: tartu_inputs
+  - id: load_tallinn_adapter
+    operation: city_adapter_normalize
+    inputs:
+    - tallinn_districts
+    - tallinn_tar_streets
+    - tallinn_tar_walkways_prepared
+    - tallinn_auth_cycleways
+    - tallinn_buildings
+    - tallinn_schools
+    - tallinn_transit_stops
+    - tallinn_population_grid
+    - tallinn_osm_ways
+    - tallinn_osm_crossings
+    crs: EPSG:3301
+    output: tallinn_inputs
   - id: load_riga_adapter
     operation: city_adapter_normalize
     inputs:
@@ -840,6 +1245,11 @@ processing:
     input: tartu_inputs
     crs: EPSG:3301
     output: tartu_audit
+  - id: audit_tallinn
+    operation: shared_urban_network_audit
+    input: tallinn_inputs
+    crs: EPSG:3301
+    output: tallinn_audit
   - id: audit_riga
     operation: shared_urban_network_audit
     input: riga_inputs
@@ -849,6 +1259,7 @@ processing:
     operation: export_geodata_and_tables
     inputs:
     - tartu_audit
+    - tallinn_audit
     - riga_audit
     crs: EPSG:4326
     output: exported_artifacts
@@ -1400,6 +1811,22 @@ outputs:
         type: number
         label: Sch 10m real
         unit: '%'
+  tallinn_defects:
+    path: data/derived/tallinn-defects.parquet
+    format: GeoParquet (EPSG:3301)
+    generated_by: export_results
+  tallinn_defects_geojson:
+    path: data/derived/tallinn-defects.geojson
+    format: GeoJSON (EPSG:4326)
+    generated_by: export_results
+  tallinn_cycling_defects:
+    path: data/derived/tallinn-cycling-defects.parquet
+    format: GeoParquet (EPSG:3301)
+    generated_by: export_results
+  tallinn_cycling_defects_geojson:
+    path: data/derived/tallinn-cycling-defects.geojson
+    format: GeoJSON (EPSG:4326)
+    generated_by: export_results
 findings:
   schema: openmapstack-findings/v1
   output: findings
@@ -1420,17 +1847,22 @@ validation:
   - name: repaired_accessibility_monotonic
     description: Adding topology repair bridges never increases walking distance to transit or schools for any building.
   - name: all_six_defect_classes_detected
-    description: All six canonical defect classes are detected and spatially mapped in both Tartu and Riga.
+    description: All six walking defect classes and all six cycling defect classes are detected and spatially mapped
+      in Tartu, Tallinn, and Riga.
   - name: tartu_precision_above_target
     description: Tartu 72-defect stratified desk-audit precision meets the >= 80% target.
   - name: riga_precision_review_status
     description: Riga 72-defect stratified sample review status (explicitly not_testable while awaiting local orthophoto
       review).
   - name: portability_thin_adapter
-    description: Riga adapts the shared audit core with zero core forks and < 15% city-specific code/config.
+    description: Tallinn and Riga both adapt the shared audit core with zero core forks and < 15% city-specific
+      code/config.
   - name: cycling_tiers_monotonic
     description: Nested 3-tier cycling 10-minute accessibility (dedicated <= legal low-stress <= everyday practical)
       is monotonically non-decreasing in both cities.
+  - name: tallinn_precision_review_status
+    description: Tallinn 72-defect stratified sample review status (explicitly not_testable while awaiting local
+      orthophoto review).
 presentation:
   design_language: openmapstack-views/0.1
   intent: analytical_workspace
@@ -1486,10 +1918,12 @@ presentation:
       label: City
       options:
       - tartu
+      - tallinn
       - riga
       canonical: tartu
       effect: published
-      note: Switches the active map and city detail panels between Tartu (EPSG:3301) and Riga (EPSG:3059).
+      note: Switches the active map and city detail panels between Tartu (EPSG:3301), Tallinn (EPSG:3301), and Riga
+        (EPSG:3059).
     - id: mode
       label: Transport mode
       options:
@@ -1567,7 +2001,7 @@ presentation:
     - csv
     - xlsx
   - output: city_scorecard
-    title: Two-city walking scorecard
+    title: Three-city walking scorecard
     default_sort: overall_quality_index
     downloads:
     - csv
@@ -1609,7 +2043,7 @@ presentation:
     - csv
     - xlsx
   - output: cycling_scorecard
-    title: Two-city cycling quality & law-regime scorecard
+    title: Three-city cycling & law-regime scorecard
     default_sort: cycling_quality_index
     downloads:
     - csv
@@ -1700,6 +2134,18 @@ presentation:
       default_visible: false
       style:
         visual_priority: secondary
+    - source: tallinn_defects
+      group: defects
+      semantic_role: primary_result
+      geometry: point
+      style:
+        visual_priority: primary
+    - source: tallinn_cycling_defects
+      group: defects
+      semantic_role: primary_result
+      geometry: point
+      style:
+        visual_priority: primary
   legend:
     visible: true
     mode: semantic
@@ -1752,6 +2198,15 @@ warnings:
     everyday reach along unprotected arterials does not mean safe dedicated bike infrastructure exists.
   mitigation: Use the high-stress arterial gap layer and dedicated-only reach alongside low-stress reach to prioritise
     protected bikeway corridors.
+- id: DATA-002
+  severity: low
+  layer: tallinn_defects
+  issue: tallinn_tar_sidewalk_granularity
+  statement: Tallinn's authoritative network includes 77,605 TAR polygon-derived paved walkway centerlines (1,774
+    km), making Tallinn's authoritative-vs-OSM conflation benchmark substantially more granular than Tartu's ETAK
+    or Riga's named street register.
+  mitigation: Interpret Tallinn's higher conflation mismatch count (2,199) as genuine sidewalk-detail gaps in OSM
+    (especially along wide boulevards and courtyards) rather than missing streets.
 runtime:
   implementation:
     preferred_engine: geopandas + shapely (GEOS) + scipy (csgraph/cKDTree)
@@ -1778,6 +2233,9 @@ runtime:
     - reviews/riga_defect_review.csv
     - vendor/maplibre-gl.js
     - vendor/maplibre-gl.css
+    - cities/tallinn/city.yaml
+    - cities/tallinn/adapter.py
+    - reviews/tallinn_defect_review.csv
   environment:
     python: '3.14'
     gdal: bundled with pyogrio wheels
@@ -1797,13 +2255,13 @@ runtime:
     - requests>=2.32
 runs:
   latest:
-    id: run-20261130-141601
-    started_at: '2026-11-30T14:16:01.648947+00:00'
-    completed_at: '2026-11-30T14:17:05.919523+00:00'
+    id: run-20261130-165451
+    started_at: '2026-11-30T16:54:51.663594+00:00'
+    completed_at: '2026-11-30T16:55:51.625661+00:00'
     status: warning
-    inputs_hash: sha256:b30931f1aabee36bb9ca6d34dcaaf6c38fbeb63571fb8bb34ebfefd2be775f8a
-    outputs_hash: sha256:2b5062f87a84e22d20992756f3894089a4d5b313505348f368acc6d85ee3de09
+    inputs_hash: sha256:dc0c066cd9d9fa28bd873bae2b93bcc2756124e5da9534d4a85493ebfdabbf68
+    outputs_hash: sha256:0d82733a962a9d1b864ae5a15cefa1c785d1b2dfe01b548e2082077f16f3ed30
     record:
-      path: runs/run-20261130-141601.json
+      path: runs/run-20261130-165451.json
     validation_report:
       path: validation/latest-report.json

@@ -44,8 +44,9 @@ OSM_HIGHWAY_KEEP = {
 
 OSM_PED_TAGS = [
     "highway", "name", "footway", "sidewalk", "sidewalk:left", "sidewalk:right",
-    "sidewalk:both", "surface", "lit", "foot", "bicycle", "access", "segregated",
-    "crossing", "crossing:markings", "kerb", "tactile_paving", "width",
+    "sidewalk:both", "cycleway", "cycleway:left", "cycleway:right", "cycleway:both",
+    "bicycle_road", "cyclestreet", "surface", "lit", "foot", "bicycle", "access",
+    "segregated", "crossing", "crossing:markings", "kerb", "tactile_paving", "width",
     "smoothness", "incline", "oneway", "maxspeed", "bridge", "tunnel", "layer",
 ]
 
@@ -651,11 +652,220 @@ def acquire_riga(manifest: dict) -> None:
     })
 
 
+def acquire_tallinn(manifest: dict) -> None:
+    print("\n=== ACQUIRING TALLINN (EPSG:3301) ===", flush=True)
+    out_dir = SRC / "tallinn"
+    out_dir.mkdir(parents=True, exist_ok=True)
+    import shapely
+
+    repo_root = ROOT.parent
+    tto_src = repo_root / "tallinn-tram-options" / "data" / "source"
+    tll_study = Path(os.environ.get("TALLINN_WALK_STUDY_DIR", "/home/jaak/codeman-cases/tll_hange"))
+
+    # 1. Tallinn official neighbourhoods (84 asumid, Tallinn GIS Linnaosad_asumid/0)
+    dist_src = tto_src / "tallinn-subdistricts.geojson"
+    districts = gpd.read_file(dist_src).to_crs("EPSG:4326")
+    p = out_dir / "districts.geojson"
+    districts.to_file(p, driver="GeoJSON")
+    record_file(manifest, "tallinn_districts", p, {
+        "source_url": "https://gis.tallinn.ee/arcgis/rest/services/Linnaosad_asumid/MapServer/0",
+        "row_count": len(districts),
+        "column_count": len(districts.columns),
+        "completeness": {"matched": len(districts), "returned": len(districts), "page_size": 2000, "pages": 1},
+    })
+
+    districts_3301 = districts.to_crs("EPSG:3301")
+    minx, miny, maxx, maxy = districts_3301.total_bounds
+    buf_3301 = (minx - 500, miny - 500, maxx + 500, maxy + 500)
+    buf_wgs84 = tuple(gpd.GeoSeries([box(*buf_3301)], crs="EPSG:3301").to_crs("EPSG:4326").total_bounds.tolist())
+    print(f"  Tallinn urban bbox 3301={tuple(round(v,1) for v in buf_3301)}, wgs84={tuple(round(v,4) for v in buf_wgs84)}")
+
+    # 2. Public TAR base map street & walkway axes (t10_31_t2navav6rk, EPSG:3301)
+    tar_gpkg = tll_study / "data" / "source" / "TAR_aluskaart_wgs84.gpkg"
+    tar_st = gpd.read_file(tar_gpkg, layer="t10_31_t2navav6rk").to_crs("EPSG:3301")
+    keep_tar = [c for c in ["tar_id", "tyyp_id", "t2htsusklass", "tn_nimi", "kate_kood", "geometry"] if c in tar_st.columns]
+    tar_st = tar_st[keep_tar].copy()
+    tar_st["geometry"] = shapely.force_2d(tar_st.geometry.values)
+    p = out_dir / "tar_streets_tallinn.parquet"
+    tar_st.to_parquet(p, index=False)
+    record_file(manifest, "tallinn_tar_streets", p, {
+        "source_url": "https://www.tallinn.ee/et/geoportaal/ruumiandmed",
+        "layer": "t10_31_t2navav6rk",
+        "row_count": len(tar_st),
+        "column_count": len(tar_st.columns),
+    })
+
+    # 3. Prepared Tallinn walk-study paved walkway centerlines derived from TAR t02_51_maakate (tyyp_id=410)
+    teljed_gpkg = tll_study / "data" / "derived" / "kergliiklustee_teljed_v2.gpkg"
+    telg = gpd.read_file(teljed_gpkg, layer="kergliiklustee_telg").to_crs("EPSG:3301")
+    keep_telg = [c for c in ["aarne", "laius_m", "pikkus_m", "kate", "tyyp_tee", "geometry"] if c in telg.columns]
+    telg = telg[keep_telg].copy()
+    telg["telg_id"] = range(1, len(telg) + 1)
+    telg["geometry"] = shapely.force_2d(telg.geometry.values)
+    p = out_dir / "tar_walkways_prepared_tallinn.parquet"
+    telg.to_parquet(p, index=False)
+    record_file(manifest, "tallinn_tar_walkways_prepared", p, {
+        "source_url": "https://www.tallinn.ee/et/geoportaal/ruumiandmed",
+        "layer": "kergliiklustee_teljed_v2.gpkg:kergliiklustee_telg",
+        "row_count": len(telg),
+        "column_count": len(telg.columns),
+    })
+
+    # 4. Prepared Tallinn municipal cycleways (Lisa 4) + state ETAK/Transpordiamet kergliiklusteed (Lisa 3)
+    cyc_parts = []
+    with tempfile.TemporaryDirectory() as td:
+        lisa4_zip = tll_study / "data" / "source" / "tender" / "HD III lisa 4 Tallinna andmekihid.zip"
+        with zipfile.ZipFile(lisa4_zip) as zf:
+            zf.extract("Lisa-4/Kergliiklusteed Tallinnas.geojson", td)
+        kt = gpd.read_file(Path(td) / "Lisa-4/Kergliiklusteed Tallinnas.geojson").to_crs("EPSG:3301")
+        cyc_parts.append(gpd.GeoDataFrame({
+            "source_layer": "Tallinn_Kergliiklusteed",
+            "feature_id": "tll_kerg:" + kt["objectid"].astype(str),
+            "subtype": kt["rattatee_liik"].fillna("Kergliiklustee").astype(str),
+            "name": "",
+            "geometry": shapely.force_2d(kt.geometry.values),
+        }, crs="EPSG:3301"))
+
+        lisa3_zip = tll_study / "data" / "source" / "tender" / "HD III lisa 3 Riiklikud andmekihid.zip"
+        with zipfile.ZipFile(lisa3_zip) as zf:
+            zf.extractall(td)
+        for zname, src_lbl, id_col, nm_col, sub_val in [
+            ("ETAK_TYYP80_TeeISNull_intersect_TallinnOV.zip", "ETAK_kergliiklustee", "etak_id", "tyyp_t", "ETAK_Kergliiklustee"),
+            ("Muutee_kergliiklustee_30092026_intersect_Tallinn.zip", "Teeregister_Muutee", "tee_number", "nimi", "KOV_Kergliiklustee"),
+            ("Riikmuu_kergliiklustee_intersect_TallinnOV_12tk.zip", "Teeregister_Riikmuu", "tee_number", "tee_nimi", "Riigi_Kergliiklustee"),
+        ]:
+            g = gpd.read_file(f"zip://{Path(td) / zname}").to_crs("EPSG:3301")
+            cyc_parts.append(gpd.GeoDataFrame({
+                "source_layer": src_lbl,
+                "feature_id": [f"{src_lbl}:{i}:{v}" for i, v in enumerate(g[id_col].astype(str))],
+                "subtype": sub_val,
+                "name": g[nm_col].fillna("").astype(str) if nm_col in g.columns else "",
+                "geometry": shapely.force_2d(g.geometry.values),
+            }, crs="EPSG:3301"))
+
+    auth_cyc = gpd.GeoDataFrame(pd.concat(cyc_parts, ignore_index=True), geometry="geometry", crs="EPSG:3301")
+    auth_cyc = auth_cyc[~auth_cyc.geometry.is_empty & auth_cyc.geometry.notna()].reset_index(drop=True)
+    p = out_dir / "auth_cycleways_tallinn.parquet"
+    auth_cyc.to_parquet(p, index=False)
+    record_file(manifest, "tallinn_auth_cycleways", p, {
+        "source_url": "https://www.tallinn.ee/et/geoportaal/ruumiandmed + https://riigihanked.riik.ee/rhr-web/#/procurement/10923324/general-info",
+        "row_count": len(auth_cyc),
+        "column_count": len(auth_cyc.columns),
+    })
+
+    # 5. Authoritative ETAK + EHR buildings for Tallinn (EPSG:3301)
+    bldg = gpd.read_parquet(tto_src / "tallinn-buildings-etak-ehr.parquet").to_crs("EPSG:3301")
+    keep_b = [c for c in ["objectid", "etak_id", "tyyp_tekst", "kaos_peamine_nimetus", "suletud_netopind", "max_korruste_arv", "korgus_etak", "ads_lahiaadress", "geometry"] if c in bldg.columns]
+    bldg = bldg[keep_b].copy()
+    bldg["geometry"] = shapely.force_2d(bldg.geometry.values)
+    p = out_dir / "buildings_tallinn.parquet"
+    bldg.to_parquet(p, index=False)
+    record_file(manifest, "tallinn_buildings", p, {
+        "source_url": "https://gis.tallinn.ee/arcgis/rest/services/valised_andmekogud/ETAK_EHR_hooned/MapServer/0",
+        "row_count": len(bldg),
+        "column_count": len(bldg.columns),
+        "completeness": {"matched": len(bldg), "returned": len(bldg), "page_size": 2000, "pages": 26},
+    })
+
+    # 6. Tallinn general-education schools (municipal + private/state)
+    s_muni = gpd.read_file(tto_src / "svc-schools-municipal.geojson").to_crs("EPSG:4326")
+    s_muni["ownership"] = "municipal"
+    s_muni["school_uid"] = "muni:" + s_muni["objectid"].astype(str)
+    s_priv = gpd.read_file(tto_src / "svc-schools-private-state.geojson").to_crs("EPSG:4326")
+    s_priv["ownership"] = "private_or_state"
+    s_priv["school_uid"] = "priv:" + s_priv["objectid"].astype(str)
+    schools = gpd.GeoDataFrame(
+        pd.concat([s_muni[["school_uid", "objectid", "ownership", "name", "address", "geometry"]],
+                   s_priv[["school_uid", "objectid", "ownership", "name", "address", "geometry"]]], ignore_index=True),
+        geometry="geometry", crs="EPSG:4326",
+    )
+    p = out_dir / "schools.geojson"
+    schools.to_file(p, driver="GeoJSON")
+    record_file(manifest, "tallinn_schools", p, {
+        "source_url": "https://gis.tallinn.ee/arcgis/rest/services/veebikaart/Haridus_veebikaart/MapServer/0 + /2",
+        "row_count": len(schools),
+        "column_count": len(schools.columns),
+        "completeness": {"matched": len(schools), "returned": len(schools), "page_size": 2000, "pages": 2},
+    })
+
+    # 7. Tallinn active GTFS transit stops
+    gtfs_zip = tto_src / "tallinn-gtfs.zip"
+    with zipfile.ZipFile(gtfs_zip) as zf:
+        stops_df = pd.read_csv(zf.open("stops.txt"))
+        stop_times_df = pd.read_csv(zf.open("stop_times.txt"), usecols=["stop_id"])
+    active_ids = set(stop_times_df["stop_id"].astype(str).unique())
+    stops_df = stops_df[stops_df["stop_id"].astype(str).isin(active_ids)].copy()
+    stops_gdf = gpd.GeoDataFrame(
+        stops_df[[c for c in ["stop_id", "stop_name", "stop_lat", "stop_lon", "stop_area"] if c in stops_df.columns]].copy(),
+        geometry=gpd.points_from_xy(stops_df["stop_lon"], stops_df["stop_lat"]),
+        crs="EPSG:4326",
+    )
+    stops_gdf = stops_gdf.cx[buf_wgs84[0]:buf_wgs84[2], buf_wgs84[1]:buf_wgs84[3]].reset_index(drop=True)
+    p = out_dir / "transit_stops.geojson"
+    stops_gdf.to_file(p, driver="GeoJSON")
+    record_file(manifest, "tallinn_transit_stops", p, {
+        "source_url": "https://transport.tallinn.ee/data/gtfs.zip",
+        "row_count": len(stops_gdf),
+        "column_count": len(stops_gdf.columns),
+    })
+
+    # 8. Statistics Estonia 1km population grid clipped to Tallinn frame + 2 km (EPSG:3301)
+    pop_gml = tto_src / "population-grid-1km.gml"
+    pop_gdf = gpd.read_file(pop_gml)
+    pop_gdf = pop_gdf.loc[:, ~pop_gdf.columns.duplicated()].copy()
+    bx = pop_gdf.total_bounds
+    if bx[0] > 6000000 and bx[1] < 1000000:
+        from shapely.ops import transform
+        pop_gdf["geometry"] = pop_gdf.geometry.apply(lambda g: transform(lambda x, y: (y, x), g))
+    pop_gdf = pop_gdf.set_crs("EPSG:3301", allow_override=True)
+    tll_pop_frame = box(buf_3301[0] - 2000, buf_3301[1] - 2000, buf_3301[2] + 2000, buf_3301[3] + 2000)
+    pop_gdf = pop_gdf[pop_gdf.intersects(tll_pop_frame)].copy()
+    val_col = [c for c in pop_gdf.columns if "statisticalvalue_value" in c.lower()][0]
+    pop_clean = pop_gdf[["gml_id", val_col, "geometry"]].rename(columns={val_col: "population"}).reset_index(drop=True)
+    pop_clean["population"] = pd.to_numeric(pop_clean["population"], errors="coerce").fillna(0).astype(int)
+    p = out_dir / "population_grid_1km.parquet"
+    pop_clean.to_parquet(p, index=False)
+    record_file(manifest, "tallinn_population_grid", p, {
+        "source_url": "https://inspire.geoportaal.ee/geoserver/PD_rahvastikutihedus/wfs",
+        "row_count": len(pop_clean),
+        "column_count": len(pop_clean.columns),
+        "total_population_in_frame": int(pop_clean["population"].sum()),
+    })
+
+    # 9. OSM extract for Tallinn from the pinned Geofabrik Estonia PBF (same snapshot as Tartu)
+    ee_url = "https://download.geofabrik.de/europe/estonia-latest.osm.pbf"
+    ee_pbf, ee_meta = download_cached(ee_url, "estonia-latest.osm.pbf", timeout=180)
+    osm_data = extract_osm_city(ee_pbf, buf_wgs84)
+    p_ways = out_dir / "osm_ways.parquet"
+    osm_data["ways"].to_parquet(p_ways, index=False)
+    record_file(manifest, "tallinn_osm_ways", p_ways, {
+        "source_url": ee_url,
+        "bbox_wgs84": list(buf_wgs84),
+        "row_count": len(osm_data["ways"]),
+        "column_count": len(osm_data["ways"].columns),
+        "upstream_meta": ee_meta,
+    })
+    p_cross = out_dir / "osm_crossings.parquet"
+    osm_data["crossings"].to_parquet(p_cross, index=False)
+    record_file(manifest, "tallinn_osm_crossings", p_cross, {
+        "source_url": ee_url,
+        "bbox_wgs84": list(buf_wgs84),
+        "row_count": len(osm_data["crossings"]),
+        "column_count": len(osm_data["crossings"].columns),
+        "upstream_meta": ee_meta,
+    })
+
+
 def main() -> None:
-    manifest = {}
-    acquire_tartu(manifest)
-    acquire_riga(manifest)
     out_manifest = SRC / "acquisition_manifest.json"
+    only = set(sys.argv[1:]) if len(sys.argv) > 1 else {"tartu", "riga", "tallinn"}
+    manifest = json.loads(out_manifest.read_text()) if out_manifest.exists() and len(only) < 3 else {}
+    if "tartu" in only:
+        acquire_tartu(manifest)
+    if "riga" in only:
+        acquire_riga(manifest)
+    if "tallinn" in only:
+        acquire_tallinn(manifest)
     out_manifest.write_text(json.dumps(manifest, indent=2))
     print(f"\nWrote {out_manifest} with {len(manifest)} pinned sources.", flush=True)
 

@@ -19,6 +19,18 @@ def _stable_id(prefix: str, key: str) -> str:
     return f"{prefix}-{hashlib.sha1(key.encode('utf-8')).hexdigest()[:10]}"
 
 
+def _fast_clip_geoms(geoms: np.ndarray, poly) -> tuple[np.ndarray, np.ndarray]:
+    """Clip geometries to poly, calling intersection() only on boundary-crossing features."""
+    shapely.prepare(poly)
+    inside = shapely.contains_properly(poly, geoms)
+    keep = np.where(inside, True, shapely.intersects(poly, geoms))
+    boundary = keep & ~inside
+    out = geoms.copy()
+    if np.any(boundary):
+        out[boundary] = shapely.intersection(geoms[boundary], poly)
+    return keep, out
+
+
 def _densified_xy(geoms: np.ndarray, step_m: float = 10.0) -> np.ndarray:
     valid = geoms[~shapely.is_empty(geoms) & ~shapely.is_missing(geoms)]
     if len(valid) == 0:
@@ -104,8 +116,9 @@ def detect_conflation_semantic_and_reach_defects(
     min_auth_len_m = float(params.get("min_auth_segment_m", 30.0))
     mismatch_frac = float(params.get("conflation_mismatch_fraction", 0.60))
 
-    auth_clip = auth_network[auth_network.geometry.intersects(graph.urban_union)].copy()
-    auth_clip["geometry"] = auth_clip.geometry.intersection(graph.urban_union)
+    keep_a, clip_a = _fast_clip_geoms(auth_network.geometry.to_numpy(), graph.urban_union)
+    auth_clip = auth_network.loc[keep_a].copy()
+    auth_clip["geometry"] = clip_a[keep_a]
     auth_clip = auth_clip[~auth_clip.geometry.is_empty].copy()
     auth_clip["length_m"] = auth_clip.geometry.length
 
@@ -150,8 +163,9 @@ def detect_conflation_semantic_and_reach_defects(
 
     # Reverse coverage: % of urban OSM walkable km within 20 m of authoritative network
     auth_xy = _densified_xy(auth_clip.geometry.to_numpy(), step_m=12.0)
-    osm_in_urban = osm_walk[osm_walk.geometry.intersects(graph.urban_union)].copy()
-    osm_in_urban["urban_len_m"] = osm_in_urban.geometry.intersection(graph.urban_union).length
+    keep_o, clip_o = _fast_clip_geoms(osm_walk.geometry.to_numpy(), graph.urban_union)
+    osm_in_urban = osm_walk.loc[keep_o].copy()
+    osm_in_urban["urban_len_m"] = shapely.length(clip_o[keep_o])
     if len(auth_xy) > 0 and len(osm_in_urban) > 0:
         auth_tree = cKDTree(auth_xy)
         osm_pts = _densified_xy(osm_in_urban.geometry.to_numpy(), step_m=15.0)
