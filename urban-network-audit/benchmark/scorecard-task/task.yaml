@@ -1,0 +1,311 @@
+schema_version: '0.1'
+id: urban-network-audit-scorecard-001
+title: Urban Walking & Cycling Network Quality & Accessibility Audit Scorecard (Tartu
+  · Tallinn · Riga)
+category: network-quality-audit
+prompt: Audit the pinned OpenStreetMap street and walkway networks of Tartu (EPSG:3301)
+  and Riga (EPSG:3059) against their open authoritative registers in data/source/{tartu,riga}/.
+  Detect all six defect classes (disconnected islands, missing road crossings, near-miss/un-noded
+  junctions, authoritative-vs-OSM mismatches, missing pedestrian semantics, building
+  reach gaps), evaluate dual-graph (as-mapped vs topology-repaired) pedestrian access
+  to GTFS transit stops (5 min) and general-education schools (15 min), score Tartu's
+  72-defect stratified review sample, and write benchmark-scores.json.
+inputs:
+- path: ../../data/source/tartu/districts.geojson
+  role: tartu_districts
+  source: Tartu City Government GIS — Urban city districts (KT_haldusjaotus layer
+    1)
+  checksum: sha256:387975ac349439039239d4a0b1622b50c0a7b23631ec34de7e9f74b9889fa8cf
+  as_of: '2026-11-30'
+  license: Tartu city open spatial data (public ArcGIS REST service)
+- path: ../../data/source/tartu/auth_walkways_tartu.parquet
+  role: tartu_auth_walkways
+  source: Tartu City Government GIS — Municipal walkway and cycleway register (LI_kergliiklusteed
+    layer 0)
+  checksum: sha256:4c15424854f195a11d4673eb66ed543e1e75f6980792e2600696f399224a2846
+  as_of: '2026-11-30'
+  license: Tartu city open spatial data (public ArcGIS REST service)
+- path: ../../data/source/tartu/etak_roads.parquet
+  role: tartu_etak_roads
+  source: Maa- ja Ruumiamet (Estonian Land and Spatial Development Board) — ETAK road
+    and path centerlines (etak:e_501_tee_j)
+  checksum: sha256:8160cb18d48616479220533a9865f2ccf57ad3bc69d9160620c2d18a5f7aeef4
+  as_of: '2026-11-30'
+  license: CC BY 4.0 (Maa- ja Ruumiamet ETAK open data)
+- path: ../../data/source/tartu/etak_buildings.parquet
+  role: tartu_etak_buildings
+  source: Maa- ja Ruumiamet (Estonian Land and Spatial Development Board) — ETAK building
+    footprints (etak:e_401_hoone_ka)
+  checksum: sha256:3cadcc9f871b5ba0581b83d2a6eb3d6a6ef42584d208d681e3a7010e41513311
+  as_of: '2026-11-30'
+  license: CC BY 4.0 (Maa- ja Ruumiamet ETAK open data)
+- path: ../../data/source/tartu/schools.geojson
+  role: tartu_schools
+  source: Tartu City Government GIS — Education institutions (LU_haridus_avalik layer
+    0)
+  checksum: sha256:d18be1cc0df1d5019c7008a84ca94688c787f85cb3e63f2489bf3c86c181c6cb
+  as_of: '2026-11-30'
+  license: Tartu city open spatial data (public ArcGIS REST service)
+- path: ../../data/source/tartu/transit_stops.geojson
+  role: tartu_transit_stops
+  source: Estonian Public Transport Register (Peatus / Tartu GTFS) — Tartu active
+    public transit stops (GTFS stops.txt)
+  checksum: sha256:e8e2f22757ee9f252e2512e666ec1776794faa2eacc7bc2b79fd96d0f15775f5
+  as_of: '2026-11-30'
+  license: Estonian public open transport data (CC BY / public register)
+- path: ../../data/source/tartu/population_grid_1km.parquet
+  role: tartu_population_grid
+  source: Statistics Estonia (Statistikaamet) via Maa- ja Ruumiamet INSPIRE WFS —
+    Estonia 1 km x 1 km population grid (PD.StatisticalDistribution)
+  checksum: sha256:b8b23a729f04d88822e26eed1331e874b15b96baf85b9f393efd79e8b21939e5
+  as_of: '2026-11-30'
+  license: CC0 1.0
+- path: ../../data/source/tartu/osm_ways.parquet
+  role: tartu_osm_ways
+  source: OpenStreetMap contributors via Geofabrik — OpenStreetMap street and walkway
+    ways (Estonia extract, Tartu clip)
+  checksum: sha256:c137a5d6378d3cc425427a46b9a0c86818697612496748c8f93147b5c4f35372
+  as_of: '2026-11-30'
+  license: ODbL 1.0 (© OpenStreetMap contributors)
+- path: ../../data/source/tartu/osm_crossings.parquet
+  role: tartu_osm_crossings
+  source: OpenStreetMap contributors via Geofabrik — OpenStreetMap pedestrian crossing
+    nodes (Estonia extract, Tartu clip)
+  checksum: sha256:097ee490c98801ecd0f5580b48fc4dd293feb3267384a14c9803776d741ea5a5
+  as_of: '2026-11-30'
+  license: ODbL 1.0 (© OpenStreetMap contributors)
+- path: ../../data/source/riga/districts.geojson
+  role: riga_districts
+  source: Riga City Municipality via data.gov.lv — Riga official neighbourhoods (Rīgas
+    apkaimes)
+  checksum: sha256:3efea020c5585cedb1dd625db65002614a23bd6157adb3580f13e22bb3a3bcff
+  as_of: '2026-11-30'
+  license: CC BY 4.0
+- path: ../../data/source/riga/auth_streets_riga.parquet
+  role: riga_auth_streets
+  source: Riga City Municipality via data.gov.lv — Riga official street centerlines
+    (Rīgas ielas)
+  checksum: sha256:50031c6f280fe6739f2d7cd3bebce62523dc6d8ccc3819e60483dd5d57577d54
+  as_of: '2026-11-30'
+  license: CC BY 4.0
+- path: ../../data/source/riga/auth_velo_riga.parquet
+  role: riga_auth_velo
+  source: Riga City Municipality via data.gov.lv — Riga cycling and shared pedestrian-cycle
+    infrastructure (Veloinfrastruktūra)
+  checksum: sha256:4675b6666110f95e0fa89f3407e5ad342ae48357197272a768c48bc871cb4da9
+  as_of: '2026-11-30'
+  license: CC BY 4.0
+- path: ../../data/source/riga/auth_addresses_riga.parquet
+  role: riga_auth_addresses
+  source: Riga City Municipality via data.gov.lv — Riga authoritative address register
+    points (Rīgas adreses)
+  checksum: sha256:c65a53bf1bbbc501bcb068af96c918dfc1aa5f332509a86fc9aa2c503c6022b8
+  as_of: '2026-11-30'
+  license: CC BY 4.0
+- path: ../../data/source/riga/schools_iksd.geojson
+  role: riga_schools_iksd
+  source: Riga City Municipality (IKSD) via data.gov.lv — Riga education, culture,
+    and sports institution sites (IKSD)
+  checksum: sha256:77710fb3c1eaded93eb853ad12f6892cac61c9d41a067a1151818383df2cdf6e
+  as_of: '2026-11-30'
+  license: CC BY 4.0
+- path: ../../data/source/riga/transit_stops.geojson
+  role: riga_transit_stops
+  source: SIA Rīgas Satiksme via data.gov.lv — Riga public transit stops (GTFS MarsrutuSaraksti10_2026.zip)
+  checksum: sha256:62c05a812ac6e2643e18a4f762bcd0b0898f5450e051be2587ec0e14e6aa2b0f
+  as_of: '2026-11-30'
+  license: CC0 1.0
+- path: ../../data/source/riga/population_grid_1km.parquet
+  role: riga_population_grid
+  source: Central Statistical Bureau of Latvia (CSB) via data.gov.lv — Latvia 1 km
+    x 1 km population grid (grid_lv_1k + ter010_01.csv, 2026)
+  checksum: sha256:1f88d2539f465a5b9eb0d02ca8f8ac6b2f3725b3db818559c40968336bbe58a6
+  as_of: '2026-11-30'
+  license: CC BY 4.0 / CC0 1.0 (CSB Latvia)
+- path: ../../data/source/riga/osm_ways.parquet
+  role: riga_osm_ways
+  source: OpenStreetMap contributors via Geofabrik — OpenStreetMap street and walkway
+    ways (Latvia extract, Riga clip)
+  checksum: sha256:76194da50d2305d21093fcbfdf69973e69205c2a7b01e8acf3cbb0426419d35f
+  as_of: '2026-11-30'
+  license: ODbL 1.0 (© OpenStreetMap contributors)
+- path: ../../data/source/riga/osm_crossings.parquet
+  role: riga_osm_crossings
+  source: OpenStreetMap contributors via Geofabrik — OpenStreetMap pedestrian crossing
+    nodes (Latvia extract, Riga clip)
+  checksum: sha256:ddd94c97e425ff60152ccd9d98329b61ed6abbbc71ea895bb39476020540c323
+  as_of: '2026-11-30'
+  license: ODbL 1.0 (© OpenStreetMap contributors)
+- path: ../../data/source/tallinn/districts.geojson
+  role: tallinn_districts
+  source: Tallinn Strategic Management Office (Tallinna Strateegiakeskus) — Tallinn
+    official neighbourhoods (asumid, Linnaosad_asumid layer 0)
+  checksum: sha256:661837b2d2b21d351609af99f78a07f94816483eb0831b1d594906e6029e3c0b
+  as_of: '2026-11-30'
+  license: Tallinn open spatial data (public ArcGIS REST service)
+- path: ../../data/source/tallinn/tar_streets_tallinn.parquet
+  role: tallinn_tar_streets
+  source: Tallinn Strategic Management Office (Tallinna Strateegiakeskus) — Tallinn
+    Base Map Register (TAR) street and walkway axes (t10_31_t2navav6rk)
+  checksum: sha256:f48ac13533c474caa3cfd6c8ea308e498e21430cd06c4d46dae3a7c7db9ca9dc
+  as_of: '2026-11-30'
+  license: Tallinn public spatial register (TAR open spatial data)
+- path: ../../data/source/tallinn/tar_walkways_prepared_tallinn.parquet
+  role: tallinn_tar_walkways_prepared
+  source: Tallinn Strategic Management Office (TAR) / Tallinn Walkway Network Study
+    — Prepared paved walkway & cycleway centerlines derived from TAR t02_51_maakate
+    (tyyp_id=410)
+  checksum: sha256:94506f608b5468538201d454e598a3e3d774811ed50c86cd81066500fc383ded
+  as_of: '2026-11-30'
+  license: Tallinn public spatial register (TAR open spatial data)
+- path: ../../data/source/tallinn/auth_cycleways_tallinn.parquet
+  role: tallinn_auth_cycleways
+  source: Tallinn City & Estonian Transport Administration (Transpordiamet / ETAK)
+    — Tallinn municipal cycleways (Kergliiklusteed Tallinnas) + state ETAK/Teeregister
+    kergliiklusteed
+  checksum: sha256:27ad77c2a61a10c991cadf1cd8bc717fe8aebc231fa9cc98e3db85f85f26c729
+  as_of: '2026-11-30'
+  license: CC BY 4.0 / Public Estonian open spatial data
+- path: ../../data/source/tallinn/buildings_tallinn.parquet
+  role: tallinn_buildings
+  source: Tallinn Geoportal / Maa- ja Ruumiamet / EHR — Tallinn ETAK + EHR building
+    footprints (ETAK_EHR_hooned layer 0)
+  checksum: sha256:371800b762bb34655dab1d7d17c2c8ede1452ddaaa0136a2b0b167c5b3c07e24
+  as_of: '2026-11-30'
+  license: CC BY 4.0 / Public Estonian register open data
+- path: ../../data/source/tallinn/schools.geojson
+  role: tallinn_schools
+  source: Tallinn Strategic Management Office (Tallinna Strateegiakeskus) — Tallinn
+    municipal, private, and state general-education schools (Haridus_veebikaart layers
+    0 & 2)
+  checksum: sha256:4d36059f8e9f496b46d819349814c7876818f612fc888624a19865af13a6fbcd
+  as_of: '2026-11-30'
+  license: Tallinn open spatial data (public ArcGIS REST service)
+- path: ../../data/source/tallinn/transit_stops.geojson
+  role: tallinn_transit_stops
+  source: Tallinna Transpordiamet (Tallinn GTFS) — Tallinn active public transit stops
+    (GTFS stops.txt)
+  checksum: sha256:b8981b27757940a3589e5cbcaf775a8d7f279e6b7ac3cae5e6ceba0a83d30807
+  as_of: '2026-11-30'
+  license: Estonian public open transport data
+- path: ../../data/source/tallinn/population_grid_1km.parquet
+  role: tallinn_population_grid
+  source: Statistics Estonia (Statistikaamet) via Maa- ja Ruumiamet INSPIRE WFS —
+    Estonia 1 km x 1 km population grid clipped to Tallinn (PD.StatisticalDistribution)
+  checksum: sha256:5e6fabd7786fb40f706148a764124124d01ecf9a1e16069c10ca31426dd04312
+  as_of: '2026-11-30'
+  license: CC0 1.0
+- path: ../../data/source/tallinn/osm_ways.parquet
+  role: tallinn_osm_ways
+  source: OpenStreetMap contributors via Geofabrik — OpenStreetMap street, walkway,
+    and cycleway ways (Estonia extract, Tallinn clip)
+  checksum: sha256:6792e161511c7c7a5c302c6d8a9e93ec6e725c11b29df33d6c643921f3b2082d
+  as_of: '2026-11-30'
+  license: ODbL 1.0 (© OpenStreetMap contributors)
+- path: ../../data/source/tallinn/osm_crossings.parquet
+  role: tallinn_osm_crossings
+  source: OpenStreetMap contributors via Geofabrik — OpenStreetMap pedestrian crossing
+    nodes (Estonia extract, Tallinn clip)
+  checksum: sha256:b528a8528fe528595f16f80f1950ed6e333e864fce30db1bde348cba753c0b7f
+  as_of: '2026-11-30'
+  license: ODbL 1.0 (© OpenStreetMap contributors)
+output:
+  path: benchmark-scores.json
+  kind: scalar
+evaluation:
+  strict:
+    json_checks:
+    - path: schema
+      operator: ==
+      value: urban-network-audit-benchmark/v1
+    - path: cities.tartu.analysis_crs
+      operator: ==
+      value: EPSG:3301
+    - path: cities.riga.analysis_crs
+      operator: ==
+      value: EPSG:3059
+    - path: cities.tartu.total_defects
+      operator: '>='
+      value: 500
+    - path: cities.riga.total_defects
+      operator: '>='
+      value: 3000
+    - path: cities.tartu.auth_matched_osm_pct
+      operator: '>='
+      value: 90.0
+    - path: cities.riga.auth_matched_osm_pct
+      operator: '>='
+      value: 90.0
+    - path: cities.tartu.overall_quality_index
+      operator: '>='
+      value: 70.0
+    - path: cities.riga.overall_quality_index
+      operator: '>='
+      value: 60.0
+    - path: cities.tartu.residents_helped_by_repairs
+      operator: '>'
+      value: 0
+    - path: cities.riga.residents_helped_by_repairs
+      operator: '>'
+      value: 0
+    - path: precision.tartu.reviewed
+      operator: '>='
+      value: 60
+    - path: precision.tartu.precision_pct
+      operator: '>='
+      value: 80.0
+    - path: portability.0.core_forks
+      operator: ==
+      value: 0
+    - path: portability.0.city_specific_share_pct
+      operator: <
+      value: 15.0
+    - path: cycling.tartu.cycling_quality_index
+      operator: '>='
+      value: 70.0
+    - path: cycling.riga.cycling_quality_index
+      operator: '>='
+      value: 45.0
+    - path: cycling.tartu.school_10min_low_stress_pct
+      operator: '>='
+      value: 80.0
+    - path: cycling.riga.arterial_gap_km
+      operator: '>='
+      value: 100.0
+    - path: cycling.tartu.cycling_defects_total
+      operator: '>='
+      value: 400
+    - path: cycling.riga.cycling_defects_total
+      operator: '>='
+      value: 1500
+    - path: cities.tallinn.analysis_crs
+      operator: ==
+      value: EPSG:3301
+    - path: cities.tallinn.total_defects
+      operator: '>='
+      value: 3000
+    - path: cities.tallinn.auth_matched_osm_pct
+      operator: '>='
+      value: 90.0
+    - path: cities.tallinn.overall_quality_index
+      operator: '>='
+      value: 70.0
+    - path: cities.tallinn.residents_helped_by_repairs
+      operator: '>'
+      value: 0
+    - path: cycling.tallinn.cycling_quality_index
+      operator: '>='
+      value: 70.0
+    - path: cycling.tallinn.cycling_defects_total
+      operator: '>='
+      value: 1000
+    - path: cycling.tallinn.school_10min_low_stress_pct
+      operator: '>='
+      value: 80.0
+metadata:
+  difficulty: hard
+  cities:
+  - tartu
+  - tallinn
+  - riga
+  linear_issue: MS-66

@@ -41,7 +41,7 @@ The planning atlas retains its accepted canonical snapshot in `published/`;
 `prepare-pages.mjs` records the added script's source/served HTML hashes in
 `delivery-transform.json` without altering analytical inputs or geometries.
 The two externally hosted Worker demos linked from the gallery, the Tartu school walking
-coverage dashboard, the Tallinn tram options dashboard and the Estonia nuclear site screening dashboard (committed pipeline outputs) are not instrumented;
+coverage dashboard, the Tallinn tram options dashboard, the Estonia nuclear site screening dashboard and the Urban walking network audit dashboard (committed pipeline outputs) are not instrumented;
 their outbound gallery clicks are counted.
 
 Run `node --test shared/analytics.test.mjs` to check the collection guards and
@@ -91,6 +91,15 @@ Which land is left for a nuclear power plant when Estonia's official siting crit
 
 - [Open the dashboard](https://jaakla.github.io/openmapstack-samples/nuclear-siting/)
 - [Criteria prestudy, method, limits, sources and reproducible pipeline](nuclear-siting/README.md)
+
+## Urban walking & cycling network quality & accessibility audit (Tartu · Tallinn · Riga)
+
+How accurately do OpenStreetMap street, walkway, and cycling networks represent active-mobility infrastructure compared with open authoritative municipal and national registers (including Tallinn's public TAR base map and prepared walkway centerline network), how do country-specific traffic laws and everyday riding practices bridge fragmented dedicated bikeways, and how cleanly does one shared engine port across cities? Audited across **Tartu** (`EPSG:3301`, Walk `84.7/100`, Cycling `84.1/100`; 89.2% desk-audit precision on n=72 stratified sample), **Tallinn** (`EPSG:3301`, Walk `86.6/100`, Cycling `86.0/100`; conflated against 77,605 TAR paved walkway centerlines + 31,756 TAR street/path axes + 4,480 official cycleway segments; 10-min school bike reach `66.9%` dedicated → `92.8%` legal low-stress → `97.8%` everyday), and **Riga** (`EPSG:3059`, Walk `74.6/100`, Cycling `57.3/100`; 146 cycling islands & 319.6 km unprotected ≥50 km/h arterial gaps; 10-min school bike reach `22.6%` → `77.8%` → `86.8%`), with Tallinn and Riga each adapted via thin city configs/adapters (<5% of codebase, zero core forks) and an accompanying OpenMapBench evaluation task pack.
+
+[![Urban walking and cycling network quality and accessibility audit dashboard for Tartu, Tallinn and Riga](gallery/urban-network-audit-preview.png)](https://jaakla.github.io/openmapstack-samples/urban-network-audit/)
+
+- [Open the dashboard](https://jaakla.github.io/openmapstack-samples/urban-network-audit/)
+- [Method, findings, OpenMapBench tasks and reproducible pipeline](urban-network-audit/README.md)
 
 ## Solar Atlas
 

@@ -1,0 +1,7 @@
+city_id,city_name,mode,mode_label,analysis_crs,overall_score,subscore_1_label,subscore_1,subscore_2_label,subscore_2,subscore_3_label,subscore_3,subscore_4_label,subscore_4,defects_total,primary_network_km,transit_access_pct,school_access_pct
+tartu,Tartu,walk,Walking,EPSG:3301,84.7,Topology,90.1,Auth. alignment,91.6,Semantics,68.0,Accessibility,84.8,1039,1161.23,83.9,75.3
+tartu,Tartu,cycling,Cycling,EPSG:3301,84.1,Dedicated continuity,78.0,Arterial protection,70.6,Register & surface,91.9,Law-aware access,95.2,608,156.5,99.3,91.1
+tallinn,Tallinn,walk,Walking,EPSG:3301,86.6,Topology,90.7,Auth. alignment,92.7,Semantics,71.0,Accessibility,88.0,5845,4120.78,85.5,82.8
+tallinn,Tallinn,cycling,Cycling,EPSG:3301,86.0,Dedicated continuity,88.5,Arterial protection,68.9,Register & surface,89.5,Law-aware access,95.8,1713,509.4,98.7,92.8
+riga,Riga,walk,Walking,EPSG:3059,74.6,Topology,90.7,Auth. alignment,62.0,Semantics,59.4,Accessibility,80.1,8469,6564.55,73.7,75.5
+riga,Riga,cycling,Cycling,EPSG:3059,57.3,Dedicated continuity,29.8,Arterial protection,22.3,Register & surface,92.9,Law-aware access,85.8,2318,184.3,93.7,77.8

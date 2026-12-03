@@ -1,0 +1,842 @@
+<!doctype html>
+<html lang="en" data-oms-state="canonical">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<style>
+/* openmapstack-views/0.1 · urban-network-audit · multi-city walking network quality & accessibility audit */
+:root {
+  color-scheme: light;
+  --oms-bg: #f6f5f1; --oms-surface: #ffffff; --oms-surface-2: #efeee8; --oms-border: #d9d7ce;
+  --oms-text: #15171a; --oms-text-muted: #5a5d63; --oms-accent: #0b5cad;
+  --oms-ok: #12805c; --oms-warn: #b86e00; --oms-error: #c2362f; --oms-exploratory: #8a4b00;
+  --oms-font-body: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+  --oms-font-data: ui-monospace, "SF Mono", Menlo, Consolas, monospace;
+  --oms-space-2: 8px; --oms-space-3: 12px; --oms-space-4: 16px; --oms-radius: 6px;
+  --explore-bg: #fff1d6;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --oms-bg: #141516; --oms-surface: #1c1e20; --oms-surface-2: #26292c; --oms-border: #3a3e42;
+  --oms-text: #ecebe6; --oms-text-muted: #a9acb1; --oms-accent: #7db4ee;
+  --oms-ok: #4cc79b; --oms-warn: #f0b04a; --oms-error: #f0827b; --oms-exploratory: #f0b04a;
+  --explore-bg: #3b2e12;
+}
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    color-scheme: dark;
+    --oms-bg: #141516; --oms-surface: #1c1e20; --oms-surface-2: #26292c; --oms-border: #3a3e42;
+    --oms-text: #ecebe6; --oms-text-muted: #a9acb1; --oms-accent: #7db4ee;
+    --oms-ok: #4cc79b; --oms-warn: #f0b04a; --oms-error: #f0827b; --oms-exploratory: #f0b04a;
+    --explore-bg: #3b2e12;
+  }
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font: 14px/1.45 var(--oms-font-body); color: var(--oms-text); background: var(--oms-bg); display: flex; flex-direction: column; overflow: hidden; }
+header { display: flex; align-items: center; gap: 10px; padding: 9px 16px; border-bottom: 1px solid var(--oms-border); background: var(--oms-surface); flex-wrap: wrap; }
+header h1 { font-size: 16px; margin: 0; font-weight: 650; }
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 10px; border: 1px solid var(--oms-border); color: var(--oms-text-muted); white-space: nowrap; }
+.badge.ok::before { content: "✓ "; color: var(--oms-ok); }
+.badge.warning::before { content: "⚠ "; color: var(--oms-warn); }
+.badge.failed::before { content: "✕ "; color: var(--oms-error); }
+.header-switches { display: inline-flex; align-items: center; gap: 10px; margin-left: auto; flex-wrap: wrap; }
+.city-switch, .mode-switch { display: inline-flex; gap: 4px; }
+.mode-pill { display: inline-flex; align-items: center; gap: 6px; font-size: 12px; padding: 3px 8px; border-radius: 999px; background: var(--oms-surface-2); border: 1px solid var(--oms-border); }
+.mode-stack { display: flex; flex-direction: column; }
+.mode-active-box { border-left: 3px solid var(--oms-accent); padding-left: 8px; }
+.mode-active-box.cycle { border-left-color: #db2777; }
+.mode-tag { font-size: 11px; font-weight: 600; padding: 1px 6px; border-radius: 999px; background: var(--oms-surface-2); color: var(--oms-accent); margin-left: 6px; }
+.mode-tag.cycle { color: #db2777; }
+[data-oms-exploratory] { display: none; background: var(--explore-bg); border: 1px solid var(--oms-exploratory); border-radius: var(--oms-radius); padding: 3px 8px; font-size: 12.5px; align-items: center; gap: 8px; }
+html[data-oms-state="exploratory"] [data-oms-exploratory] { display: inline-flex; }
+button, select, input { font: inherit; color: inherit; }
+button { background: var(--oms-surface); border: 1px solid var(--oms-border); border-radius: var(--oms-radius); padding: 3px 10px; cursor: pointer; }
+button:hover { border-color: var(--oms-text-muted); }
+button[aria-pressed="true"] { background: var(--oms-accent); border-color: var(--oms-accent); color: var(--oms-surface); font-weight: 600; }
+select { background: var(--oms-surface); border: 1px solid var(--oms-border); border-radius: var(--oms-radius); padding: 3px 6px; }
+a { color: var(--oms-accent); }
+main { flex: 1; display: flex; min-height: 0; }
+aside { width: 470px; max-width: 100%; display: flex; flex-direction: column; border-right: 1px solid var(--oms-border); min-height: 0; background: var(--oms-surface); }
+[role="tablist"] { display: flex; border-bottom: 1px solid var(--oms-border); }
+[role="tab"] { flex: 1; border: 0; border-radius: 0; border-bottom: 2px solid transparent; padding: 9px 4px; background: none; color: var(--oms-text-muted); font-size: 13px; }
+[role="tab"][aria-selected="true"] { color: var(--oms-text); border-bottom-color: var(--oms-accent); font-weight: 600; }
+[role="tabpanel"] { overflow: auto; padding: 6px 16px 28px; flex: 1; min-height: 0; }
+[role="tabpanel"][hidden] { display: none; }
+details { border-bottom: 1px solid var(--oms-border); padding: 7px 0; }
+details > summary { cursor: pointer; font-weight: 600; padding: 3px 0; }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.tile { background: var(--oms-surface-2); border-radius: 8px; padding: 9px 12px; }
+.tile .v { font-size: 21px; font-weight: 650; font-variant-numeric: tabular-nums; }
+.tile .l { font-size: 12px; color: var(--oms-text-muted); }
+.tile .sub { font-size: 11.5px; color: var(--oms-ok); margin-top: 2px; font-variant-numeric: tabular-nums; }
+.small { font-size: 12.5px; color: var(--oms-text-muted); }
+.warn { background: var(--explore-bg); border-left: 3px solid var(--oms-warn); padding: 6px 10px; margin: 6px 0; border-radius: 0 6px 6px 0; font-size: 12.5px; }
+.row { display: flex; align-items: center; gap: 8px; padding: 4px 0; }
+.sw { width: 12px; height: 12px; border-radius: 50%; flex: none; display: inline-block; }
+.sw.sq { border-radius: 3px; width: 16px; }
+.bars { display: grid; grid-template-columns: 130px 1fr 44px; gap: 4px 8px; align-items: center; font-size: 12.5px; margin: 6px 0; }
+.bars .track { background: var(--oms-surface-2); height: 10px; border-radius: 5px; overflow: hidden; }
+.bars .bar { height: 100%; border-radius: 5px; background: var(--oms-accent); }
+.bars .num { text-align: right; font-variant-numeric: tabular-nums; font-weight: 600; }
+.switch { position: relative; width: 32px; height: 18px; display: inline-block; flex: none; }
+.switch input { position: absolute; inset: 0; width: 100%; height: 100%; margin: 0; opacity: 0; cursor: pointer; z-index: 1; }
+.switch span { position: absolute; inset: 0; background: var(--oms-border); border-radius: 9px; transition: background .12s; }
+.switch span::after { content: ""; position: absolute; left: 2px; top: 2px; width: 14px; height: 14px; border-radius: 50%; background: var(--oms-surface); transition: transform .12s; }
+.switch input:checked + span { background: var(--oms-accent); }
+.switch input:checked + span::after { transform: translateX(14px); }
+.tablewrap { max-height: 320px; overflow: auto; border: 1px solid var(--oms-border); border-radius: 6px; margin-top: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 12px; }
+th, td { padding: 5px 7px; border-bottom: 1px solid var(--oms-border); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; max-width: 240px; overflow: hidden; text-overflow: ellipsis; }
+th { position: sticky; top: 0; background: var(--oms-surface-2); cursor: pointer; user-select: none; font-weight: 600; z-index: 2; }
+td.t, th.t { text-align: left; }
+tr.clickable { cursor: pointer; }
+tr.clickable:hover { background: var(--oms-surface-2); }
+.card { border: 1px solid var(--oms-border); border-radius: 6px; padding: 8px 10px; margin: 6px 0; font-size: 12.5px; }
+.card h4 { margin: 0 0 2px; font-size: 13px; }
+.kv { color: var(--oms-text-muted); font-size: 12px; }
+.check { display: grid; grid-template-columns: 18px 1fr; gap: 6px; padding: 3px 0; font-size: 12.5px; }
+.s-passed { color: var(--oms-ok); } .s-warning, .s-not_testable { color: var(--oms-warn); } .s-failed { color: var(--oms-error); }
+.dl a { margin-right: 10px; }
+#mapwrap { flex: 1; position: relative; min-width: 0; }
+#map { position: absolute; inset: 0; }
+#legend { position: absolute; left: 10px; bottom: 34px; background: color-mix(in srgb, var(--oms-surface) 94%, transparent); border: 1px solid var(--oms-border); border-radius: 8px; padding: 8px 10px; font-size: 12px; max-width: 250px; }
+#legend h5 { margin: 0 0 4px; font-size: 12px; }
+.maplibregl-popup-content { background: var(--oms-surface); color: var(--oms-text); font: 12.5px/1.4 var(--oms-font-body); max-width: 310px; }
+.maplibregl-popup-content h4 { margin: 0 0 4px; font-size: 13px; }
+@media (max-width: 860px) {
+  html, body { height: auto; } body { overflow: auto; display: block; }
+  main { flex-direction: column-reverse; }
+  #mapwrap { flex: none; height: 54vh; position: relative; }
+  aside { width: 100%; border-right: 0; border-top: 1px solid var(--oms-border); min-height: 60vh; }
+  #legend { display: none; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title">__TITLE__</h1>
+  <span class="badge" id="status"></span>
+  <span class="badge" id="runbadge"></span>
+  <span data-oms-exploratory><span>Exploratory view</span><button type="button" data-oms-reset>Reset to accepted run</button></span>
+  <div class="header-switches">
+    <div class="mode-switch" role="group" aria-label="Transport mode" id="modeSwitch" data-oms-control="mode">
+      <button type="button" data-mode="walk" data-oms-value="walk" aria-pressed="true">Walk</button>
+      <button type="button" data-mode="cycling" data-oms-value="cycling" aria-pressed="false">Cycling</button>
+    </div>
+    <div class="city-switch" role="group" aria-label="City" id="citySwitch" data-oms-control="city">
+      <button type="button" data-city="tartu" data-oms-value="tartu" aria-pressed="true">Tartu (EPSG:3301)</button>
+      <button type="button" data-city="tallinn" data-oms-value="tallinn" aria-pressed="false">Tallinn (EPSG:3301)</button>
+      <button type="button" data-city="riga" data-oms-value="riga" aria-pressed="false">Riga (EPSG:3059)</button>
+    </div>
+  </div>
+</header>
+<main>
+  <aside>
+    <div role="tablist" aria-label="Sections">
+      <button role="tab" id="tabbtn-overview" aria-controls="tab-overview" aria-selected="true">Audit</button>
+      <button role="tab" id="tabbtn-findings" aria-controls="tab-findings" aria-selected="false">Findings</button>
+      <button role="tab" id="tabbtn-defects" aria-controls="tab-defects" aria-selected="false">Defects</button>
+      <button role="tab" id="tabbtn-bench" aria-controls="tab-bench" aria-selected="false">Benchmark</button>
+      <button role="tab" id="tabbtn-provenance" aria-controls="tab-provenance" aria-selected="false">Provenance</button>
+    </div>
+
+    <section role="tabpanel" id="tab-overview" aria-labelledby="tabbtn-overview">
+      <div id="citySummary"></div>
+      <details open><summary id="scoreBarsTitle">Walking sub-scores (0–100)</summary><div id="scoreBars"></div></details>
+      <div class="mode-stack">
+        <details id="walkAccessDetails" open><summary>Walking accessibility: as-mapped vs topology-repaired <span id="walkAccessTag" class="mode-tag">Active</span></summary>
+          <div class="row">
+            <label for="scenarioSel" class="small">Walking scenario</label>
+            <select id="scenarioSel" data-oms-control="accessibility_scenario">
+              <option value="as_mapped">As-mapped OSM network (canonical)</option>
+              <option value="repaired">Topology-repaired sensitivity</option>
+            </select>
+          </div>
+          <div id="accessSummary"></div>
+        </details>
+        <details id="cycleAccessDetails" open><summary>Cycling quality &amp; country-law accessibility (10-min bike) <span id="cycleAccessTag" class="mode-tag cycle" hidden>Active</span></summary>
+          <div class="row">
+            <label for="cycleRegimeSel" class="small">Cycling regime</label>
+            <select id="cycleRegimeSel" data-oms-control="cycling_regime">
+              <option value="dedicated_only">Dedicated bikeways only</option>
+              <option value="legal_low_stress" selected>Legal low-stress + sidewalk fallback (canonical)</option>
+              <option value="everyday_practical">Everyday practical (all legal streets + sidewalks)</option>
+            </select>
+          </div>
+          <div id="cyclingSummary"></div>
+        </details>
+      </div>
+      <details id="walkDistrictsDetails" open><summary>Districts — Walking audit (click to zoom)</summary><div id="tbl-district_summary"></div></details>
+      <details id="cycleDistrictsDetails"><summary>Districts — Cycling audit (click to zoom)</summary><div id="tbl-cycling_district_summary"></div></details>
+      <details><summary>Download tables</summary><div class="dl small">__DOWNLOADS__</div></details>
+      <details open><summary>Limits and sources</summary>
+        <div data-openmapstack-provenance>
+          <div data-testid="warnings">__WARNINGS__</div>
+          <p class="small"><b>Source providers:</b> __PROVIDERS__.</p>
+          <p class="small"><a href="findings.md">Findings &amp; caveats (findings.md)</a> · <a href="project.yaml">project.yaml</a> · <a href="validation/latest-report.json">validation report</a> · <a href="data/derived/benchmark-scores.json">benchmark-scores.json</a></p>
+        </div>
+      </details>
+    </section>
+
+    <section role="tabpanel" id="tab-findings" aria-labelledby="tabbtn-findings" hidden>
+      <p class="small" style="margin:6px 0">Key findings, caveats, and assumptions generated directly from canonical pipeline outputs. Open the full standalone Markdown report at <a href="findings.md">findings.md</a> (or machine-readable <a href="delivery/findings.md">delivery/findings.md</a>).</p>
+      <div id="findingsList"></div>
+      <details open><summary>Caveats &amp; warnings</summary><div id="caveatsList"></div></details>
+      <details><summary>Analytical assumptions (A1–A10)</summary><div id="findingsAssumptions"></div></details>
+    </section>
+
+    <section role="tabpanel" id="tab-defects" aria-labelledby="tabbtn-defects" hidden>
+      <p class="small" id="defectsModeBanner" style="margin:6px 0">Switch between <b>Walk</b> and <b>Cycling</b> in the header to view each mode's 6 defect classes on the map. Click any point for OSM and national orthophoto links.</p>
+      <div class="row">
+        <label for="minSev" class="small">Minimum severity</label>
+        <input id="minSev" type="range" min="0" max="90" step="10" value="0" data-oms-control="min_severity" style="flex:1">
+        <span id="minSevVal" class="small" style="min-width:26px;text-align:right">0</span>
+      </div>
+      <div class="mode-stack">
+        <details id="walkDefectsDetails" open><summary>Walking defect classes (<span id="walkShownCount">…</span>) <span id="walkDefTag" class="mode-tag">On map</span></summary><div id="defectControls"></div></details>
+        <details id="cycleDefectsDetails" open><summary>Cycling defect classes (<span id="cycleShownCount">…</span>) <span id="cycleDefTag" class="mode-tag cycle" hidden>On map</span></summary><div id="cycleDefectControls"></div></details>
+      </div>
+      <details id="walkDefectTableDetails" open><summary>Walking defect counts by class</summary><div id="tbl-defect_class_summary"></div></details>
+      <details id="cycleDefectTableDetails"><summary>Cycling defect counts by class</summary><div id="tbl-cycling_defect_class_summary"></div></details>
+      <details open><summary>Stratified walking review sample (click row to inspect on map)</summary><div id="tbl-review_sample"></div></details>
+    </section>
+
+    <section role="tabpanel" id="tab-bench" aria-labelledby="tabbtn-bench" hidden>
+      <details open><summary>Mode-specific city scores (Walk vs Cycling)</summary><div id="tbl-mode_scorecard"></div></details>
+      <details open><summary>Three-city walking scorecard (Tartu · Tallinn · Riga)</summary><div id="tbl-city_scorecard"></div></details>
+      <details open><summary>Three-city cycling &amp; law-regime scorecard (Tartu · Tallinn · Riga)</summary><div id="tbl-cycling_scorecard"></div></details>
+      <details open><summary>Stratified precision audit (95% Wilson CI)</summary><div id="tbl-precision_audit"></div></details>
+      <details open><summary>Cross-city portability effort (Tartu → Tallinn → Riga)</summary><div id="tbl-portability_metrics"></div></details>
+      <details open><summary>Map layers &amp; basemap</summary>
+        <div id="layerToggles"></div>
+        <div class="row" role="group" aria-label="Theme" id="themeSwitch" style="margin-top:6px">
+          <span class="small">Theme</span>
+          <button type="button" data-theme-value="auto" aria-pressed="true">Auto</button>
+          <button type="button" data-theme-value="light" aria-pressed="false">Light</button>
+          <button type="button" data-theme-value="dark" aria-pressed="false">Dark</button>
+        </div>
+        <p class="small" id="basemapNote"></p>
+      </details>
+    </section>
+
+    <section role="tabpanel" id="tab-provenance" aria-labelledby="tabbtn-provenance" hidden>
+      <div data-testid="provenance">
+        <!--__CREDITS__-->
+        <details open><summary>Validation checks</summary><div id="validationList"></div></details>
+        <details><summary>Pinned sources</summary><div id="sourceList"></div></details>
+        <details><summary>Assumptions</summary><div id="assumptionList"></div></details>
+        <details><summary>Processing steps</summary><div id="stepList"></div></details>
+        <details><summary>Declared outputs</summary><div id="outputList"></div></details>
+      </div>
+    </section>
+  </aside>
+  <div id="mapwrap">
+    <div id="map"></div>
+    <div id="legend" data-testid="legend"></div>
+  </div>
+</main>
+<script id="openmapstack-view" type="application/json">/*__VIEW_METADATA__*/</script>
+<script src="vendor/maplibre-gl.js"></script>
+<script>
+"use strict";
+const P = /*__PAYLOAD__*/null;
+const $ = (id) => document.getElementById(id);
+const fmt = (n, d = 0) => (n == null || Number.isNaN(Number(n))) ? "–" : Number(n).toLocaleString("en-GB", { maximumFractionDigits: d, minimumFractionDigits: d });
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+
+const DEFECT_KEYS = Object.keys(P.defect_classes);
+const CYCLE_DEFECT_KEYS = Object.keys(P.cycling_defect_classes);
+const ALL_DEFECT_CLASSES = { ...P.defect_classes, ...P.cycling_defect_classes };
+const CANON = {
+  city: "tartu",
+  mode: "walk",
+  scenario: "as_mapped",
+  cyclingRegime: "legal_low_stress",
+  minSev: 0,
+  show: Object.fromEntries(DEFECT_KEYS.map((k) => [k, true])),
+  showCycle: Object.fromEntries(CYCLE_DEFECT_KEYS.map((k) => [k, true])),
+};
+const state = {
+  city: CANON.city,
+  mode: CANON.mode,
+  scenario: CANON.scenario,
+  cyclingRegime: CANON.cyclingRegime,
+  minSev: CANON.minSev,
+  show: { ...CANON.show },
+  showCycle: { ...CANON.showCycle },
+  groups: { districts: true, defects: true, destinations: false, cycling_gaps: false },
+  theme: "auto",
+};
+
+// Header badges
+const st = P.run.status;
+$("status").textContent = st === "passed" ? "Validated" : st === "warning" ? "Validated with warnings" : "Validation failed";
+$("status").classList.add(st === "passed" ? "ok" : st);
+$("runbadge").textContent = P.run.id;
+
+// Tabs
+const tabs = [...document.querySelectorAll('[role="tab"]')];
+tabs.forEach((t) => t.addEventListener("click", () => {
+  for (const x of tabs) {
+    const on = x === t;
+    x.setAttribute("aria-selected", on);
+    $(x.getAttribute("aria-controls")).hidden = !on;
+  }
+}));
+
+function checkExploratory() {
+  const isCanon =
+    state.scenario === CANON.scenario &&
+    state.cyclingRegime === CANON.cyclingRegime &&
+    state.minSev === CANON.minSev &&
+    DEFECT_KEYS.every((k) => state.show[k] === CANON.show[k]) &&
+    CYCLE_DEFECT_KEYS.every((k) => state.showCycle[k] === CANON.showCycle[k]);
+  document.documentElement.dataset.omsState = isCanon ? "canonical" : "exploratory";
+}
+
+function syncModeDisclosure() {
+  const isCyc = state.mode === "cycling";
+  $("walkAccessDetails").style.order = isCyc ? "2" : "1";
+  $("cycleAccessDetails").style.order = isCyc ? "1" : "2";
+  $("walkAccessDetails").classList.toggle("mode-active-box", !isCyc);
+  $("cycleAccessDetails").classList.toggle("mode-active-box", isCyc);
+  $("cycleAccessDetails").classList.toggle("cycle", isCyc);
+  $("walkAccessTag").hidden = isCyc;
+  $("cycleAccessTag").hidden = !isCyc;
+
+  $("walkDefectsDetails").style.order = isCyc ? "2" : "1";
+  $("cycleDefectsDetails").style.order = isCyc ? "1" : "2";
+  $("walkDefectsDetails").classList.toggle("mode-active-box", !isCyc);
+  $("cycleDefectsDetails").classList.toggle("mode-active-box", isCyc);
+  $("cycleDefectsDetails").classList.toggle("cycle", isCyc);
+  $("walkDefTag").hidden = isCyc;
+  $("cycleDefTag").hidden = !isCyc;
+
+  $("walkDistrictsDetails").open = !isCyc;
+  $("cycleDistrictsDetails").open = isCyc;
+  $("walkDefectTableDetails").open = !isCyc;
+  $("cycleDefectTableDetails").open = isCyc;
+}
+
+document.querySelector("[data-oms-reset]").addEventListener("click", () => {
+  const cityChanged = state.city !== CANON.city;
+  state.city = CANON.city;
+  state.mode = CANON.mode;
+  state.scenario = CANON.scenario;
+  state.cyclingRegime = CANON.cyclingRegime;
+  state.minSev = CANON.minSev;
+  state.show = { ...CANON.show };
+  state.showCycle = { ...CANON.showCycle };
+  $("citySwitch").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.city === state.city));
+  $("modeSwitch").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === state.mode));
+  $("scenarioSel").value = state.scenario;
+  $("cycleRegimeSel").value = state.cyclingRegime;
+  $("minSev").value = String(state.minSev);
+  $("minSevVal").textContent = String(state.minSev);
+  for (const k of DEFECT_KEYS) {
+    const el = document.querySelector(`[data-oms-control="show_${k}"]`);
+    if (el) el.checked = true;
+  }
+  for (const k of CYCLE_DEFECT_KEYS) {
+    const el = document.querySelector(`[data-oms-control="show_${k}"]`);
+    if (el) el.checked = true;
+  }
+  syncModeDisclosure();
+  refreshView(cityChanged);
+});
+
+// Mode switcher (Walk | Cycling)
+$("modeSwitch").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-mode]");
+  if (!btn) return;
+  state.mode = btn.dataset.mode;
+  $("modeSwitch").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.mode === state.mode));
+  syncModeDisclosure();
+  refreshView(false);
+});
+
+// City switcher
+$("citySwitch").addEventListener("click", (e) => {
+  const btn = e.target.closest("button[data-city]");
+  if (!btn) return;
+  state.city = btn.dataset.city;
+  $("citySwitch").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.city === state.city));
+  refreshView(true);
+});
+
+$("scenarioSel").addEventListener("change", (e) => {
+  state.scenario = e.target.value;
+  refreshView(false);
+});
+
+$("cycleRegimeSel").addEventListener("change", (e) => {
+  state.cyclingRegime = e.target.value;
+  refreshView(false);
+});
+
+$("minSev").addEventListener("input", (e) => {
+  state.minSev = Number(e.target.value);
+  $("minSevVal").textContent = String(state.minSev);
+  refreshView(false);
+});
+
+function buildDefectControls() {
+  $("defectControls").innerHTML = DEFECT_KEYS.map((k) => {
+    const m = P.defect_classes[k];
+    return `<div class="row">
+      <label class="switch"><input type="checkbox" checked data-oms-control="show_${k}" aria-label="${esc(m.label)}"><span></span></label>
+      <span class="sw" style="background:${m.color}"></span>
+      <span style="flex:1"><b>${esc(m.label)}</b><br><span class="kv">${esc(m.category)} · ${esc(m.description)}</span></span>
+    </div>`;
+  }).join("");
+  $("defectControls").addEventListener("change", (e) => {
+    const ctrl = e.target.dataset.omsControl;
+    if (!ctrl || !ctrl.startsWith("show_")) return;
+    state.show[ctrl.slice(5)] = e.target.checked;
+    refreshView(false);
+  });
+
+  $("cycleDefectControls").innerHTML = CYCLE_DEFECT_KEYS.map((k) => {
+    const m = P.cycling_defect_classes[k];
+    return `<div class="row">
+      <label class="switch"><input type="checkbox" checked data-oms-control="show_${k}" aria-label="${esc(m.label)}"><span></span></label>
+      <span class="sw" style="background:${m.color}"></span>
+      <span style="flex:1"><b>${esc(m.label)}</b><br><span class="kv">${esc(m.category)} · ${esc(m.description)}</span></span>
+    </div>`;
+  }).join("");
+  $("cycleDefectControls").addEventListener("change", (e) => {
+    const ctrl = e.target.dataset.omsControl;
+    if (!ctrl || !ctrl.startsWith("show_")) return;
+    state.showCycle[ctrl.slice(5)] = e.target.checked;
+    refreshView(false);
+  });
+}
+
+function renderDefectCounts() {
+  const wAll = P.data.defects[state.city].features;
+  const wShown = wAll.filter((f) => state.show[f.properties.defect_class] && Number(f.properties.severity_score) >= state.minSev).length;
+  const cAll = P.data.cycling_defects[state.city].features;
+  const cShown = cAll.filter((f) => state.showCycle[f.properties.defect_class] && Number(f.properties.severity_score) >= state.minSev).length;
+  $("walkShownCount").textContent = `${fmt(wShown)} / ${fmt(wAll.length)} mapped`;
+  $("cycleShownCount").textContent = `${fmt(cShown)} / ${fmt(cAll.length)} mapped`;
+  const modeLbl = state.mode === "cycling" ? "Cycling" : "Walking";
+  $("defectsModeBanner").innerHTML = `<b>${modeLbl} defects</b> shown on map (${esc(P.cities[state.city].name)}): <b>${fmt(state.mode === "cycling" ? cShown : wShown)}</b> points. Switch <b>Walk / Cycling</b> in the header to compare defect taxonomies; click any point for OSM &amp; orthophoto links.`;
+}
+
+function buildLayerToggles() {
+  $("layerToggles").innerHTML = P.layer_groups.map((g) => `
+    <div class="row">
+      <label class="switch"><input type="checkbox" ${state.groups[g.id] ? "checked" : ""} data-oms-layer-group="${g.id}" aria-label="${esc(g.title)}"><span></span></label>
+      <span>${esc(g.title)}</span>
+    </div>`).join("");
+  $("layerToggles").addEventListener("change", (e) => {
+    const g = e.target.dataset.omsLayerGroup;
+    if (!g) return;
+    state.groups[g] = e.target.checked;
+    applyMapLayers();
+  });
+  $("basemapNote").textContent = `${P.basemap.attribution}. ${P.basemap.note}`;
+}
+
+function renderLegend() {
+  const isCyc = state.mode === "cycling";
+  const keys = isCyc ? CYCLE_DEFECT_KEYS : DEFECT_KEYS;
+  const meta = isCyc ? P.cycling_defect_classes : P.defect_classes;
+  const mask = isCyc ? state.showCycle : state.show;
+  let h = `<h5>${isCyc ? "Cycling" : "Walking"} defects (${esc(P.cities[state.city].name)})</h5>`;
+  for (const k of keys) {
+    if (!mask[k]) continue;
+    h += `<div class="row" style="padding:1px 0"><span class="sw" style="background:${meta[k].color}"></span><span>${esc(meta[k].label)}</span></div>`;
+  }
+  const cLo = isCyc ? "#fce7f3" : "#dbeafe";
+  const cLoB = isCyc ? "#f9a8d4" : "#93c5fd";
+  const cHi = isCyc ? "#9d174d" : "#1d4ed8";
+  h += `<h5 style="margin-top:6px">District ${isCyc ? "cycling" : "walking"} defect density</h5>
+    <div class="row" style="padding:1px 0"><span class="sw sq" style="background:${cLo};border:1px solid ${cLoB}"></span><span>Lower defect density</span></div>
+    <div class="row" style="padding:1px 0"><span class="sw sq" style="background:${cHi}"></span><span>Higher defect density</span></div>`;
+  if (state.groups.destinations) {
+    h += `<h5 style="margin-top:6px">Destinations</h5>
+      <div class="row" style="padding:1px 0"><span class="sw" style="background:${P.style.transit_stop}"></span><span>GTFS transit stop</span></div>
+      <div class="row" style="padding:1px 0"><span class="sw" style="background:${P.style.school}"></span><span>General school</span></div>`;
+  }
+  if (state.groups.cycling_gaps) {
+    h += `<h5 style="margin-top:6px">Cycling stress gaps</h5>
+      <div class="row" style="padding:1px 0"><span class="sw sq" style="background:${P.style.cycling_gap};height:4px"></span><span>Unprotected ≥50 km/h arterial</span></div>`;
+  }
+  $("legend").innerHTML = h;
+}
+
+function renderCitySummary() {
+  const C = P.cities[state.city];
+  const sc = C.scorecard, ac = C.accessibility, pr = C.precision, cy = C.cycling.scorecard;
+  const repMode = state.scenario === "repaired";
+  const tPct = repMode ? sc.transit_5min_repaired_pct : sc.transit_5min_raw_pct;
+  const sPct = repMode ? sc.school_15min_repaired_pct : sc.school_15min_raw_pct;
+  const precLabel = pr.precision_pct != null ? `${fmt(pr.precision_pct, 1)}%` : "Pending";
+  const precSub = pr.precision_pct != null ? `95% CI ${fmt(pr.ci95_low_pct, 1)}–${fmt(pr.ci95_high_pct, 1)}% (n=${pr.decided})` : `${pr.unreviewed} sampled awaiting review`;
+
+  const regMap = {
+    dedicated_only: { label: "Dedicated only", tr: cy.transit_10min_dedicated_pct, sc: cy.school_10min_dedicated_pct, km: cy.dedicated_cycle_km },
+    legal_low_stress: { label: "Legal low-stress", tr: cy.transit_10min_low_stress_pct, sc: cy.school_10min_low_stress_pct, km: cy.legal_low_stress_km },
+    everyday_practical: { label: "Everyday practical", tr: cy.transit_10min_everyday_pct, sc: cy.school_10min_everyday_pct, km: cy.everyday_practical_km },
+  };
+  const rcur = regMap[state.cyclingRegime] || regMap.legal_low_stress;
+
+  const isCyc = state.mode === "cycling";
+  const modeStrip = `<div class="row" style="gap:6px;margin:4px 0 6px;flex-wrap:wrap">
+    <span class="mode-pill"><b>Walk score:</b> ${fmt(sc.overall_quality_index, 1)}/100 (${fmt(sc.total_defects)} defects)</span>
+    <span class="mode-pill"><b>Cycling score:</b> ${fmt(cy.cycling_quality_index, 1)}/100 (${fmt(cy.cycling_defects_total)} defects)</span>
+  </div>`;
+
+  if (!isCyc) {
+    $("citySummary").innerHTML = `
+      <p class="small" style="margin:6px 0 2px"><b>${esc(C.name)}, ${esc(C.country)} · Walking audit</b> · ${esc(C.analysis_crs)} · ${fmt(sc.osm_walkable_km, 1)} km walkable · ${fmt(C.conflation.residents_total, 0)} residents.</p>
+      ${modeStrip}
+      <div class="tiles">
+        <div class="tile"><div class="v">${fmt(sc.overall_quality_index, 1)}<span class="small">/100</span></div><div class="l">Walking Quality Index</div><div class="sub">${fmt(sc.main_component_pct, 2)}% main component</div></div>
+        <div class="tile"><div class="v">${fmt(sc.total_defects)}</div><div class="l">Walking Defects</div><div class="sub">${fmt(sc.topology_defects)} topology · ${fmt(sc.auth_osm_mismatch)} conflation</div></div>
+        <div class="tile"><div class="v">${fmt(tPct, 1)}%</div><div class="l">Transit ≤ 5 min (${repMode ? "repaired" : "as-mapped"})</div><div class="sub">+${fmt(ac.transit_newly_served_residents)} newly served if repaired</div></div>
+        <div class="tile"><div class="v">${fmt(sPct, 1)}%</div><div class="l">School ≤ 15 min (${repMode ? "repaired" : "as-mapped"})</div><div class="sub">+${fmt(ac.school_newly_served_residents)} newly served · precision ${precLabel}</div></div>
+      </div>
+      <p class="small" style="margin:2px 0 6px"><b>Walk sample precision:</b> ${precLabel} <span class="kv">(${precSub})</span></p>`;
+
+    $("scoreBarsTitle").textContent = "Walking sub-scores (0–100)";
+    const bars = [
+      ["Topology", sc.topology_score, "#c2362f"],
+      ["Auth. alignment", sc.conflation_score, "#7b3294"],
+      ["Semantics", sc.semantic_score, "#2c6fbb"],
+      ["Accessibility", sc.accessibility_score, "#12805c"],
+    ];
+    $("scoreBars").innerHTML = `<div class="bars">${bars.map(([lbl, val, col]) =>
+      `<span>${lbl}</span><div class="track"><div class="bar" style="width:${Math.max(2, Math.min(100, val))}%;background:${col}"></div></div><span class="num">${fmt(val, 1)}</span>`
+    ).join("")}</div>`;
+  } else {
+    $("citySummary").innerHTML = `
+      <p class="small" style="margin:6px 0 2px"><b>${esc(C.name)}, ${esc(C.country)} · Cycling audit</b> · ${esc(C.analysis_crs)} · ${fmt(cy.dedicated_cycle_km, 1)} km dedicated / ${fmt(cy.legal_low_stress_km, 0)} km legal low-stress.</p>
+      ${modeStrip}
+      <div class="tiles">
+        <div class="tile"><div class="v">${fmt(cy.cycling_quality_index, 1)}<span class="small">/100</span></div><div class="l">Cycling Quality Index</div><div class="sub">${fmt(cy.dedicated_main_comp_pct, 1)}% main comp. (${cy.dedicated_islands} islands)</div></div>
+        <div class="tile"><div class="v">${fmt(cy.cycling_defects_total)}</div><div class="l">Cycling Defects</div><div class="sub">${fmt(cy.arterial_gap_km, 1)} km unprotected arterial gaps</div></div>
+        <div class="tile"><div class="v">${fmt(rcur.tr, 1)}%</div><div class="l">Transit ≤ 10 min (${rcur.label})</div><div class="sub">${fmt(rcur.km, 0)} km usable bike network</div></div>
+        <div class="tile"><div class="v">${fmt(rcur.sc, 1)}%</div><div class="l">School ≤ 10 min (${rcur.label})</div><div class="sub">Ded ${fmt(cy.school_10min_dedicated_pct, 1)}% → Law ${fmt(cy.school_10min_low_stress_pct, 1)}% → Real ${fmt(cy.school_10min_everyday_pct, 1)}%</div></div>
+      </div>
+      <p class="small" style="margin:2px 0 6px"><b>National law basis:</b> ${esc(C.cycling.law_reference)}</p>`;
+
+    $("scoreBarsTitle").textContent = "Cycling sub-scores (0–100)";
+    const bars = [
+      ["Dedicated continuity", cy.continuity_score, "#be185d"],
+      ["Arterial protection", cy.protection_score, "#e11d48"],
+      ["Register & surface", cy.register_surface_score, "#7c3aed"],
+      ["Law-aware access", cy.law_access_score, "#0f766e"],
+    ];
+    $("scoreBars").innerHTML = `<div class="bars">${bars.map(([lbl, val, col]) =>
+      `<span>${lbl}</span><div class="track"><div class="bar" style="width:${Math.max(2, Math.min(100, val))}%;background:${col}"></div></div><span class="num">${fmt(val, 1)}</span>`
+    ).join("")}</div>`;
+  }
+
+  $("accessSummary").innerHTML = `
+    <p class="small">Bridging <b>${fmt(ac.bridges_applied)}</b> candidate topology defects (islands, missing crossings, near-miss nodes) improves walking time by ≥ 30 s for <b>${fmt(ac.transit_improved_residents)}</b> residents to transit (${fmt(ac.transit_stops_count)} GTFS stops) and <b>${fmt(ac.school_improved_residents)}</b> residents to schools (${fmt(ac.schools_count)} schools).</p>
+    <div class="kv">Transit ≤ 5 min: ${fmt(ac.transit_raw_served_pct["5"], 2)}% → ${fmt(ac.transit_rep_served_pct["5"], 2)}% · ≤ 10 min: ${fmt(ac.transit_raw_served_pct["10"], 2)}% → ${fmt(ac.transit_rep_served_pct["10"], 2)}%<br>
+    Schools ≤ 15 min: ${fmt(ac.school_raw_served_pct["15"], 2)}% → ${fmt(ac.school_rep_served_pct["15"], 2)}% · median walk ${fmt(ac.school_median_raw_min, 2)} → ${fmt(ac.school_median_rep_min, 2)} min</div>`;
+
+  $("cyclingSummary").innerHTML = `
+    <div class="tiles">
+      <div class="tile"><div class="v">${fmt(cy.dedicated_cycle_km, 1)} <span class="small">km</span></div><div class="l">Dedicated bikeways</div><div class="sub">${fmt(cy.dedicated_main_comp_pct, 1)}% main · ${fmt(cy.pop_within_250m_dedicated_pct, 1)}% pop ≤250 m</div></div>
+      <div class="tile"><div class="v">${fmt(cy.arterial_gap_km, 1)} <span class="small">km</span></div><div class="l">Unprotected arterial gaps</div><div class="sub">${fmt(cy.arterial_protected_pct, 1)}% of arterials protected</div></div>
+      <div class="tile"><div class="v">${fmt(rcur.tr, 1)}%</div><div class="l">Transit ≤ 10 min (${rcur.label})</div><div class="sub">${fmt(rcur.km, 0)} km usable network</div></div>
+      <div class="tile"><div class="v">${fmt(rcur.sc, 1)}%</div><div class="l">School ≤ 10 min (${rcur.label})</div><div class="sub">Ded ${fmt(cy.school_10min_dedicated_pct, 1)}% → Law ${fmt(cy.school_10min_low_stress_pct, 1)}% → Real ${fmt(cy.school_10min_everyday_pct, 1)}%</div></div>
+    </div>
+    <div class="card" style="margin-top:4px">
+      <h4>${esc(C.cycling.law_reference)}</h4>
+      <div class="kv">${esc(C.cycling.law_summary)}</div>
+    </div>`;
+}
+
+// Tables
+const tableRenderers = {};
+function buildTable(key, opts = {}) {
+  const T = P.tables[key], host = $("tbl-" + key);
+  if (!T || !host) return;
+  let sort = T.default_sort || T.columns[0].name, dir = opts.desc ? -1 : 1, filter = "";
+  const isText = (c) => c.type === "string" || c.type === "boolean";
+  function draw() {
+    const q = filter.toLowerCase();
+    let rows = T.rows;
+    if (opts.cityFiltered) rows = rows.filter((r) => r.city_id === state.city);
+    rows = rows.filter((r) => !q || T.columns.some((c) => String(r[c.name] ?? "").toLowerCase().includes(q)))
+      .slice()
+      .sort((a, b) => {
+        const x = a[sort], y = b[sort];
+        return ((x == null) - (y == null)) || ((typeof x === "number" && typeof y === "number" ? x - y : String(x).localeCompare(String(y))) * dir);
+      });
+    host.querySelector("tbody").innerHTML = rows.map((r) => {
+      const idx = T.rows.indexOf(r);
+      return `<tr class="${opts.onRow ? "clickable" : ""}" data-n="${idx}">${T.columns.map((c) => {
+        const v = r[c.name];
+        const text = v == null || v === "" ? "–" : c.type === "number" ? fmt(v, Number.isInteger(v) ? 0 : (Math.abs(v) < 10 ? 2 : 1)) : esc(v);
+        return `<td class="${isText(c) ? "t" : ""}" title="${esc(v ?? "")}">${text}</td>`;
+      }).join("")}</tr>`;
+    }).join("");
+    host.querySelector(".count").textContent = `${rows.length} rows`;
+  }
+  host.innerHTML = `<div class="row" style="justify-content:space-between;padding:2px 0"><span class="small count"></span><span class="dl small">${T.downloads.map((d) => `<a href="${d.href}" download>${d.format.toUpperCase()}</a>`).join("")}</span></div>
+    ${T.rows.length > 10 ? '<input type="search" placeholder="Filter table…" aria-label="Filter table" style="width:100%;padding:3px 7px;border:1px solid var(--oms-border);border-radius:6px;background:var(--oms-surface)">' : ""}
+    <div class="tablewrap"><table><thead><tr>${T.columns.map((c) => `<th class="${isText(c) ? "t" : ""}" data-col="${c.name}">${esc(c.label)}${c.unit ? ` <span class="kv">${esc(c.unit)}</span>` : ""}</th>`).join("")}</tr></thead><tbody></tbody></table></div>`;
+  host.querySelector("thead").addEventListener("click", (e) => {
+    const th = e.target.closest("th"); if (!th) return;
+    dir = sort === th.dataset.col ? -dir : -1; sort = th.dataset.col; draw();
+  });
+  const search = host.querySelector('input[type="search"]');
+  if (search) search.addEventListener("input", () => { filter = search.value; draw(); });
+  if (opts.onRow) host.querySelector("tbody").addEventListener("click", (e) => {
+    const tr = e.target.closest("tr"); if (tr) opts.onRow(T.rows[+tr.dataset.n]);
+  });
+  tableRenderers[key] = draw;
+  draw();
+}
+
+function buildFindingsTab() {
+  const list = P.findings || [];
+  $("findingsList").innerHTML = list.map((f) => `
+    <div class="card">
+      <h4>${esc(f.title)}</h4>
+      <div style="margin:4px 0">${esc(f.statement)}</div>
+      ${(f.limitations || []).map((l) => `<div class="warn" style="margin:5px 0"><b>Caveat:</b> ${esc(l)}</div>`).join("")}
+      ${(f.evidence || []).length ? `<div class="kv dl" style="margin-top:4px">Evidence: ${f.evidence.map((e) => `<a href="${esc(e.path)}" download>${esc(e.key)}</a>`).join(" ")}</div>` : ""}
+    </div>`).join("");
+  $("caveatsList").innerHTML = (P.warnings || []).map((w) => `
+    <div class="warn">
+      <b>${esc(w.id)} (${esc(w.severity)})</b> ${esc(w.statement)}
+      ${w.mitigation ? `<div class="kv" style="margin-top:3px"><b>Mitigation:</b> ${esc(w.mitigation)}</div>` : ""}
+    </div>`).join("");
+  $("findingsAssumptions").innerHTML = P.interpretation.assumptions.map((a) => `
+    <div class="card"><h4>${esc(a.id)}</h4><div>${esc(a.statement)}</div><div class="kv">${esc(a.rationale)}</div></div>`).join("");
+}
+
+function buildProvenance() {
+  const icon = { passed: "✓", warning: "⚠", failed: "✕", not_testable: "?" };
+  $("validationList").innerHTML = `<p class="small">Run ${esc(P.run.id)} · status <b>${esc(P.run.status)}</b> · ${P.validation.checks.length} checks</p>` +
+    P.validation.checks.map((c) => `<div class="check"><span class="s-${c.status}">${icon[c.status] || "?"}</span><span><code>${esc(c.id)}</code>${c.reason ? ` <span class="kv">${esc(c.reason)}</span>` : c.note ? ` <span class="kv">${esc(c.note)}</span>` : ""}</span></div>`).join("");
+  $("sourceList").innerHTML = P.sources.map((s) => `<div class="card"><h4>${esc(s.dataset)}</h4><div class="kv">${esc(s.provider)}</div>
+    <div class="kv">Retrieved ${esc(s.retrieved_at)}${s.rows != null ? ` · ${fmt(s.rows)} features` : ""} · ${esc(s.version)}</div>
+    <div class="kv">Licence: ${s.license_url ? `<a href="${esc(s.license_url)}" target="_blank" rel="noopener">${esc(s.license)}</a>` : esc(s.license)}</div>
+    <div>${esc(s.rationale)}</div></div>`).join("");
+  $("assumptionList").innerHTML = P.interpretation.assumptions.map((a) => `<div class="card"><h4>${esc(a.id)}</h4><div>${esc(a.statement)}</div><div class="kv">${esc(a.rationale)}</div></div>`).join("");
+  $("stepList").innerHTML = `<ol>${P.steps.map((s) => `<li><code>${esc(s.id)}</code> <span class="kv">${esc(s.operation)}${s.crs ? " · " + esc(s.crs) : ""}</span></li>`).join("")}</ol>`;
+  $("outputList").innerHTML = `<ul>${P.outputs.map((o) => `<li><a href="${esc(o.path)}">${esc(o.path)}</a> <span class="kv">${esc(o.format)}</span></li>`).join("")}</ul>`;
+}
+
+// MapLibre
+let map = null, mapReady = false;
+function darkNow() {
+  return state.theme === "dark" || (state.theme === "auto" && matchMedia("(prefers-color-scheme: dark)").matches);
+}
+function filteredDefectsGeoJSON() {
+  const isCyc = state.mode === "cycling";
+  const src = isCyc ? P.data.cycling_defects[state.city] : P.data.defects[state.city];
+  const mask = isCyc ? state.showCycle : state.show;
+  const feats = src.features.filter((f) => mask[f.properties.defect_class] && Number(f.properties.severity_score) >= state.minSev);
+  return { type: "FeatureCollection", features: feats };
+}
+function districtFillColorExpr() {
+  if (state.mode === "cycling") {
+    return ["interpolate", ["linear"], ["coalesce", ["get", "cycling_defects_per_km2"], 0], 0, "#fdf2f8", 8, "#f9a8d4", 25, "#db2777", 60, "#831843"];
+  }
+  return ["interpolate", ["linear"], ["coalesce", ["get", "defects_per_km2"], 0], 0, "#eff6ff", 20, "#93c5fd", 60, "#2563eb", 140, "#1e3a8a"];
+}
+function districtLineColor() {
+  return state.mode === "cycling" ? "#9d174d" : "#1e40af";
+}
+function cityDistrictsGeoJSON() {
+  return { type: "FeatureCollection", features: P.data.districts.features.filter((f) => f.properties.city_id === state.city) };
+}
+function cityStopsGeoJSON() {
+  return { type: "FeatureCollection", features: P.data.transit_stops.features.filter((f) => f.properties.city_id === state.city) };
+}
+function citySchoolsGeoJSON() {
+  return { type: "FeatureCollection", features: P.data.schools.features.filter((f) => f.properties.city_id === state.city) };
+}
+function cityCyclingGapsGeoJSON() {
+  return { type: "FeatureCollection", features: P.data.cycling_gaps.features.filter((f) => f.properties.city_id === state.city) };
+}
+
+function addAuditLayers() {
+  const colorExpr = ["match", ["get", "defect_class"]];
+  for (const [k, m] of Object.entries(ALL_DEFECT_CLASSES)) colorExpr.push(k, m.color);
+  colorExpr.push("#444444");
+
+  map.addSource("districts", { type: "geojson", data: cityDistrictsGeoJSON() });
+  map.addLayer({
+    id: "districts-fill", type: "fill", source: "districts",
+    paint: {
+      "fill-color": districtFillColorExpr(),
+      "fill-opacity": 0.28,
+    },
+  });
+  map.addLayer({
+    id: "districts-line", type: "line", source: "districts",
+    paint: { "line-color": districtLineColor(), "line-width": 1.2, "line-opacity": 0.7 },
+  });
+
+  map.addSource("transit", { type: "geojson", data: cityStopsGeoJSON() });
+  map.addLayer({
+    id: "transit-pts", type: "circle", source: "transit",
+    paint: { "circle-radius": 3.5, "circle-color": P.style.transit_stop, "circle-stroke-color": "#ffffff", "circle-stroke-width": 0.8 },
+  });
+
+  map.addSource("schools", { type: "geojson", data: citySchoolsGeoJSON() });
+  map.addLayer({
+    id: "schools-pts", type: "circle", source: "schools",
+    paint: { "circle-radius": 6, "circle-color": P.style.school, "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 },
+  });
+
+  map.addSource("cycling_gaps", { type: "geojson", data: cityCyclingGapsGeoJSON() });
+  map.addLayer({
+    id: "cycling-gaps-line", type: "line", source: "cycling_gaps",
+    paint: { "line-color": P.style.cycling_gap, "line-width": 3, "line-opacity": 0.85 },
+  });
+  map.on("click", "cycling-gaps-line", (e) => {
+    const f = e.features[0], p = f.properties;
+    new maplibregl.Popup().setLngLat(e.lngLat).setHTML(`
+      <h4>Unprotected arterial cycling gap</h4>
+      <div><b>${esc(p.name)}</b> (${esc(p.highway)}, ${fmt(p.length_m, 0)} m)</div>
+      <div class="kv">No dedicated cycleway within 22 m — forces cyclists into ≥50 km/h traffic or onto pedestrian sidewalks.</div>
+      <div style="margin-top:5px"><a href="https://www.openstreetmap.org/way/${esc(p.osm_id)}" target="_blank" rel="noopener">Inspect in OSM</a></div>
+    `).addTo(map);
+  });
+  map.on("mouseenter", "cycling-gaps-line", () => { map.getCanvas().style.cursor = "pointer"; });
+  map.on("mouseleave", "cycling-gaps-line", () => { map.getCanvas().style.cursor = ""; });
+
+  map.addSource("defects", { type: "geojson", data: filteredDefectsGeoJSON() });
+  map.addLayer({
+    id: "defects-pts", type: "circle", source: "defects",
+    paint: {
+      "circle-radius": ["interpolate", ["linear"], ["zoom"], 10, 3.2, 14, 6.2, 16, 8.5],
+      "circle-color": colorExpr,
+      "circle-opacity": 0.88,
+      "circle-stroke-color": "#ffffff",
+      "circle-stroke-width": 1,
+    },
+  });
+
+  map.on("click", "defects-pts", (e) => {
+    const f = e.features[0], p = f.properties;
+    const [lon, lat] = f.geometry.coordinates;
+    const C = P.cities[state.city];
+    const oid = Number(p.osm_id || 0);
+    const osmUrl = oid > 0 ? `https://www.openstreetmap.org/way/${oid}` : `https://www.openstreetmap.org/#map=18/${lat.toFixed(5)}/${lon.toFixed(5)}`;
+    const orthoUrl = C.ortho_url_template.replace("{lon}", lon.toFixed(5)).replace("{lat}", lat.toFixed(5));
+    const m = ALL_DEFECT_CLASSES[p.defect_class] || { label: p.defect_class };
+    const modeTag = state.mode === "cycling" ? "Cycling defect" : "Walking defect";
+    const radLbl = state.mode === "cycling" ? "200 m" : "150 m";
+    new maplibregl.Popup().setLngLat([lon, lat]).setHTML(`
+      <h4>${esc(m.label)}</h4>
+      <div>${esc(p.summary)}</div>
+      <div class="kv" style="margin-top:4px">${modeTag} · ID: <code>${esc(p.defect_id)}</code> · District: <b>${esc(p.district_name)}</b><br>
+      Severity: ${fmt(p.severity_score, 1)} · Nearby residents (${radLbl}): ${fmt(p.affected_residents, 0)}</div>
+      <div style="margin-top:6px"><a href="${osmUrl}" target="_blank" rel="noopener">Inspect in OSM</a> · <a href="${orthoUrl}" target="_blank" rel="noopener">National orthophoto</a></div>
+    `).addTo(map);
+  });
+  map.on("mouseenter", "defects-pts", () => { map.getCanvas().style.cursor = "pointer"; });
+  map.on("mouseleave", "defects-pts", () => { map.getCanvas().style.cursor = ""; });
+
+  mapReady = true;
+  applyMapLayers();
+}
+
+function applyMapLayers() {
+  if (!mapReady) return;
+  map.getSource("districts").setData(cityDistrictsGeoJSON());
+  map.getSource("defects").setData(filteredDefectsGeoJSON());
+  map.getSource("transit").setData(cityStopsGeoJSON());
+  map.getSource("schools").setData(citySchoolsGeoJSON());
+  map.getSource("cycling_gaps").setData(cityCyclingGapsGeoJSON());
+
+  map.setPaintProperty("districts-fill", "fill-color", districtFillColorExpr());
+  map.setPaintProperty("districts-line", "line-color", districtLineColor());
+
+  const vis = (b) => (b ? "visible" : "none");
+  map.setLayoutProperty("districts-fill", "visibility", vis(state.groups.districts));
+  map.setLayoutProperty("districts-line", "visibility", vis(state.groups.districts));
+  map.setLayoutProperty("defects-pts", "visibility", vis(state.groups.defects));
+  map.setLayoutProperty("transit-pts", "visibility", vis(state.groups.destinations));
+  map.setLayoutProperty("schools-pts", "visibility", vis(state.groups.destinations));
+  map.setLayoutProperty("cycling-gaps-line", "visibility", vis(state.groups.cycling_gaps));
+  renderLegend();
+}
+
+function initMap() {
+  const C = P.cities[state.city];
+  map = new maplibregl.Map({
+    container: "map",
+    style: darkNow() ? P.basemap.dark_url : P.basemap.url,
+    center: C.center,
+    zoom: C.zoom,
+    attributionControl: true,
+  });
+  map.addControl(new maplibregl.NavigationControl(), "top-right");
+  map.on("style.load", addAuditLayers);
+}
+
+$("themeSwitch").addEventListener("click", (e) => {
+  const v = e.target.dataset.themeValue; if (!v) return;
+  state.theme = v;
+  $("themeSwitch").querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.themeValue === v));
+  if (v === "auto") delete document.documentElement.dataset.theme; else document.documentElement.dataset.theme = v;
+  mapReady = false;
+  map.setStyle(darkNow() ? P.basemap.dark_url : P.basemap.url);
+});
+
+function refreshView(flyCity = false) {
+  checkExploratory();
+  renderCitySummary();
+  renderDefectCounts();
+  renderLegend();
+  if (tableRenderers.district_summary) tableRenderers.district_summary();
+  if (tableRenderers.cycling_district_summary) tableRenderers.cycling_district_summary();
+  if (tableRenderers.defect_class_summary) tableRenderers.defect_class_summary();
+  if (tableRenderers.cycling_defect_class_summary) tableRenderers.cycling_defect_class_summary();
+  if (tableRenderers.review_sample) tableRenderers.review_sample();
+  applyMapLayers();
+  if (flyCity && map) {
+    const C = P.cities[state.city];
+    map.flyTo({ center: C.center, zoom: C.zoom, duration: 800 });
+  }
+}
+
+function zoomToDistrictRow(r) {
+  const f = P.data.districts.features.find((x) => x.properties.city_id === r.city_id && x.properties.district_name === r.district_name);
+  if (!f || !map) return;
+  const ring = f.geometry.type === "Polygon" ? f.geometry.coordinates[0] : f.geometry.coordinates[0][0];
+  const xs = ring.map((c) => c[0]), ys = ring.map((c) => c[1]);
+  map.fitBounds([[Math.min(...xs), Math.min(...ys)], [Math.max(...xs), Math.max(...ys)]], { padding: 40, duration: 700 });
+}
+
+// Start
+buildDefectControls();
+buildLayerToggles();
+buildFindingsTab();
+buildProvenance();
+buildTable("district_summary", { cityFiltered: true, desc: true, onRow: zoomToDistrictRow });
+buildTable("cycling_district_summary", { cityFiltered: true, desc: true, onRow: zoomToDistrictRow });
+buildTable("defect_class_summary", { cityFiltered: true, desc: true });
+buildTable("cycling_defect_class_summary", { cityFiltered: true, desc: true });
+buildTable("review_sample", {
+  cityFiltered: true, desc: true,
+  onRow: (r) => { if (map) map.flyTo({ center: [Number(r.lon), Number(r.lat)], zoom: 16.5, duration: 700 }); },
+});
+buildTable("mode_scorecard", { desc: true });
+buildTable("city_scorecard", { desc: true });
+buildTable("cycling_scorecard", { desc: true });
+buildTable("precision_audit", { desc: false });
+buildTable("portability_metrics", { desc: false });
+syncModeDisclosure();
+refreshView(false);
+initMap();
+window.__ready = true;
+</script>
+</body>
+</html>
