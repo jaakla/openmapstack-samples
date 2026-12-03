@@ -1,0 +1,33 @@
+{
+  "settings": {
+    "width": 1800,
+    "height": 1350,
+    "samples": 256,
+    "seed": 20261129,
+    "terrain": "orthophoto",
+    "output_dir": "/render-output"
+  },
+  "elapsed_seconds": 806.9903,
+  "renderer": "1.0.0",
+  "crs": "EPSG:3301",
+  "extent_cell_centres": [541450, 542650, 6588400, 6589600],
+  "zscale": 2,
+  "vertical_exaggeration": 1,
+  "source_triangles": 1506527,
+  "uploaded_triangles": 1506527,
+  "source_nodes": 195,
+  "lighting": {
+    "type": "finite spherical studio light",
+    "position_scene": [-600, 900, 300],
+    "radius_scene": 140,
+    "intensity": 80
+  },
+  "integrator": "rtiow",
+  "max_depth": 12,
+  "tonemap": "reinhard",
+  "camera_location": [385, 380, -460],
+  "camera_lookat": [52.5, 15, -22.5],
+  "ortho_dimensions": [500, 375],
+  "metric_alignment_checks": "Terrain and all 195 building-node XYZ bounds passed (scene tolerance 0.001 = 2 mm). This checks coordinate conversion, not survey accuracy.",
+  "note": "Illustrative lighting and neutral materials; uncorrected EGM96/EH2000 source datums."
+}
