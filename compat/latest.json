@@ -1,0 +1,780 @@
+{
+  "schema": "openmapstack-samples-compat/v1",
+  "generated_at": "2026-12-07T15:23:35Z",
+  "git_sha": "7cbbe3a",
+  "cli_version": "0.6.0",
+  "cli_ref": "openmapstack==0.6.0",
+  "layers_executed": [
+    "doctor",
+    "validate",
+    "verify_fast"
+  ],
+  "doctor": {
+    "status": "degraded",
+    "package_version": "0.6.0",
+    "checked_at": "2026-12-07T15:23:34Z",
+    "duration_s": 0.38,
+    "returncode": 0,
+    "tools_available": [],
+    "tools_total": 7,
+    "summary": "0/7 optional GIS tools available (degraded)"
+  },
+  "samples": {
+    "tallinn-transit": {
+      "id": "tallinn-transit",
+      "title": "Tallinn liigub",
+      "kind": "local",
+      "tier": "canary",
+      "app_type": "vite-app",
+      "skills": {
+        "created_with": "0.5.0",
+        "created_at": "2026-10-29",
+        "upgraded_to": null,
+        "upgraded_at": null,
+        "pinned_cli": "openmapstack==0.5.0"
+      },
+      "baseline_mode": "requires_build",
+      "note": "dist/ is gitignored and rebuilt in pages.yml; monitoring/betterstack.json was updated after the committed run record.",
+      "layers": {
+        "doctor": {
+          "status": "degraded",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:23:34Z",
+          "summary": "0/7 optional GIS tools available (degraded)"
+        },
+        "validate": {
+          "status": "failed",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:21:01Z",
+          "duration_s": 1.8,
+          "returncode": 1,
+          "counts": {
+            "passed": 35,
+            "warning": 1,
+            "not_testable": 0,
+            "failed": 4
+          },
+          "summary": "35 passed, 1 warning, 0 not_testable, 4 failed",
+          "sample_failures": [
+            {
+              "check": "delivery.dashboard.evidence",
+              "code": "",
+              "message": "missing target artifact/input: dashboard"
+            },
+            {
+              "check": "credits.rendered",
+              "code": "",
+              "message": "dist/index.html: delivery view is missing or unsafe"
+            },
+            {
+              "check": "outputs.files",
+              "code": "",
+              "message": "declared outputs do not exist: ['dist/index.html']"
+            },
+            {
+              "check": "runs.latest",
+              "code": "",
+              "message": "run input hash mismatch: monitoring/betterstack.json; run input hash mismatch: scripts/betterstack-monitoring.py; run output does not exist: dist/analytics.js; run output does not "
+            }
+          ]
+        },
+        "verify_fast": {
+          "status": "failed",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:21:03Z",
+          "duration_s": 2.47,
+          "returncode": 1,
+          "counts": {
+            "passed": 26,
+            "warning": 0,
+            "not_testable": 11,
+            "failed": 5
+          },
+          "summary": "26 passed, 0 warning, 11 not_testable, 5 failed",
+          "sample_failures": [
+            {
+              "check": "project.declared_files_exist",
+              "code": "declared_files_missing",
+              "message": "missing declared files: ['dist/index.html']"
+            },
+            {
+              "check": "validation.run_record_matches",
+              "code": "hash_mismatch",
+              "message": "inventory hash mismatch: monitoring/betterstack.json"
+            },
+            {
+              "check": "credits.rendered_matches",
+              "code": "credits_rendered_mismatch",
+              "message": "dist/index.html: delivery view is missing or unsafe"
+            },
+            {
+              "check": "delivery.dashboard.evidence_matches",
+              "code": "delivery_artifact_missing",
+              "message": "missing target artifact/input: dashboard"
+            },
+            {
+              "check": "presentation.dashboard_hooks_static",
+              "code": "dashboard_hooks_missing",
+              "message": "dist/index.html: declared dashboard file does not exist (generate it via pipeline.py)"
+            }
+          ]
+        },
+        "verify_rerun": {
+          "status": "not_run",
+          "cli_version": "0.6.0",
+          "summary": "layer not run in this invocation"
+        }
+      }
+    },
+    "detailplaneering": {
+      "id": "detailplaneering",
+      "title": "Idaringtee 21 detailplaneering",
+      "kind": "local",
+      "tier": "sentinel",
+      "app_type": "vite-app",
+      "skills": {
+        "created_with": "0.5.0-dev@a3df1cb8",
+        "created_at": "2026-10-26",
+        "upgraded_to": null,
+        "upgraded_at": null,
+        "pinned_cli": "openmapstack @ git+https://github.com/jaakla/openmapstack-skills.git@a3df1cb8126d5222fbb27e3f1dba49aca01b6302"
+      },
+      "baseline_mode": "requires_build",
+      "note": "dist/ is gitignored; published/ holds the verified static snapshot assembled by detailplaneering/scripts/prepare-pages.mjs.",
+      "layers": {
+        "doctor": {
+          "status": "degraded",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:23:34Z",
+          "summary": "0/7 optional GIS tools available (degraded)"
+        },
+        "validate": {
+          "status": "failed",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:21:05Z",
+          "duration_s": 2.22,
+          "returncode": 1,
+          "counts": {
+            "passed": 59,
+            "warning": 1,
+            "not_testable": 0,
+            "failed": 4
+          },
+          "summary": "59 passed, 1 warning, 0 not_testable, 4 failed",
+          "sample_failures": [
+            {
+              "check": "delivery.dashboard.evidence",
+              "code": "",
+              "message": "missing target artifact/input: dashboard"
+            },
+            {
+              "check": "credits.rendered",
+              "code": "",
+              "message": "dist/index.html: delivery view is missing or unsafe"
+            },
+            {
+              "check": "outputs.files",
+              "code": "",
+              "message": "declared outputs do not exist: ['dist/index.html', 'dist/assets/index-Ci6imn4p.js', 'dist/assets/index-jJ9j8JiY.css', 'dist/data/aerial.png', 'dist/data/basemap.png', 'dist/data/bo"
+            },
+            {
+              "check": "runs.latest",
+              "code": "",
+              "message": "run output does not exist: dist/assets/index-Ci6imn4p.js; run output does not exist: dist/assets/index-jJ9j8JiY.css; run output does not exist: dist/data/aerial.png; run output doe"
+            }
+          ]
+        },
+        "verify_fast": {
+          "status": "failed",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:21:08Z",
+          "duration_s": 4.46,
+          "returncode": 1,
+          "counts": {
+            "passed": 26,
+            "warning": 0,
+            "not_testable": 29,
+            "failed": 5
+          },
+          "summary": "26 passed, 0 warning, 29 not_testable, 5 failed",
+          "sample_failures": [
+            {
+              "check": "project.declared_files_exist",
+              "code": "declared_files_missing",
+              "message": "missing declared files: ['dist/index.html', 'dist/assets/index-Ci6imn4p.js', 'dist/assets/index-jJ9j8JiY.css', 'dist/data/aerial.png', 'dist/data/basemap.png', 'dist/data/boundary."
+            },
+            {
+              "check": "validation.run_record_matches",
+              "code": "hash_inventory_invalid",
+              "message": "invalid or duplicate inventory file: dist/assets/index-Ci6imn4p.js"
+            },
+            {
+              "check": "credits.rendered_matches",
+              "code": "credits_rendered_mismatch",
+              "message": "dist/index.html: delivery view is missing or unsafe"
+            },
+            {
+              "check": "delivery.dashboard.evidence_matches",
+              "code": "delivery_artifact_missing",
+              "message": "missing target artifact/input: dashboard"
+            },
+            {
+              "check": "presentation.dashboard_hooks_static",
+              "code": "dashboard_hooks_missing",
+              "message": "dist/index.html: declared dashboard file does not exist (generate it via pipeline.py)"
+            }
+          ]
+        },
+        "verify_rerun": {
+          "status": "not_run",
+          "cli_version": "0.6.0",
+          "summary": "layer not run in this invocation"
+        }
+      }
+    },
+    "pv-location": {
+      "id": "pv-location",
+      "title": "Solar Atlas",
+      "kind": "local",
+      "tier": "canary",
+      "app_type": "vite-app",
+      "skills": {
+        "created_with": "0.5.0-dev@a3df1cb8",
+        "created_at": "2026-10-26",
+        "upgraded_to": null,
+        "upgraded_at": null,
+        "pinned_cli": "openmapstack[geo,visual] @ git+https://github.com/jaakla/openmapstack-skills.git@a3df1cb8126d5222fbb27e3f1dba49aca01b6302"
+      },
+      "baseline_mode": "requires_build",
+      "note": "dist/ is gitignored and rebuilt in pages.yml; pipeline.py was modified after the committed run record.",
+      "layers": {
+        "doctor": {
+          "status": "degraded",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:23:34Z",
+          "summary": "0/7 optional GIS tools available (degraded)"
+        },
+        "validate": {
+          "status": "failed",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:21:12Z",
+          "duration_s": 5.59,
+          "returncode": 1,
+          "counts": {
+            "passed": 73,
+            "warning": 1,
+            "not_testable": 0,
+            "failed": 4
+          },
+          "summary": "73 passed, 1 warning, 0 not_testable, 4 failed",
+          "sample_failures": [
+            {
+              "check": "delivery.dashboard.evidence",
+              "code": "",
+              "message": "missing target artifact/input: dashboard"
+            },
+            {
+              "check": "credits.rendered",
+              "code": "",
+              "message": "dist/index.html: delivery view is missing or unsafe"
+            },
+            {
+              "check": "outputs.files",
+              "code": "",
+              "message": "declared outputs do not exist: ['dist/index.html', 'dist/data/seasonal-summary.csv', 'dist/findings.md', 'dist/data/canonical-report.pdf', 'dist/data/storage-summary.csv', 'dist/as"
+            },
+            {
+              "check": "runs.latest",
+              "code": "",
+              "message": "run input hash mismatch: pipeline.py; run input hash mismatch: src/MapView.jsx; run input hash mismatch: src/main.jsx; run input hash mismatch: vite.config.js; run output does not "
+            }
+          ]
+        },
+        "verify_fast": {
+          "status": "failed",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:21:18Z",
+          "duration_s": 26.94,
+          "returncode": 1,
+          "counts": {
+            "passed": 57,
+            "warning": 0,
+            "not_testable": 12,
+            "failed": 15
+          },
+          "summary": "57 passed, 0 warning, 12 not_testable, 15 failed",
+          "sample_failures": [
+            {
+              "check": "project.declared_files_exist",
+              "code": "declared_files_missing",
+              "message": "missing declared files: ['dist/index.html', 'dist/data/seasonal-summary.csv', 'dist/findings.md', 'dist/data/canonical-report.pdf', 'dist/data/storage-summary.csv', 'dist/assets/in"
+            },
+            {
+              "check": "validation.run_record_matches",
+              "code": "hash_mismatch",
+              "message": "inventory hash mismatch: pipeline.py"
+            },
+            {
+              "check": "tables.readable",
+              "code": "table_missing",
+              "message": "dist/data/seasonal-summary.csv does not exist"
+            },
+            {
+              "check": "tables.not_empty",
+              "code": "table_missing",
+              "message": "dist/data/seasonal-summary.csv does not exist"
+            },
+            {
+              "check": "tables.columns_declared",
+              "code": "table_missing",
+              "message": "dist/data/seasonal-summary.csv does not exist"
+            }
+          ]
+        },
+        "verify_rerun": {
+          "status": "not_run",
+          "cli_version": "0.6.0",
+          "summary": "layer not run in this invocation"
+        }
+      }
+    },
+    "toompea-3d": {
+      "id": "toompea-3d",
+      "title": "Toompea Digital Atlas",
+      "kind": "local",
+      "tier": "sentinel",
+      "app_type": "vite-app",
+      "skills": {
+        "created_with": "0.4.0",
+        "created_at": "2026-10-16",
+        "upgraded_to": null,
+        "upgraded_at": null,
+        "pinned_cli": null
+      },
+      "baseline_mode": "requires_lfs",
+      "note": "Legacy 0.4.0 manifest; 220 MB airborne LiDAR LAZ files use Git LFS and require git lfs pull plus desktop GIS dependencies for full verification.",
+      "layers": {
+        "doctor": {
+          "status": "degraded",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:23:34Z",
+          "summary": "0/7 optional GIS tools available (degraded)"
+        },
+        "validate": {
+          "status": "failed",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:21:45Z",
+          "duration_s": 3.96,
+          "returncode": 1,
+          "counts": {
+            "passed": 41,
+            "warning": 2,
+            "not_testable": 0,
+            "failed": 1
+          },
+          "summary": "41 passed, 2 warning, 0 not_testable, 1 failed",
+          "sample_failures": [
+            {
+              "check": "runs.latest",
+              "code": "",
+              "message": "run input hash mismatch: data/source/588541_2023_madal.laz; run input hash mismatch: data/source/588542_2023_madal.laz; run input hash mismatch: data/source/589541_2023_madal.laz; "
+            }
+          ]
+        },
+        "verify_fast": {
+          "status": "failed",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:21:49Z",
+          "duration_s": 2.17,
+          "returncode": 1,
+          "counts": {
+            "passed": 26,
+            "warning": 2,
+            "not_testable": 33,
+            "failed": 4
+          },
+          "summary": "26 passed, 2 warning, 33 not_testable, 4 failed",
+          "sample_failures": [
+            {
+              "check": "validation.run_record_matches",
+              "code": "hash_mismatch",
+              "message": "inventory hash mismatch: data/source/588541_2023_madal.laz"
+            },
+            {
+              "check": "qgis.styles_declared",
+              "code": "missing_layer_style",
+              "message": "map layers without a declared renderer/style: ['Airborne returns · deterministic 1:20 sample']"
+            },
+            {
+              "check": "qgis.groups_match_manifest",
+              "code": "layer_group_missing_from_qgis",
+              "message": "manifest layer groups absent from the .qgz layer tree: ['survey', 'ground', 'returns', 'reference'] (found: [])"
+            },
+            {
+              "check": "qgis.layer_crs_matches_data",
+              "code": "layer_crs_mismatch",
+              "message": "layers declare a CRS their data is not in, so QGIS draws them in the wrong place: Airborne returns · deterministic 1:20 sample (declared EPSG:3301, data EPSG:4326)"
+            }
+          ]
+        },
+        "verify_rerun": {
+          "status": "not_run",
+          "cli_version": "0.6.0",
+          "summary": "layer not run in this invocation"
+        }
+      }
+    },
+    "battlefield-visibility": {
+      "id": "battlefield-visibility",
+      "title": "UAV visibility",
+      "kind": "local",
+      "tier": "sentinel",
+      "app_type": "vite-app",
+      "skills": {
+        "created_with": "0.4.0",
+        "created_at": "2026-10-17",
+        "upgraded_to": null,
+        "upgraded_at": null,
+        "pinned_cli": null
+      },
+      "baseline_mode": "requires_raw_sources",
+      "note": "Legacy 0.4.0 manifest; raw Helsinki LiDAR and LoD2 source acquisitions are excluded from git (see battlefield-visibility/data/source/README.md).",
+      "layers": {
+        "doctor": {
+          "status": "degraded",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:23:34Z",
+          "summary": "0/7 optional GIS tools available (degraded)"
+        },
+        "validate": {
+          "status": "failed",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:21:51Z",
+          "duration_s": 1.34,
+          "returncode": 1,
+          "counts": {
+            "passed": 111,
+            "warning": 1,
+            "not_testable": 0,
+            "failed": 1
+          },
+          "summary": "111 passed, 1 warning, 0 not_testable, 1 failed",
+          "sample_failures": [
+            {
+              "check": "runs.latest",
+              "code": "",
+              "message": "run input does not exist: data/source/2021_Laserpisteet_kuvaus.pdf; run input does not exist: data/source/672496a_2021.laz; run input does not exist: data/source/672496b_2021.laz; "
+            }
+          ]
+        },
+        "verify_fast": {
+          "status": "failed",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:21:52Z",
+          "duration_s": 4.52,
+          "returncode": 1,
+          "counts": {
+            "passed": 29,
+            "warning": 2,
+            "not_testable": 35,
+            "failed": 1
+          },
+          "summary": "29 passed, 2 warning, 35 not_testable, 1 failed",
+          "sample_failures": [
+            {
+              "check": "validation.run_record_matches",
+              "code": "hash_inventory_invalid",
+              "message": "invalid or duplicate inventory file: data/source/2021_Laserpisteet_kuvaus.pdf"
+            }
+          ]
+        },
+        "verify_rerun": {
+          "status": "not_run",
+          "cli_version": "0.6.0",
+          "summary": "layer not run in this invocation"
+        }
+      }
+    },
+    "tartu-school-walk": {
+      "id": "tartu-school-walk",
+      "title": "Tartu school walking coverage",
+      "kind": "local",
+      "tier": "canary",
+      "app_type": "builtin-dashboard",
+      "skills": {
+        "created_with": "0.4.0",
+        "created_at": "2026-11-10",
+        "upgraded_to": null,
+        "upgraded_at": null,
+        "pinned_cli": "openmapstack==0.4.0"
+      },
+      "baseline_mode": "committed_artifacts",
+      "note": "Committed 0.4.0 dashboard + QGIS project; fails 0.6.0 checks on renamed presentation.controls.views -> variants, unlinked table downloads, and QGIS credit header. Prime canary for surgical upgrade and comparable reanalysis.",
+      "layers": {
+        "doctor": {
+          "status": "degraded",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:23:34Z",
+          "summary": "0/7 optional GIS tools available (degraded)"
+        },
+        "validate": {
+          "status": "failed",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:21:57Z",
+          "duration_s": 1.65,
+          "returncode": 1,
+          "counts": {
+            "passed": 51,
+            "warning": 5,
+            "not_testable": 0,
+            "failed": 3
+          },
+          "summary": "51 passed, 5 warning, 0 not_testable, 3 failed",
+          "sample_failures": [
+            {
+              "check": "outputs.declaration",
+              "code": "",
+              "message": "area_summary_xlsx.table.columns must declare the table's columns; coverage_matrix_xlsx.table.columns must declare the table's columns"
+            },
+            {
+              "check": "credits.rendered",
+              "code": "",
+              "message": "project.qgz: QGIS toolkit identity missing from the credit header; project.qgz: QGIS author differs from the manifest; project.qgz: QGIS credit header author differs from the manif"
+            },
+            {
+              "check": "presentation.declaration",
+              "code": "",
+              "message": "presentation.controls.views was renamed to presentation.controls.variants"
+            }
+          ]
+        },
+        "verify_fast": {
+          "status": "failed",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:21:58Z",
+          "duration_s": 4.28,
+          "returncode": 1,
+          "counts": {
+            "passed": 39,
+            "warning": 0,
+            "not_testable": 29,
+            "failed": 3
+          },
+          "summary": "39 passed, 0 warning, 29 not_testable, 3 failed",
+          "sample_failures": [
+            {
+              "check": "credits.rendered_matches",
+              "code": "credits_rendered_mismatch",
+              "message": "project.qgz: QGIS toolkit identity missing from the credit header; project.qgz: QGIS author differs from the manifest; project.qgz: QGIS credit header author differs from the manif"
+            },
+            {
+              "check": "presentation.table_downloads_linked",
+              "code": "table_download_unlinked",
+              "message": "dashboard.html does not link downloads ['data/derived/area-summary.csv', 'data/derived/area-summary.xlsx', 'data/derived/coverage-matrix.csv', 'data/derived/coverage-matrix.xlsx']"
+            },
+            {
+              "check": "presentation.controls_match_pipeline",
+              "code": "control_pipeline_drift",
+              "message": "presentation: presentation.controls.views was renamed to presentation.controls.variants"
+            }
+          ]
+        },
+        "verify_rerun": {
+          "status": "not_run",
+          "cli_version": "0.6.0",
+          "summary": "layer not run in this invocation"
+        }
+      }
+    },
+    "tallinn-tram-options": {
+      "id": "tallinn-tram-options",
+      "title": "Tallinn new tram line options",
+      "kind": "local",
+      "tier": "canary",
+      "app_type": "builtin-dashboard",
+      "skills": {
+        "created_with": "0.5.0",
+        "created_at": "2026-11-24",
+        "upgraded_to": null,
+        "upgraded_at": null,
+        "pinned_cli": "openmapstack==0.5.0"
+      },
+      "baseline_mode": "committed_artifacts",
+      "note": "Committed 0.5.0 built-in dashboard and findings.md; passes 0.6.0 validate and verify --fast with zero failures. Candidate for adding the 0.6.0 Findings sidebar tab.",
+      "layers": {
+        "doctor": {
+          "status": "degraded",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:23:34Z",
+          "summary": "0/7 optional GIS tools available (degraded)"
+        },
+        "validate": {
+          "status": "warning",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:22:03Z",
+          "duration_s": 4.47,
+          "returncode": 0,
+          "counts": {
+            "passed": 118,
+            "warning": 19,
+            "not_testable": 0,
+            "failed": 0
+          },
+          "summary": "118 passed, 19 warning, 0 not_testable, 0 failed"
+        },
+        "verify_fast": {
+          "status": "warning",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:22:07Z",
+          "duration_s": 12.81,
+          "returncode": 0,
+          "counts": {
+            "passed": 57,
+            "warning": 0,
+            "not_testable": 53,
+            "failed": 0
+          },
+          "summary": "57 passed, 0 warning, 53 not_testable, 0 failed"
+        },
+        "verify_rerun": {
+          "status": "not_run",
+          "cli_version": "0.6.0",
+          "summary": "layer not run in this invocation"
+        }
+      }
+    },
+    "nuclear-siting": {
+      "id": "nuclear-siting",
+      "title": "Estonia nuclear site screening",
+      "kind": "local",
+      "tier": "canary",
+      "app_type": "builtin-dashboard",
+      "skills": {
+        "created_with": "0.5.0",
+        "created_at": "2026-11-24",
+        "upgraded_to": null,
+        "upgraded_at": null,
+        "pinned_cli": "openmapstack==0.5.0"
+      },
+      "baseline_mode": "committed_artifacts",
+      "note": "Committed 0.5.0 built-in dashboard and findings.md (189 MB source data); passes 0.6.0 validate and verify --fast with zero failures. Rerun supported locally or on explicit dispatch.",
+      "layers": {
+        "doctor": {
+          "status": "degraded",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:23:34Z",
+          "summary": "0/7 optional GIS tools available (degraded)"
+        },
+        "validate": {
+          "status": "warning",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:22:20Z",
+          "duration_s": 6.34,
+          "returncode": 0,
+          "counts": {
+            "passed": 193,
+            "warning": 4,
+            "not_testable": 0,
+            "failed": 0
+          },
+          "summary": "193 passed, 4 warning, 0 not_testable, 0 failed"
+        },
+        "verify_fast": {
+          "status": "warning",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-07T15:22:26Z",
+          "duration_s": 15.29,
+          "returncode": 0,
+          "counts": {
+            "passed": 49,
+            "warning": 0,
+            "not_testable": 18,
+            "failed": 0
+          },
+          "summary": "49 passed, 0 warning, 18 not_testable, 0 failed"
+        },
+        "verify_rerun": {
+          "status": "not_run",
+          "cli_version": "0.6.0",
+          "summary": "layer not run in this invocation"
+        }
+      }
+    },
+    "tartu-sillad": {
+      "id": "tartu-sillad",
+      "title": "Tartu bridge analysis",
+      "kind": "external",
+      "tier": "external",
+      "app_type": "external",
+      "skills": {
+        "created_with": "external",
+        "created_at": "2026-10-20",
+        "upgraded_to": null,
+        "upgraded_at": null,
+        "pinned_cli": null
+      },
+      "baseline_mode": "external",
+      "note": "Hosted externally on Cloudflare Workers; not checked in this repository.",
+      "layers": {
+        "doctor": {
+          "status": "external",
+          "cli_version": "0.6.0",
+          "summary": "Hosted externally on Cloudflare Workers; not checked in this repository."
+        },
+        "validate": {
+          "status": "external",
+          "cli_version": "0.6.0",
+          "summary": "Hosted externally on Cloudflare Workers; not checked in this repository."
+        },
+        "verify_fast": {
+          "status": "external",
+          "cli_version": "0.6.0",
+          "summary": "Hosted externally on Cloudflare Workers; not checked in this repository."
+        },
+        "verify_rerun": {
+          "status": "external",
+          "cli_version": "0.6.0",
+          "summary": "Hosted externally on Cloudflare Workers; not checked in this repository."
+        }
+      }
+    },
+    "urban-heat-dashboard": {
+      "id": "urban-heat-dashboard",
+      "title": "Urban Heat Island",
+      "kind": "external",
+      "tier": "external",
+      "app_type": "external",
+      "skills": {
+        "created_with": "external",
+        "created_at": "2026-10-20",
+        "upgraded_to": null,
+        "upgraded_at": null,
+        "pinned_cli": null
+      },
+      "baseline_mode": "external",
+      "note": "Hosted externally on Cloudflare Workers; not checked in this repository.",
+      "layers": {
+        "doctor": {
+          "status": "external",
+          "cli_version": "0.6.0",
+          "summary": "Hosted externally on Cloudflare Workers; not checked in this repository."
+        },
+        "validate": {
+          "status": "external",
+          "cli_version": "0.6.0",
+          "summary": "Hosted externally on Cloudflare Workers; not checked in this repository."
+        },
+        "verify_fast": {
+          "status": "external",
+          "cli_version": "0.6.0",
+          "summary": "Hosted externally on Cloudflare Workers; not checked in this repository."
+        },
+        "verify_rerun": {
+          "status": "external",
+          "cli_version": "0.6.0",
+          "summary": "Hosted externally on Cloudflare Workers; not checked in this repository."
+        }
+      }
+    }
+  }
+}

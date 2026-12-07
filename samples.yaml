@@ -1,0 +1,332 @@
+schema: openmapstack-samples-registry/v1
+description: >-
+  Canonical registry of OpenMapStack sample projects, their skill lifecycle
+  metadata, CLI compatibility expectations, and reanalysis specifications.
+repository: https://github.com/jaakla/openmapstack-samples
+skills_repository: https://github.com/jaakla/openmapstack-skills
+
+samples:
+  - id: tallinn-transit
+    title: Tallinn liigub
+    kind: local
+    path: tallinn-transit
+    project_file: tallinn-transit/project.yaml
+    live_url: https://jaakla.github.io/openmapstack-samples/tallinn-transit/
+    app_type: vite-app
+    tier: canary
+    skills:
+      created_with: "0.5.0"
+      created_at: "2026-10-29"
+      upgraded_to: null
+      upgraded_at: null
+      pinned_cli: "openmapstack==0.5.0"
+      requirements_file: tallinn-transit/requirements.lock
+    compat:
+      baseline_mode: requires_build
+      rerun_eligible_ci: true
+      note: >-
+        dist/ is gitignored and rebuilt in pages.yml; monitoring/betterstack.json
+        was updated after the committed run record.
+    reanalyze:
+      prompt: >-
+        Build an Estonian-language Tallinn public transit map and door-to-door
+        journey planner covering bus, tram, and Elron rail with stop/address
+        search, live vehicle GPS relay, scheduled departures, and offline-capable
+        GTFS + pedestrian routing.
+      pinned_sources_dir: tallinn-transit/data/source
+      expected_crs: EPSG:3301
+      invariants:
+        - id: offline_gtfs_routing
+          description: Door-to-door journey planner covers bus, tram, and Elron rail in Europe/Tallinn timezone without remote routing dependencies.
+        - id: metric_walk_crs
+          description: Pedestrian transfer and access distances computed in EPSG:3301.
+
+  - id: detailplaneering
+    title: Idaringtee 21 detailplaneering
+    kind: local
+    path: detailplaneering
+    project_file: detailplaneering/project.yaml
+    live_url: https://jaakla.github.io/openmapstack-samples/detailplaneering/
+    app_type: vite-app
+    tier: sentinel
+    skills:
+      created_with: "0.5.0-dev@a3df1cb8"
+      created_at: "2026-10-26"
+      upgraded_to: null
+      upgraded_at: null
+      pinned_cli: "openmapstack @ git+https://github.com/jaakla/openmapstack-skills.git@a3df1cb8126d5222fbb27e3f1dba49aca01b6302"
+      requirements_file: detailplaneering/requirements.txt
+    compat:
+      baseline_mode: requires_build
+      rerun_eligible_ci: true
+      note: >-
+        dist/ is gitignored; published/ holds the verified static snapshot
+        assembled by detailplaneering/scripts/prepare-pages.mjs.
+    reanalyze:
+      prompt: >-
+        Build an Estonian-language interactive 3D MapLibre review atlas of the
+        Idaringtee 21 detailed plan in Ihaste, Tartu, recovering plots, building
+        masses, utilities, functional context, and georeferenced PDF drawings
+        alongside official terrain, aerial imagery, and existing buildings within
+        1 km.
+      pinned_sources_dir: detailplaneering/data/source
+      expected_crs: EPSG:3301
+      invariants:
+        - id: plot_count
+          description: 31 plan plots totalling ~10.18 ha recovered from Pohijoonis.pdf.
+        - id: existing_buildings
+          description: ~1,115 existing ETAK building footprints within 1,000 m buffer in EPSG:3301.
+
+  - id: pv-location
+    title: Solar Atlas
+    kind: local
+    path: pv-location
+    project_file: pv-location/project.yaml
+    live_url: https://jaakla.github.io/openmapstack-samples/pv-location/
+    app_type: vite-app
+    tier: canary
+    skills:
+      created_with: "0.5.0-dev@a3df1cb8"
+      created_at: "2026-10-26"
+      upgraded_to: null
+      upgraded_at: null
+      pinned_cli: "openmapstack[geo,visual] @ git+https://github.com/jaakla/openmapstack-skills.git@a3df1cb8126d5222fbb27e3f1dba49aca01b6302"
+      requirements_file: pv-location/requirements.txt
+    compat:
+      baseline_mode: requires_build
+      rerun_eligible_ci: true
+      note: >-
+        dist/ is gitignored and rebuilt in pages.yml; pipeline.py was modified
+        after the committed run record.
+    reanalyze:
+      prompt: >-
+        Estimate hypothetical photovoltaic (PV) production, local DSM/DTM shadow
+        losses, and historical Estonian electricity spot value with household
+        consumption and optional battery storage, keeping the pinned Tartu
+        20 kWp scenario as the reproducible baseline with exportable scenario PDFs.
+      pinned_sources_dir: pv-location/data/source
+      expected_crs: EPSG:3301
+      invariants:
+        - id: metric_horizon_crs
+          description: Metric geometry and 500 m horizon distances computed in EPSG:3301.
+        - id: baseline_array
+          description: Reproducible baseline models the 30 x 12 m (20 kWp) hypothetical Tartu array with explicit clear-sky, weather-adjusted, and shaded yields.
+
+  - id: toompea-3d
+    title: Toompea Digital Atlas
+    kind: local
+    path: toompea-3d
+    project_file: toompea-3d/project.yaml
+    live_url: https://jaakla.github.io/openmapstack-samples/toompea-3d/
+    app_type: vite-app
+    tier: sentinel
+    skills:
+      created_with: "0.4.0"
+      created_at: "2026-10-16"
+      upgraded_to: null
+      upgraded_at: null
+      pinned_cli: null
+      requirements_file: toompea-3d/requirements.lock
+    compat:
+      baseline_mode: requires_lfs
+      rerun_eligible_ci: false
+      note: >-
+        Legacy 0.4.0 manifest; 220 MB airborne LiDAR LAZ files use Git LFS and
+        require git lfs pull plus desktop GIS dependencies for full verification.
+    reanalyze:
+      prompt: >-
+        Build an interactive 3D explorer of Toompea hill in Tallinn using
+        official surveyed architecture, airborne LiDAR, terrain, cross-sections,
+        metric measurements, and sun studies backed by a deterministic GIS project.
+      pinned_sources_dir: toompea-3d/data/source
+      expected_crs: EPSG:3301
+      invariants:
+        - id: metric_crs
+          description: Horizontal geometry in EPSG:3301 with EH2000 vertical datum.
+
+  - id: battlefield-visibility
+    title: UAV visibility
+    kind: local
+    path: battlefield-visibility
+    project_file: battlefield-visibility/project.yaml
+    live_url: https://jaakla.github.io/openmapstack-samples/battlefield-visibility/
+    app_type: vite-app
+    tier: sentinel
+    skills:
+      created_with: "0.4.0"
+      created_at: "2026-10-17"
+      upgraded_to: null
+      upgraded_at: null
+      pinned_cli: null
+      requirements_file: battlefield-visibility/requirements.txt
+    compat:
+      baseline_mode: requires_raw_sources
+      rerun_eligible_ci: false
+      note: >-
+        Legacy 0.4.0 manifest; raw Helsinki LiDAR and LoD2 source acquisitions
+        are excluded from git (see battlefield-visibility/data/source/README.md).
+    reanalyze:
+      prompt: >-
+        Explore dynamic geometric line-of-sight visibility of simulated UAVs over
+        measured downtown Helsinki using 2021 city LiDAR (including vegetation)
+        and official LoD2 buildings, with RED/YELLOW/GREEN observer zones,
+        five-minute forecasts, and MGRS contact reports.
+      pinned_sources_dir: battlefield-visibility/data/source
+      expected_crs: EPSG:3879
+      invariants:
+        - id: metric_crs
+          description: Helsinki metric analysis in EPSG:3879 / EPSG:3067 with WGS84/MGRS reporting.
+
+  - id: tartu-school-walk
+    title: Tartu school walking coverage
+    kind: local
+    path: tartu-school-walk
+    project_file: tartu-school-walk/project.yaml
+    live_url: https://jaakla.github.io/openmapstack-samples/tartu-school-walk/
+    app_type: builtin-dashboard
+    tier: canary
+    skills:
+      created_with: "0.4.0"
+      created_at: "2026-11-10"
+      upgraded_to: null
+      upgraded_at: null
+      pinned_cli: "openmapstack==0.4.0"
+      requirements_file: tartu-school-walk/requirements.txt
+    compat:
+      baseline_mode: committed_artifacts
+      rerun_eligible_ci: true
+      note: >-
+        Committed 0.4.0 dashboard + QGIS project; fails 0.6.0 checks on renamed
+        presentation.controls.views -> variants, unlinked table downloads, and
+        QGIS credit header. Prime canary for surgical upgrade and comparable reanalysis.
+    reanalyze:
+      prompt: >-
+        Build a reproducible map dashboard and QGIS project showing Tartu
+        schools within 15-minute walking coverage along the real pedestrian
+        network: identify which residential areas are unserved and estimate how
+        many residents live beyond a 15-minute walk (1,200 m at 4.8 km/h) from
+        the nearest basic school, with live walk-limit and school-set controls.
+      pinned_sources_dir: tartu-school-walk/data/source
+      expected_crs: EPSG:3301
+      invariants:
+        - id: unserved_resident_share
+          description: Basic schools (23) at 15 min walk yield ~16.8% unserved residents (~16,700 of ~99,400), tolerance +/- 3 percentage points for comparable runs.
+        - id: top_unserved_districts
+          description: Raadi-Kruusamae/Kvissentali and Ihaste rank among the largest unserved areas.
+        - id: network_not_euclidean
+          description: Shortest-path pedestrian network routing in EPSG:3301 (not straight-line buffer).
+
+  - id: tallinn-tram-options
+    title: Tallinn new tram line options
+    kind: local
+    path: tallinn-tram-options
+    project_file: tallinn-tram-options/project.yaml
+    live_url: https://jaakla.github.io/openmapstack-samples/tallinn-tram-options/
+    app_type: builtin-dashboard
+    tier: canary
+    skills:
+      created_with: "0.5.0"
+      created_at: "2026-11-24"
+      upgraded_to: null
+      upgraded_at: null
+      pinned_cli: "openmapstack==0.5.0"
+      requirements_file: tallinn-tram-options/requirements.txt
+    compat:
+      baseline_mode: committed_artifacts
+      rerun_eligible_ci: true
+      note: >-
+        Committed 0.5.0 built-in dashboard and findings.md; passes 0.6.0
+        validate and verify --fast with zero failures. Candidate for adding the
+        0.6.0 Findings sidebar tab.
+    reanalyze:
+      prompt: >-
+        Compare proposed new tram line alignments in Tallinn and neighbouring
+        municipalities (Viimsi, Rae, Harku, Maardu) along the street network and
+        2019 feasibility study corridors by residents, workplace floor area,
+        public services, strategy fit, and 2019 study BCR within walking
+        catchments of modelled stops, with interactive distance and weighting
+        controls.
+      pinned_sources_dir: tallinn-tram-options/data/source
+      expected_crs: EPSG:3301
+      invariants:
+        - id: alignment_count
+          description: 28 candidate alignments (13 discussed/routed + 15 study corridors), including 6 leaving Tallinn.
+        - id: top_reach_corridors
+          description: Lasnamae/Laagna tee and Mustamae/Sopruse corridors lead on newly reached residents at 500 m walk; funded Pelguranna ranks mid-table on reach.
+
+  - id: nuclear-siting
+    title: Estonia nuclear site screening
+    kind: local
+    path: nuclear-siting
+    project_file: nuclear-siting/project.yaml
+    live_url: https://jaakla.github.io/openmapstack-samples/nuclear-siting/
+    app_type: builtin-dashboard
+    tier: canary
+    skills:
+      created_with: "0.5.0"
+      created_at: "2026-11-24"
+      upgraded_to: null
+      upgraded_at: null
+      pinned_cli: "openmapstack==0.5.0"
+      requirements_file: nuclear-siting/requirements.txt
+    compat:
+      baseline_mode: committed_artifacts
+      rerun_eligible_ci: false
+      note: >-
+        Committed 0.5.0 built-in dashboard and findings.md (189 MB source data);
+        passes 0.6.0 validate and verify --fast with zero failures. Rerun
+        supported locally or on explicit dispatch.
+    reanalyze:
+      prompt: >-
+        Catalogue the official siting criteria of Estonia's state special plan
+        and 2023 nationwide analysis for a nuclear power plant, measure every
+        criterion open data can support across Estonia on a regular metric grid,
+        and deliver an interactive screening dashboard where criteria and
+        thresholds can be toggled alongside official candidate sites near Kunda.
+      pinned_sources_dir: nuclear-siting/data/source
+      expected_crs: EPSG:3301
+      invariants:
+        - id: remaining_land
+          description: 14 mapped exclusion criteria leave ~462 km2 (~1.06% of 43,468 km2 land) in ~95 contiguous coastal areas >= 95 ha.
+        - id: official_kunda_sites
+          description: Three active Viru-Nigula/Kunda candidate sites retain ~88-93% of their area under mapped open-data criteria.
+
+  - id: tartu-sillad
+    title: Tartu bridge analysis
+    kind: external
+    path: null
+    project_file: null
+    live_url: https://tartu-sillad.jaak-laineste.workers.dev/
+    app_type: external
+    tier: external
+    skills:
+      created_with: "external"
+      created_at: "2026-10-20"
+      upgraded_to: null
+      upgraded_at: null
+      pinned_cli: null
+      requirements_file: null
+    compat:
+      baseline_mode: external
+      rerun_eligible_ci: false
+      note: Hosted externally on Cloudflare Workers; not checked in this repository.
+
+  - id: urban-heat-dashboard
+    title: Urban Heat Island
+    kind: external
+    path: null
+    project_file: null
+    live_url: https://urban-heat-dashboard.jaak-laineste.workers.dev/
+    app_type: external
+    tier: external
+    skills:
+      created_with: "external"
+      created_at: "2026-10-20"
+      upgraded_to: null
+      upgraded_at: null
+      pinned_cli: null
+      requirements_file: null
+    compat:
+      baseline_mode: external
+      rerun_eligible_ci: false
+      note: Hosted externally on Cloudflare Workers; not checked in this repository.

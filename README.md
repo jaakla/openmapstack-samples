@@ -140,6 +140,10 @@ The shared `Deploy GitHub Pages` workflow tests and builds the existing demos an
 
 Normal Pages builds use committed browser assets and skip raw Git LFS downloads. Toompea's original large LAZ survey files use Git LFS; full GIS recompilation requires `git lfs pull` and the numerical/desktop dependencies documented in that project. UAV visibility's raw acquisitions are excluded from normal git; its project documentation describes acquisition and full recompilation.
 
+## OpenMapStack compatibility & reanalysis
+
+[`samples.yaml`](samples.yaml) records each sample's creation skill version, upgrade status, compatibility tier (`canary` / `sentinel` / `external`), and reanalysis invariants. [`scripts/oms_compat.py`](scripts/oms_compat.py) and [`.github/workflows/oms-compat.yml`](.github/workflows/oms-compat.yml) run zero-token OpenMapStack CLI checks (`doctor`, `validate`, `verify --fast`, and optional `verify --rerun`) across all samples, updating [`compat/latest.json`](compat/latest.json) and the metadata badges in [`index.html`](index.html). For agent-driven surgical upgrades (`upgrade`) or greenfield evaluations (`comparable` with locked sources, or `full` with open source discovery), use [`scripts/reanalyze.py`](scripts/reanalyze.py) or [`.github/workflows/oms-reanalyze.yml`](.github/workflows/oms-reanalyze.yml). See [`docs/compat-and-reanalyze.md`](docs/compat-and-reanalyze.md) for usage.
+
 ## Web analytics
 
 Cloudflare Web Analytics is installed on the GitHub Pages gallery, Toompea atlas and UAV demo. All three use the `jaakla.github.io` site in the Cloudflare Web Analytics dashboard; filter by URL path to distinguish them. The beacon token in the HTML is a public tracking identifier, not an API credential. The separately hosted Cloudflare demos need their own snippets.

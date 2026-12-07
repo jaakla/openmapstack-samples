@@ -144,8 +144,10 @@ jobs:
           cp nuclear-siting/findings.md nuclear-siting/project.yaml nuclear-siting/criteria.yaml _site/nuclear-siting/
           cp -a nuclear-siting/vendor nuclear-siting/runs nuclear-siting/validation nuclear-siting/delivery _site/nuclear-siting/
           cp -a nuclear-siting/data/derived _site/nuclear-siting/data/
-          mkdir -p _site/shared
+          mkdir -p _site/shared _site/compat
           cp shared/analytics.js _site/shared/analytics.js
+          cp compat/latest.json _site/compat/latest.json
+          cp samples.yaml _site/samples.yaml
           cp -a gallery/. _site/gallery/
           cp toompea-3d/docs/toompea-preview.png _site/gallery/toompea-preview.png
           cp battlefield-visibility/docs/uav-visibility-preview.png _site/gallery/uav-visibility-preview.png
