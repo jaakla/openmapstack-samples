@@ -1,0 +1,522 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="dark" data-oms-state="canonical">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>{{PROJECT_TITLE}}</title>
+  <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
+  <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+  <link rel="stylesheet" href="web/style.css" />
+</head>
+<body class="theme-dark">
+  <div id="app">
+    <aside id="sidebar">
+      <header class="sidebar-header">
+        <div class="title-row">
+          <div>
+            <h1>Satellite Embeddings</h1>
+            <p class="subtitle">Estonia PoC &middot; AlphaEarth V1 (2018&ndash;2025) &middot; n={{LANDMARK_COUNT}}</p>
+          </div>
+          <button id="btn-theme" class="icon-btn" title="Toggle light / dark basemap" aria-label="Toggle basemap theme" type="button">
+            <span id="theme-icon">&#9788;</span>
+          </button>
+        </div>
+        <div id="status-banner" class="status-banner loading">
+          <span class="dot"></span>
+          <span id="status-text">Loading 64-D Estonia cube&hellip;</span>
+        </div>
+        <div id="exploratory-banner" class="exploratory-banner hidden" data-oms-exploratory role="status">
+          <span>Exploratory view (differs from canonical run)</span>
+          <button id="btn-reset-canonical" class="reset-btn" data-oms-reset type="button">Reset</button>
+        </div>
+      </header>
+
+      <nav class="sidebar-tabs" role="tablist" aria-label="Workspace panels">
+        <button id="tab-analysis" class="tab-btn active" role="tab" aria-selected="true" aria-controls="panel-analysis" type="button">Analysis</button>
+        <button id="tab-map" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-map" type="button">Map</button>
+        <button id="tab-findings" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-findings" type="button">Findings</button>
+        <button id="tab-provenance" class="tab-btn" role="tab" aria-selected="false" aria-controls="panel-provenance" type="button">Provenance</button>
+      </nav>
+
+      <div class="sidebar-body">
+        <!-- TAB 1: ANALYSIS -->
+        <div id="panel-analysis" class="tab-panel" role="tabpanel" aria-labelledby="tab-analysis">
+          <details class="collapsible" open>
+            <summary class="section-label">Operation &amp; Years</summary>
+            <div class="control-row">
+              <label for="op-select">Operation</label>
+              <select id="op-select">
+                <option value="single" selected>1. Single-Year Similarity (Click &rarr; Map)</option>
+                <option value="diff">2. Multi-Year Diff &amp; Change Similarity (A &rarr; B)</option>
+                <option value="arithmetic">3. Vector Arithmetic (+ Pos / &minus; Neg Few-Shot)</option>
+                <option value="anomaly">4. Rarity &amp; Boundary Anomaly Map</option>
+                <option value="cluster">5. Unsupervised K-Means Clustering</option>
+                <option value="trajectory">6. 3-Year Trajectory (2018 &rarr; 2021 &rarr; 2025)</option>
+                <option value="analog">7. Distant Analog Finder (Exclude Local Radius)</option>
+                <option value="central">8. Global Mean / Mode (Typicality Heatmap)</option>
+              </select>
+            </div>
+
+            <!-- Single-year selector (shared by single, arithmetic, anomaly, cluster, analog) -->
+            <div class="year-row" id="single-year-row">
+              <label for="year-select">Year</label>
+              <select id="year-select">
+                <option value="2025" selected>2025 (Canonical)</option>
+                <option value="2021">2021</option>
+                <option value="2018">2018</option>
+              </select>
+            </div>
+
+            <!-- 1. Similarity metric selector (single / analog) -->
+            <div class="control-row" id="metric-row">
+              <label for="metric-select">Similarity Measure</label>
+              <select id="metric-select">
+                <option value="cosine" selected>Cosine Similarity (dot product)</option>
+                <option value="angular">Angular Similarity (1 &minus; &theta;/&pi;)</option>
+                <option value="euclidean">Euclidean L2 Similarity (1 &minus; d/2)</option>
+                <option value="manhattan">Manhattan L1 Similarity (1 &minus; d/16)</option>
+                <option value="rbf">Gaussian RBF Kernel (&sigma; = 0.35)</option>
+              </select>
+            </div>
+
+            <!-- 1B. Few-Shot Multi-Reference Panel (Single-Year Similarity) -->
+            <div id="fewshot-controls" class="subpanel">
+              <div class="control-row">
+                <label>Reference Selection Mode (or Shift+Click to add)</label>
+                <div class="segmented seg-2" id="fewshot-mode-group" role="group" aria-label="Single or few-shot mode">
+                  <button class="seg-btn active" data-fs="single" aria-pressed="true" type="button">Single Point</button>
+                  <button class="seg-btn" data-fs="multi" aria-pressed="false" type="button">Few-Shot (+ Multi)</button>
+                </div>
+              </div>
+
+              <div id="fewshot-details" class="fewshot-details hidden">
+                <div class="control-row">
+                  <label for="fewshot-agg">Multi-Reference Matching</label>
+                  <select id="fewshot-agg">
+                    <option value="centroid" selected>Spherical Centroid (shared biotope avg)</option>
+                    <option value="max">Nearest Exemplar (max across sub-variants)</option>
+                    <option value="min">Strict Consensus (min — match ALL shots)</option>
+                  </select>
+                </div>
+
+                <div class="chip-presets">
+                  <button class="mini-btn" data-fs-preset="bogs" type="button">4 Raised Bogs</button>
+                  <button class="mini-btn" data-fs-preset="alvars" type="button">3 Alvars/Dunes</button>
+                  <button class="mini-btn" data-fs-preset="peat" type="button">3 Peat Fields</button>
+                  <button class="mini-btn" id="btn-fs-drop-outliers" type="button" title="Uncheck points far from the group average">Exclude Outliers</button>
+                  <button class="mini-btn" id="btn-fs-clear" type="button">Clear</button>
+                </div>
+
+                <div id="fewshot-coherence" class="coherence-bar">
+                  Click multiple known biotope sites on the map to build a few-shot reference set.
+                </div>
+
+                <div class="table-scroll fs-table-scroll">
+                  <table class="data-table" id="fewshot-table">
+                    <thead>
+                      <tr>
+                        <th title="Include in similarity">On</th>
+                        <th># / Decoded Class</th>
+                        <th class="num" title="Cosine similarity to leave-one-out mean of other active points">Sim&mu;</th>
+                        <th class="num" title="Difference (1 - cosine) to leave-one-out average">&Delta;&mu;</th>
+                        <th></th>
+                      </tr>
+                    </thead>
+                    <tbody id="fewshot-tbody"></tbody>
+                  </table>
+                </div>
+              </div>
+            </div>
+
+            <!-- 2. Multi-year diff controls -->
+            <div id="diff-controls" class="subpanel hidden">
+              <div class="year-pair">
+                <div class="year-col">
+                  <label for="year-a-select">From Year A</label>
+                  <select id="year-a-select">
+                    <option value="2018" selected>2018</option>
+                    <option value="2021">2021</option>
+                    <option value="2025">2025</option>
+                  </select>
+                </div>
+                <span class="year-arrow">&rarr;</span>
+                <div class="year-col">
+                  <label for="year-b-select">To Year B</label>
+                  <select id="year-b-select">
+                    <option value="2025" selected>2025</option>
+                    <option value="2021">2021</option>
+                    <option value="2018">2018</option>
+                  </select>
+                </div>
+              </div>
+              <div class="control-row">
+                <label for="diff-submode">Change Mode</label>
+                <select id="diff-submode">
+                  <option value="change_mag" selected>Total Change Map (1 &minus; dot)</option>
+                  <option value="change_dir_sim">Click &rarr; Same Change Type (cos &Delta;v)</option>
+                  <option value="change_amt_sim">Click &rarr; Same Change Amount</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 3. Vector arithmetic (+ Pos / - Neg) controls -->
+            <div id="arith-controls" class="subpanel hidden">
+              <div class="control-row">
+                <label>Next map click adds:</label>
+                <div class="segmented seg-2" id="arith-sign-group" role="group">
+                  <button class="seg-btn active" data-sign="pos" aria-pressed="true" type="button">+ Positive</button>
+                  <button class="seg-btn" data-sign="neg" aria-pressed="false" type="button">&minus; Negative</button>
+                </div>
+              </div>
+              <div class="control-row">
+                <div class="slider-header">
+                  <label for="arith-alpha">Negative weight (&alpha;)</label>
+                  <span class="slider-val" id="arith-alpha-val">0.70</span>
+                </div>
+                <input type="range" id="arith-alpha" min="0" max="1.5" step="0.05" value="0.70" />
+              </div>
+              <div class="chip-presets">
+                <button class="mini-btn" data-arith-preset="inland_water" type="button">Lake &minus; Sea</button>
+                <button class="mini-btn" data-arith-preset="pure_bog" type="button">Bog &minus; Forest</button>
+                <button class="mini-btn" data-arith-preset="pure_urban" type="button">Cities &minus; Forest</button>
+                <button class="mini-btn" id="btn-arith-clear" type="button">Clear</button>
+              </div>
+              <div id="arith-chips" class="chip-list"></div>
+            </div>
+
+            <!-- 4. Rarity / Anomaly controls -->
+            <div id="anomaly-controls" class="subpanel hidden">
+              <div class="control-row">
+                <label for="anomaly-submode">Anomaly Mode</label>
+                <select id="anomaly-submode">
+                  <option value="global_rarity" selected>Global Rarity (1 &minus; dot(v, &mu; Estonia))</option>
+                  <option value="local_edge">Local Edge / Boundary (4-neighbor contrast)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 5. Unsupervised K-Means Clustering controls -->
+            <div id="cluster-controls" class="subpanel hidden">
+              <div class="control-row">
+                <div class="slider-header">
+                  <label for="kmeans-k">Clusters (K)</label>
+                  <span class="slider-val" id="kmeans-k-val">8</span>
+                </div>
+                <input type="range" id="kmeans-k" min="3" max="16" step="1" value="8" />
+              </div>
+              <div class="hires-actions">
+                <button id="btn-run-kmeans" class="primary-btn" type="button">Run Spherical K-Means</button>
+                <button id="btn-kmeans-all" class="secondary-btn hidden" type="button">Show All</button>
+              </div>
+              <div id="cluster-legend" class="cluster-legend"></div>
+            </div>
+
+            <!-- 6. 3-Year Trajectory controls -->
+            <div id="traj-controls" class="subpanel hidden">
+              <div class="control-row">
+                <label for="traj-submode">Trajectory Metric (2018 &rarr; 2021 &rarr; 2025)</label>
+                <select id="traj-submode">
+                  <option value="traj_abrupt" selected>Abrupt Jump (|&Delta;21&ndash;25 &minus; &Delta;18&ndash;21|)</option>
+                  <option value="traj_sustained">Sustained Drift (net &times; straightness)</option>
+                  <option value="traj_total">Cumulative Activity (&Delta;18&ndash;21 + &Delta;21&ndash;25)</option>
+                </select>
+              </div>
+            </div>
+
+            <!-- 7. Distant Analog Finder controls -->
+            <div id="analog-controls" class="subpanel hidden">
+              <div class="control-row">
+                <div class="slider-header">
+                  <label for="analog-radius">Exclude Local Radius</label>
+                  <span class="slider-val" id="analog-radius-val">25 km</span>
+                </div>
+                <input type="range" id="analog-radius" min="5" max="120" step="5" value="25" />
+              </div>
+              <div id="analog-results" class="analog-list"></div>
+            </div>
+
+            <!-- 8. Global Mean / Mode (Typicality) controls -->
+            <div id="central-controls" class="subpanel hidden">
+              <div class="control-row">
+                <label for="central-submode">Reference Central Tendency</label>
+                <select id="central-submode">
+                  <option value="mean_land" selected>Land-Only Spherical Mean (Avg. Estonian Land)</option>
+                  <option value="mode_land">Land-Only Mode (Most Common Land Type)</option>
+                  <option value="mean_all">Global Spherical Mean (All BBOX: Sea + Land)</option>
+                  <option value="mode_all">Global Mode (Peak Density, All BBOX)</option>
+                </select>
+              </div>
+              <div id="central-medoid-row" class="hires-actions">
+                <button id="btn-fly-medoid" class="secondary-btn" type="button">Fly to Closest Real Pixel (Medoid)</button>
+              </div>
+            </div>
+          </details>
+
+          <details class="collapsible" open>
+            <summary class="section-label">Overlay, Palette &amp; Cutoff</summary>
+            <div class="control-row">
+              <div class="segmented" id="layer-mode" role="group" aria-label="Raster overlay">
+                <button class="seg-btn active" data-mode="similarity" aria-pressed="true" type="button">Heatmap</button>
+                <button class="seg-btn" data-mode="pca" aria-pressed="false" type="button">PCA RGB</button>
+                <button class="seg-btn" data-mode="none" aria-pressed="false" type="button">Off</button>
+              </div>
+            </div>
+
+            <div class="compact-grid-2">
+              <div class="control-row">
+                <label for="palette-select">Palette</label>
+                <select id="palette-select">
+                  <option value="magma" selected>Magma</option>
+                  <option value="inferno">Inferno</option>
+                  <option value="viridis">Viridis</option>
+                  <option value="plasma">Plasma</option>
+                  <option value="rdbu">Diverging RdBu</option>
+                </select>
+              </div>
+              <div class="control-row">
+                <div class="slider-header">
+                  <label for="opacity-slider">Opacity</label>
+                  <span class="slider-val" id="opacity-val">82%</span>
+                </div>
+                <input type="range" id="opacity-slider" min="0.1" max="1" step="0.02" value="0.82" />
+              </div>
+            </div>
+
+            <div class="control-row">
+              <div class="slider-header">
+                <label for="cutoff-slider" id="cutoff-label">Cutoff (transparent below)</label>
+                <span class="slider-val" id="cutoff-val">0.60</span>
+              </div>
+              <input type="range" id="cutoff-slider" data-oms-control="similarity_cutoff" min="-1" max="0.98" step="0.01" value="0.60" />
+            </div>
+
+            <div class="control-row inline-check">
+              <label class="checkbox-label">
+                <input type="checkbox" id="chk-patch" />
+                <span>Average 3&times;3 neighborhood around click</span>
+              </label>
+            </div>
+          </details>
+
+          <details class="collapsible" open>
+            <summary class="section-label">Clicked Point, Verbal Hint &amp; Histogram</summary>
+            <div id="query-empty" class="muted-box">
+              Click anywhere inside Estonia on the map to decode its 64-D embedding against all {{LANDMARK_COUNT}} prototypes and compute similarity.
+            </div>
+            <div id="query-info" class="query-card hidden">
+              <div class="query-header">
+                <div>
+                  <div id="query-label" class="query-title">Custom Point</div>
+                  <div id="query-coords" class="query-coords">59.4370°N, 24.7536°E</div>
+                </div>
+                <button id="btn-clear" class="text-btn" title="Clear selection" type="button">Clear</button>
+              </div>
+
+              <div id="verbal-box" class="verbal-box">
+                <div class="verbal-headline" id="verbal-headline">Decoding embedding&hellip;</div>
+                <div class="verbal-sub" id="verbal-prototypes"></div>
+                <div class="verbal-osm" id="verbal-osm"></div>
+              </div>
+
+              <div class="metrics-row">
+                <div class="metric">
+                  <span class="metric-label">Above Cutoff</span>
+                  <span class="metric-val" id="metric-above">—</span>
+                </div>
+                <div class="metric">
+                  <span class="metric-label">Median</span>
+                  <span class="metric-val" id="metric-median">—</span>
+                </div>
+                <div class="metric">
+                  <span class="metric-label">Compute</span>
+                  <span class="metric-val" id="metric-ms">—</span>
+                </div>
+              </div>
+
+              <div class="viz-block">
+                <div class="viz-title">
+                  <span id="hist-title">Score Distribution (live cutoff line)</span>
+                  <span class="viz-range" id="hist-range">[-1 &hellip; +1]</span>
+                </div>
+                <canvas id="hist-canvas" width="290" height="58"></canvas>
+              </div>
+
+              <div class="viz-block">
+                <div class="viz-title">
+                  <span id="vec-title">64-D Embedding Vector (A00&ndash;A63)</span>
+                  <span class="viz-range" id="vec-norm">‖v‖ = 1.00</span>
+                </div>
+                <canvas id="vec-canvas" width="290" height="42"></canvas>
+              </div>
+            </div>
+          </details>
+
+          <details class="collapsible" open>
+            <summary class="section-label">Quick Sample Locations</summary>
+            <div class="preset-grid" id="preset-grid">
+              <button class="preset-btn" data-lon="24.65" data-lat="59.62" data-label="Gulf of Finland" type="button">Sea</button>
+              <button class="preset-btn" data-lon="27.35" data-lat="58.65" data-label="Lake Peipsi" type="button">Lake Peipsi</button>
+              <button class="preset-btn" data-lon="24.7536" data-lat="59.4370" data-label="Tallinn Center" type="button">Tallinn</button>
+              <button class="preset-btn" data-lon="26.7290" data-lat="58.3780" data-label="Tartu Center" type="button">Tartu</button>
+              <button class="preset-btn" data-lon="25.12" data-lat="58.47" data-label="Soomaa Kuresoo Bog" type="button">Soomaa Bog</button>
+              <button class="preset-btn" data-lon="27.32" data-lat="59.14" data-label="Alutaguse Boreal Forest" type="button">Forest</button>
+              <button class="preset-btn" data-lon="25.68" data-lat="58.95" data-label="Järvamaa Grain Plain" type="button">Farmland</button>
+              <button class="preset-btn" data-lon="27.42" data-lat="59.26" data-label="Narva Oil Shale Quarry" type="button">Quarry</button>
+            </div>
+          </details>
+
+          <details class="collapsible">
+            <summary class="section-label">Prototype Benchmarks (n={{LANDMARK_COUNT}})</summary>
+            <div class="table-actions">
+              <input id="benchmark-filter" class="table-filter" type="search" placeholder="Filter 64 prototypes…" aria-label="Filter prototypes" />
+              <div class="download-links">
+                <a href="data/derived/landmark-similarity.csv" download>CSV</a>
+                <a href="data/derived/landmark-similarity.xlsx" download>XLSX</a>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="benchmark-table">
+                <thead>
+                  <tr>
+                    <th data-col="name">Location</th>
+                    <th data-col="land_cover_class">Class</th>
+                    <th data-col="sim_to_sea" class="num">Sea</th>
+                    <th data-col="sim_to_tallinn" class="num">Urban</th>
+                    <th data-col="change_2018_2025" class="num">&Delta;18&ndash;25</th>
+                  </tr>
+                </thead>
+                <tbody id="benchmark-tbody">
+                  {{BENCHMARK_TABLE_ROWS}}
+                </tbody>
+              </table>
+            </div>
+          </details>
+
+          <details class="collapsible">
+            <summary class="section-label">Optimal Prototype Count (n) Analysis</summary>
+            <p class="help-text">{{OPTIMAL_N_SUMMARY}}</p>
+            <div class="table-actions">
+              <span class="table-caption">Spherical K-Means++ sweep (K=4..128)</span>
+              <div class="download-links">
+                <a href="data/derived/optimal-n-analysis.csv" download>CSV</a>
+                <a href="data/derived/optimal-n-analysis.xlsx" download>XLSX</a>
+              </div>
+            </div>
+            <div class="table-scroll">
+              <table class="data-table" id="optimal-n-table">
+                <thead>
+                  <tr>
+                    <th class="num">K</th>
+                    <th class="num">Mean</th>
+                    <th class="num">P05</th>
+                    <th class="num">P01</th>
+                    <th class="num">Margin</th>
+                    <th class="num">&Delta;/K</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  {{OPTIMAL_N_TABLE_ROWS}}
+                </tbody>
+              </table>
+            </div>
+          </details>
+
+          <details class="collapsible" open>
+            <summary class="section-label">Sources &amp; Warnings</summary>
+            {{OPENMAPSTACK_PROVENANCE}}
+            {{OPENMAPSTACK_WARNINGS}}
+          </details>
+        </div>
+
+        <!-- TAB 2: MAP -->
+        <div id="panel-map" class="tab-panel" role="tabpanel" aria-labelledby="tab-map" hidden>
+          <details class="collapsible" open>
+            <summary class="section-label">Layer Groups</summary>
+            <div class="control-row inline-check">
+              <label class="checkbox-label">
+                <input type="checkbox" id="chk-group-analysis" data-oms-layer-group="analysis" checked />
+                <span>Analysis (Heatmap &amp; {{LANDMARK_COUNT}} Prototypes)</span>
+              </label>
+            </div>
+            <div class="control-row inline-check">
+              <label class="checkbox-label">
+                <input type="checkbox" id="chk-group-context" data-oms-layer-group="context" checked />
+                <span>Reference / Context (Estonia PoC AOI)</span>
+              </label>
+            </div>
+          </details>
+
+          <details class="collapsible" open>
+            <summary class="section-label">Basemap Style</summary>
+            <div class="segmented seg-2" id="basemap-switch" role="group" aria-label="Basemap theme">
+              <button class="seg-btn active" data-theme="dark" aria-pressed="true" type="button">Protomaps Dark</button>
+              <button class="seg-btn" data-theme="light" aria-pressed="false" type="button">Protomaps Light</button>
+            </div>
+          </details>
+
+          <details class="collapsible" open>
+            <summary class="section-label">On-Demand High-Res (Up to Native 10 m)</summary>
+            <p class="help-text">
+              Estonia-wide cubes (~20 MB gzip each, lazy per year) run at ~438 m for instant country-wide compute. Zoom into a local area (zoom &ge; 9.5) to stream sharper COGs directly in your browser via HTTP Range from Source Cooperative &mdash; at <strong>zoom &ge; 12.5</strong> it streams full <strong>native 10 m</strong> pixels with zero backend server!
+            </p>
+            <div class="hires-actions">
+              <button id="btn-hires" class="primary-btn" disabled type="button">Fetch High-Res Viewport</button>
+              <button id="btn-hires-clear" class="secondary-btn hidden" type="button">Clear</button>
+            </div>
+            <div id="hires-status" class="hires-status"></div>
+          </details>
+        </div>
+
+        <!-- TAB 3: FINDINGS (OpenMapStack 0.6.0 read_findings) -->
+        <div id="panel-findings" class="tab-panel" role="tabpanel" aria-labelledby="tab-findings" data-testid="findings" hidden>
+          {{OPENMAPSTACK_FINDINGS_HTML}}
+        </div>
+
+        <!-- TAB 4: PROVENANCE (Credits FIRST, static DOM) -->
+        <div id="panel-provenance" class="tab-panel" role="tabpanel" aria-labelledby="tab-provenance" hidden>
+          {{OPENMAPSTACK_CREDITS}}
+
+          <div class="meta-line" id="meta-grid-info">
+            <strong>Grid:</strong> Loading&hellip;
+          </div>
+          <div class="meta-line">
+            <strong>Artifacts:</strong>
+            <a href="findings.md">findings.md</a> &middot;
+            <a href="project.yaml">project.yaml</a> &middot;
+            <a href="validation/latest-report.json">validation report</a>
+          </div>
+          {{OPENMAPSTACK_ASSUMPTIONS}}
+        </div>
+      </div>
+    </aside>
+
+    <main id="map-wrap">
+      <div id="map"></div>
+
+      <div id="hover-hud" class="map-hud hidden">
+        <span id="hover-sim" class="hud-sim">—</span>
+        <span id="hover-coords" class="hud-coords">—</span>
+      </div>
+
+      <div id="legend-card" class="legend-card" data-testid="legend">
+        <div class="legend-title">
+          <span id="legend-heading">Cosine Similarity</span>
+          <span id="legend-res" class="legend-badge">2025 ~438 m</span>
+        </div>
+        <div class="legend-bar" id="legend-bar"></div>
+        <div class="legend-ticks">
+          <span id="legend-min">0.60</span>
+          <span id="legend-mid">0.80</span>
+          <span id="legend-max">1.00</span>
+        </div>
+      </div>
+
+      <button id="btn-toggle-sidebar" class="mobile-toggle" aria-label="Toggle controls" type="button">Controls</button>
+    </main>
+  </div>
+
+  <script id="openmapstack-view" type="application/json">{{OPENMAPSTACK_VIEW_JSON}}</script>
+  <script id="oms-bootstrap" type="application/json">{{OMS_BOOTSTRAP_JSON}}</script>
+  <script src="web/app.js"></script>
+</body>
+</html>

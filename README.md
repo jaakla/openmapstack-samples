@@ -41,7 +41,7 @@ The planning atlas retains its accepted canonical snapshot in `published/`;
 `prepare-pages.mjs` records the added script's source/served HTML hashes in
 `delivery-transform.json` without altering analytical inputs or geometries.
 The two externally hosted Worker demos linked from the gallery, the Tartu school walking
-coverage dashboard, the Tallinn tram options dashboard and the Estonia nuclear site screening dashboard (committed pipeline outputs) are not instrumented;
+coverage dashboard, the Tallinn tram options dashboard, the Estonia nuclear site screening dashboard and the Estonia satellite embeddings browser (committed pipeline outputs) are not instrumented;
 their outbound gallery clicks are counted.
 
 Run `node --test shared/analytics.test.mjs` to check the collection guards and
@@ -91,6 +91,15 @@ Which land is left for a nuclear power plant when Estonia's official siting crit
 
 - [Open the dashboard](https://jaakla.github.io/openmapstack-samples/nuclear-siting/)
 - [Criteria prestudy, method, limits, sources and reproducible pipeline](nuclear-siting/README.md)
+
+## Estonia satellite embeddings
+
+Explore Google & Google DeepMind's **AlphaEarth Foundations** 64-D annual satellite embeddings (`GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL`, years 2018, 2021 and 2025) across Estonia in a pure static browser dashboard. Click anywhere to compute instant similarity heatmaps across 5 metrics, run few-shot multi-reference biotope matching with leave-one-out outlier detection, inspect multi-year diffs and 3-year trajectories, run vector arithmetic, unsupervised K-Means++, distant analog search, or global typicality — decoded against 64 curated Estonian land-cover prototypes plus live OSM/CORINE tags. Zooming in streams sharper COGs directly in the browser via HTTP `Range` from Source Cooperative up to native **10 m** resolution with zero backend server.
+
+[![Interactive heatmap of Estonia showing 64-D AlphaEarth satellite embedding similarity to Soomaa Kuresoo raised bog](gallery/estonia-embeddings-browser-preview.png)](https://jaakla.github.io/openmapstack-samples/estonia-embeddings-browser/)
+
+- [Open the dashboard](https://jaakla.github.io/openmapstack-samples/estonia-embeddings-browser/)
+- [Architecture, optimal-n study, sources and reproducible pipeline](estonia-embeddings-browser/README.md)
 
 ## Solar Atlas
 

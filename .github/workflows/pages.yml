@@ -120,6 +120,11 @@ jobs:
           python3 -m venv /tmp/nuclear-siting-env
           /tmp/nuclear-siting-env/bin/pip install 'openmapstack==0.5.0'
           /tmp/nuclear-siting-env/bin/openmapstack validate nuclear-siting/project.yaml
+      - name: Verify the committed Estonia satellite embeddings run
+        run: |
+          python3 -m venv /tmp/estonia-embeddings-env
+          /tmp/estonia-embeddings-env/bin/pip install 'openmapstack==0.6.0'
+          /tmp/estonia-embeddings-env/bin/openmapstack validate estonia-embeddings-browser/project.yaml --strict
       - name: Assemble the site
         run: |
           mkdir -p _site/toompea-3d _site/battlefield-visibility _site/pv-location _site/tallinn-transit _site/gallery
@@ -144,6 +149,11 @@ jobs:
           cp nuclear-siting/findings.md nuclear-siting/project.yaml nuclear-siting/criteria.yaml _site/nuclear-siting/
           cp -a nuclear-siting/vendor nuclear-siting/runs nuclear-siting/validation nuclear-siting/delivery _site/nuclear-siting/
           cp -a nuclear-siting/data/derived _site/nuclear-siting/data/
+          mkdir -p _site/estonia-embeddings-browser/data
+          cp estonia-embeddings-browser/dashboard.html _site/estonia-embeddings-browser/index.html
+          cp estonia-embeddings-browser/findings.md estonia-embeddings-browser/project.yaml _site/estonia-embeddings-browser/
+          cp -a estonia-embeddings-browser/web estonia-embeddings-browser/runs estonia-embeddings-browser/validation estonia-embeddings-browser/delivery _site/estonia-embeddings-browser/
+          cp -a estonia-embeddings-browser/data/derived _site/estonia-embeddings-browser/data/
           mkdir -p _site/shared
           cp shared/analytics.js _site/shared/analytics.js
           cp -a gallery/. _site/gallery/
