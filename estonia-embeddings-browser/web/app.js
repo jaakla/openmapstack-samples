@@ -189,11 +189,91 @@ function bboxToCorners(bbox4326) {
 const EMPTY_PNG =
   "data:image/png;base64,iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==";
 
+function lonLatToUtm(lonDeg, latDeg, zone) {
+  const a = 6378137.0;
+  const f = 1 / 298.257223563;
+  const k0 = 0.9996;
+  const e2 = f * (2 - f);
+  const ep2 = e2 / (1 - e2);
+  const lat = (latDeg * Math.PI) / 180;
+  const lon = (lonDeg * Math.PI) / 180;
+  const lon0 = (((zone - 1) * 6 - 180 + 3) * Math.PI) / 180;
+  const sinLat = Math.sin(lat);
+  const cosLat = Math.cos(lat);
+  const tanLat = Math.tan(lat);
+  const N = a / Math.sqrt(1 - e2 * sinLat * sinLat);
+  const T = tanLat * tanLat;
+  const C = ep2 * cosLat * cosLat;
+  const A = cosLat * (lon - lon0);
+  const e4 = e2 * e2;
+  const e6 = e4 * e2;
+  const M =
+    a *
+    ((1 - e2 / 4 - (3 * e4) / 64 - (5 * e6) / 256) * lat -
+      ((3 * e2) / 8 + (3 * e4) / 32 + (45 * e6) / 1024) * Math.sin(2 * lat) +
+      ((15 * e4) / 256 + (45 * e6) / 1024) * Math.sin(4 * lat) -
+      ((35 * e6) / 3072) * Math.sin(6 * lat));
+  const x =
+    k0 *
+      N *
+      (A +
+        ((1 - T + C) * A * A * A) / 6 +
+        ((5 - 18 * T + T * T + 72 * C - 58 * ep2) * Math.pow(A, 5)) / 120) +
+    500000.0;
+  const y =
+    k0 *
+    (M +
+      N *
+        tanLat *
+        ((A * A) / 2 +
+          ((5 - T + 9 * C + 4 * C * C) * Math.pow(A, 4)) / 24 +
+          ((61 - 58 * T + T * T + 600 * C - 330 * ep2) * Math.pow(A, 6)) / 720));
+  return [x, y];
+}
+
+const CLC_LABELS = {
+  "111": "Continuous urban fabric",
+  "112": "Discontinuous urban fabric",
+  "121": "Industrial or commercial units",
+  "122": "Road and rail networks",
+  "123": "Port areas",
+  "124": "Airports",
+  "131": "Mineral extraction sites",
+  "132": "Dump sites",
+  "133": "Construction sites",
+  "141": "Green urban areas",
+  "142": "Sport and leisure facilities",
+  "211": "Non-irrigated arable land",
+  "231": "Pastures",
+  "242": "Complex cultivation patterns",
+  "243": "Agriculture with significant natural vegetation",
+  "311": "Broad-leaved forest",
+  "312": "Coniferous forest",
+  "313": "Mixed forest",
+  "321": "Natural grasslands",
+  "322": "Moors and heathland",
+  "324": "Transitional woodland-shrub",
+  "331": "Beaches, dunes, sands",
+  "332": "Bare rocks",
+  "333": "Sparsely vegetated areas",
+  "411": "Inland marshes",
+  "412": "Peat bogs",
+  "421": "Salt marshes",
+  "511": "Water courses",
+  "512": "Water bodies",
+  "521": "Coastal lagoons",
+  "522": "Estuaries",
+  "523": "Sea and ocean",
+};
+
 const state = {
   theme: "dark",
   meta: null,
   pcaDataUri: null,
   cubesByYear: {},
+  tilesByYear: {},
+  cogCache: new Map(),
+  describeCache: new Map(),
   prototypes: [],
   landmarksGeojson: null,
   aoiGeojson: null,
@@ -401,12 +481,44 @@ function configureSliderRangeForMetric(metricKey, resetValue = false) {
 async function ensureYearLoaded(year) {
   if (state.cubesByYear[year]) return state.cubesByYear[year];
   if (window.location.protocol === "file:") return null;
-  setStatus("loading", `Loading ${year} Estonia 64-D cube (33.6 MB)…`);
-  const resp = await fetch(`data/derived/estonia_aef_${year}.bin`);
+  setStatus("loading", `Loading ${year} Estonia 64-D cube (~20 MB gzip)…`);
+  const resp = await fetch(`data/derived/estonia_aef_${year}.bin.gz`);
   if (!resp.ok) throw new Error(`Failed to load year ${year} cube (${resp.status})`);
-  const arr = new Int8Array(await resp.arrayBuffer());
-  state.cubesByYear[year] = arr;
-  return arr;
+  const rawAb = await resp.arrayBuffer();
+  const rawU8 = new Uint8Array(rawAb);
+  let chw;
+  // Detect gzip magic bytes (0x1f 0x8b); handles both raw .bin.gz (GitHub Pages / http.server) and CDN-decoded responses
+  if (rawU8.length >= 2 && rawU8[0] === 0x1f && rawU8[1] === 0x8b) {
+    if (typeof DecompressionStream !== "function") {
+      throw new Error("Browser does not support native gzip DecompressionStream");
+    }
+    const ds = new DecompressionStream("gzip");
+    const ab = await new Response(new Blob([rawU8]).stream().pipeThrough(ds)).arrayBuffer();
+    chw = new Int8Array(ab);
+  } else {
+    chw = new Int8Array(rawAb);
+  }
+  const hw = state.meta.width * state.meta.height;
+  const bands = 64;
+  // Transpose band-major CHW (64, H*W) -> pixel-major HWC (H*W, 64) for fast similarity inner loops
+  const hwc = new Int8Array(hw * bands);
+  for (let b = 0; b < bands; b++) {
+    const bOff = b * hw;
+    for (let i = 0; i < hw; i++) {
+      hwc[i * 64 + b] = chw[bOff + i];
+    }
+  }
+  state.cubesByYear[year] = hwc;
+  return hwc;
+}
+
+async function ensureTilesManifest(year) {
+  if (state.tilesByYear[year]) return state.tilesByYear[year];
+  const resp = await fetch(`data/derived/estonia_aef_${year}.json`);
+  if (!resp.ok) throw new Error(`Failed to load ${year} tile index (${resp.status})`);
+  const meta = await resp.json();
+  state.tilesByYear[year] = meta.tiles || [];
+  return state.tilesByYear[year];
 }
 
 function syncOpModeUI() {
@@ -1132,6 +1244,107 @@ function decodeVectorPrototypes(vec) {
   return scored.slice(0, 3);
 }
 
+async function describeLocationDirect(lon, lat) {
+  const key = `${lon.toFixed(4)},${lat.toFixed(4)}`;
+  if (state.describeCache.has(key)) return state.describeCache.get(key);
+
+  const places = [];
+  const landcoverTags = [];
+  const corineItems = [];
+  const seenLc = new Set();
+  const seenClc = new Set();
+
+  // 1. Direct Nominatim reverse lookup (CORS: *)
+  try {
+    const ctrl = new AbortController();
+    const timer = setTimeout(() => ctrl.abort(), 4500);
+    const nomUrl = `https://nominatim.openstreetmap.org/reverse?format=jsonv2&zoom=14&extratags=1&lat=${lat.toFixed(6)}&lon=${lon.toFixed(6)}`;
+    const r = await fetch(nomUrl, { signal: ctrl.signal, headers: { Accept: "application/json" } });
+    clearTimeout(timer);
+    if (r.ok) {
+      const nom = await r.json();
+      const addr = nom.address || {};
+      for (const k of ["suburb", "village", "town", "city", "municipality", "county"]) {
+        if (addr[k] && !places.includes(addr[k])) {
+          places.push(addr[k]);
+          if (places.length >= 2) break;
+        }
+      }
+      if (nom.category && nom.type) {
+        const entry = `${nom.category}=${nom.type}`;
+        seenLc.add(entry);
+        landcoverTags.push(entry);
+      }
+    }
+  } catch {
+    // Non-fatal: continue with Overpass or local Protomaps tags
+  }
+
+  // 2. Direct Overpass lightweight 120 m radius query (OSM + imported CORINE CLC tags)
+  const query =
+    `[out:json][timeout:4];(` +
+    `way(around:120,${lat.toFixed(6)},${lon.toFixed(6)})[landuse];` +
+    `way(around:120,${lat.toFixed(6)},${lon.toFixed(6)})[natural];` +
+    `way(around:120,${lat.toFixed(6)},${lon.toFixed(6)})[wetland];` +
+    `way(around:120,${lat.toFixed(6)},${lon.toFixed(6)})[water];` +
+    `way(around:120,${lat.toFixed(6)},${lon.toFixed(6)})["CLC:code"];` +
+    `relation(around:120,${lat.toFixed(6)},${lon.toFixed(6)})[natural];` +
+    `relation(around:120,${lat.toFixed(6)},${lon.toFixed(6)})[landuse];);out tags 15;`;
+
+  for (const endpoint of [
+    "https://overpass-api.de/api/interpreter",
+    "https://overpass.kumi.systems/api/interpreter",
+  ]) {
+    try {
+      const ctrl = new AbortController();
+      const timer = setTimeout(() => ctrl.abort(), 4000);
+      const r = await fetch(endpoint, {
+        method: "POST",
+        headers: { "Content-Type": "application/x-www-form-urlencoded;charset=UTF-8" },
+        body: `data=${encodeURIComponent(query)}`,
+        signal: ctrl.signal,
+      });
+      clearTimeout(timer);
+      if (!r.ok) continue;
+      const data = await r.json();
+      for (const elem of data.elements || []) {
+        const tags = elem.tags || {};
+        for (const k of ["CLC:code", "corine:code", "clc:code"]) {
+          const code = tags[k];
+          if (code && !seenClc.has(code)) {
+            seenClc.add(code);
+            const label = CLC_LABELS[String(code).slice(0, 3)] || "CORINE land cover";
+            corineItems.push(`CLC ${code}: ${label}`);
+          }
+        }
+        for (const k of ["natural", "landuse", "wetland", "water", "leisure", "aeroway"]) {
+          const v = tags[k];
+          if (v && v !== "yes") {
+            const entry = `${k}=${v}`;
+            if (!seenLc.has(entry)) {
+              seenLc.add(entry);
+              landcoverTags.push(entry);
+            }
+          }
+        }
+      }
+      break;
+    } catch {
+      continue;
+    }
+  }
+
+  const result = {
+    ok: Boolean(places.length || landcoverTags.length || corineItems.length),
+    places: places.slice(0, 2),
+    corine: corineItems.slice(0, 4),
+    tags: landcoverTags.slice(0, 6),
+  };
+  if (state.describeCache.size > 256) state.describeCache.clear();
+  state.describeCache.set(key, result);
+  return result;
+}
+
 function updateVerbalBox(vecMain, extraHeadline, extraSub, lon, lat, mapFeatures) {
   if (extraHeadline) {
     el.verbalHeadline.textContent = extraHeadline;
@@ -1170,8 +1383,7 @@ function updateVerbalBox(vecMain, extraHeadline, extraSub, lon, lat, mapFeatures
 
   el.verbalOsm.textContent = `${baseHint} · Looking up OSM/CORINE…`;
   const seq = ++state.describeSeq;
-  fetch(`/api/describe?lon=${lon.toFixed(5)}&lat=${lat.toFixed(5)}`)
-    .then((r) => (r.ok ? r.json() : null))
+  describeLocationDirect(lon, lat)
     .then((info) => {
       if (seq !== state.describeSeq || !info || !info.ok) {
         if (seq === state.describeSeq) el.verbalOsm.textContent = baseHint;
@@ -2355,6 +2567,147 @@ function estimateViewportGroundResM() {
   return (span3857 / 384.0) * Math.cos((state.map.getCenter().lat * Math.PI) / 180.0);
 }
 
+let _cogLibsPromise = null;
+function loadScriptOnce(src) {
+  return new Promise((resolve, reject) => {
+    const s = document.createElement("script");
+    s.src = src;
+    s.async = true;
+    s.onload = () => resolve();
+    s.onerror = () => reject(new Error(`Failed to load ${src}`));
+    document.head.appendChild(s);
+  });
+}
+
+async function ensureCogLibs() {
+  if (_cogLibsPromise) return _cogLibsPromise;
+  _cogLibsPromise = (async () => {
+    if (!window.fzstd) await loadScriptOnce("web/vendor/fzstd.js");
+    if (!window.GeoTIFF) await loadScriptOnce("web/vendor/geotiff.js");
+    if (!window.__omsZstdRegistered) {
+      class ZstdDecoder extends window.GeoTIFF.BaseDecoder {
+        decodeBlock(buffer) {
+          const out = window.fzstd.decompress(new Uint8Array(buffer));
+          return out.buffer.slice(out.byteOffset, out.byteOffset + out.byteLength);
+        }
+      }
+      window.GeoTIFF.addDecoder(50000, async () => ZstdDecoder);
+      window.__omsZstdRegistered = true;
+    }
+  })();
+  return _cogLibsPromise;
+}
+
+class FastRangeSource {
+  constructor(url) {
+    this.url = url;
+    this.headerBuf = null;
+    this.headerPromise = null;
+    this.queue = [];
+    this.flushScheduled = false;
+    this.onProgress = null;
+    this.resetStats();
+  }
+  resetStats() {
+    this.reqCount = 0;
+    this.doneBlocks = 0;
+    this.totalBlocks = 0;
+    this.bytesFetched = 0;
+  }
+  async _ensureHeader(needEnd, signal) {
+    const hdrSize = Math.max(262144, needEnd);
+    if (this.headerBuf && this.headerBuf.byteLength >= needEnd) return this.headerBuf;
+    if (!this.headerPromise) {
+      this.reqCount++;
+      this.headerPromise = fetch(this.url, { headers: { Range: `bytes=0-${hdrSize - 1}` }, signal })
+        .then((r) => {
+          if (!r.ok && r.status !== 206) throw new Error(`COG header HTTP ${r.status}`);
+          return r.arrayBuffer();
+        })
+        .then((ab) => {
+          this.bytesFetched += ab.byteLength;
+          this.headerBuf = ab;
+          return ab;
+        });
+    }
+    return this.headerPromise;
+  }
+  async fetch(slices, signal) {
+    if (slices.length === 1 && (slices[0].offset || 0) + slices[0].length <= 262144) {
+      const off = slices[0].offset || 0;
+      const len = slices[0].length;
+      const hdr = await this._ensureHeader(off + len, signal);
+      return [hdr.slice(off, off + len)];
+    }
+    return Promise.all(
+      slices.map(
+        (s) =>
+          new Promise((resolve, reject) => {
+            this.queue.push({ offset: s.offset || 0, length: s.length, signal, resolve, reject });
+            if (!this.flushScheduled) {
+              this.flushScheduled = true;
+              Promise.resolve().then(() => this._flush());
+            }
+          })
+      )
+    );
+  }
+  async _flush() {
+    this.flushScheduled = false;
+    const batch = this.queue.splice(0, this.queue.length);
+    if (!batch.length) return;
+    batch.sort((a, b) => a.offset - b.offset);
+    const groups = [];
+    for (const s of batch) {
+      const last = groups[groups.length - 1];
+      const sEnd = s.offset + s.length;
+      if (last && s.offset <= last.end + 131072 && Math.max(last.end, sEnd) - last.start <= 6 * 1024 * 1024) {
+        last.end = Math.max(last.end, sEnd);
+        last.items.push(s);
+      } else {
+        groups.push({ start: s.offset, end: sEnd, items: [s] });
+      }
+    }
+    this.totalBlocks += groups.length;
+    const CONC = 8;
+    let cur = 0;
+    const worker = async () => {
+      while (cur < groups.length) {
+        const g = groups[cur++];
+        try {
+          this.reqCount++;
+          const resp = await fetch(this.url, {
+            headers: { Range: `bytes=${g.start}-${g.end - 1}` },
+            signal: g.items[0].signal,
+          });
+          if (!resp.ok && resp.status !== 206) throw new Error(`COG range HTTP ${resp.status}`);
+          const ab = await resp.arrayBuffer();
+          this.bytesFetched += ab.byteLength;
+          this.doneBlocks++;
+          if (this.onProgress) this.onProgress(this.bytesFetched, this.doneBlocks, this.totalBlocks);
+          for (const it of g.items) {
+            const rel = it.offset - g.start;
+            const len = Math.min(it.length, ab.byteLength - rel);
+            it.resolve(ab.slice(rel, rel + len));
+          }
+        } catch (err) {
+          for (const it of g.items) it.reject(err);
+        }
+      }
+    };
+    await Promise.all(Array.from({ length: Math.min(CONC, groups.length) }, worker));
+  }
+}
+
+function getCachedCog(scUrl) {
+  if (!state.cogCache.has(scUrl)) {
+    const src = new FastRangeSource(scUrl);
+    const promise = window.GeoTIFF.GeoTIFF.fromSource(src).then((tiff) => ({ tiff, src }));
+    state.cogCache.set(scUrl, promise);
+  }
+  return state.cogCache.get(scUrl);
+}
+
 function updateHiresButtonState() {
   if (!state.map || !state.meta) return;
   const z = state.map.getZoom();
@@ -2366,7 +2719,7 @@ function updateHiresButtonState() {
   if (!canFetch && !state.hires) {
     el.hiresStatus.textContent = `Zoom ${z.toFixed(1)} (zoom ≥ 9.5 for high-res; ≥ 12.5 for native 10 m)`;
   } else if (canFetch && !state.hires) {
-    el.hiresStatus.textContent = `Zoom ${z.toFixed(1)} ready — streams ${nativeTag} from GCS (${state.year}).`;
+    el.hiresStatus.textContent = `Zoom ${z.toFixed(1)} ready — streams ${nativeTag} via HTTP Range from Source Coop (${state.year}).`;
   }
 }
 
@@ -2385,43 +2738,186 @@ async function fetchHighResViewport() {
 
   const yr = state.opMode === "diff" ? state.yearB : state.year;
   el.btnHires.disabled = true;
-  el.hiresStatus.textContent = `Streaming ${yr} high-res COG from GCS (~15–40 s for 10 m)…`;
-  setStatus("loading", `Streaming ${yr} high-res viewport from GCS…`);
+  el.hiresStatus.textContent = `Loading COG reader & ${yr} tile index…`;
+  setStatus("loading", `Streaming ${yr} high-res COG directly via HTTP Range…`);
 
   try {
-    const params = new URLSearchParams({
-      west: w.toFixed(6),
-      south: s.toFixed(6),
-      east: e.toFixed(6),
-      north: n.toFixed(6),
-      size: "384",
-      year: String(yr),
-    });
-    const resp = await fetch(`/api/hires?${params.toString()}`);
-    if (!resp.ok) throw new Error((await resp.text()) || `HTTP ${resp.status}`);
-    const headerMeta = JSON.parse(resp.headers.get("X-AEF-Meta"));
-    const cube = new Int8Array(await resp.arrayBuffer());
+    const t0 = performance.now();
+    await ensureCogLibs();
+    const tiles = await ensureTilesManifest(yr);
+
+    const maxSize = 384;
+    const [xMin, yMin0] = lonLatToMercator(w, s);
+    const [xMax, yMax] = lonLatToMercator(e, n);
+    const dx = xMax - xMin;
+    const dy = yMax - yMin0;
+    if (dx <= 0 || dy <= 0) throw new Error("Invalid viewport bounds");
+
+    let width, height, pixelSize;
+    if (dx >= dy) {
+      width = maxSize;
+      pixelSize = dx / width;
+      height = Math.max(16, Math.round(dy / pixelSize));
+    } else {
+      height = maxSize;
+      pixelSize = dy / height;
+      width = Math.max(16, Math.round(dx / pixelSize));
+    }
+    const yMin = yMax - height * pixelSize;
+    const [wEx, sEx] = mercatorToLonLat(xMin, yMin);
+    const [eEx, nEx] = mercatorToLonLat(xMax, yMax);
+    const midLat = 0.5 * (sEx + nEx);
+    const groundResM = pixelSize * Math.cos((midLat * Math.PI) / 180.0);
+
+    const hitTiles = tiles.filter(
+      (t) =>
+        t.bbox_4326[2] >= wEx &&
+        t.bbox_4326[0] <= eEx &&
+        t.bbox_4326[3] >= sEx &&
+        t.bbox_4326[1] <= nEx
+    );
+    if (!hitTiles.length) throw new Error("No AlphaEarth tiles intersect the requested viewport.");
+    if (hitTiles.length > 6) {
+      throw new Error(`Viewport intersects ${hitTiles.length} tiles; zoom in closer (≤ 6 tiles).`);
+    }
+
+    // Nearest power-of-2 COG overview index (0 = native 10 m, 1 = 20 m, 2 = 40 m, ...)
+    const ovrIdx = Math.min(8, Math.max(0, Math.round(Math.log2(Math.max(1.0, groundResM / 10.0)))));
+    const ovrFactor = 1 << ovrIdx;
+    const sourceResM = 10 * ovrFactor;
+
+    // Precompute lon/lat axes of the target EPSG:3857 grid
+    const colLons = new Float64Array(width);
+    for (let c = 0; c < width; c++) {
+      const xm = xMin + (c + 0.5) * pixelSize;
+      colLons[c] = (xm / R_EARTH) * (180.0 / Math.PI);
+    }
+    const rowLats = new Float64Array(height);
+    for (let r = 0; r < height; r++) {
+      const ym = yMax - (r + 0.5) * pixelSize;
+      rowLats[r] = (2.0 * Math.atan(Math.exp(ym / R_EARTH)) - Math.PI / 2.0) * (180.0 / Math.PI);
+    }
+
+    const mosaic = new Int8Array(height * width * 64);
+    mosaic.fill(-128);
+
+    let doneTiles = 0;
+    const tileResults = await Promise.all(
+      hitTiles.map(async (tile) => {
+        const scUrl =
+          tile.source_coop_url ||
+          tile.gcs_url.replace(
+            "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/",
+            "https://data.source.coop/tge-labs/aef/"
+          );
+        const utmZone = parseInt(tile.utm_zone, 10);
+        const { tiff, src } = await getCachedCog(scUrl);
+        src.resetStats();
+        src.onProgress = (bytes, done, total) => {
+          el.hiresStatus.textContent = `Streaming ${sourceResM} m COG via Source Coop HTTP Range: ${(bytes / 1e6).toFixed(1)} MB (${done}/${total} blocks)…`;
+        };
+        const img0 = await tiff.getImage(0);
+        const imgCount = await tiff.getImageCount();
+        const useIdx = Math.min(ovrIdx, imgCount - 1);
+        const ovrImg = useIdx === 0 ? img0 : await tiff.getImage(useIdx);
+
+        // Read exact affine ModelTransformation directly (handles south-up e0 = +10)
+        const mt = img0.fileDirectory.getValue("ModelTransformation");
+        let a0, c0Geo, e0, f0Geo;
+        if (mt && mt.length >= 8) {
+          a0 = mt[0];
+          c0Geo = mt[3];
+          e0 = mt[5];
+          f0Geo = mt[7];
+        } else {
+          const orig = img0.getOrigin();
+          const res = img0.getResolution();
+          a0 = res[0];
+          c0Geo = orig[0];
+          e0 = res[1];
+          f0Geo = orig[1];
+        }
+
+        const ovrW = ovrImg.getWidth();
+        const ovrH = ovrImg.getHeight();
+        const a = a0 * (img0.getWidth() / ovrW);
+        const eStep = e0 * (img0.getHeight() / ovrH);
+
+        const corners = [
+          lonLatToUtm(wEx, sEx, utmZone),
+          lonLatToUtm(eEx, sEx, utmZone),
+          lonLatToUtm(eEx, nEx, utmZone),
+          lonLatToUtm(wEx, nEx, utmZone),
+        ];
+        const cols = corners.map(([ux]) => (ux - c0Geo) / a);
+        const rows = corners.map(([, uy]) => (uy - f0Geo) / eStep);
+
+        const pad = 4;
+        const winC0 = Math.max(0, Math.floor(Math.min(...cols)) - pad);
+        const winC1 = Math.min(ovrW, Math.ceil(Math.max(...cols)) + pad);
+        const winR0 = Math.max(0, Math.floor(Math.min(...rows)) - pad);
+        const winR1 = Math.min(ovrH, Math.ceil(Math.max(...rows)) + pad);
+        const winW = winC1 - winC0;
+        const winH = winR1 - winR0;
+        if (winW <= 0 || winH <= 0) return null;
+
+        el.hiresStatus.textContent = `Streaming ${hitTiles.length} tile(s) at ${sourceResM} m COG res via Source Coop HTTP Range…`;
+        const rasters = await ovrImg.readRasters({ window: [winC0, winR0, winC1, winR1] });
+        doneTiles++;
+        el.hiresStatus.textContent = `Decoded ${doneTiles}/${hitTiles.length} COG tile(s) (${sourceResM} m)…`;
+        return { utmZone, c0Geo, f0Geo, a, eStep, winC0, winR0, winW, winH, rasters };
+      })
+    );
+
+    // Nearest-neighbor mosaic into target EPSG:3857 viewport grid
+    for (const tr of tileResults) {
+      if (!tr) continue;
+      const { utmZone, c0Geo, f0Geo, a, eStep, winC0, winR0, winW, winH, rasters } = tr;
+      const band0 = rasters[0];
+      for (let r = 0; r < height; r++) {
+        const lat = rowLats[r];
+        const rowOff = r * width;
+        for (let c = 0; c < width; c++) {
+          const dstOff = (rowOff + c) * 64;
+          if (mosaic[dstOff] !== -128) continue;
+          const [ux, uy] = lonLatToUtm(colLons[c], lat, utmZone);
+          const sc = Math.floor((ux - c0Geo) / a) - winC0;
+          const sr = Math.floor((uy - f0Geo) / eStep) - winR0;
+          if (sc < 0 || sc >= winW || sr < 0 || sr >= winH) continue;
+          const sIdx = sr * winW + sc;
+          if (band0[sIdx] === -128) continue;
+          for (let band = 0; band < 64; band++) {
+            mosaic[dstOff + band] = rasters[band][sIdx];
+          }
+        }
+      }
+    }
+
+    const elapsedS = ((performance.now() - t0) / 1000).toFixed(1);
+    const native10m = ovrFactor === 1;
 
     state.hires = {
       year: yr,
-      width: headerMeta.width,
-      height: headerMeta.height,
-      bbox_4326: headerMeta.bbox_4326,
-      bbox_3857: headerMeta.bbox_3857,
-      ground_resolution_m: headerMeta.ground_resolution_m,
-      native_10m: Boolean(headerMeta.native_10m),
-      cube,
+      width,
+      height,
+      bbox_4326: [wEx, sEx, eEx, nEx],
+      bbox_3857: [xMin, yMin, xMax, yMax],
+      ground_resolution_m: Math.round(groundResM * 10) / 10,
+      native_10m: native10m,
+      cube: mosaic,
       simGrid: null,
       dataUrl: EMPTY_PNG,
     };
 
     el.btnHiresClear.classList.remove("hidden");
-    const resLabel = headerMeta.native_10m
-      ? `native 10 m (${headerMeta.ground_resolution_m} m/px)`
-      : `~${Math.round(headerMeta.ground_resolution_m)} m (COG ${headerMeta.source_cog_resolution_m} m)`;
-    el.hiresStatus.textContent = `Loaded ${yr} ${headerMeta.width}×${headerMeta.height} at ${resLabel} from ${headerMeta.tiles_used} tile(s) in ${headerMeta.elapsed_s}s.`;
+    const resLabel = native10m
+      ? `native 10 m (${state.hires.ground_resolution_m} m/px)`
+      : `~${Math.round(groundResM)} m (COG ${sourceResM} m)`;
+    el.hiresStatus.textContent = `Loaded ${yr} ${width}×${height} at ${resLabel} directly from ${hitTiles.length} Source Coop COG(s) in ${elapsedS}s.`;
 
-    if (state.opMode === "single" && state.query) {
+    if (state.opMode === "single" && state.fewShotMode === "multi") {
+      await recomputeFewShotField(false);
+    } else if (state.opMode === "single" && state.query) {
       state.hires.simGrid = computeSingleYearField(
         state.hires.cube,
         state.hires.width * state.hires.height,
@@ -2434,7 +2930,7 @@ async function fetchHighResViewport() {
       const c = state.map.getCenter();
       await runQueryAt(c.lng, c.lat, "Viewport Center");
     }
-    setStatus("ready", `High-res ${resLabel} loaded`);
+    setStatus("ready", `High-res ${resLabel} streamed in browser`);
   } catch (err) {
     console.error(err);
     el.hiresStatus.textContent = `High-res fetch failed: ${err.message}`;
@@ -2925,7 +3421,7 @@ async function init() {
       } else {
         setOverlayMode("pca");
         updateLegend();
-        setStatus("ready", "Static preview (serve via server.py for interactive multi-year 64-D operations)");
+        setStatus("ready", "Static preview (serve via GitHub Pages or any static HTTP server for interactive 64-D operations)");
       }
     };
 

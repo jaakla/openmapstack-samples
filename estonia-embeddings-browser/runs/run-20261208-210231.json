@@ -1,10 +1,10 @@
 {
-  "run_id": "run-20261208-201225",
-  "started_at": "2026-12-08T20:12:25.862064+00:00",
-  "completed_at": "2026-12-08T20:12:30.077667+00:00",
+  "run_id": "run-20261208-210231",
+  "started_at": "2026-12-08T21:02:31.084066+00:00",
+  "completed_at": "2026-12-08T21:02:40.587526+00:00",
   "status": "passed",
-  "inputs_hash": "sha256:af1b344b4c786fe80a8a6b7b74be47a3c105eaf7dd11107d2527fbfdefd5b6df",
-  "outputs_hash": "sha256:05c0250861bf46d5a3b904d7f671a2ae1abe3acfb8879faa8eef6385c0a288d7",
+  "inputs_hash": "sha256:4d61a57417896e1cb2fd6be3d5af160df7f83dabb8c230dd96e4b7599cd14cae",
+  "outputs_hash": "sha256:63bc63b74bc819a855eb545b35ed15456f5ac3452b3bdfc2d573d35a8085070a",
   "validation_report": "validation/latest-report.json",
   "environment": {
     "python": "3.13.15",
@@ -48,15 +48,15 @@
     },
     {
       "path": "pipeline.py",
-      "sha256": "sha256:fbed9b0b557c70093cbb80e4be45e1b536fba4a69bdc013e022b1ce8d7c3f84f"
+      "sha256": "sha256:af15f4f3ce4b83520208cb24cfb067cb5d163e3f7e6fdaff3649291100f6fa51"
     },
     {
       "path": "web/app.js",
-      "sha256": "sha256:4e9a68a0e011c864b8e5e4b4b14706f85a7d78374bb50708e0ebe8986d01e48f"
+      "sha256": "sha256:3e96227a92e3aa471d2d5625cfd0ac4e185eeea4f30a04938b37e4183da00be6"
     },
     {
       "path": "web/dashboard-template.html",
-      "sha256": "sha256:49a22b7089fa9b8c4013c476d825ff7285990fd2366a1942979a8fc541cc97f4"
+      "sha256": "sha256:ddeff058ba2323b759bba388ba293ec5f6100fa3d9a96b0ef7af73f1b7c6d0d0"
     },
     {
       "path": "web/style.css",
@@ -66,35 +66,35 @@
   "outputs": [
     {
       "path": "dashboard.html",
-      "sha256": "sha256:19a50b255b11ea7ba11037fa526a50e838b3230946d3b21bfb7f2969a0d4a2cc"
+      "sha256": "sha256:95ed0e68515fa2e62bb8cbc54fd804a56b70955ead3ed5a495f32fa81d572909"
     },
     {
       "path": "data/derived/estonia-aoi.geojson",
       "sha256": "sha256:ea2cca133fc8305c80fb8d63cf6f6f35f2bd217150269adf277d07807ddf52d2"
     },
     {
-      "path": "data/derived/estonia_aef_2018.bin",
-      "sha256": "sha256:e4032cf5728d7bd092766ee9b9d283cad1fc43264eb901a479ba8719f50b43b9"
+      "path": "data/derived/estonia_aef_2018.bin.gz",
+      "sha256": "sha256:66877430209ed6cf3aa71694f966886905bc155a158664934f6f135f9f3864da"
     },
     {
       "path": "data/derived/estonia_aef_2018.json",
-      "sha256": "sha256:380ad121fb5ddbe42b0a5755026725ad2ee717430b35da9e0087f100b6aa4b83"
+      "sha256": "sha256:62d327e6f670702011d415117664e539006bcf0658820b46a01e6d0fffbae225"
     },
     {
-      "path": "data/derived/estonia_aef_2021.bin",
-      "sha256": "sha256:714dd37e0628f7fa31335e50b7ea42d9f40cc2d0fa4e15378834c537c88659db"
+      "path": "data/derived/estonia_aef_2021.bin.gz",
+      "sha256": "sha256:ee0103b5aec75c35f3bd0595c7d9b126bcb4099f68fa3f4674e6dbb87da76467"
     },
     {
       "path": "data/derived/estonia_aef_2021.json",
-      "sha256": "sha256:9f77b34ae0568f3238acfd71bada6fc250666c27bfabb84f986a4d7be9d3a30d"
+      "sha256": "sha256:70097426d7e16256f5bf3f4cbe63a13ed836e7ff1731871e518597b56b12eadc"
     },
     {
-      "path": "data/derived/estonia_aef_2025.bin",
-      "sha256": "sha256:7be6f372734eccc8334c3f8f9327c66d84c07c9f52a9f471de7868f04a7b8b3d"
+      "path": "data/derived/estonia_aef_2025.bin.gz",
+      "sha256": "sha256:83b690f6a434fe8977612c15184d9ae42f2cfb1223b8307ae9bd74b327830dd3"
     },
     {
       "path": "data/derived/estonia_aef_2025.json",
-      "sha256": "sha256:da42f9c3e73c667268f5956feab7f47ac0bfe2f3194655c82ca52c131784bc05"
+      "sha256": "sha256:01b4afa724e352f915152df399657061c87ee3994de7bf06471ff6a90865d772"
     },
     {
       "path": "data/derived/estonia_aef_2025_pca.png",
@@ -126,11 +126,11 @@
     },
     {
       "path": "delivery/dashboard-evidence.json",
-      "sha256": "sha256:a09b4b1f257ee24ca91deba1afa5c84c857bc3ac8445bddddb9e6dbfc1bb4bf8"
+      "sha256": "sha256:744839faa90a61b4c6c781900a413baf3fc6f852ba1cf6b0bdd382fbc8e48a0a"
     },
     {
       "path": "findings.md",
-      "sha256": "sha256:ced9d4581d326237914ca9a2ce8897016ab6a96eb5e4611cafd341a0f4aa1f80"
+      "sha256": "sha256:2023bfe8991aa980103367f3fa1301e27d12d2cdcbbe2bd8c8437520a4474cc6"
     }
   ]
 }

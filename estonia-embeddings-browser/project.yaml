@@ -21,7 +21,7 @@ project:
     change detection and change-vector similarity (2018/2021/2025), semantic land-cover hints (prototypes
     + OSM/CORINE), and on-demand high-res up to native 10 m streaming over a reference basemap.
   created_at: 2026-12-08 17:34:06+00:00
-  updated_at: '2026-12-08T20:12:30.077667+00:00'
+  updated_at: '2026-12-08T21:02:40.587526+00:00'
   status: validated
   aoi:
     bbox:
@@ -663,8 +663,8 @@ outputs:
     - csv
     - xlsx
   estonia_embedding_cube_2018:
-    path: data/derived/estonia_aef_2018.bin
-    format: Binary (HWC Int8 64-D cube)
+    path: data/derived/estonia_aef_2018.bin.gz
+    format: Gzipped Binary (CHW Int8 64-D cube)
     kind: document
     generated_by: export_embedding_cubes
   estonia_embedding_meta_2018:
@@ -673,8 +673,8 @@ outputs:
     kind: document
     generated_by: export_embedding_cubes
   estonia_embedding_cube_2021:
-    path: data/derived/estonia_aef_2021.bin
-    format: Binary (HWC Int8 64-D cube)
+    path: data/derived/estonia_aef_2021.bin.gz
+    format: Gzipped Binary (CHW Int8 64-D cube)
     kind: document
     generated_by: export_embedding_cubes
   estonia_embedding_meta_2021:
@@ -683,8 +683,8 @@ outputs:
     kind: document
     generated_by: export_embedding_cubes
   estonia_embedding_cube_2025:
-    path: data/derived/estonia_aef_2025.bin
-    format: Binary (HWC Int8 64-D cube)
+    path: data/derived/estonia_aef_2025.bin.gz
+    format: Gzipped Binary (CHW Int8 64-D cube)
     kind: document
     generated_by: export_embedding_cubes
   estonia_embedding_meta_2025:
@@ -913,13 +913,13 @@ runtime:
     - pyyaml>=6.0,<7
 runs:
   latest:
-    id: run-20261208-201225
-    started_at: '2026-12-08T20:12:25.862064+00:00'
-    completed_at: '2026-12-08T20:12:30.077667+00:00'
+    id: run-20261208-210231
+    started_at: '2026-12-08T21:02:31.084066+00:00'
+    completed_at: '2026-12-08T21:02:40.587526+00:00'
     status: passed
-    inputs_hash: sha256:af1b344b4c786fe80a8a6b7b74be47a3c105eaf7dd11107d2527fbfdefd5b6df
-    outputs_hash: sha256:05c0250861bf46d5a3b904d7f671a2ae1abe3acfb8879faa8eef6385c0a288d7
+    inputs_hash: sha256:4d61a57417896e1cb2fd6be3d5af160df7f83dabb8c230dd96e4b7599cd14cae
+    outputs_hash: sha256:63bc63b74bc819a855eb545b35ed15456f5ac3452b3bdfc2d573d35a8085070a
     record:
-      path: runs/run-20261208-201225.json
+      path: runs/run-20261208-210231.json
     validation_report:
       path: validation/latest-report.json

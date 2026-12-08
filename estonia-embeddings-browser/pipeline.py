@@ -7,6 +7,7 @@ from __future__ import annotations
 
 import base64
 import datetime
+import gzip
 import hashlib
 import html
 import io
@@ -501,6 +502,10 @@ def main() -> None:
                 "crs": r[2],
                 "filename": r[3],
                 "gcs_url": r[4],
+                "source_coop_url": r[4].replace(
+                    "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/",
+                    "https://data.source.coop/tge-labs/aef/",
+                ),
                 "s3_path": r[5],
                 "bbox_4326": [float(r[6]), float(r[7]), float(r[8]), float(r[9])],
             }
@@ -529,9 +534,12 @@ def main() -> None:
         valid_pct_by_year[yr] = round(float((mosaic[0] != -128).mean()) * 100.0, 2)
         cubes_by_year[yr] = np.ascontiguousarray(np.transpose(mosaic, (1, 2, 0)))
 
-        # STEP 4 — Export pixel-interleaved HWC int8 cube + metadata JSON per year
-        bin_path = DERIVED / f"estonia_aef_{yr}.bin"
-        cubes_by_year[yr].tofile(bin_path)
+        # STEP 4 — Export deterministic gzip-compressed band-major (CHW) int8 cube + metadata JSON per year
+        bin_gz_path = DERIVED / f"estonia_aef_{yr}.bin.gz"
+        with bin_gz_path.open("wb") as raw_f:
+            with gzip.GzipFile(filename="", mode="wb", fileobj=raw_f, compresslevel=6, mtime=0) as gz:
+                gz.write(np.ascontiguousarray(mosaic).tobytes())
+        (DERIVED / f"estonia_aef_{yr}.bin").unlink(missing_ok=True)
         meta_obj = {
             "dataset": "GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL",
             "model": "AlphaEarth Foundations (Google & Google DeepMind)",
@@ -545,14 +553,15 @@ def main() -> None:
             "bands": 64,
             "dtype": "int8",
             "nodata": -128,
-            "layout": "HWC",
+            "layout": "CHW",
+            "compression": "gzip",
             "dequantization": "((v / 127.5) ** 2) * sign(v)",
             "ground_resolution_m": grid_info.get("ground_resolution_m", 437.6),
             "pixel_size_3857_m": grid_info.get("pixel_size_3857_m", 841.08),
             "bbox_4326": grid_info.get("bbox_4326"),
             "bbox_3857": grid_info.get("bbox_3857"),
             "valid_coverage_pct": valid_pct_by_year[yr],
-            "binary_file": f"data/derived/estonia_aef_{yr}.bin",
+            "binary_file": f"data/derived/estonia_aef_{yr}.bin.gz",
             "pca_preview_file": "data/derived/estonia_aef_2025_pca.png",
             "tile_count": len(tiles_by_year[yr]),
             "tiles": tiles_by_year[yr],

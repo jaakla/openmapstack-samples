@@ -15,7 +15,8 @@
   "bands": 64,
   "dtype": "int8",
   "nodata": -128,
-  "layout": "HWC",
+  "layout": "CHW",
+  "compression": "gzip",
   "dequantization": "((v / 127.5) ** 2) * sign(v)",
   "ground_resolution_m": 437.6,
   "pixel_size_3857_m": 841.08,
@@ -32,7 +33,7 @@
     8366417.493239064
   ],
   "valid_coverage_pct": 100.0,
-  "binary_file": "data/derived/estonia_aef_2018.bin",
+  "binary_file": "data/derived/estonia_aef_2018.bin.gz",
   "pca_preview_file": "data/derived/estonia_aef_2025_pca.png",
   "tile_count": 35,
   "tiles": [
@@ -42,6 +43,7 @@
       "crs": "EPSG:32634",
       "filename": "xjjm35j2hl0ixmcya-0000008192-0000000000.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/34N/xjjm35j2hl0ixmcya-0000008192-0000000000.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/34N/xjjm35j2hl0ixmcya-0000008192-0000000000.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/34N/xjjm35j2hl0ixmcya-0000008192-0000000000.tiff",
       "bbox_4326": [
         23.689180432100265,
@@ -56,6 +58,7 @@
       "crs": "EPSG:32634",
       "filename": "xw2smws6q9f29480m-0000008192-0000008192.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/34N/xw2smws6q9f29480m-0000008192-0000008192.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/34N/xw2smws6q9f29480m-0000008192-0000008192.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/34N/xw2smws6q9f29480m-0000008192-0000008192.tiff",
       "bbox_4326": [
         22.34522086032288,
@@ -70,6 +73,7 @@
       "crs": "EPSG:32634",
       "filename": "xw2smws6q9f29480m-0000008192-0000000000.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/34N/xw2smws6q9f29480m-0000008192-0000000000.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/34N/xw2smws6q9f29480m-0000008192-0000000000.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/34N/xw2smws6q9f29480m-0000008192-0000000000.tiff",
       "bbox_4326": [
         20.999999999999993,
@@ -84,6 +88,7 @@
       "crs": "EPSG:32634",
       "filename": "xc6nzihk0oa8h8j4c-0000000000-0000000000.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/34N/xc6nzihk0oa8h8j4c-0000000000-0000000000.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/34N/xc6nzihk0oa8h8j4c-0000000000-0000000000.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/34N/xc6nzihk0oa8h8j4c-0000000000-0000000000.tiff",
       "bbox_4326": [
         23.74329790465571,
@@ -98,6 +103,7 @@
       "crs": "EPSG:32634",
       "filename": "xa49shmc4az6djipw-0000000000-0000008192.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/34N/xa49shmc4az6djipw-0000000000-0000008192.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/34N/xa49shmc4az6djipw-0000000000-0000008192.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/34N/xa49shmc4az6djipw-0000000000-0000008192.tiff",
       "bbox_4326": [
         22.372323030977142,
@@ -112,6 +118,7 @@
       "crs": "EPSG:32634",
       "filename": "xa49shmc4az6djipw-0000000000-0000000000.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/34N/xa49shmc4az6djipw-0000000000-0000000000.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/34N/xa49shmc4az6djipw-0000000000-0000000000.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/34N/xa49shmc4az6djipw-0000000000-0000000000.tiff",
       "bbox_4326": [
         20.999999999999993,
@@ -126,6 +133,7 @@
       "crs": "EPSG:32634",
       "filename": "xc6nzihk0oa8h8j4c-0000008192-0000000000.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/34N/xc6nzihk0oa8h8j4c-0000008192-0000000000.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/34N/xc6nzihk0oa8h8j4c-0000008192-0000000000.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/34N/xc6nzihk0oa8h8j4c-0000008192-0000000000.tiff",
       "bbox_4326": [
         23.80010617354397,
@@ -140,6 +148,7 @@
       "crs": "EPSG:32634",
       "filename": "xa49shmc4az6djipw-0000008192-0000008192.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/34N/xa49shmc4az6djipw-0000008192-0000008192.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/34N/xa49shmc4az6djipw-0000008192-0000008192.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/34N/xa49shmc4az6djipw-0000008192-0000008192.tiff",
       "bbox_4326": [
         22.4007747384979,
@@ -154,6 +163,7 @@
       "crs": "EPSG:32634",
       "filename": "xa49shmc4az6djipw-0000008192-0000000000.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/34N/xa49shmc4az6djipw-0000008192-0000000000.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/34N/xa49shmc4az6djipw-0000008192-0000000000.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/34N/xa49shmc4az6djipw-0000008192-0000000000.tiff",
       "bbox_4326": [
         20.999999999999993,
@@ -168,6 +178,7 @@
       "crs": "EPSG:32634",
       "filename": "xpzhpdg86oplon4ip-0000000000-0000000000.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/34N/xpzhpdg86oplon4ip-0000000000-0000000000.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/34N/xpzhpdg86oplon4ip-0000000000-0000000000.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/34N/xpzhpdg86oplon4ip-0000000000-0000000000.tiff",
       "bbox_4326": [
         23.859794860723735,
@@ -182,6 +193,7 @@
       "crs": "EPSG:32634",
       "filename": "xhcijcl70tjwxz97q-0000000000-0000008192.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/34N/xhcijcl70tjwxz97q-0000000000-0000008192.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/34N/xhcijcl70tjwxz97q-0000000000-0000008192.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/34N/xhcijcl70tjwxz97q-0000000000-0000008192.tiff",
       "bbox_4326": [
         22.430671296625775,
@@ -196,6 +208,7 @@
       "crs": "EPSG:32634",
       "filename": "xhcijcl70tjwxz97q-0000000000-0000000000.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/34N/xhcijcl70tjwxz97q-0000000000-0000000000.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/34N/xhcijcl70tjwxz97q-0000000000-0000000000.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/34N/xhcijcl70tjwxz97q-0000000000-0000000000.tiff",
       "bbox_4326": [
         20.999999999999993,
@@ -210,6 +223,7 @@
       "crs": "EPSG:32634",
       "filename": "xpzhpdg86oplon4ip-0000008192-0000000000.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/34N/xpzhpdg86oplon4ip-0000008192-0000000000.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/34N/xpzhpdg86oplon4ip-0000008192-0000000000.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/34N/xpzhpdg86oplon4ip-0000008192-0000000000.tiff",
       "bbox_4326": [
         23.922572053819067,
@@ -224,6 +238,7 @@
       "crs": "EPSG:32634",
       "filename": "xhcijcl70tjwxz97q-0000008192-0000008192.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/34N/xhcijcl70tjwxz97q-0000008192-0000008192.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/34N/xhcijcl70tjwxz97q-0000008192-0000008192.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/34N/xhcijcl70tjwxz97q-0000008192-0000008192.tiff",
       "bbox_4326": [
         22.462117327069254,
@@ -238,6 +253,7 @@
       "crs": "EPSG:32634",
       "filename": "xhcijcl70tjwxz97q-0000008192-0000000000.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/34N/xhcijcl70tjwxz97q-0000008192-0000000000.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/34N/xhcijcl70tjwxz97q-0000008192-0000000000.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/34N/xhcijcl70tjwxz97q-0000008192-0000000000.tiff",
       "bbox_4326": [
         20.999999999999993,
@@ -252,6 +268,7 @@
       "crs": "EPSG:32635",
       "filename": "x1ubk0dxnez6dtd9q-0000008192-0000008192.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/35N/x1ubk0dxnez6dtd9q-0000008192-0000008192.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/35N/x1ubk0dxnez6dtd9q-0000008192-0000008192.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/35N/x1ubk0dxnez6dtd9q-0000008192-0000008192.tiff",
       "bbox_4326": [
         24.0,
@@ -266,6 +283,7 @@
       "crs": "EPSG:32635",
       "filename": "xvutr9vokjk9oa7rh-0000008192-0000000000.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/35N/xvutr9vokjk9oa7rh-0000008192-0000000000.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/35N/xvutr9vokjk9oa7rh-0000008192-0000000000.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/35N/xvutr9vokjk9oa7rh-0000008192-0000000000.tiff",
       "bbox_4326": [
         24.25670209534428,
@@ -280,6 +298,7 @@
       "crs": "EPSG:32635",
       "filename": "xvutr9vokjk9oa7rh-0000008192-0000008192.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/35N/xvutr9vokjk9oa7rh-0000008192-0000008192.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/35N/xvutr9vokjk9oa7rh-0000008192-0000008192.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/35N/xvutr9vokjk9oa7rh-0000008192-0000008192.tiff",
       "bbox_4326": [
         25.627676969022847,
@@ -294,6 +313,7 @@
       "crs": "EPSG:32635",
       "filename": "x0036hgfpdivtxncx-0000008192-0000000000.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/35N/x0036hgfpdivtxncx-0000008192-0000000000.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/35N/x0036hgfpdivtxncx-0000008192-0000000000.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/35N/x0036hgfpdivtxncx-0000008192-0000000000.tiff",
       "bbox_4326": [
         27.0,
@@ -308,6 +328,7 @@
       "crs": "EPSG:32635",
       "filename": "x4zuv3j380zokyter-0000000000-0000008192.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/35N/x4zuv3j380zokyter-0000000000-0000008192.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/35N/x4zuv3j380zokyter-0000000000-0000008192.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/35N/x4zuv3j380zokyter-0000000000-0000008192.tiff",
       "bbox_4326": [
         24.0,
@@ -322,6 +343,7 @@
       "crs": "EPSG:32635",
       "filename": "xfk65jbpnv9ya5m4t-0000000000-0000000000.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/35N/xfk65jbpnv9ya5m4t-0000000000-0000000000.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/35N/xfk65jbpnv9ya5m4t-0000000000-0000000000.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/35N/xfk65jbpnv9ya5m4t-0000000000-0000000000.tiff",
       "bbox_4326": [
         24.19989382645602,
@@ -336,6 +358,7 @@
       "crs": "EPSG:32635",
       "filename": "xfk65jbpnv9ya5m4t-0000000000-0000008192.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/35N/xfk65jbpnv9ya5m4t-0000000000-0000008192.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/35N/xfk65jbpnv9ya5m4t-0000000000-0000008192.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/35N/xfk65jbpnv9ya5m4t-0000000000-0000008192.tiff",
       "bbox_4326": [
         25.59922526150209,
@@ -350,6 +373,7 @@
       "crs": "EPSG:32635",
       "filename": "x7gur2zt9f3dfw21e-0000000000-0000000000.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/35N/x7gur2zt9f3dfw21e-0000000000-0000000000.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/35N/x7gur2zt9f3dfw21e-0000000000-0000000000.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/35N/x7gur2zt9f3dfw21e-0000000000-0000000000.tiff",
       "bbox_4326": [
         27.0,
@@ -364,6 +388,7 @@
       "crs": "EPSG:32635",
       "filename": "x4zuv3j380zokyter-0000008192-0000008192.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/35N/x4zuv3j380zokyter-0000008192-0000008192.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/35N/x4zuv3j380zokyter-0000008192-0000008192.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/35N/x4zuv3j380zokyter-0000008192-0000008192.tiff",
       "bbox_4326": [
         24.0,
@@ -378,6 +403,7 @@
       "crs": "EPSG:32635",
       "filename": "xfk65jbpnv9ya5m4t-0000008192-0000000000.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/35N/xfk65jbpnv9ya5m4t-0000008192-0000000000.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/35N/xfk65jbpnv9ya5m4t-0000008192-0000000000.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/35N/xfk65jbpnv9ya5m4t-0000008192-0000000000.tiff",
       "bbox_4326": [
         24.140205139276258,
@@ -392,6 +418,7 @@
       "crs": "EPSG:32635",
       "filename": "xfk65jbpnv9ya5m4t-0000008192-0000008192.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/35N/xfk65jbpnv9ya5m4t-0000008192-0000008192.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/35N/xfk65jbpnv9ya5m4t-0000008192-0000008192.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/35N/xfk65jbpnv9ya5m4t-0000008192-0000008192.tiff",
       "bbox_4326": [
         25.569328703374218,
@@ -406,6 +433,7 @@
       "crs": "EPSG:32635",
       "filename": "x7gur2zt9f3dfw21e-0000008192-0000000000.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/35N/x7gur2zt9f3dfw21e-0000008192-0000000000.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/35N/x7gur2zt9f3dfw21e-0000008192-0000000000.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/35N/x7gur2zt9f3dfw21e-0000008192-0000000000.tiff",
       "bbox_4326": [
         27.0,
@@ -420,6 +448,7 @@
       "crs": "EPSG:32635",
       "filename": "xsgi48kfy28q2n6ux-0000000000-0000008192.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/35N/xsgi48kfy28q2n6ux-0000000000-0000008192.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/35N/xsgi48kfy28q2n6ux-0000000000-0000008192.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/35N/xsgi48kfy28q2n6ux-0000000000-0000008192.tiff",
       "bbox_4326": [
         24.0,
@@ -434,6 +463,7 @@
       "crs": "EPSG:32635",
       "filename": "xdxi0r04ctha946mu-0000000000-0000000000.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/35N/xdxi0r04ctha946mu-0000000000-0000000000.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/35N/xdxi0r04ctha946mu-0000000000-0000000000.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/35N/xdxi0r04ctha946mu-0000000000-0000000000.tiff",
       "bbox_4326": [
         24.077427946180922,
@@ -448,6 +478,7 @@
       "crs": "EPSG:32635",
       "filename": "xdxi0r04ctha946mu-0000000000-0000008192.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/35N/xdxi0r04ctha946mu-0000000000-0000008192.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/35N/xdxi0r04ctha946mu-0000000000-0000008192.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/35N/xdxi0r04ctha946mu-0000000000-0000008192.tiff",
       "bbox_4326": [
         25.53788267293074,
@@ -462,6 +493,7 @@
       "crs": "EPSG:32635",
       "filename": "x2ctfpi76ps27tumx-0000000000-0000000000.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/35N/x2ctfpi76ps27tumx-0000000000-0000000000.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/35N/x2ctfpi76ps27tumx-0000000000-0000000000.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/35N/x2ctfpi76ps27tumx-0000000000-0000000000.tiff",
       "bbox_4326": [
         27.0,
@@ -476,6 +508,7 @@
       "crs": "EPSG:32635",
       "filename": "xsgi48kfy28q2n6ux-0000008192-0000008192.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/35N/xsgi48kfy28q2n6ux-0000008192-0000008192.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/35N/xsgi48kfy28q2n6ux-0000008192-0000008192.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/35N/xsgi48kfy28q2n6ux-0000008192-0000008192.tiff",
       "bbox_4326": [
         24.0,
@@ -490,6 +523,7 @@
       "crs": "EPSG:32635",
       "filename": "xdxi0r04ctha946mu-0000008192-0000000000.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/35N/xdxi0r04ctha946mu-0000008192-0000000000.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/35N/xdxi0r04ctha946mu-0000008192-0000000000.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/35N/xdxi0r04ctha946mu-0000008192-0000000000.tiff",
       "bbox_4326": [
         24.011333400196882,
@@ -504,6 +538,7 @@
       "crs": "EPSG:32635",
       "filename": "xdxi0r04ctha946mu-0000008192-0000008192.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/35N/xdxi0r04ctha946mu-0000008192-0000008192.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/35N/xdxi0r04ctha946mu-0000008192-0000008192.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/35N/xdxi0r04ctha946mu-0000008192-0000008192.tiff",
       "bbox_4326": [
         25.50477208022682,
@@ -518,6 +553,7 @@
       "crs": "EPSG:32635",
       "filename": "x2ctfpi76ps27tumx-0000008192-0000000000.tiff",
       "gcs_url": "https://storage.googleapis.com/alphaearth_foundations/satellite_embedding/v1/annual/2018/35N/x2ctfpi76ps27tumx-0000008192-0000000000.tiff",
+      "source_coop_url": "https://data.source.coop/tge-labs/aef/v1/annual/2018/35N/x2ctfpi76ps27tumx-0000008192-0000000000.tiff",
       "s3_path": "s3://us-west-2.opendata.source.coop/tge-labs/aef/v1/annual/2018/35N/x2ctfpi76ps27tumx-0000008192-0000000000.tiff",
       "bbox_4326": [
         27.0,

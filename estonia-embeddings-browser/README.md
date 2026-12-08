@@ -79,58 +79,44 @@ flowchart LR
     VAL --> FIND --> RENDER --> DEL
 ```
 
-### 2. Runtime Services & Server Perspective (`server.py`)
+### 2. Runtime Services — Pure Static GitHub Pages Mode (Zero Backend!)
 
-In normal use, **the server does almost zero similarity math** — all 8 country-wide operations (cosine/L2/L1/angular/RBF similarity, few-shot, multi-year diff, vector arithmetic, anomaly, K-Means++, 3-year trajectory, distant analog, global mean/mode) execute in **20–40 ms inside the browser** against the downloaded ~34 MB `int8` cube.
+All runtime features now run **100% inside the browser** over static files and CORS-enabled HTTP `Range` requests — compatible with **GitHub Pages** or any plain static file server (`python3 -m http.server`, Nginx, Cloudflare Pages, S3).
 
-`server.py` (Python `ThreadingHTTPServer`, bound to `127.0.0.1` or the private Tailscale IP) has three focused responsibilities:
+- **Lazy year cubes (`data/derived/estonia_aef_{yr}.bin.gz`, ~19.97 MB each):** Band-major (`CHW`) gzip-compressed `int8` cubes decompressed natively in-browser via `DecompressionStream("gzip")`. Only `2025` loads on startup; `2021` and `2018` load lazily when needed.
+- **On-demand High-Res up to Native 10 m (`geotiff.js` + `fzstd` in `web/vendor/`):** Lazily loads `web/vendor/fzstd.js` (8 KB) and `web/vendor/geotiff.js` (538 KB) only when clicking **Fetch High-Res Viewport**, then reads the exact intersecting UTM 34N/35N window directly from **Source Cooperative** (`https://data.source.coop/tge-labs/aef/v1/annual/...`, `Access-Control-Allow-Origin: *`, `Accept-Ranges: bytes`) via HTTP `Range` requests.
+- **Verbal OSM / CORINE decoding:** Instant decoding via the embedded `n=64` prototype bank + MapLibre rendered Protomaps tags, asynchronously enriched directly from the browser via Nominatim (`CORS: *`) and Overpass (cached per coordinate).
 
 ```mermaid
 flowchart TB
     subgraph BROWSER["Client Browser (MapLibre GL JS + web/app.js)"]
         UI["4-Tab Dashboard UI\n(Analysis / Map / Findings / Provenance)"]
-        ENG["In-Browser 64-D Compute Engine\n(DEQUANT LUT + 8 Operations\nover 900x611x64 int8 Cubes)"]
+        ENG["In-Browser 64-D Compute Engine\n(DecompressionStream gzip + 8 Operations\nover 900x611x64 int8 Cubes)"]
+        COG["Lazy Browser COG Reader\n(web/vendor/geotiff.js + fzstd.js\n+ UTM 34N/35N Projection)"]
         MAP["MapLibre GL Canvas\n(Heatmap/PCA Image Overlay\n+ 64 Prototype Markers)"]
     end
 
-    subgraph SRV["server.py (ThreadingHTTPServer on Tailscale / localhost:8787)"]
-        STATIC["Static + Byte-Range File Handler\nGET /, /web/*, /data/derived/*,\n/findings.md, /project.yaml"]
-        HIRES["GET /api/hires\n(west, south, east, north, size, year)\n6-Thread GDAL /vsicurl/ Mosaic\nAuto-snaps to Native 10 m at z >= 12.5"]
-        DESC["GET /api/describe\n(lon, lat)\nIn-Memory LRU Cache (256 coords)\nOSM + CORINE CLC Tag Aggregator"]
+    subgraph STATIC["Static Host (GitHub Pages / python3 -m http.server)"]
+        FILES["dashboard.html (or index.html), web/*,\nweb/vendor/*, findings.md,\ndata/derived/estonia_aef_{yr}.bin.gz + .json"]
     end
 
-    subgraph DISK["Local Project Disk"]
-        FILES["dashboard.html, web/*,\ndata/derived/estonia_aef_{yr}.bin + .json"]
-    end
-
-    subgraph EXT_RT["Live External Services"]
+    subgraph EXT_RT["CORS-Enabled External Services (Direct from Browser)"]
         BASEMAP["goplex.ee Protomaps\nVector Basemap Tiles (Dark/Light)"]
-        GCS_LIVE["Google Cloud Storage\nAlphaEarth 10 m COGs\n(HTTP Multi-Range Reads)"]
-        NOM["OpenStreetMap Nominatim\nReverse Geocode (~0.3s)"]
+        SCOOP["Source Cooperative\ndata.source.coop/tge-labs/aef\n(10 m ZSTD COGs, CORS *, HTTP Range)"]
+        NOM["OpenStreetMap Nominatim\nReverse Geocode (CORS *)"]
         OVP["Overpass API\n(overpass-api.de -> kumi.systems)\n120 m Radius Landuse/CLC Query"]
     end
 
     UI <--> ENG <--> MAP
-    MAP -. "Direct Vector Tiles\n(Browser -> CDN)" .-> BASEMAP
-
-    UI -- "1. Initial Load & Year Switch\n(34 MB .bin cube, HTTP Range)" --> STATIC
-    STATIC --> FILES
-
-    UI -- "2. Zoom >= 9.5 High-Res Request\n(Returns X-Cube-Meta + raw int8)" --> HIRES
-    HIRES -- "Windowed COG Range Reads\n(<= 8 intersecting UTM tiles)" --> GCS_LIVE
-
-    UI -- "3. On Map Click Verbal Hint\n(Async JSON enrichment)" --> DESC
-    DESC --> NOM
-    DESC --> OVP
+    UI <--> COG
+    MAP -. "Vector Tiles" .-> BASEMAP
+    UI -- "1. Static Assets & Lazy ~20 MB .bin.gz" --> FILES
+    COG -- "2. Zoom >= 9.5 Windowed HTTP Range Reads\n(Native 10 m at Zoom >= 12.5)" --> SCOOP
+    UI -- "3. Cached Async Verbal Hint" --> NOM
+    UI -. "Optional CLC Tags" .-> OVP
 ```
 
-| Endpoint / Layer | What Runs on the Server | Payload & Latency |
-|---|---|---|
-| `GET /`, `/web/*`, `/findings.md` | Pure static file serving with allowlisted paths (`dashboard.html`, `web/`, `data/derived/`, `validation/`, `delivery/`). | `< 200 KB`, `< 5 ms` |
-| `GET /data/derived/estonia_aef_{yr}.bin` | Streams the pre-built `900 × 611 × 64` `int8` cube in 256 KB chunks with `HTTP 206 Partial Content` byte-range support; loaded once per year into browser RAM. | `~33.6 MB`, `< 0.5 s` on LAN/Tailscale |
-| `GET /api/hires?west&south&east&north&size&year` | Looks up intersecting tiles in cached `estonia_aef_{yr}.json` (≤ 8 tiles), opens up to 6 GCS COGs in parallel via GDAL `/vsicurl/` HTTP multi-range reads, picks power-of-2 COG overview (`ovr_factor=1` = native 10 m at zoom ≥ 12.5), nearest-neighbor reprojects to `EPSG:3857`, returns metadata in `X-Cube-Meta` header + raw `int8` HWC bytes. | `~4–16 MB` raw bytes, `~1.5–4 s` |
-| `GET /api/describe?lon&lat` | Checks 256-entry in-memory coordinate cache (`round(lon/lat, 4)`), queries Nominatim reverse geocode + Overpass 120 m radius (`landuse`/`natural`/`wetland`/`CLC:code` with `kumi.systems` fallback), maps 3-digit CORINE codes to labels, returns compact JSON. | `< 1 KB` JSON, `~0.4–1.5 s` (cached `< 2 ms`) |
-| Basemap vector tiles | **Not proxied by `server.py`** — MapLibre fetches Protomaps vector styles and tiles directly from `tiles.goplex.ee`. | Direct client CDN |
+*(The earlier server-backed `server.py` with `/api/hires` and `/api/describe` remains in the repository for reference / local GCS proxy testing, tagged as `estonia-embeddings-server-v1`.)*
 
 ---
 
@@ -148,8 +134,9 @@ estonia-embeddings-browser/
 │   └── fetch_sources.py             # Reproducible multi-year source fetcher (Source Coop Parquet + 35 GCS COGs/year)
 ├── web/
 │   ├── dashboard-template.html      # Accessible 4-tab dashboard template (Analysis / Map / Findings / Provenance)
-│   ├── app.js                       # Client-side 64-D similarity engine (8 operations + Few-Shot) & MapLibre GL viewer
-│   └── style.css                    # Light/dark theme styles (openmapstack-views/0.1 tokens)
+│   ├── app.js                       # Client-side 64-D similarity engine (8 ops + Few-Shot + Browser COG/OSM)
+│   ├── style.css                    # Light/dark theme styles (openmapstack-views/0.1 tokens)
+│   └── vendor/                      # Lazy-loaded browser COG decoders (geotiff.js + fzstd.js, MIT)
 ├── data/
 │   ├── source/                      # Immutable pinned source snapshots (SHA-256 verified)
 │   │   ├── aef_estonia_{2018,2021,2025}_tiles.parquet
@@ -161,7 +148,7 @@ estonia-embeddings-browser/
 │       ├── landmark-samples.geojson
 │       ├── landmark-similarity.csv / .xlsx
 │       ├── optimal-n-analysis.csv / .xlsx        # PCA dimensionality + Spherical K-Means++ K=4..128 sweep
-│       ├── estonia_aef_{2018,2021,2025}.bin / .json
+│       ├── estonia_aef_{2018,2021,2025}.bin.gz / .json  # ~20 MB gzipped CHW cubes (lazy-loaded per year)
 │       └── estonia_aef_2025_pca.png
 ├── delivery/
 │   └── dashboard-evidence.json      # Input-bound openmapstack-delivery-evidence/v1 receipt
@@ -224,14 +211,15 @@ uvx --from "openmapstack[geo,visual]==0.6.0" openmapstack inspect project.yaml
 uv run --with duckdb --with rasterio --with numpy --with pyproj python3 scripts/fetch_sources.py --years 2018 2021 2025
 ```
 
-### 3. Serve the interactive dashboard (local or over Tailscale)
+### 3. Serve statically (GitHub Pages / local / Tailscale — zero backend required)
 
 ```bash
-# Local only:
-uv run --with rasterio --with numpy --with pyproj python3 server.py --host 127.0.0.1 --port 8787
+# Pure static HTTP server (open /dashboard.html):
+python3 -m http.server 8788 --bind 127.0.0.1
 
 # Over Tailscale (private tailnet IP only):
-uv run --with rasterio --with numpy --with pyproj python3 server.py --host "$(tailscale ip -4)" --port 8787
+python3 -m http.server 8788 --bind "$(tailscale ip -4)"
+# -> http://<tailscale-ip>:8788/dashboard.html
 ```
 
 ---
