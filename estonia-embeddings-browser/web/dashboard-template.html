@@ -498,6 +498,32 @@
         <span id="hover-coords" class="hud-coords">—</span>
       </div>
 
+      <aside id="photo-card" class="photo-card hidden" aria-label="Estonian landscape visual analog">
+        <div class="photo-card-bar">
+          <button id="btn-photo-expand" class="photo-pill-trigger" type="button" title="Toggle landscape photo preview">
+            <span class="photo-bar-icon" aria-hidden="true">&#128247;</span>
+            <span id="photo-bar-label" class="photo-bar-label">Estonia Visual Analog</span>
+          </button>
+          <div class="photo-bar-actions">
+            <div id="photo-rank-pills" class="photo-rank-pills" role="group" aria-label="Top 3 matched landscape photos"></div>
+            <button id="btn-photo-min" class="photo-min-btn" type="button" title="Minimize photo window" aria-label="Minimize photo window" aria-expanded="true">&minus;</button>
+          </div>
+        </div>
+        <div id="photo-card-body" class="photo-card-body">
+          <a id="photo-link" class="photo-frame" href="#" target="_blank" rel="noopener noreferrer" title="Open full photo on Wikimedia Commons">
+            <img id="photo-img" src="" alt="" loading="lazy" decoding="async" />
+            <span id="photo-sim-badge" class="photo-sim-badge">cos 1.00</span>
+          </a>
+          <div class="photo-meta">
+            <div id="photo-title" class="photo-title">—</div>
+            <div id="photo-desc" class="photo-desc">—</div>
+            <div class="photo-credit">
+              <a id="photo-credit-link" href="#" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>
+            </div>
+          </div>
+        </div>
+      </aside>
+
       <div id="legend-card" class="legend-card" data-testid="legend">
         <div class="legend-title">
           <span id="legend-heading">Cosine Similarity</span>

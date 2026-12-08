@@ -274,6 +274,10 @@ const state = {
   tilesByYear: {},
   cogCache: new Map(),
   describeCache: new Map(),
+  prototypePhotos: null,
+  photoTopMatches: [],
+  photoActiveIdx: 0,
+  photoMinimized: window.innerWidth <= 760,
   prototypes: [],
   landmarksGeojson: null,
   aoiGeojson: null,
@@ -425,6 +429,17 @@ const el = {
   hoverHud: document.getElementById("hover-hud"),
   hoverSim: document.getElementById("hover-sim"),
   hoverCoords: document.getElementById("hover-coords"),
+  photoCard: document.getElementById("photo-card"),
+  btnPhotoExpand: document.getElementById("btn-photo-expand"),
+  photoBarLabel: document.getElementById("photo-bar-label"),
+  photoRankPills: document.getElementById("photo-rank-pills"),
+  btnPhotoMin: document.getElementById("btn-photo-min"),
+  photoLink: document.getElementById("photo-link"),
+  photoImg: document.getElementById("photo-img"),
+  photoSimBadge: document.getElementById("photo-sim-badge"),
+  photoTitle: document.getElementById("photo-title"),
+  photoDesc: document.getElementById("photo-desc"),
+  photoCreditLink: document.getElementById("photo-credit-link"),
   legendCard: document.getElementById("legend-card"),
   legendHeading: document.getElementById("legend-heading"),
   legendRes: document.getElementById("legend-res"),
@@ -1345,12 +1360,79 @@ async function describeLocationDirect(lon, lat) {
   return result;
 }
 
+function syncPhotoCardMinimized() {
+  if (!el.photoCard) return;
+  el.photoCard.classList.toggle("minimized", state.photoMinimized);
+  el.btnPhotoMin.innerHTML = state.photoMinimized ? "+" : "&minus;";
+  el.btnPhotoMin.title = state.photoMinimized ? "Expand photo window" : "Minimize photo window";
+  el.btnPhotoMin.setAttribute("aria-label", el.btnPhotoMin.title);
+  el.btnPhotoMin.setAttribute("aria-expanded", state.photoMinimized ? "false" : "true");
+}
+
+function renderActivePhotoMatch() {
+  if (!el.photoCard || !state.prototypePhotos || !state.photoTopMatches.length) {
+    if (el.photoCard) el.photoCard.classList.add("hidden");
+    return;
+  }
+  const idx = Math.min(state.photoActiveIdx, state.photoTopMatches.length - 1);
+  const match = state.photoTopMatches[idx];
+  const photo = state.prototypePhotos[match.id];
+  if (!photo) {
+    el.photoCard.classList.add("hidden");
+    return;
+  }
+
+  el.photoCard.classList.remove("hidden");
+  syncPhotoCardMinimized();
+
+  el.photoBarLabel.textContent = state.photoMinimized
+    ? `${match.name} (${match.sim.toFixed(2)})`
+    : "Estonia Visual Analog";
+  el.photoSimBadge.textContent = `cos ${match.sim.toFixed(2)}`;
+  el.photoTitle.textContent = `${match.name} · ${match.clc_hint}`;
+  el.photoDesc.textContent = match.description;
+  el.photoLink.href = photo.page_url;
+  el.photoImg.alt = `${match.name}: ${match.description} (Estonia)`;
+  if (el.photoImg.getAttribute("src") !== photo.thumb_url) {
+    el.photoImg.style.opacity = "0.35";
+    el.photoImg.onload = () => {
+      el.photoImg.style.opacity = "1";
+    };
+    el.photoImg.onerror = () => {
+      el.photoImg.style.opacity = "0.2";
+    };
+    el.photoImg.src = photo.thumb_url;
+  }
+  el.photoCreditLink.href = photo.page_url;
+  el.photoCreditLink.textContent = `Photo: ${photo.author} (${photo.license}) ↗`;
+
+  el.photoRankPills.innerHTML = state.photoTopMatches
+    .map(
+      (m, i) =>
+        `<button class="photo-rank-btn${i === idx ? " active" : ""}" data-photo-idx="${i}" type="button" title="#${i + 1}: ${m.name} (${m.sim.toFixed(2)})">${i + 1}</button>`
+    )
+    .join("");
+}
+
+function updatePhotoCardForVector(vecMain) {
+  if (!el.photoCard || window.location.protocol === "file:" || !vecMain) {
+    if (el.photoCard) el.photoCard.classList.add("hidden");
+    return;
+  }
+  const top3 = decodeVectorPrototypes(vecMain);
+  state.photoTopMatches = top3;
+  state.photoActiveIdx = 0;
+  if (state.prototypePhotos) {
+    renderActivePhotoMatch();
+  }
+}
+
 function updateVerbalBox(vecMain, extraHeadline, extraSub, lon, lat, mapFeatures) {
+  const top3 = decodeVectorPrototypes(vecMain);
   if (extraHeadline) {
     el.verbalHeadline.textContent = extraHeadline;
     el.verbalPrototypes.textContent = extraSub || "";
   } else {
-    const top3 = decodeVectorPrototypes(vecMain);
     if (top3.length > 0) {
       const best = top3[0];
       el.verbalHeadline.textContent = `${best.name}: ${best.description} (${best.clc_hint})`;
@@ -1361,6 +1443,7 @@ function updateVerbalBox(vecMain, extraHeadline, extraSub, lon, lat, mapFeatures
       el.verbalPrototypes.textContent = "";
     }
   }
+  updatePhotoCardForVector(vecMain);
 
   const localHints = [];
   if (mapFeatures && mapFeatures.length) {
@@ -2529,6 +2612,8 @@ function clearSelection() {
   el.queryInfo.classList.add("hidden");
   el.queryEmpty.classList.remove("hidden");
   el.hoverHud.classList.add("hidden");
+  if (el.photoCard) el.photoCard.classList.add("hidden");
+  state.photoTopMatches = [];
   document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
   syncLayerVisibilityAndOpacity();
 }
@@ -3375,11 +3460,50 @@ async function init() {
   el.btnHires.addEventListener("click", fetchHighResViewport);
   el.btnHiresClear.addEventListener("click", clearHiresViewport);
 
+  // Floating visual analog photo card controls (minimize / expand + top-3 switcher)
+  const togglePhotoMin = () => {
+    state.photoMinimized = !state.photoMinimized;
+    try {
+      localStorage.setItem("oms_photo_min", state.photoMinimized ? "1" : "0");
+    } catch {
+      // Ignore storage restrictions
+    }
+    renderActivePhotoMatch();
+  };
+  try {
+    const savedMin = localStorage.getItem("oms_photo_min");
+    if (savedMin === "1") state.photoMinimized = true;
+    else if (savedMin === "0") state.photoMinimized = false;
+  } catch {
+    // Ignore storage restrictions
+  }
+  if (el.btnPhotoMin) el.btnPhotoMin.addEventListener("click", togglePhotoMin);
+  if (el.btnPhotoExpand) el.btnPhotoExpand.addEventListener("click", togglePhotoMin);
+  if (el.photoRankPills) {
+    el.photoRankPills.addEventListener("click", (ev) => {
+      const btn = ev.target.closest("[data-photo-idx]");
+      if (!btn) return;
+      state.photoActiveIdx = parseInt(btn.dataset.photoIdx, 10) || 0;
+      renderActivePhotoMatch();
+    });
+  }
+
   // Bootstrap embedded metadata & load 2025 cube over HTTP
   try {
     const bootEl = document.getElementById("oms-bootstrap");
     const boot = bootEl && bootEl.textContent ? JSON.parse(bootEl.textContent) : null;
     const isFileProtocol = window.location.protocol === "file:";
+
+    if (!isFileProtocol) {
+      fetch("web/prototype-photos.json")
+        .then((r) => (r.ok ? r.json() : null))
+        .then((photos) => {
+          if (!photos) return;
+          state.prototypePhotos = photos;
+          renderActivePhotoMatch();
+        })
+        .catch(() => {});
+    }
 
     if (boot && boot.meta) {
       state.meta = boot.meta;

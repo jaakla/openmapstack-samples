@@ -21,7 +21,7 @@ project:
     change detection and change-vector similarity (2018/2021/2025), semantic land-cover hints (prototypes
     + OSM/CORINE), and on-demand high-res up to native 10 m streaming over a reference basemap.
   created_at: 2026-12-08 17:34:06+00:00
-  updated_at: '2026-12-08T21:02:40.587526+00:00'
+  updated_at: '2026-12-08T23:12:15.121165+00:00'
   status: validated
   aoi:
     bbox:
@@ -913,13 +913,13 @@ runtime:
     - pyyaml>=6.0,<7
 runs:
   latest:
-    id: run-20261208-210231
-    started_at: '2026-12-08T21:02:31.084066+00:00'
-    completed_at: '2026-12-08T21:02:40.587526+00:00'
+    id: run-20261208-231206
+    started_at: '2026-12-08T23:12:06.664429+00:00'
+    completed_at: '2026-12-08T23:12:15.121165+00:00'
     status: passed
-    inputs_hash: sha256:4d61a57417896e1cb2fd6be3d5af160df7f83dabb8c230dd96e4b7599cd14cae
-    outputs_hash: sha256:63bc63b74bc819a855eb545b35ed15456f5ac3452b3bdfc2d573d35a8085070a
+    inputs_hash: sha256:7c67984fa49336355050e3b2a55aa9bd40f049541daa1e610e46ddb3ec762046
+    outputs_hash: sha256:55ab7ef8bd6682bdd64b3833bf14f20333953a7c2919416862ddeda743c33d3a
     record:
-      path: runs/run-20261208-210231.json
+      path: runs/run-20261208-231206.json
     validation_report:
       path: validation/latest-report.json
