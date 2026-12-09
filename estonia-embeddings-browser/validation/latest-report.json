@@ -1,0 +1,114 @@
+{
+  "run_id": "run-20261209-064219",
+  "status": "passed",
+  "checks": [
+    {
+      "id": "geometry_valid",
+      "status": "passed",
+      "invalid_features": 0
+    },
+    {
+      "id": "crs_known",
+      "status": "passed",
+      "analysis_crs": "EPSG:3301",
+      "storage_crs": "EPSG:4326",
+      "raster_crs": "EPSG:3857"
+    },
+    {
+      "id": "row_count_gt_zero",
+      "status": "passed",
+      "landmark_rows": 64,
+      "years": [
+        2018,
+        2021,
+        2025
+      ]
+    },
+    {
+      "id": "no_duplicate_landmark_id",
+      "status": "passed",
+      "duplicates": 0
+    },
+    {
+      "id": "no_null_landmark_id",
+      "status": "passed",
+      "nulls": 0
+    },
+    {
+      "id": "source_semantics_verified",
+      "status": "passed",
+      "note": "Verified years 2018/2021/2025, nodata=-128, and prototype land_cover_class domains"
+    },
+    {
+      "id": "source_result_complete",
+      "status": "passed",
+      "tiles_per_year": {
+        "2018": 35,
+        "2021": 35,
+        "2025": 35
+      }
+    },
+    {
+      "id": "overrides_applied",
+      "status": "passed",
+      "overrides_declared": 0
+    },
+    {
+      "id": "manifest_graph_resolves",
+      "status": "passed"
+    },
+    {
+      "id": "view_controls_match_pipeline",
+      "status": "passed",
+      "canonical_cutoff": 0.6
+    },
+    {
+      "id": "manifest_report_parity",
+      "status": "passed"
+    },
+    {
+      "id": "multiyear_valid_coverage_pct",
+      "status": "passed",
+      "valid_coverage_by_year": {
+        "2018": 100.0,
+        "2021": 100.0,
+        "2025": 100.0
+      }
+    },
+    {
+      "id": "unit_norm_tolerance",
+      "status": "passed",
+      "min_norm": 0.9959,
+      "max_norm": 1.0051
+    },
+    {
+      "id": "sea_similarity_coherence",
+      "status": "passed",
+      "sim_gulf_finland_to_riga": 0.9961,
+      "sim_gulf_finland_to_tallinn": 0.2378
+    },
+    {
+      "id": "urban_and_bog_coherence",
+      "status": "passed",
+      "sim_tallinn_to_tartu": 0.8897,
+      "sim_soomaa_to_endla": 0.9373
+    },
+    {
+      "id": "temporal_change_range",
+      "status": "passed",
+      "min_change_2018_2025": 0.0064,
+      "max_change_2018_2025": 0.1406
+    },
+    {
+      "id": "prototype_count_n64",
+      "status": "passed",
+      "prototype_count": 64,
+      "curated_mean_coverage": 0.9758,
+      "curated_p01_coverage": 0.8878
+    }
+  ],
+  "started_at": "2026-12-09T06:42:19.888746+00:00",
+  "completed_at": "2026-12-09T06:42:30.145612+00:00",
+  "inputs_hash": "sha256:6d66d5f3f10f6164b17e366eee9406dbda598d92c9d88fbd9b852a1e6aa40a4b",
+  "outputs_hash": "sha256:cf48d4b49f4d1a73bde1a6144f0af5885f61110f41318fd2dc36789781c87bc4"
+}

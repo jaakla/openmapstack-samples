@@ -188,17 +188,19 @@ samples:
     skills:
       created_with: "0.4.0"
       created_at: "2026-11-10"
-      upgraded_to: null
-      upgraded_at: null
-      pinned_cli: "openmapstack==0.4.0"
+      upgraded_to: "0.6.0"
+      upgraded_at: "2026-12-08"
+      pinned_cli: "openmapstack[geo]==0.6.0"
       requirements_file: tartu-school-walk/requirements.txt
     compat:
       baseline_mode: committed_artifacts
       rerun_eligible_ci: true
       note: >-
-        Committed 0.4.0 dashboard + QGIS project; fails 0.6.0 checks on renamed
-        presentation.controls.views -> variants, unlinked table downloads, and
-        QGIS credit header. Prime canary for surgical upgrade and comparable reanalysis.
+        Surgically upgraded from 0.4.0 to 0.6.0 (delivery/v1, findings.md +
+        Findings tab, controls.variants, table download links, QGIS credits)
+        with byte-identical analytical outputs (16,693 / 99,425 = 16.79%).
+        Passes 0.6.0 validate, verify --fast, and verify --rerun with zero
+        failures (only expected Tartu city license-not-stated warnings).
     reanalyze:
       prompt: >-
         Build a reproducible map dashboard and QGIS project showing Tartu
@@ -290,6 +292,42 @@ samples:
           description: 14 mapped exclusion criteria leave ~462 km2 (~1.06% of 43,468 km2 land) in ~95 contiguous coastal areas >= 95 ha.
         - id: official_kunda_sites
           description: Three active Viru-Nigula/Kunda candidate sites retain ~88-93% of their area under mapped open-data criteria.
+
+  - id: estonia-embeddings-browser
+    title: Estonia satellite embeddings
+    kind: local
+    path: estonia-embeddings-browser
+    project_file: estonia-embeddings-browser/project.yaml
+    live_url: https://jaakla.github.io/openmapstack-samples/estonia-embeddings-browser/
+    app_type: builtin-dashboard
+    tier: canary
+    skills:
+      created_with: "0.6.0"
+      created_at: "2026-12-08"
+      upgraded_to: null
+      upgraded_at: null
+      pinned_cli: "openmapstack==0.6.0"
+      requirements_file: null
+    compat:
+      baseline_mode: committed_artifacts
+      rerun_eligible_ci: true
+      note: >-
+        Built natively with OpenMapStack 0.6.0 (delivery/v1, findings.md,
+        Findings tab); passes strict 0.6.0 validate with zero failures.
+    reanalyze:
+      prompt: >-
+        Build an interactive OpenMapStack browser for Google Satellite Embedding
+        V1 Annual (AlphaEarth 2018, 2021, 2025) over Estonia supporting
+        click-to-similarity heatmaps across five similarity metrics, multi-year
+        change detection, semantic land-cover prototype decoding (n=64), and
+        browser-native 10 m COG streaming.
+      pinned_sources_dir: estonia-embeddings-browser/data/source
+      expected_crs: EPSG:3301
+      invariants:
+        - id: multiyear_coverage
+          description: 100% valid overview coverage across 2018, 2021, and 2025 Estonia tiles (35 tiles per year) with unit L2 norm in [0.98, 1.02].
+        - id: semantic_coherence
+          description: Gulf of Finland to Gulf of Riga similarity >= 0.95, Tallinn to Tartu >= 0.75, and Soomaa to Endla raised bog >= 0.85 across 64 curated prototypes.
 
   - id: tartu-sillad
     title: Tartu bridge analysis

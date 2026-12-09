@@ -1,7 +1,7 @@
 {
   "schema": "openmapstack-samples-compat/v1",
-  "generated_at": "2026-12-07T15:23:35Z",
-  "git_sha": "7cbbe3a",
+  "generated_at": "2026-12-09T13:25:40Z",
+  "git_sha": "ebd2ead",
   "cli_version": "0.6.0",
   "cli_ref": "openmapstack==0.6.0",
   "layers_executed": [
@@ -12,7 +12,7 @@
   "doctor": {
     "status": "degraded",
     "package_version": "0.6.0",
-    "checked_at": "2026-12-07T15:23:34Z",
+    "checked_at": "2026-12-09T13:23:41Z",
     "duration_s": 0.38,
     "returncode": 0,
     "tools_available": [],
@@ -39,14 +39,14 @@
         "doctor": {
           "status": "degraded",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:23:34Z",
+          "checked_at": "2026-12-09T13:23:41Z",
           "summary": "0/7 optional GIS tools available (degraded)"
         },
         "validate": {
           "status": "failed",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:21:01Z",
-          "duration_s": 1.8,
+          "checked_at": "2026-12-09T13:23:42Z",
+          "duration_s": 2.36,
           "returncode": 1,
           "counts": {
             "passed": 35,
@@ -81,8 +81,8 @@
         "verify_fast": {
           "status": "failed",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:21:03Z",
-          "duration_s": 2.47,
+          "checked_at": "2026-12-09T13:23:44Z",
+          "duration_s": 2.51,
           "returncode": 1,
           "counts": {
             "passed": 26,
@@ -145,14 +145,14 @@
         "doctor": {
           "status": "degraded",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:23:34Z",
+          "checked_at": "2026-12-09T13:23:41Z",
           "summary": "0/7 optional GIS tools available (degraded)"
         },
         "validate": {
           "status": "failed",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:21:05Z",
-          "duration_s": 2.22,
+          "checked_at": "2026-12-09T13:23:46Z",
+          "duration_s": 2.75,
           "returncode": 1,
           "counts": {
             "passed": 59,
@@ -187,8 +187,8 @@
         "verify_fast": {
           "status": "failed",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:21:08Z",
-          "duration_s": 4.46,
+          "checked_at": "2026-12-09T13:23:49Z",
+          "duration_s": 4.83,
           "returncode": 1,
           "counts": {
             "passed": 26,
@@ -251,14 +251,14 @@
         "doctor": {
           "status": "degraded",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:23:34Z",
+          "checked_at": "2026-12-09T13:23:41Z",
           "summary": "0/7 optional GIS tools available (degraded)"
         },
         "validate": {
           "status": "failed",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:21:12Z",
-          "duration_s": 5.59,
+          "checked_at": "2026-12-09T13:23:54Z",
+          "duration_s": 8.3,
           "returncode": 1,
           "counts": {
             "passed": 73,
@@ -293,8 +293,8 @@
         "verify_fast": {
           "status": "failed",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:21:18Z",
-          "duration_s": 26.94,
+          "checked_at": "2026-12-09T13:24:02Z",
+          "duration_s": 26.82,
           "returncode": 1,
           "counts": {
             "passed": 57,
@@ -357,14 +357,14 @@
         "doctor": {
           "status": "degraded",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:23:34Z",
+          "checked_at": "2026-12-09T13:23:41Z",
           "summary": "0/7 optional GIS tools available (degraded)"
         },
         "validate": {
           "status": "failed",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:21:45Z",
-          "duration_s": 3.96,
+          "checked_at": "2026-12-09T13:24:29Z",
+          "duration_s": 6.58,
           "returncode": 1,
           "counts": {
             "passed": 41,
@@ -384,8 +384,8 @@
         "verify_fast": {
           "status": "failed",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:21:49Z",
-          "duration_s": 2.17,
+          "checked_at": "2026-12-09T13:24:36Z",
+          "duration_s": 2.14,
           "returncode": 1,
           "counts": {
             "passed": 26,
@@ -443,14 +443,14 @@
         "doctor": {
           "status": "degraded",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:23:34Z",
+          "checked_at": "2026-12-09T13:23:41Z",
           "summary": "0/7 optional GIS tools available (degraded)"
         },
         "validate": {
           "status": "failed",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:21:51Z",
-          "duration_s": 1.34,
+          "checked_at": "2026-12-09T13:24:38Z",
+          "duration_s": 1.72,
           "returncode": 1,
           "counts": {
             "passed": 111,
@@ -470,8 +470,8 @@
         "verify_fast": {
           "status": "failed",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:21:52Z",
-          "duration_s": 4.52,
+          "checked_at": "2026-12-09T13:24:40Z",
+          "duration_s": 4.28,
           "returncode": 1,
           "counts": {
             "passed": 29,
@@ -504,80 +504,46 @@
       "skills": {
         "created_with": "0.4.0",
         "created_at": "2026-11-10",
-        "upgraded_to": null,
-        "upgraded_at": null,
-        "pinned_cli": "openmapstack==0.4.0"
+        "upgraded_to": "0.6.0",
+        "upgraded_at": "2026-12-08",
+        "pinned_cli": "openmapstack[geo]==0.6.0"
       },
       "baseline_mode": "committed_artifacts",
-      "note": "Committed 0.4.0 dashboard + QGIS project; fails 0.6.0 checks on renamed presentation.controls.views -> variants, unlinked table downloads, and QGIS credit header. Prime canary for surgical upgrade and comparable reanalysis.",
+      "note": "Surgically upgraded from 0.4.0 to 0.6.0 (delivery/v1, findings.md + Findings tab, controls.variants, table download links, QGIS credits) with byte-identical analytical outputs (16,693 / 99,425 = 16.79%). Passes 0.6.0 validate, verify --fast, and verify --rerun with zero failures (only expected Tartu city license-not-stated warnings).",
       "layers": {
         "doctor": {
           "status": "degraded",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:23:34Z",
+          "checked_at": "2026-12-09T13:23:41Z",
           "summary": "0/7 optional GIS tools available (degraded)"
         },
         "validate": {
-          "status": "failed",
+          "status": "warning",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:21:57Z",
-          "duration_s": 1.65,
-          "returncode": 1,
+          "checked_at": "2026-12-09T13:24:44Z",
+          "duration_s": 2.78,
+          "returncode": 0,
           "counts": {
-            "passed": 51,
+            "passed": 59,
             "warning": 5,
             "not_testable": 0,
-            "failed": 3
+            "failed": 0
           },
-          "summary": "51 passed, 5 warning, 0 not_testable, 3 failed",
-          "sample_failures": [
-            {
-              "check": "outputs.declaration",
-              "code": "",
-              "message": "area_summary_xlsx.table.columns must declare the table's columns; coverage_matrix_xlsx.table.columns must declare the table's columns"
-            },
-            {
-              "check": "credits.rendered",
-              "code": "",
-              "message": "project.qgz: QGIS toolkit identity missing from the credit header; project.qgz: QGIS author differs from the manifest; project.qgz: QGIS credit header author differs from the manif"
-            },
-            {
-              "check": "presentation.declaration",
-              "code": "",
-              "message": "presentation.controls.views was renamed to presentation.controls.variants"
-            }
-          ]
+          "summary": "59 passed, 5 warning, 0 not_testable, 0 failed"
         },
         "verify_fast": {
-          "status": "failed",
+          "status": "warning",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:21:58Z",
-          "duration_s": 4.28,
-          "returncode": 1,
+          "checked_at": "2026-12-09T13:24:47Z",
+          "duration_s": 6.18,
+          "returncode": 0,
           "counts": {
-            "passed": 39,
+            "passed": 48,
             "warning": 0,
-            "not_testable": 29,
-            "failed": 3
+            "not_testable": 33,
+            "failed": 0
           },
-          "summary": "39 passed, 0 warning, 29 not_testable, 3 failed",
-          "sample_failures": [
-            {
-              "check": "credits.rendered_matches",
-              "code": "credits_rendered_mismatch",
-              "message": "project.qgz: QGIS toolkit identity missing from the credit header; project.qgz: QGIS author differs from the manifest; project.qgz: QGIS credit header author differs from the manif"
-            },
-            {
-              "check": "presentation.table_downloads_linked",
-              "code": "table_download_unlinked",
-              "message": "dashboard.html does not link downloads ['data/derived/area-summary.csv', 'data/derived/area-summary.xlsx', 'data/derived/coverage-matrix.csv', 'data/derived/coverage-matrix.xlsx']"
-            },
-            {
-              "check": "presentation.controls_match_pipeline",
-              "code": "control_pipeline_drift",
-              "message": "presentation: presentation.controls.views was renamed to presentation.controls.variants"
-            }
-          ]
+          "summary": "48 passed, 0 warning, 33 not_testable, 0 failed"
         },
         "verify_rerun": {
           "status": "not_run",
@@ -605,14 +571,14 @@
         "doctor": {
           "status": "degraded",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:23:34Z",
+          "checked_at": "2026-12-09T13:23:41Z",
           "summary": "0/7 optional GIS tools available (degraded)"
         },
         "validate": {
           "status": "warning",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:22:03Z",
-          "duration_s": 4.47,
+          "checked_at": "2026-12-09T13:24:53Z",
+          "duration_s": 5.06,
           "returncode": 0,
           "counts": {
             "passed": 118,
@@ -625,8 +591,8 @@
         "verify_fast": {
           "status": "warning",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:22:07Z",
-          "duration_s": 12.81,
+          "checked_at": "2026-12-09T13:24:58Z",
+          "duration_s": 12.59,
           "returncode": 0,
           "counts": {
             "passed": 57,
@@ -662,14 +628,14 @@
         "doctor": {
           "status": "degraded",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:23:34Z",
+          "checked_at": "2026-12-09T13:23:41Z",
           "summary": "0/7 optional GIS tools available (degraded)"
         },
         "validate": {
           "status": "warning",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:22:20Z",
-          "duration_s": 6.34,
+          "checked_at": "2026-12-09T13:25:10Z",
+          "duration_s": 7.74,
           "returncode": 0,
           "counts": {
             "passed": 193,
@@ -682,8 +648,8 @@
         "verify_fast": {
           "status": "warning",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-07T15:22:26Z",
-          "duration_s": 15.29,
+          "checked_at": "2026-12-09T13:25:18Z",
+          "duration_s": 14.86,
           "returncode": 0,
           "counts": {
             "passed": 49,
@@ -692,6 +658,63 @@
             "failed": 0
           },
           "summary": "49 passed, 0 warning, 18 not_testable, 0 failed"
+        },
+        "verify_rerun": {
+          "status": "not_run",
+          "cli_version": "0.6.0",
+          "summary": "layer not run in this invocation"
+        }
+      }
+    },
+    "estonia-embeddings-browser": {
+      "id": "estonia-embeddings-browser",
+      "title": "Estonia satellite embeddings",
+      "kind": "local",
+      "tier": "canary",
+      "app_type": "builtin-dashboard",
+      "skills": {
+        "created_with": "0.6.0",
+        "created_at": "2026-12-08",
+        "upgraded_to": null,
+        "upgraded_at": null,
+        "pinned_cli": "openmapstack==0.6.0"
+      },
+      "baseline_mode": "committed_artifacts",
+      "note": "Built natively with OpenMapStack 0.6.0 (delivery/v1, findings.md, Findings tab); passes strict 0.6.0 validate with zero failures.",
+      "layers": {
+        "doctor": {
+          "status": "degraded",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-09T13:23:41Z",
+          "summary": "0/7 optional GIS tools available (degraded)"
+        },
+        "validate": {
+          "status": "passed",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-09T13:25:33Z",
+          "duration_s": 2.35,
+          "returncode": 0,
+          "counts": {
+            "passed": 46,
+            "warning": 0,
+            "not_testable": 0,
+            "failed": 0
+          },
+          "summary": "46 passed, 0 warning, 0 not_testable, 0 failed"
+        },
+        "verify_fast": {
+          "status": "warning",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-09T13:25:35Z",
+          "duration_s": 4.7,
+          "returncode": 0,
+          "counts": {
+            "passed": 41,
+            "warning": 0,
+            "not_testable": 15,
+            "failed": 0
+          },
+          "summary": "41 passed, 0 warning, 15 not_testable, 0 failed"
         },
         "verify_rerun": {
           "status": "not_run",

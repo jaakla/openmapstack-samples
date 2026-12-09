@@ -1,0 +1,136 @@
+{
+  "run_id": "run-20261209-064219",
+  "started_at": "2026-12-09T06:42:19.888746+00:00",
+  "completed_at": "2026-12-09T06:42:30.145612+00:00",
+  "status": "passed",
+  "inputs_hash": "sha256:6d66d5f3f10f6164b17e366eee9406dbda598d92c9d88fbd9b852a1e6aa40a4b",
+  "outputs_hash": "sha256:cf48d4b49f4d1a73bde1a6144f0af5885f61110f41318fd2dc36789781c87bc4",
+  "validation_report": "validation/latest-report.json",
+  "environment": {
+    "python": "3.13.15",
+    "duckdb": "1.5.6",
+    "rasterio": "1.5.2",
+    "numpy": "2.5.5",
+    "pyproj": "3.8.0"
+  },
+  "inputs": [
+    {
+      "path": "data/source/aef_estonia_2018_overview.tif",
+      "sha256": "sha256:a63b5db6ce230d68ddafef84f4cd8eea16c60f46605a6e115182fa94e1089a15"
+    },
+    {
+      "path": "data/source/aef_estonia_2018_tiles.parquet",
+      "sha256": "sha256:c18769532295eb0ee79a66582a97d5ed9900ca1447f2da71d63992a6eeb5399a"
+    },
+    {
+      "path": "data/source/aef_estonia_2021_overview.tif",
+      "sha256": "sha256:9ada2d301238f092784c0c9a9b07e8a39fe05af827f48efa6f8298f507d58b16"
+    },
+    {
+      "path": "data/source/aef_estonia_2021_tiles.parquet",
+      "sha256": "sha256:9b6f5356798f1ca4a6e216bdd83056f8592fe5dd4d2348aba9fda62b5d515d61"
+    },
+    {
+      "path": "data/source/aef_estonia_2025_overview.tif",
+      "sha256": "sha256:3416f990ec8f1f1e660439045513857a038b681748dfd82970c18435abf9e255"
+    },
+    {
+      "path": "data/source/aef_estonia_2025_tiles.parquet",
+      "sha256": "sha256:50ee00e577c92dc9050355069851f80d227b65dbeeab37f77b5f7794df0cd017"
+    },
+    {
+      "path": "data/source/estonia_reference_landmarks.geojson",
+      "sha256": "sha256:844f36837c28feaa61f1cff23e26f52bcb6c5ad9ee31671b829343a734af8885"
+    },
+    {
+      "path": "oms_helpers.py",
+      "sha256": "sha256:bfc2b0b68bbb4bbbf3334943ce54be5b29bb74965acf8456390a0cee9deb00ba"
+    },
+    {
+      "path": "pipeline.py",
+      "sha256": "sha256:af15f4f3ce4b83520208cb24cfb067cb5d163e3f7e6fdaff3649291100f6fa51"
+    },
+    {
+      "path": "web/app.js",
+      "sha256": "sha256:7d1817098d20bace20feac7c902f40a92d0466a322539533c609ef291c4b538f"
+    },
+    {
+      "path": "web/dashboard-template.html",
+      "sha256": "sha256:c918d4d93ef9a06b5f3b4e0641ba380bd3626be6a4dd80e0481428ddb978c96a"
+    },
+    {
+      "path": "web/style.css",
+      "sha256": "sha256:884064f642573b2e8deff6f272a2f0ed4dc21a4eff7e2f7aee3a883a0e8a89ec"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "dashboard.html",
+      "sha256": "sha256:05f4bb314d46419672e87b1a9dcdb2fda1c35ef4bbd1f839751400f4ee189705"
+    },
+    {
+      "path": "data/derived/estonia-aoi.geojson",
+      "sha256": "sha256:ea2cca133fc8305c80fb8d63cf6f6f35f2bd217150269adf277d07807ddf52d2"
+    },
+    {
+      "path": "data/derived/estonia_aef_2018.bin.gz",
+      "sha256": "sha256:66877430209ed6cf3aa71694f966886905bc155a158664934f6f135f9f3864da"
+    },
+    {
+      "path": "data/derived/estonia_aef_2018.json",
+      "sha256": "sha256:62d327e6f670702011d415117664e539006bcf0658820b46a01e6d0fffbae225"
+    },
+    {
+      "path": "data/derived/estonia_aef_2021.bin.gz",
+      "sha256": "sha256:ee0103b5aec75c35f3bd0595c7d9b126bcb4099f68fa3f4674e6dbb87da76467"
+    },
+    {
+      "path": "data/derived/estonia_aef_2021.json",
+      "sha256": "sha256:70097426d7e16256f5bf3f4cbe63a13ed836e7ff1731871e518597b56b12eadc"
+    },
+    {
+      "path": "data/derived/estonia_aef_2025.bin.gz",
+      "sha256": "sha256:83b690f6a434fe8977612c15184d9ae42f2cfb1223b8307ae9bd74b327830dd3"
+    },
+    {
+      "path": "data/derived/estonia_aef_2025.json",
+      "sha256": "sha256:01b4afa724e352f915152df399657061c87ee3994de7bf06471ff6a90865d772"
+    },
+    {
+      "path": "data/derived/estonia_aef_2025_pca.png",
+      "sha256": "sha256:ca1b3eb4303024136ecd1932a8986240ac49f2145674bc110023d7d5b824c071"
+    },
+    {
+      "path": "data/derived/landmark-samples.geojson",
+      "sha256": "sha256:e911188fe692d89f50cbccd4c2756061a53c5e2e92f1eae8b40727e78322fe9d"
+    },
+    {
+      "path": "data/derived/landmark-samples.parquet",
+      "sha256": "sha256:d9bd5aa0f484f91bebf1320bfbe4484845b2ab4a412cb422137a9946d4639337"
+    },
+    {
+      "path": "data/derived/landmark-similarity.csv",
+      "sha256": "sha256:b2bac18b35a3d0cba4e1fdcec9a80acf11d407758307ab683ac10f7d9b01eb13"
+    },
+    {
+      "path": "data/derived/landmark-similarity.xlsx",
+      "sha256": "sha256:163f6903daf68c5ccaee951d5f81364e954c0f031143e8c2a5487e6698927b4b"
+    },
+    {
+      "path": "data/derived/optimal-n-analysis.csv",
+      "sha256": "sha256:f739d39ef17eae3bd8964722252160f4da5031ad6cf03ec2b76be690177e9f27"
+    },
+    {
+      "path": "data/derived/optimal-n-analysis.xlsx",
+      "sha256": "sha256:86d9f5aa6e482238f3bb702ee7d088fa2e99644deabe141ac29d6079dcaaab5b"
+    },
+    {
+      "path": "delivery/dashboard-evidence.json",
+      "sha256": "sha256:9905c22e075afe1a876f3250fdce24142ff7e8ff22a96220bebe7c0ea1488d95"
+    },
+    {
+      "path": "findings.md",
+      "sha256": "sha256:f8f50d65db400eea9114aed49d3a5f296d148fd349c8db901adc7fc1e4815cba"
+    }
+  ]
+}
