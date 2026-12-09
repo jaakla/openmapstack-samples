@@ -1,0 +1,151 @@
+name: OpenMapStack compatibility check
+
+on:
+  pull_request:
+    branches: [main]
+    paths:
+      - 'samples.yaml'
+      - 'scripts/oms_compat.py'
+      - 'scripts/reanalyze.py'
+      - 'tests/test_compat_and_reanalyze.py'
+      - '.github/workflows/oms-compat.yml'
+      - '*/project.yaml'
+  schedule:
+    - cron: '17 4 * * 1'
+  workflow_dispatch:
+    inputs:
+      oms_spec:
+        description: "pip install spec for OpenMapStack (e.g. openmapstack==0.6.0 or openmapstack @ git+https://github.com/jaakla/openmapstack-skills.git@main)"
+        required: true
+        default: 'openmapstack==0.6.0'
+        type: string
+      layers:
+        description: "Check layers to run"
+        required: true
+        default: 'doctor,validate,verify_fast'
+        type: choice
+        options:
+          - 'doctor,validate,verify_fast'
+          - 'doctor,validate,verify_fast,verify_rerun'
+      samples:
+        description: "Optional comma-separated sample IDs (blank = all local samples)"
+        required: false
+        default: ''
+        type: string
+      fail_on_unexpected:
+        description: "Fail workflow if 0.5+/upgraded committed samples fail checked layers"
+        required: false
+        default: true
+        type: boolean
+      open_pr:
+        description: "Open a PR updating compat/latest.json and index.html metadata (workflow_dispatch on main only)"
+        required: false
+        default: false
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oms-compat-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  compat:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 45
+    permissions:
+      contents: write
+      pull-requests: write
+    env:
+      OMS_SPEC: ${{ github.event.inputs.oms_spec || 'openmapstack==0.6.0' }}
+      LAYERS: ${{ github.event.inputs.layers || 'doctor,validate,verify_fast' }}
+      SAMPLES_FILTER: ${{ github.event.inputs.samples || '' }}
+      FAIL_ON_UNEXPECTED: ${{ github.event.inputs.fail_on_unexpected != 'false' }}
+      OPEN_PR: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.open_pr == 'true' && github.ref == 'refs/heads/main' }}
+    steps:
+      - name: Check out repository without LFS downloads
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          lfs: false
+          persist-credentials: ${{ github.event_name == 'workflow_dispatch' && github.event.inputs.open_pr == 'true' }}
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+
+      - name: Install candidate OpenMapStack CLI
+        run: |
+          python -m venv /tmp/oms-compat-env
+          /tmp/oms-compat-env/bin/pip install --upgrade pip
+          /tmp/oms-compat-env/bin/pip install "${OMS_SPEC}"
+          /tmp/oms-compat-env/bin/openmapstack --version
+
+      - name: Run unit tests for compatibility and reanalysis tooling
+        run: /tmp/oms-compat-env/bin/python -m unittest discover -s tests -p 'test_compat_*.py' -v
+
+      - name: Run OpenMapStack compatibility layers across samples
+        id: run_compat
+        run: |
+          set -euo pipefail
+          args=(
+            scripts/oms_compat.py
+            --registry samples.yaml
+            --openmapstack-bin /tmp/oms-compat-env/bin/openmapstack
+            --cli-ref "${OMS_SPEC}"
+            --layers "${LAYERS}"
+            --output compat/latest.json
+            --markdown-summary /tmp/oms-compat-summary.md
+          )
+          if [[ -n "${SAMPLES_FILTER}" ]]; then
+            args+=(--samples "${SAMPLES_FILTER}")
+          fi
+          if [[ "${OPEN_PR}" == "true" ]]; then
+            args+=(--update-gallery index.html)
+          fi
+          if [[ "${FAIL_ON_UNEXPECTED}" == "true" ]]; then
+            args+=(--fail-on-unexpected)
+          fi
+          /tmp/oms-compat-env/bin/python "${args[@]}"
+
+      - name: Publish compatibility summary to workflow step summary
+        if: always()
+        run: |
+          if [[ -f /tmp/oms-compat-summary.md ]]; then
+            cat /tmp/oms-compat-summary.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload compatibility evidence artifact
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: oms-compat-${{ github.run_id }}
+          path: |
+            compat/latest.json
+            /tmp/oms-compat-summary.md
+          retention-days: 30
+
+      - name: Open pull request with updated compatibility baseline
+        if: ${{ env.OPEN_PR == 'true' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          if git diff --quiet -- compat/latest.json index.html; then
+            echo "No changes to compat/latest.json or index.html."
+            exit 0
+          fi
+          CLI_VER="$(/tmp/oms-compat-env/bin/openmapstack --version | awk '{print $NF}')"
+          BRANCH="compat/update-cli-${CLI_VER}-${GITHUB_RUN_ID}"
+          git checkout -b "${BRANCH}"
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add compat/latest.json index.html
+          git commit -m "chore(compat): refresh sample compatibility baseline for OpenMapStack ${CLI_VER}"
+          git push -u origin "${BRANCH}"
+          gh pr create \
+            --base main \
+            --head "${BRANCH}" \
+            --title "Refresh OpenMapStack ${CLI_VER} sample compatibility baseline" \
+            --body-file /tmp/oms-compat-summary.md

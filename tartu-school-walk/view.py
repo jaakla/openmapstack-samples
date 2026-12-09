@@ -22,12 +22,18 @@ from pathlib import Path
 
 import geopandas as gpd
 import numpy as np
+import openmapstack
+from openmapstack import credits as oms_credits, delivery as oms_delivery, findings as oms_findings
 import pandas as pd
 import pyogrio
 import shapely
 import yaml
 
 log = logging.getLogger("pipeline")
+
+
+def openmapstack_version() -> str:
+    return getattr(openmapstack, "__version__", "unknown")
 
 # Stable semantic roles -> concrete symbology, shared by the web map, its legend
 # and the QGIS project (project-spec s.3). Colours follow the dataviz reference
@@ -254,13 +260,71 @@ def _qgs_document(spec: dict) -> str:
 """
 
 
-def write_qgis_project(project: dict, root: Path, facts: dict) -> dict:
+def _qgis_provenance_abstract(project: dict) -> str:
+    """Desktop-visible provenance text required by openmapstack-delivery/v1."""
+    lines = ["Sources:"]
+    for key, src in (project.get("sources") or {}).items():
+        lines.append(f"- {key}: {src.get('dataset', '')} — {src.get('provider', '')}")
+    lines.append("Assumptions:")
+    for item in (project.get("interpretation") or {}).get("assumptions") or []:
+        lines.append(f"- {item.get('id', '')}: {item.get('statement', '')} ({item.get('rationale', '')})")
+    lines.append("Warnings:")
+    for warn in project.get("warnings") or []:
+        lines.append(f"- {warn.get('id', '')}: {warn.get('statement', '')}")
+    return "\n".join(lines)
+
+
+def _embed_qgis_metadata(target: Path, project: dict, root: Path, completed: datetime.datetime) -> None:
+    """Attach desktop-visible provenance, delivery metadata, and canonical credits to project.qgz."""
+    import xml.etree.ElementTree as ET
+
+    with zipfile.ZipFile(target) as archive:
+        members = [(info, archive.read(info)) for info in archive.infolist()]
+    qgs = [info for info, _ in members if info.filename.endswith(".qgs")]
+    if len(qgs) != 1:
+        raise ValueError("project.qgz must contain exactly one .qgs member")
+
+    qgis_target = next((t for t in oms_delivery.targets(project) if t.get("kind") == "qgis"), None)
+    deliv_json = oms_delivery.metadata_json(root, project, qgis_target) if qgis_target else None
+    provenance_text = _qgis_provenance_abstract(project)
+
+    with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
+        for info, data in members:
+            if info == qgs[0]:
+                xml_text = data.decode("utf-8")
+                body = xml_text.split("\n", 1)[1] if xml_text.startswith("<!DOCTYPE") else xml_text
+                tree = ET.fromstring(body)
+                meta = tree.find("projectMetadata")
+                if meta is None:
+                    meta = ET.SubElement(tree, "projectMetadata")
+                abstract = meta.find("abstract")
+                if abstract is None:
+                    abstract = ET.SubElement(meta, "abstract")
+                abstract.text = provenance_text
+                if deliv_json is not None:
+                    props = tree.find("customproperties")
+                    if props is None:
+                        props = ET.SubElement(tree, "customproperties")
+                    for existing in list(props.findall("property")):
+                        if existing.get("key") == "openmapstack.delivery":
+                            props.remove(existing)
+                    ET.SubElement(props, "property", key="openmapstack.delivery", value=deliv_json)
+                data = ET.tostring(tree, encoding="unicode").encode("utf-8")
+            archive.writestr(info, data)
+
+    credit_info = oms_credits.credit_payload(project, completed_at=completed.isoformat())
+    oms_credits.write_qgis_credits(target, credit_info)
+
+
+def write_qgis_project(project: dict, root: Path, facts: dict,
+                       completed: datetime.datetime | None = None) -> dict:
     """Write project.qgz. PyQGIS builds and verifies it when a QGIS install is
     found; otherwise the standalone XML builder writes the same layer tree and
     the runtime check is reported not_testable (never an implicit pass)."""
     spec = _qgis_spec(project, root)
     target = root / "project.qgz"
     target.unlink(missing_ok=True)
+    completed_at = completed or datetime.datetime.now(datetime.timezone.utc)
     interpreter = _find_qgis_python()
     if interpreter:
         with tempfile.TemporaryDirectory() as tmp:
@@ -270,6 +334,7 @@ def write_qgis_project(project: dict, root: Path, facts: dict) -> dict:
                                   capture_output=True, text=True, timeout=900,
                                   env={**os.environ, "QT_QPA_PLATFORM": "offscreen"})
             if done.returncode == 0 and result_path.exists() and target.exists():
+                _embed_qgis_metadata(target, project, root, completed_at)
                 result = json.loads(result_path.read_text(encoding="utf-8"))
                 result["spec"] = spec
                 log.info("QGIS project written and verified by PyQGIS %s", result.get("qgis_version"))
@@ -280,6 +345,7 @@ def write_qgis_project(project: dict, root: Path, facts: dict) -> dict:
     info.external_attr = 0o100644 << 16
     with zipfile.ZipFile(target, "w", zipfile.ZIP_DEFLATED) as archive:
         archive.writestr(info, _qgs_document(spec).encode("utf-8"))
+    _embed_qgis_metadata(target, project, root, completed_at)
     log.info("QGIS project written by the standalone XML builder (no QGIS install found)")
     return {"mode": "xml", "spec": spec}
 
@@ -494,7 +560,7 @@ def validate(project: dict, facts: dict, frames: dict, root: Path, run_id: str) 
     controls = project["presentation"]["controls"]
     params = project["processing"]["parameters"]
     limit = next(f for f in controls["filters"] if f["id"] == "walk_minutes")
-    sets = next(v for v in controls["views"] if v["id"] == "school_set")
+    sets = next(v for v in controls["variants"] if v["id"] == "school_set")
     mismatches = []
     def expect(label, declared_value, actual):
         if declared_value != actual:
@@ -601,6 +667,110 @@ def _records(table: pd.DataFrame) -> list[dict]:
     return json.loads(table.to_json(orient="records"))
 
 
+# ----------------------------------------------------------------------------
+# Findings & delivery evidence (OpenMapStack 0.6.0)
+# ----------------------------------------------------------------------------
+def write_findings_artifact(project: dict, facts: dict, frames: dict, report: dict, root: Path) -> Path:
+    """Write canonical findings.md via openmapstack.findings.write_findings."""
+    matrix = frames["matrix"]
+    summary = frames["summary"]
+    pockets = frames["pockets"]
+    canonical = matrix[matrix["canonical"]].iloc[0]
+    muni = matrix[(matrix["school_set"] == "municipal_basic") & (matrix["walk_minutes"] == 15)].iloc[0]
+    all_s = matrix[(matrix["school_set"] == "all_schools") & (matrix["walk_minutes"] == 15)].iloc[0]
+    w10 = matrix[(matrix["school_set"] == "basic_all") & (matrix["walk_minutes"] == 10)].iloc[0]
+    w20 = matrix[(matrix["school_set"] == "basic_all") & (matrix["walk_minutes"] == 20)].iloc[0]
+    canon_pockets = pockets[pockets["variant"] == f"{facts['canonical']['school_set']}_{facts['canonical']['walk_minutes']}"]
+    top_pockets = [
+        f"{row.areas} (~{int(round(row.pop_unserved)):,} residents, median {row.median_walk_min:.0f} min)"
+        for row in canon_pockets.head(3).itertuples()
+    ]
+    top_areas = [
+        f"{row.area_name} ({int(row.pop_unserved_15min):,} unserved, {row.pct_unserved_15min:.1f}%)"
+        for row in summary.head(4).itertuples()
+    ]
+    findings_items = [
+        {
+            "id": "F1",
+            "statement": (
+                f"Under the accepted 15-minute (1,200 m at 4.8 km/h) network walk to the "
+                f"{int(canonical['schools'])} active general-education basic schools, "
+                f"{canonical['pct_unserved']:.2f}% of estimated Tartu residents "
+                f"({int(canonical['pop_unserved']):,} of {int(canonical['population']):,}) live beyond a 15-minute walk."
+            ),
+            "evidence": ["coverage_matrix", "residential_buildings"],
+            "limitations": [
+                "Per-building resident counts are dasymetric estimates from Statistics Estonia's 2024 1 km population grid (METHOD-001).",
+                "Schools in neighbouring municipalities are excluded from Tartu's city layer (DATA-001).",
+            ],
+        },
+        {
+            "id": "F2",
+            "statement": (
+                f"Unserved residents concentrate in outer districts and settlements: the largest unserved pockets are "
+                f"{'; '.join(top_pockets)}. By administrative unit, the highest unserved counts are in "
+                f"{', '.join(top_areas)}."
+            ),
+            "evidence": ["unserved_areas", "area_summary"],
+            "limitations": [
+                "Pockets under 10 estimated residents are not drawn as polygons, though their buildings remain counted in every total.",
+            ],
+        },
+        {
+            "id": "F3",
+            "statement": (
+                f"Sensitivity across school sets and walk thresholds is substantial: at 15 minutes, unserved share "
+                f"is {muni['pct_unserved']:.2f}% for municipal basic schools only ({int(muni['schools'])} schools) and "
+                f"{all_s['pct_unserved']:.2f}% across all school records ({int(all_s['schools'])} schools). "
+                f"For basic schools, shifting the walk threshold to 10 min or 20 min moves the unserved share to "
+                f"{w10['pct_unserved']:.2f}% and {w20['pct_unserved']:.2f}%, respectively."
+            ),
+            "evidence": ["coverage_matrix"],
+        },
+    ]
+    scope = (
+        f"Tartu municipality (18 city districts and 12 settlements), "
+        f"{facts['population']['tartu_residential_buildings']:,} inhabited residential footprints, "
+        f"EPSG:3301 metric network ({facts['network']['network_km']} km walkable)."
+    )
+    path = oms_findings.write_findings(
+        root,
+        project,
+        report=report,
+        scope=scope,
+        findings=findings_items,
+    )
+    log.info("findings written (%s)", path.relative_to(root).as_posix())
+    return path
+
+
+def write_delivery_evidence(project: dict, root: Path) -> None:
+    """Write delivery/dashboard-evidence.json and delivery/qgis-evidence.json."""
+    oms_delivery.write_evidence(root, project)
+    log.info("delivery evidence written")
+
+
+def _static_provenance_html(project: dict, tables: dict) -> str:
+    """Visible initial-load provenance & static table download strip (delivery/v1)."""
+    import html as _h
+
+    providers = sorted({str(src.get("provider", "")).strip() for src in (project.get("sources") or {}).values() if src.get("provider")})
+    provider_text = " · ".join(_h.escape(p) for p in providers)
+    dl_parts = []
+    for key, tbl in tables.items():
+        links = " ".join(
+            f'<a href="{_h.escape(d["href"], quote=True)}" download>{_h.escape(d["format"].upper())}</a>'
+            for d in tbl["downloads"]
+        )
+        dl_parts.append(f'<span>{_h.escape(tbl["title"])}: {links}</span>')
+    return (
+        f'<section data-openmapstack-provenance aria-label="Data provenance and table downloads" class="oms-provenance">'
+        f'<div class="small"><b>Sources:</b> {provider_text}</div>'
+        f'<div class="small dl"><b>Downloads:</b> {" · ".join(dl_parts)}</div>'
+        f'</section>'
+    )
+
+
 def render_dashboard(project: dict, facts: dict, frames: dict, report: dict, root: Path,
                      started: datetime.datetime, completed: datetime.datetime) -> None:
     import pipeline as p
@@ -638,11 +808,13 @@ def render_dashboard(project: dict, facts: dict, frames: dict, report: dict, roo
                                    "default_sort": entry.get("default_sort"),
                                    "downloads": [{"format": fmt, "href": str(Path(output["path"]).with_suffix("." + fmt))}
                                                  for fmt in entry["downloads"]]}
+    findings_payload = oms_findings.read_findings(root, project)
     payload = {
         "project": project["project"] | {"status": "validated" if report["status"] == "passed" else report["status"]},
         "run": {"id": report["run_id"], "started_at": started.isoformat(), "completed_at": completed.isoformat(),
                 "status": report["status"]},
         "interpretation": project["interpretation"], "warnings": project.get("warnings") or [],
+        "findings": findings_payload,
         "overrides": [o | {"result": next((r for r in facts["overrides"] if r["id"] == o["id"]), None)}
                       for o in project.get("overrides") or []],
         "steps": [{"id": s["id"], "operation": s["operation"], "crs": s.get("crs")} for s in project["processing"]["steps"]],
@@ -666,9 +838,25 @@ def render_dashboard(project: dict, facts: dict, frames: dict, report: dict, roo
             "grid": _geojson(frames["grid_out"][["cell_id", "population", "pop_allocated_in_tartu", "alloc_basis", "geometry"]], 5),
         },
     }
+    dash_target = next(t for t in oms_delivery.targets(project) if t.get("kind") == "dashboard")
+    view_meta_script = (
+        f'<script id="openmapstack-view" type="application/json">'
+        f'{oms_delivery.metadata_json(root, project, dash_target)}</script>'
+    )
+    credit_html = oms_credits.html_credits(
+        oms_credits.credit_payload(project, completed_at=completed.isoformat())
+    )
+    provenance_html = _static_provenance_html(project, tables)
+
     template = (root / "dashboard.template.html").read_text(encoding="utf-8")
     blob = json.dumps(payload, ensure_ascii=False, separators=(",", ":"), default=str).replace("</", "<\\/")
-    html = template.replace("__TITLE__", project["project"]["title"]).replace("/*__PAYLOAD__*/null", blob)
+    html = (
+        template.replace("__TITLE__", project["project"]["title"])
+        .replace("<!--__OMS_VIEW_META__-->", view_meta_script)
+        .replace("<!--__OMS_CREDITS__-->", credit_html)
+        .replace("<!--__OMS_PROVENANCE__-->", provenance_html)
+        .replace("/*__PAYLOAD__*/null", blob)
+    )
     (root / "dashboard.html").write_text(html, encoding="utf-8")
     log.info("dashboard written (%.1f MB)", len(html.encode("utf-8")) / 1e6)
 

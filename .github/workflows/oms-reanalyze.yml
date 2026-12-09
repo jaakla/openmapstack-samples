@@ -1,0 +1,146 @@
+name: OpenMapStack sample reanalysis (manual)
+
+# Explicitly manual only (never runs on push/PR) because agent-driven modes
+# spend LLM tokens and may produce alternative analyses. Outputs stay in
+# downloadable workflow artifacts for human review rather than pushing to main.
+on:
+  workflow_dispatch:
+    inputs:
+      sample:
+        description: "Sample ID from samples.yaml"
+        required: true
+        default: 'tartu-school-walk'
+        type: choice
+        options:
+          - tartu-school-walk
+          - tallinn-tram-options
+          - nuclear-siting
+          - pv-location
+          - tallinn-transit
+          - detailplaneering
+      mode:
+        description: "Reanalysis mode: surgical upgrade, comparable (pinned sources), or full (open source discovery)"
+        required: true
+        default: 'upgrade'
+        type: choice
+        options:
+          - upgrade
+          - comparable
+          - full
+      target_skill:
+        description: "Target OpenMapStack skill/CLI version label (e.g. 0.6.0)"
+        required: true
+        default: '0.6.0'
+        type: string
+      oms_spec:
+        description: "pip install spec for OpenMapStack CLI used for post-run verification"
+        required: true
+        default: 'openmapstack==0.6.0'
+        type: string
+      agent:
+        description: "Agent backend (manual = dry-run staging only; claude/codex require repo secrets)"
+        required: true
+        default: 'manual'
+        type: choice
+        options:
+          - manual
+          - claude
+          - codex
+      dry_run:
+        description: "Stage workspace, prompt, and baseline report only without invoking an LLM agent"
+        required: false
+        default: true
+        type: boolean
+      verify_rerun:
+        description: "Run openmapstack verify --rerun after agent execution (ignored in dry_run)"
+        required: false
+        default: true
+        type: boolean
+
+permissions:
+  contents: read
+
+concurrency:
+  group: oms-reanalyze-${{ github.event.inputs.sample }}-${{ github.event.inputs.mode }}
+  cancel-in-progress: false
+
+jobs:
+  reanalyze:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 90
+    env:
+      SAMPLE: ${{ github.event.inputs.sample }}
+      MODE: ${{ github.event.inputs.mode }}
+      TARGET_SKILL: ${{ github.event.inputs.target_skill }}
+      OMS_SPEC: ${{ github.event.inputs.oms_spec }}
+      AGENT: ${{ github.event.inputs.agent }}
+      DRY_RUN: ${{ github.event.inputs.dry_run }}
+      VERIFY_RERUN: ${{ github.event.inputs.verify_rerun }}
+      ANTHROPIC_API_KEY: ${{ secrets.ANTHROPIC_API_KEY }}
+      OPENAI_API_KEY: ${{ secrets.OPENAI_API_KEY }}
+    steps:
+      - name: Check out repository without LFS downloads
+        uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          lfs: false
+          persist-credentials: false
+
+      - name: Set up Python
+        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
+        with:
+          python-version: '3.12'
+
+      - name: Install OpenMapStack verification CLI
+        run: |
+          python -m venv /tmp/oms-reanalyze-env
+          /tmp/oms-reanalyze-env/bin/pip install --upgrade pip
+          /tmp/oms-reanalyze-env/bin/pip install "${OMS_SPEC}"
+          /tmp/oms-reanalyze-env/bin/openmapstack --version
+
+      - name: Check agent CLI availability when live run requested
+        if: ${{ env.DRY_RUN != 'true' && env.AGENT != 'manual' }}
+        run: |
+          set -euo pipefail
+          if ! command -v "${AGENT}" >/dev/null 2>&1; then
+            echo "::error::Agent CLI '${AGENT}' is not installed on the runner. Install it in a custom runner step or run locally with scripts/reanalyze.py."
+            exit 1
+          fi
+
+      - name: Stage and execute reanalysis in isolated workspace
+        run: |
+          set -euo pipefail
+          WORK_DIR="${RUNNER_TEMP}/reanalyze-${SAMPLE}-${MODE}"
+          args=(
+            scripts/reanalyze.py run "${SAMPLE}"
+            --mode "${MODE}"
+            --target-skill "${TARGET_SKILL}"
+            --agent "${AGENT}"
+            --work-dir "${WORK_DIR}"
+            --openmapstack-bin /tmp/oms-reanalyze-env/bin/openmapstack
+          )
+          if [[ "${DRY_RUN}" == "true" || "${AGENT}" == "manual" ]]; then
+            args+=(--dry-run)
+          elif [[ "${VERIFY_RERUN}" == "true" ]]; then
+            args+=(--verify-rerun)
+          fi
+          /tmp/oms-reanalyze-env/bin/python "${args[@]}"
+          echo "WORK_DIR=${WORK_DIR}" >> "$GITHUB_ENV"
+
+      - name: Append reanalysis report to workflow step summary
+        if: always()
+        run: |
+          if [[ -n "${WORK_DIR:-}" && -f "${WORK_DIR}/REANALYZE_REPORT.md" ]]; then
+            cat "${WORK_DIR}/REANALYZE_REPORT.md" >> "$GITHUB_STEP_SUMMARY"
+          fi
+
+      - name: Upload staged prompt, report, and candidate artifacts
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4.6.2
+        with:
+          name: oms-reanalyze-${{ github.event.inputs.sample }}-${{ github.event.inputs.mode }}-${{ github.run_id }}
+          path: |
+            ${{ env.WORK_DIR }}/REANALYZE_PROMPT.md
+            ${{ env.WORK_DIR }}/reanalyze-spec.json
+            ${{ env.WORK_DIR }}/reanalyze-report.json
+            ${{ env.WORK_DIR }}/REANALYZE_REPORT.md
+          retention-days: 30

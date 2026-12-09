@@ -1,0 +1,169 @@
+{
+  "run_id": "run-20261208-202132",
+  "started_at": "2026-12-08T20:21:32.936858+00:00",
+  "completed_at": "2026-12-08T20:22:03.575596+00:00",
+  "status": "warning",
+  "inputs_hash": "sha256:b664e7c61606bda0a73d008b8093502951d8144ac337e0a580eb61acfe9161e8",
+  "outputs_hash": "sha256:3b46b2a25c7238b0d058f56c7ec722934a7431e6b6b796d230b1ed20dd7f4f59",
+  "validation_report": "validation/latest-report.json",
+  "environment": {
+    "python": "3.12.16",
+    "geopandas": "1.2.0",
+    "shapely": "2.2.0",
+    "geos": "3.14.1",
+    "pyproj": "3.8.0",
+    "proj": "9.8.1",
+    "scipy": "1.18.1",
+    "numpy": "2.5.3",
+    "pandas": "3.0.5",
+    "openmapstack": "0.6.0"
+  },
+  "headline": {
+    "population": 99425,
+    "pop_unserved": 16693,
+    "pct_unserved": 16.79,
+    "schools": 23,
+    "school_set": "basic_all",
+    "walk_minutes": 15
+  },
+  "inputs": [
+    {
+      "path": "dashboard.template.html",
+      "sha256": "sha256:d492a7ff577e47df51653c50e8e7bed3db226fbc4c2c7f5c6e12952eb2f78669"
+    },
+    {
+      "path": "data/source/acquisition.json",
+      "sha256": "sha256:84d35ff853c764c9abbdb4f80395a249824bdeb32f961d64a023eb9522907fa0"
+    },
+    {
+      "path": "data/source/overture-buildings.parquet",
+      "sha256": "sha256:0111e5f677574153bbb587f4f89e494b93c2ce3698a5cc5b8f30d0ebd372bbfa"
+    },
+    {
+      "path": "data/source/overture-segments.parquet",
+      "sha256": "sha256:aad46285298f59b08172a2832bc62c18d73fcd53d417e495f5dd146086c99c8f"
+    },
+    {
+      "path": "data/source/population-grid-1km.gml",
+      "sha256": "sha256:af974a8e887bd9c8968291bf43f8277d4960a1100067d91d466002ea57f7e499"
+    },
+    {
+      "path": "data/source/tartu-boundary.geojson",
+      "sha256": "sha256:c7b56b696293445f0a36175e28e85faa89a45c1268878654e58d821bd7044f64"
+    },
+    {
+      "path": "data/source/tartu-districts.geojson",
+      "sha256": "sha256:b21814e4c5af93bf17e6ce19e67073ae871cb6d8f6d8a0d9e1357e72288fb08a"
+    },
+    {
+      "path": "data/source/tartu-residential-parcels.geojson",
+      "sha256": "sha256:b88ecbd66188bf9f3f0d0f0e35706122fc20bd96b22c744b03e5941796dde5c1"
+    },
+    {
+      "path": "data/source/tartu-schools.geojson",
+      "sha256": "sha256:d37bfaaf10a7b0b6ef325093cdcf84c26d5e3e86b0433bc462ada7d8fe8f28c8"
+    },
+    {
+      "path": "data/source/tartu-settlements.geojson",
+      "sha256": "sha256:402648634186147aed4414db388435edade35d7e0aecd8edffb905542e0c54b7"
+    },
+    {
+      "path": "pipeline.py",
+      "sha256": "sha256:1c2ceca69e6bc655e0bf50e5c61c62f8bb5dde21ef896f1b564daf28c3773b41"
+    },
+    {
+      "path": "qgis_build.py",
+      "sha256": "sha256:3341e655892a409cb427fcdbb3662563424394ade9dc4669aaae69b4120ec61b"
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "sha256:ffd49211ccf16965fabdfd038dc81a4e640475bd97b6f6741f09b73b324a324a"
+    },
+    {
+      "path": "vendor/maplibre-gl.css",
+      "sha256": "sha256:792ac997dcf6ae6f643eb4e2dee4630c85e7056526bd8fb85ffe83c67d6c41b4"
+    },
+    {
+      "path": "vendor/maplibre-gl.js",
+      "sha256": "sha256:07e6ca71a5b6d835a7c3803fb484f0a6e5f0dcbfa131407666edb9e9316564f9"
+    },
+    {
+      "path": "view.py",
+      "sha256": "sha256:8609ba6d07f2a1149b79680982940e0d86568ef98c0cb790ba874374d5bed11c"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "dashboard.html",
+      "sha256": "sha256:34bae2d422d77aa1421277e71edc97247b9994dcdb50581b0e51629c532b442d"
+    },
+    {
+      "path": "data/derived/admin-areas.geojson",
+      "sha256": "sha256:355b055afc3587fca76c50786d6cb6783e7744e8d0b36e5f621a642f122add3f"
+    },
+    {
+      "path": "data/derived/area-summary.csv",
+      "sha256": "sha256:e29ddd3c773911328f5ae9c10d9ecbb4b6b1a30da5979fcf4cb3a6cc4aa8607c"
+    },
+    {
+      "path": "data/derived/area-summary.xlsx",
+      "sha256": "sha256:6bf99eacf4a394961d66ea8c0ba6e75be44d615fc7ba8f062b0c8b668e594efc"
+    },
+    {
+      "path": "data/derived/coverage-matrix.csv",
+      "sha256": "sha256:dd2c5a1d2e092d00a82954648496af8ffb8bfc1d35a3d4643ec04c4d6bddc4b2"
+    },
+    {
+      "path": "data/derived/coverage-matrix.xlsx",
+      "sha256": "sha256:ce441209cf286070fa5c75c2bd76df83fe7b700d6d6babd41faac98c474fd306"
+    },
+    {
+      "path": "data/derived/population-grid.geojson",
+      "sha256": "sha256:c5f78475f88ef32f1a77b38be8720a23b9e54b52d481a8d03b91727ac6764029"
+    },
+    {
+      "path": "data/derived/residential-buildings.gpkg",
+      "sha256": "sha256:495fab3fa75ea197bb1194b3d4ab956b665957d4dd743afc23e31ab0e2e0ef49"
+    },
+    {
+      "path": "data/derived/residential-buildings.parquet",
+      "sha256": "sha256:6206d2e34e31754b5a1111134e77fbe6c66393035282e66b122a01cd4ae14eef"
+    },
+    {
+      "path": "data/derived/schools.geojson",
+      "sha256": "sha256:72ef3a3d23f3dad3d8eef8d89fef305b4c1b1500c0f4e580f9602ec3b0f38fc4"
+    },
+    {
+      "path": "data/derived/unserved-area-variants.geojson",
+      "sha256": "sha256:b6f808959d1fbd5d8b680112830596116b0bc9e1bfe9394d381d5390be3d2994"
+    },
+    {
+      "path": "data/derived/unserved-areas.geojson",
+      "sha256": "sha256:66a084424969541e93db185417dc6a5b608b80de9aa72ab0320429e6fbe58b26"
+    },
+    {
+      "path": "data/derived/walkshed-15min.geojson",
+      "sha256": "sha256:b37a5720d958235de402fa5351875c7b5e3388bc4d8f46ccfbbaeb798671dfa6"
+    },
+    {
+      "path": "data/derived/walkshed-variants.geojson",
+      "sha256": "sha256:0ec752607c32a5723e830f1afab01c16d4e22f7c0625bf655d43bfc80d52d2fd"
+    },
+    {
+      "path": "delivery/dashboard-evidence.json",
+      "sha256": "sha256:a039c37c3dc06fb249ee807a57e5580d54b47819bb436cca40d3ab2644f5a6b0"
+    },
+    {
+      "path": "delivery/qgis-evidence.json",
+      "sha256": "sha256:7cd6f28892f9c01e3bed3606ed6cc635cae12684ffa0378c6dcfb61f2e4946a8"
+    },
+    {
+      "path": "findings.md",
+      "sha256": "sha256:921dc622274c12bd2ca18834599897d37e9495e4fef90ed4d3752a204a40ef25"
+    },
+    {
+      "path": "project.qgz",
+      "sha256": "sha256:e4026f895f0c6a4a539dade230056d44c4cb01be79730a80c1d5d04e5647946d"
+    }
+  ]
+}
