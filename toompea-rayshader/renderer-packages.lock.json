@@ -1,0 +1,112 @@
+{
+  "r": "4.6.2",
+  "os": "Ubuntu 26.04",
+  "arch": "aarch64",
+  "image": "rocker/r2u@sha256:7eb011a04b5f3d6d8130cd954fe2f42b648bf7e378de3eb3af9e5487a73ce23f",
+  "rayshader_commit": "942a49eb456343f8954f266064eda1a885096fab",
+  "repository": "https://tylermorganwall.r-universe.dev/bin/linux/resolute-aarch64/4.6/src/contrib",
+  "packages": [
+    {
+      "package": "cgltf",
+      "version": "1.15.0-0",
+      "sha256": "0a982b339173cf2e57564fdfcdddb1fd09b6b56809a357482e6bbd280c849d00",
+      "filename": "cgltf_1.15.0-0.tar.gz"
+    },
+    {
+      "package": "glmheaders",
+      "version": "1.0.1-2",
+      "sha256": "626a2076c8aa65845ee0226a23c027d1fd4fded1cfa2215501985fac72ca94e7",
+      "filename": "glmheaders_1.0.1-2.tar.gz"
+    },
+    {
+      "package": "libdeflate",
+      "version": "1.25-0",
+      "sha256": "462e0ca9c3fd03674d448a4554e9229b3d8ae25a69dc3b785635c3d588abbb12",
+      "filename": "libdeflate_1.25-0.tar.gz"
+    },
+    {
+      "package": "libimath",
+      "version": "3.2.2-1",
+      "sha256": "278cb3ebd62dc222d8539d898ff5bb75f61ac2cdc76c1baf8db58e604e2e13b4",
+      "filename": "libimath_3.2.2-1.tar.gz"
+    },
+    {
+      "package": "libopenexr",
+      "version": "3.4.12-6",
+      "sha256": "96bb184fd18d574cb35dbf662c00c3a0c2c3f25638e3959f35cbef20d96c3ec0",
+      "filename": "libopenexr_3.4.12-6.tar.gz"
+    },
+    {
+      "package": "openpbr",
+      "version": "1.1.1-0",
+      "sha256": "455f60c38aa098b3cb16eecc241e637545695f291df6c132dd448c7ed884318f",
+      "filename": "openpbr_1.1.1-0.tar.gz"
+    },
+    {
+      "package": "openvdbr",
+      "version": "13.1.0-7",
+      "sha256": "fb237d6fe9ee4462adfd5f0e974665faf568e07be812e7d0d689d7f4ebfc49d4",
+      "filename": "openvdbr_13.1.0-7.tar.gz"
+    },
+    {
+      "package": "ptexr",
+      "version": "2.5.4-2",
+      "sha256": "2fdb139549330540b9e4820a4f28ed8508cd540fd7ab898e183c51d7df833fae",
+      "filename": "ptexr_2.5.4-2.tar.gz"
+    },
+    {
+      "package": "rayimage",
+      "version": "0.28.0",
+      "sha256": "cdba623156947086d58d3118280603a86b6761f4c8c80d0a59c2d5eb5b14aa56",
+      "filename": "rayimage_0.28.0.tar.gz"
+    },
+    {
+      "package": "rayrender",
+      "version": "0.43.0",
+      "sha256": "00b3100cd19aa7c47a779cc473f11062fc9c5b7844c6142c66ad17f4cd2c1e6b",
+      "filename": "rayrender_0.43.0.tar.gz"
+    },
+    {
+      "package": "rayshader",
+      "version": "1.0.0",
+      "sha256": "0cf44f73b8b257c92398e7f8dac126d1fbee888b5d1780eb93b043130e661761",
+      "filename": "rayshader_1.0.0.tar.gz"
+    },
+    {
+      "package": "rayvertex",
+      "version": "0.16.1",
+      "sha256": "b7b7f0f5168047e380d2213165f287a026fef4f8d7a31105acd24a73d31f6fc0",
+      "filename": "rayvertex_0.16.1.tar.gz"
+    },
+    {
+      "package": "skymodelr",
+      "version": "0.7.2",
+      "sha256": "0ca0092823541939292a2240edc52ed5202e75c7c1ea87acfd75bd4afac68662",
+      "filename": "skymodelr_0.7.2.tar.gz"
+    },
+    {
+      "package": "spacefillr",
+      "version": "0.4.0",
+      "sha256": "f563b42b3e858eddbabee85253aa79872b328860b1132c52fb448f9e6136c4c3",
+      "filename": "spacefillr_0.4.0.tar.gz"
+    },
+    {
+      "package": "stbimageheaders",
+      "version": "0.2.0",
+      "sha256": "395863b179de0da548e334933e9df2940016b421d5a136239a1e7f14e846f7c9",
+      "filename": "stbimageheaders_0.2.0.tar.gz"
+    },
+    {
+      "package": "terrainmeshr",
+      "version": "1.0.1",
+      "sha256": "d2e9ac25eda1b7f32d9f6b11588f4447652f4c3322161b6fae941cae5d02f68b",
+      "filename": "terrainmeshr_1.0.1.tar.gz"
+    },
+    {
+      "package": "tinydng",
+      "version": "0.1.0-0",
+      "sha256": "5fc4427d09647d4bc1c0d95b6f38ea3fd9bd2de62c1aa68ad7e0c545301ed51b",
+      "filename": "tinydng_0.1.0-0.tar.gz"
+    }
+  ]
+}

@@ -1,0 +1,2012 @@
+{
+  "repository": "jaakla/openmapstack-samples",
+  "commit": "3ef60511a7a6ddf8e2c744e6c2b747fae52366b5",
+  "root": "toompea-3d",
+  "files": [
+    {
+      "path": "data/source/oldtown/1/geometry.bin",
+      "git_blob_sha1": "c425f2cd95a40d9665b53596ea5a358d7d6ad341",
+      "size": 157628
+    },
+    {
+      "path": "data/source/oldtown/1/node.json",
+      "git_blob_sha1": "db419d12b5f2791e5ffe393702560d1238b1a0b0",
+      "size": 1621
+    },
+    {
+      "path": "data/source/oldtown/10/geometry.bin",
+      "git_blob_sha1": "b5e1678a1a47219906a18e94c434c70b8fffd7ab",
+      "size": 187116
+    },
+    {
+      "path": "data/source/oldtown/10/node.json",
+      "git_blob_sha1": "3008f3f15c3f69f384d63be78800ef738fe18fa0",
+      "size": 1625
+    },
+    {
+      "path": "data/source/oldtown/1003/geometry.bin",
+      "git_blob_sha1": "acdc143c065cd6d48a5217dcd07a558b634d8819",
+      "size": 2190508
+    },
+    {
+      "path": "data/source/oldtown/1003/node.json",
+      "git_blob_sha1": "6351a92c97cc60be239aa416449cb4dfac9c88a9",
+      "size": 2068
+    },
+    {
+      "path": "data/source/oldtown/1042/geometry.bin",
+      "git_blob_sha1": "e49c48dfe574187721ade6da0527facbd3a0bd73",
+      "size": 2199088
+    },
+    {
+      "path": "data/source/oldtown/1042/node.json",
+      "git_blob_sha1": "1c0e38293420619e5a6e9dd171f146bdc96f76e3",
+      "size": 2065
+    },
+    {
+      "path": "data/source/oldtown/1079/geometry.bin",
+      "git_blob_sha1": "9ea87b0fd9ae30a160cb0ab1c65d8237197eb75e",
+      "size": 124152
+    },
+    {
+      "path": "data/source/oldtown/1079/node.json",
+      "git_blob_sha1": "d89702ddd57393acd95e16eed2b6f0a91dd125d6",
+      "size": 2062
+    },
+    {
+      "path": "data/source/oldtown/1097/geometry.bin",
+      "git_blob_sha1": "ff206091844da1bdf465dd7bb0af0b6ba0ed4b39",
+      "size": 2198956
+    },
+    {
+      "path": "data/source/oldtown/1097/node.json",
+      "git_blob_sha1": "c4ad81c3d40081a970e026de7bea04d6fd0be5e1",
+      "size": 2070
+    },
+    {
+      "path": "data/source/oldtown/11/geometry.bin",
+      "git_blob_sha1": "7570cb687c60dee15f8035f9b963f1f66f26d32e",
+      "size": 240820
+    },
+    {
+      "path": "data/source/oldtown/11/node.json",
+      "git_blob_sha1": "1512f357a03498b433cfc8a64186ec22d0bb1dda",
+      "size": 1628
+    },
+    {
+      "path": "data/source/oldtown/111/geometry.bin",
+      "git_blob_sha1": "45d59981fa68f9295b22293534a825f034189b90",
+      "size": 22504
+    },
+    {
+      "path": "data/source/oldtown/111/node.json",
+      "git_blob_sha1": "e225ccb30dc325d41bc88a80be8751c86d5c9aa0",
+      "size": 2069
+    },
+    {
+      "path": "data/source/oldtown/12/geometry.bin",
+      "git_blob_sha1": "23cd306394f6d0a5d88de1381868e766a4952745",
+      "size": 240
+    },
+    {
+      "path": "data/source/oldtown/12/node.json",
+      "git_blob_sha1": "c0ac7ee86714ee20e68ca172ffc49b851f3f23bc",
+      "size": 1688
+    },
+    {
+      "path": "data/source/oldtown/121/geometry.bin",
+      "git_blob_sha1": "7f66cdbb26d8174db168632e70cb810a53cc42c0",
+      "size": 2191508
+    },
+    {
+      "path": "data/source/oldtown/121/node.json",
+      "git_blob_sha1": "a9666c197ffe39fa7b4e3225b58470c2acef3b9f",
+      "size": 2050
+    },
+    {
+      "path": "data/source/oldtown/1210/geometry.bin",
+      "git_blob_sha1": "be0898040e9b7343356f73945addef9e412c91fb",
+      "size": 2214784
+    },
+    {
+      "path": "data/source/oldtown/1210/node.json",
+      "git_blob_sha1": "08a1a4037df1da3a076093ad738efef16234dd7f",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/13/geometry.bin",
+      "git_blob_sha1": "97b7169dcb523c0b62ff5e69ea9c2b3a5ed44073",
+      "size": 450740
+    },
+    {
+      "path": "data/source/oldtown/13/node.json",
+      "git_blob_sha1": "22b082cdce1a9bbf85be89451f9163b754f0c3c9",
+      "size": 1626
+    },
+    {
+      "path": "data/source/oldtown/1329/geometry.bin",
+      "git_blob_sha1": "e90050dc8b95976238ef31a652895c957ab8a54a",
+      "size": 2195424
+    },
+    {
+      "path": "data/source/oldtown/1329/node.json",
+      "git_blob_sha1": "e3b06cb33098c22fdf706bd247e246b958dcc5fb",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/14/geometry.bin",
+      "git_blob_sha1": "02fb61e2f5493452a6cbfcc02b0f9710b0a64872",
+      "size": 2351208
+    },
+    {
+      "path": "data/source/oldtown/14/node.json",
+      "git_blob_sha1": "f225cf3bab13c79abfa880cabdeda8cb62a1fb40",
+      "size": 1990
+    },
+    {
+      "path": "data/source/oldtown/1554/geometry.bin",
+      "git_blob_sha1": "66bc3c3f6376879e55b9131268beae406290279c",
+      "size": 2185900
+    },
+    {
+      "path": "data/source/oldtown/1554/node.json",
+      "git_blob_sha1": "f3580ed534672c5cfe05949cc96178eb8f08ce29",
+      "size": 2063
+    },
+    {
+      "path": "data/source/oldtown/1689/geometry.bin",
+      "git_blob_sha1": "7c75c46ec324f499d83e9a59797d28b031364d16",
+      "size": 2162284
+    },
+    {
+      "path": "data/source/oldtown/1689/node.json",
+      "git_blob_sha1": "b54a2266be475810351917f4291d721ebab0f578",
+      "size": 2067
+    },
+    {
+      "path": "data/source/oldtown/1711/geometry.bin",
+      "git_blob_sha1": "ed42cf5bf27dfd156079ded527c8973c46347fae",
+      "size": 2289700
+    },
+    {
+      "path": "data/source/oldtown/1711/node.json",
+      "git_blob_sha1": "ea168edbb82c1622d1dfa93258cd6a93a5d6e370",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/1882/geometry.bin",
+      "git_blob_sha1": "0fa0084eb5411b5d3fa06ea69f25594ff0e183bd",
+      "size": 2163932
+    },
+    {
+      "path": "data/source/oldtown/1882/node.json",
+      "git_blob_sha1": "422b89025f7040be1a928f4b5bf6fce68a645f03",
+      "size": 2071
+    },
+    {
+      "path": "data/source/oldtown/2/geometry.bin",
+      "git_blob_sha1": "034be2670570cc5e2804b24efcfb968f662905b4",
+      "size": 930700
+    },
+    {
+      "path": "data/source/oldtown/2/node.json",
+      "git_blob_sha1": "01d030ea4e200e875eac2e2f73c7ac8d2192f61c",
+      "size": 1624
+    },
+    {
+      "path": "data/source/oldtown/23/geometry.bin",
+      "git_blob_sha1": "00206c220399cab7e04761ce9142375044b91740",
+      "size": 608584
+    },
+    {
+      "path": "data/source/oldtown/23/node.json",
+      "git_blob_sha1": "0491e7db5816ae8fecd8ec7828145cf7b99a1ff4",
+      "size": 1627
+    },
+    {
+      "path": "data/source/oldtown/24/geometry.bin",
+      "git_blob_sha1": "1094e98e6a6e300e9d659c8ddafc5e3a2675940b",
+      "size": 261496
+    },
+    {
+      "path": "data/source/oldtown/24/node.json",
+      "git_blob_sha1": "cf11b6b27ad0b512360f0d2c1c6bd7a3f0125cca",
+      "size": 1628
+    },
+    {
+      "path": "data/source/oldtown/2400/geometry.bin",
+      "git_blob_sha1": "02f4e92f0cae78104e735e9642993e5e43d8939f",
+      "size": 2186336
+    },
+    {
+      "path": "data/source/oldtown/2400/node.json",
+      "git_blob_sha1": "2a4efff571a40e17d131b7b8f75d06201ab8142e",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/2428/geometry.bin",
+      "git_blob_sha1": "e716189dc36fd1c5ac96ac0a86b6af24d8160eee",
+      "size": 2200764
+    },
+    {
+      "path": "data/source/oldtown/2428/node.json",
+      "git_blob_sha1": "37330d680ff1df476474ec824a8ecd9e46f22da7",
+      "size": 2061
+    },
+    {
+      "path": "data/source/oldtown/25/geometry.bin",
+      "git_blob_sha1": "6188081678a7cad2b217b8e72db72d68425c9436",
+      "size": 748188
+    },
+    {
+      "path": "data/source/oldtown/25/node.json",
+      "git_blob_sha1": "6cdb6102518900c925050bd66a1d38ca9ba3da41",
+      "size": 1624
+    },
+    {
+      "path": "data/source/oldtown/252/geometry.bin",
+      "git_blob_sha1": "be8d2b99db95d4ae60f3ad87258124e3f6908b22",
+      "size": 2214136
+    },
+    {
+      "path": "data/source/oldtown/252/node.json",
+      "git_blob_sha1": "1362b6a6af24fa797ced54fff410116b0ca5b7db",
+      "size": 2069
+    },
+    {
+      "path": "data/source/oldtown/26/geometry.bin",
+      "git_blob_sha1": "16c3cdca415278c27684b846f2ecce8e183068d8",
+      "size": 980976
+    },
+    {
+      "path": "data/source/oldtown/26/node.json",
+      "git_blob_sha1": "3f670d40b8520f542c2a6e52030d02df363a0ee3",
+      "size": 1628
+    },
+    {
+      "path": "data/source/oldtown/2681/geometry.bin",
+      "git_blob_sha1": "bf1ac8ecc80f6a10edfdaeb0a0d2847f0486248c",
+      "size": 2253356
+    },
+    {
+      "path": "data/source/oldtown/2681/node.json",
+      "git_blob_sha1": "3864afa10560bf393b21391cb89507bfd5918bb4",
+      "size": 2060
+    },
+    {
+      "path": "data/source/oldtown/27/geometry.bin",
+      "git_blob_sha1": "a6858a7729339a39e1fd84c2a445b6a38aa2f143",
+      "size": 273744
+    },
+    {
+      "path": "data/source/oldtown/27/node.json",
+      "git_blob_sha1": "9c447f263660275a1461385e68969e24da1e9698",
+      "size": 1630
+    },
+    {
+      "path": "data/source/oldtown/28/geometry.bin",
+      "git_blob_sha1": "929d07d9bed2fb7af31e0dc085f4dcf8c95c4f96",
+      "size": 765452
+    },
+    {
+      "path": "data/source/oldtown/28/node.json",
+      "git_blob_sha1": "1a19878958f6d2b4ff9e29c2e5485bc3add1fa98",
+      "size": 1623
+    },
+    {
+      "path": "data/source/oldtown/2852/geometry.bin",
+      "git_blob_sha1": "9084b3dec919061d14a1267e2c44bc258a1e1f7e",
+      "size": 1217416
+    },
+    {
+      "path": "data/source/oldtown/2852/node.json",
+      "git_blob_sha1": "0a6b9540f91c94b14b970efc03a8144abb90d8b7",
+      "size": 2068
+    },
+    {
+      "path": "data/source/oldtown/2873/geometry.bin",
+      "git_blob_sha1": "98bbb81b15371d00a84a0fd0cd52d09c11976388",
+      "size": 2211096
+    },
+    {
+      "path": "data/source/oldtown/2873/node.json",
+      "git_blob_sha1": "314027a9c5cd34a4e8f7145c9db6fb1326d6af0c",
+      "size": 2062
+    },
+    {
+      "path": "data/source/oldtown/29/geometry.bin",
+      "git_blob_sha1": "852b787918dd2af9448ea7d424e4232eaece080c",
+      "size": 1267836
+    },
+    {
+      "path": "data/source/oldtown/29/node.json",
+      "git_blob_sha1": "a2d47b4f7e88ad3b83e93f093c97aff5d3ff401d",
+      "size": 1626
+    },
+    {
+      "path": "data/source/oldtown/2914/geometry.bin",
+      "git_blob_sha1": "e3ed06c5c6abfa0d305f5709297b4388db9a35eb",
+      "size": 2195184
+    },
+    {
+      "path": "data/source/oldtown/2914/node.json",
+      "git_blob_sha1": "508f3d11752987e589db7bce13941eaf976972d6",
+      "size": 2065
+    },
+    {
+      "path": "data/source/oldtown/3/geometry.bin",
+      "git_blob_sha1": "8e65f9e19184af8f050e70851150bec182d3d34a",
+      "size": 107440
+    },
+    {
+      "path": "data/source/oldtown/3/node.json",
+      "git_blob_sha1": "60d67494e3da1a93becffb594f6dd607f540a9c2",
+      "size": 1626
+    },
+    {
+      "path": "data/source/oldtown/30/geometry.bin",
+      "git_blob_sha1": "ec2c886139d34d15a6c3ded1a399780edab2e24b",
+      "size": 111244
+    },
+    {
+      "path": "data/source/oldtown/30/node.json",
+      "git_blob_sha1": "975267402878b8a130fd03d2845379c39950cd0d",
+      "size": 1629
+    },
+    {
+      "path": "data/source/oldtown/31/geometry.bin",
+      "git_blob_sha1": "52119a562cd84d5a129127c91d41aaa20a27d6c9",
+      "size": 159080
+    },
+    {
+      "path": "data/source/oldtown/31/node.json",
+      "git_blob_sha1": "e811df8ae6bf328787ada2e67b15aceba90ee46f",
+      "size": 1626
+    },
+    {
+      "path": "data/source/oldtown/3106/geometry.bin",
+      "git_blob_sha1": "6852f72220cdbf43619429c13e6dca9901eaa1a2",
+      "size": 2244952
+    },
+    {
+      "path": "data/source/oldtown/3106/node.json",
+      "git_blob_sha1": "50d84186b8ac5f241e946126d653780922a3e11e",
+      "size": 2062
+    },
+    {
+      "path": "data/source/oldtown/3167/geometry.bin",
+      "git_blob_sha1": "4160b9f6b00400ab49e1fc213450b2e7455a9440",
+      "size": 533084
+    },
+    {
+      "path": "data/source/oldtown/3167/node.json",
+      "git_blob_sha1": "1dd212271d5020be1959e7ba60755317eb17e751",
+      "size": 2072
+    },
+    {
+      "path": "data/source/oldtown/3191/geometry.bin",
+      "git_blob_sha1": "dbf99391380cc3306ee5d267c7f8059e4a2562be",
+      "size": 2176936
+    },
+    {
+      "path": "data/source/oldtown/3191/node.json",
+      "git_blob_sha1": "35f3b435f1939898ac0616b24e4f3e27301413e0",
+      "size": 2074
+    },
+    {
+      "path": "data/source/oldtown/32/geometry.bin",
+      "git_blob_sha1": "b57d7561d003b3f3ea129e08272266abbb84b66f",
+      "size": 828364
+    },
+    {
+      "path": "data/source/oldtown/32/node.json",
+      "git_blob_sha1": "c4526ca249f54b07f7f0581e14ab697add2762e9",
+      "size": 1626
+    },
+    {
+      "path": "data/source/oldtown/33/geometry.bin",
+      "git_blob_sha1": "73a42e7e4e199c55b37e3a95a714698f1819fe22",
+      "size": 132880
+    },
+    {
+      "path": "data/source/oldtown/33/node.json",
+      "git_blob_sha1": "5a7104afde469ea9def22f995b049b83d200fa85",
+      "size": 1629
+    },
+    {
+      "path": "data/source/oldtown/3351/geometry.bin",
+      "git_blob_sha1": "5ec030d09ced2c7566d81f0ba6c0c72b41f99171",
+      "size": 1312200
+    },
+    {
+      "path": "data/source/oldtown/3351/node.json",
+      "git_blob_sha1": "9356eda3cef32337ff02a5d118346e8e1dbe81fa",
+      "size": 2067
+    },
+    {
+      "path": "data/source/oldtown/34/geometry.bin",
+      "git_blob_sha1": "4677a99cf0b054cd4708d32420c915f729a94d5c",
+      "size": 29896
+    },
+    {
+      "path": "data/source/oldtown/34/node.json",
+      "git_blob_sha1": "e59c01de471df633085f9e6879072f0804608c4e",
+      "size": 1629
+    },
+    {
+      "path": "data/source/oldtown/3432/geometry.bin",
+      "git_blob_sha1": "eb462f098ff8e96172f1166bc77d3dd321960836",
+      "size": 1874544
+    },
+    {
+      "path": "data/source/oldtown/3432/node.json",
+      "git_blob_sha1": "a8ebca4860d05c36518432951c58dc75cd8d4d16",
+      "size": 2067
+    },
+    {
+      "path": "data/source/oldtown/3466/geometry.bin",
+      "git_blob_sha1": "e396d17d0a3657a259b013aa630b211c66d37385",
+      "size": 1187700
+    },
+    {
+      "path": "data/source/oldtown/3466/node.json",
+      "git_blob_sha1": "445f1f5eeb7e8edd4ece8c7888447c6426b0816a",
+      "size": 2060
+    },
+    {
+      "path": "data/source/oldtown/35/geometry.bin",
+      "git_blob_sha1": "04414698549ba302a69876b4c3504ddfb9a07c6a",
+      "size": 123012
+    },
+    {
+      "path": "data/source/oldtown/35/node.json",
+      "git_blob_sha1": "db51aa78dba870f37c51e721b766089b6b218f69",
+      "size": 1627
+    },
+    {
+      "path": "data/source/oldtown/3522/geometry.bin",
+      "git_blob_sha1": "b28030d3a6d5d8f59a94aae7ddfb63939076cdd9",
+      "size": 1576096
+    },
+    {
+      "path": "data/source/oldtown/3522/node.json",
+      "git_blob_sha1": "a6555b8744c44e5b5f61feda2f16d3840125d6be",
+      "size": 2070
+    },
+    {
+      "path": "data/source/oldtown/3537/geometry.bin",
+      "git_blob_sha1": "c3de18781fe023b4a2a30801c8f9b0878d109ee9",
+      "size": 2188484
+    },
+    {
+      "path": "data/source/oldtown/3537/node.json",
+      "git_blob_sha1": "f434fc4ba2cf13bad02db5157d052cd67ddc6102",
+      "size": 2058
+    },
+    {
+      "path": "data/source/oldtown/36/geometry.bin",
+      "git_blob_sha1": "29fdbbf341cfc145921ac8c9067c79e18f1b64fb",
+      "size": 228468
+    },
+    {
+      "path": "data/source/oldtown/36/node.json",
+      "git_blob_sha1": "ea23b059b9123614c7aa6ca94cd8b8d57f0a9f01",
+      "size": 1624
+    },
+    {
+      "path": "data/source/oldtown/37/geometry.bin",
+      "git_blob_sha1": "43464005be3f12a7595e79ce150eec4e63b26b33",
+      "size": 11688
+    },
+    {
+      "path": "data/source/oldtown/37/node.json",
+      "git_blob_sha1": "117193c6791b6c270d224e4cf4f6ed64db858f56",
+      "size": 1683
+    },
+    {
+      "path": "data/source/oldtown/3707/geometry.bin",
+      "git_blob_sha1": "399b19bbe5df3b5a4301f88662aae65c452b91da",
+      "size": 1840652
+    },
+    {
+      "path": "data/source/oldtown/3707/node.json",
+      "git_blob_sha1": "ce69edd5e1d8404d2981a41b670f1dd95e98ee43",
+      "size": 2064
+    },
+    {
+      "path": "data/source/oldtown/3739/geometry.bin",
+      "git_blob_sha1": "40602d0001653036878bc547d91b7308f4f90d94",
+      "size": 2202888
+    },
+    {
+      "path": "data/source/oldtown/3739/node.json",
+      "git_blob_sha1": "ea06d35f21e58111541ed47846f80e83bd02c3cd",
+      "size": 2070
+    },
+    {
+      "path": "data/source/oldtown/38/geometry.bin",
+      "git_blob_sha1": "a5170e084f712f3b0945fcbf1b723332333f7efb",
+      "size": 18076
+    },
+    {
+      "path": "data/source/oldtown/38/node.json",
+      "git_blob_sha1": "3522df9dbdd90f4e439f9a8d9e6ce2880f7a509b",
+      "size": 1629
+    },
+    {
+      "path": "data/source/oldtown/3838/geometry.bin",
+      "git_blob_sha1": "6b4ea7f0c15f920dbba5d98226ee03bdfce98a75",
+      "size": 2179876
+    },
+    {
+      "path": "data/source/oldtown/3838/node.json",
+      "git_blob_sha1": "79751ffafdaf358120188f53dfb07dfbcccc0bf8",
+      "size": 2070
+    },
+    {
+      "path": "data/source/oldtown/39/geometry.bin",
+      "git_blob_sha1": "c50e37ebc5cab37b6901fc8ae2afe7f2da4bae4a",
+      "size": 501292
+    },
+    {
+      "path": "data/source/oldtown/39/node.json",
+      "git_blob_sha1": "1c9bfb8013f107d69aad7d4b9a1734ccc71f3e32",
+      "size": 1627
+    },
+    {
+      "path": "data/source/oldtown/3938/geometry.bin",
+      "git_blob_sha1": "d3f45149fcb6b2fb5cf60c79497e7ff91940f945",
+      "size": 2188220
+    },
+    {
+      "path": "data/source/oldtown/3938/node.json",
+      "git_blob_sha1": "088f757af82fe614cd9f60b442bcf9f62103e39e",
+      "size": 2069
+    },
+    {
+      "path": "data/source/oldtown/3969/geometry.bin",
+      "git_blob_sha1": "732eb2ec2db9e095e7d36df0351e78d03e8a0bd0",
+      "size": 354336
+    },
+    {
+      "path": "data/source/oldtown/3969/node.json",
+      "git_blob_sha1": "a7e59088eb3b4845c55cab1519631d047e16bc7f",
+      "size": 2064
+    },
+    {
+      "path": "data/source/oldtown/3997/geometry.bin",
+      "git_blob_sha1": "5170a06ba02b2d1164ee1b7850e3205268dadb3a",
+      "size": 2172632
+    },
+    {
+      "path": "data/source/oldtown/3997/node.json",
+      "git_blob_sha1": "9a8c828441ff9770289365961cb76c6e3263f64f",
+      "size": 2067
+    },
+    {
+      "path": "data/source/oldtown/4/geometry.bin",
+      "git_blob_sha1": "8266f7cd96ec1bc262170097e7cd6c5d3db8ea34",
+      "size": 11288
+    },
+    {
+      "path": "data/source/oldtown/4/node.json",
+      "git_blob_sha1": "5ff26be559b6cf7838dca03d92d52045f21329ba",
+      "size": 1623
+    },
+    {
+      "path": "data/source/oldtown/40/geometry.bin",
+      "git_blob_sha1": "3bb73485651ea4094172431dad503f5eed6f592a",
+      "size": 1012
+    },
+    {
+      "path": "data/source/oldtown/40/node.json",
+      "git_blob_sha1": "964327e826f9ed3dff3b582ce82d43f56cd7bab5",
+      "size": 1630
+    },
+    {
+      "path": "data/source/oldtown/41/geometry.bin",
+      "git_blob_sha1": "78597d620d6fbd77f056cb2695801fe56e9b2e7d",
+      "size": 384224
+    },
+    {
+      "path": "data/source/oldtown/41/node.json",
+      "git_blob_sha1": "35614e5e11ab11bc8421c32383a05a7a94bcafbb",
+      "size": 1626
+    },
+    {
+      "path": "data/source/oldtown/4109/geometry.bin",
+      "git_blob_sha1": "2de7578ceba647aea7ed9be3042ac4474e5ce192",
+      "size": 2205892
+    },
+    {
+      "path": "data/source/oldtown/4109/node.json",
+      "git_blob_sha1": "d64fdc52334296eacf44a8e00d0b94d12110d6cf",
+      "size": 2070
+    },
+    {
+      "path": "data/source/oldtown/42/geometry.bin",
+      "git_blob_sha1": "babd4c0a4b52f32295e04e30ba3c47f6cd3a62be",
+      "size": 883936
+    },
+    {
+      "path": "data/source/oldtown/42/node.json",
+      "git_blob_sha1": "c89c7f5d64bcaa94df204f79a941f08b4f079d18",
+      "size": 1625
+    },
+    {
+      "path": "data/source/oldtown/423/geometry.bin",
+      "git_blob_sha1": "426fce0ab5491f6048af7170eb73627d545ffe71",
+      "size": 61880
+    },
+    {
+      "path": "data/source/oldtown/423/node.json",
+      "git_blob_sha1": "f53061c55080c65e43556835a90c8198a61901b6",
+      "size": 2069
+    },
+    {
+      "path": "data/source/oldtown/43/geometry.bin",
+      "git_blob_sha1": "c1078060d2f5bca6fc94358d6d91ba7cb7dfe601",
+      "size": 2213500
+    },
+    {
+      "path": "data/source/oldtown/43/node.json",
+      "git_blob_sha1": "0b9653d71493e89ae9d9b47b52293b765ade8342",
+      "size": 1996
+    },
+    {
+      "path": "data/source/oldtown/4332/geometry.bin",
+      "git_blob_sha1": "0980352cc1ff98c769f88301e2d79b5303ea5353",
+      "size": 1250208
+    },
+    {
+      "path": "data/source/oldtown/4332/node.json",
+      "git_blob_sha1": "ee6fdf34219ec43a3a16bd50201016a34dd84abf",
+      "size": 2060
+    },
+    {
+      "path": "data/source/oldtown/436/geometry.bin",
+      "git_blob_sha1": "0536929421b0bf12450450c4e63787c25a5e3b45",
+      "size": 1050452
+    },
+    {
+      "path": "data/source/oldtown/436/node.json",
+      "git_blob_sha1": "43be04f90295019fbd9a0d281b30b97c3ff1748a",
+      "size": 2063
+    },
+    {
+      "path": "data/source/oldtown/4360/geometry.bin",
+      "git_blob_sha1": "5869c177707e4062a768a4885557d91966360829",
+      "size": 2197168
+    },
+    {
+      "path": "data/source/oldtown/4360/node.json",
+      "git_blob_sha1": "25357afb461a87e246847b049302bfc13d6d3a7d",
+      "size": 2067
+    },
+    {
+      "path": "data/source/oldtown/4396/geometry.bin",
+      "git_blob_sha1": "fc5165147705020bfc1f5d9969f803e03d17fcbd",
+      "size": 1643092
+    },
+    {
+      "path": "data/source/oldtown/4396/node.json",
+      "git_blob_sha1": "138d7db97bf71ae39ea0f208179ea87efcfef460",
+      "size": 2068
+    },
+    {
+      "path": "data/source/oldtown/4421/geometry.bin",
+      "git_blob_sha1": "dbf0ebaf5ec75b4b907cabbf7058722e2bf7e91e",
+      "size": 2179864
+    },
+    {
+      "path": "data/source/oldtown/4421/node.json",
+      "git_blob_sha1": "cae245e2d6ef15b7c8e6846e489f94d700fb352b",
+      "size": 2063
+    },
+    {
+      "path": "data/source/oldtown/4586/geometry.bin",
+      "git_blob_sha1": "87c47140d3a395612b29c6f5b40e97effd866531",
+      "size": 2874812
+    },
+    {
+      "path": "data/source/oldtown/4586/node.json",
+      "git_blob_sha1": "87575601f6fc44a795184064e75f1908a1018189",
+      "size": 2428
+    },
+    {
+      "path": "data/source/oldtown/489/geometry.bin",
+      "git_blob_sha1": "2308f9966bc7ba3b30193da58bbfdd7ee0f48db6",
+      "size": 349504
+    },
+    {
+      "path": "data/source/oldtown/489/node.json",
+      "git_blob_sha1": "5dafe74d9d7a6b827c5ecd90072ee1cf705bd47a",
+      "size": 2061
+    },
+    {
+      "path": "data/source/oldtown/5/geometry.bin",
+      "git_blob_sha1": "3deb4d3da9dd55f2b41281f91c943e9aa501fe53",
+      "size": 6104
+    },
+    {
+      "path": "data/source/oldtown/5/node.json",
+      "git_blob_sha1": "8efcc0ac513e0096738b7fb7a2bcf184d625e73f",
+      "size": 1625
+    },
+    {
+      "path": "data/source/oldtown/51/geometry.bin",
+      "git_blob_sha1": "533290017424560ec65e71cd6a530267cbe74295",
+      "size": 46264
+    },
+    {
+      "path": "data/source/oldtown/51/node.json",
+      "git_blob_sha1": "9a34c6e218ab848b136133ca9efcada0537eec2f",
+      "size": 1628
+    },
+    {
+      "path": "data/source/oldtown/513/geometry.bin",
+      "git_blob_sha1": "6e94e585bbe4fddf205d49da38f99ab57e7151c4",
+      "size": 2195884
+    },
+    {
+      "path": "data/source/oldtown/513/node.json",
+      "git_blob_sha1": "e224e417d9ba5164dc1f9a393d693bbec1735819",
+      "size": 2061
+    },
+    {
+      "path": "data/source/oldtown/52/geometry.bin",
+      "git_blob_sha1": "acdfb9e43580d9fc8937a95d6608c76ee2d6d275",
+      "size": 144040
+    },
+    {
+      "path": "data/source/oldtown/52/node.json",
+      "git_blob_sha1": "5a775b2369ee011770259699e852d7a44180f59b",
+      "size": 1625
+    },
+    {
+      "path": "data/source/oldtown/53/geometry.bin",
+      "git_blob_sha1": "d8909991c170c46d8d1876b93913bfe70a994210",
+      "size": 21564
+    },
+    {
+      "path": "data/source/oldtown/53/node.json",
+      "git_blob_sha1": "cf1af92772306919108d70bf912d8957123b471a",
+      "size": 1628
+    },
+    {
+      "path": "data/source/oldtown/54/geometry.bin",
+      "git_blob_sha1": "53b2974ffe7242cae4e39e6564ac6f24560bcc03",
+      "size": 811968
+    },
+    {
+      "path": "data/source/oldtown/54/node.json",
+      "git_blob_sha1": "3729bccfab7e1d0ad7654047726f81ed1e8d02b8",
+      "size": 2049
+    },
+    {
+      "path": "data/source/oldtown/5497/geometry.bin",
+      "git_blob_sha1": "0a1c00bd8570e6eac874f84f431d98370a14188c",
+      "size": 2881948
+    },
+    {
+      "path": "data/source/oldtown/5497/node.json",
+      "git_blob_sha1": "75d850a0e89418b0876a62a69e727bef53e87e33",
+      "size": 2068
+    },
+    {
+      "path": "data/source/oldtown/5597/geometry.bin",
+      "git_blob_sha1": "b8f9bdc15bef9847fa30baca29e55d2d72f3ecd5",
+      "size": 2662456
+    },
+    {
+      "path": "data/source/oldtown/5597/node.json",
+      "git_blob_sha1": "e16dcb2f9f6d9a08db6b57028b74bc6f9f08b3cf",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/5620/geometry.bin",
+      "git_blob_sha1": "9c096a23d5d790091b49d7e140fdf57f8d6da2bf",
+      "size": 848880
+    },
+    {
+      "path": "data/source/oldtown/5620/node.json",
+      "git_blob_sha1": "180a7755593af8cbfcbc47da0093deb3bab04375",
+      "size": 2069
+    },
+    {
+      "path": "data/source/oldtown/5638/geometry.bin",
+      "git_blob_sha1": "d878233fe42a60d57836e734429692647972ad28",
+      "size": 2768900
+    },
+    {
+      "path": "data/source/oldtown/5638/node.json",
+      "git_blob_sha1": "a65b58d3c4c0dede03d53c4963bbac2d4c4fe60e",
+      "size": 2064
+    },
+    {
+      "path": "data/source/oldtown/5770/geometry.bin",
+      "git_blob_sha1": "b0c974700a81ddc5f4b14dccf1b5b3d0948f9ecd",
+      "size": 130108
+    },
+    {
+      "path": "data/source/oldtown/5770/node.json",
+      "git_blob_sha1": "e305f5f1f0b30c50f592c5bca343d7f1a32128c7",
+      "size": 2065
+    },
+    {
+      "path": "data/source/oldtown/5780/geometry.bin",
+      "git_blob_sha1": "f5ba174a69696d825931f608d598d04296bf61e5",
+      "size": 3002296
+    },
+    {
+      "path": "data/source/oldtown/5780/node.json",
+      "git_blob_sha1": "b9a393baf64bcc59a2def9db5e4eb2f87e83e884",
+      "size": 2056
+    },
+    {
+      "path": "data/source/oldtown/5853/geometry.bin",
+      "git_blob_sha1": "5a2fbc39881626d7f87006c823d421a18ba5bec1",
+      "size": 28008
+    },
+    {
+      "path": "data/source/oldtown/5853/node.json",
+      "git_blob_sha1": "8e92b519ea8e9fb9815ffee94420f708ec7a9c04",
+      "size": 2180
+    },
+    {
+      "path": "data/source/oldtown/5862/geometry.bin",
+      "git_blob_sha1": "2c80c312482bf685ae6386079d8e67ffd8eb436b",
+      "size": 56008
+    },
+    {
+      "path": "data/source/oldtown/5862/node.json",
+      "git_blob_sha1": "3398eaa3fa26118e5c193fa9e3e5536fb45932fb",
+      "size": 2074
+    },
+    {
+      "path": "data/source/oldtown/5872/geometry.bin",
+      "git_blob_sha1": "8a4e02bcaf16e695efd4be8729aec31571222ea0",
+      "size": 2911188
+    },
+    {
+      "path": "data/source/oldtown/5872/node.json",
+      "git_blob_sha1": "87e0f563f370de663c0b6fc41a2173c470a41e4e",
+      "size": 2067
+    },
+    {
+      "path": "data/source/oldtown/5930/geometry.bin",
+      "git_blob_sha1": "021d0aa235136945c128765cbdbcb6f4b6c639d4",
+      "size": 1332256
+    },
+    {
+      "path": "data/source/oldtown/5930/node.json",
+      "git_blob_sha1": "fe78aa8f253e7ff660916715b19492d8b395ef58",
+      "size": 2065
+    },
+    {
+      "path": "data/source/oldtown/5962/geometry.bin",
+      "git_blob_sha1": "fe7c9e6a61e7500240eb92376d7b155896a4679f",
+      "size": 1198584
+    },
+    {
+      "path": "data/source/oldtown/5962/node.json",
+      "git_blob_sha1": "081217a828b4581ba262a455f0702127b4f8a201",
+      "size": 2070
+    },
+    {
+      "path": "data/source/oldtown/5998/geometry.bin",
+      "git_blob_sha1": "c4f675d6ff32c3752b3726ae314e7f44c8b0dbb7",
+      "size": 2839856
+    },
+    {
+      "path": "data/source/oldtown/5998/node.json",
+      "git_blob_sha1": "0f217858d2e489a047e475910863ea9afd907dfa",
+      "size": 2062
+    },
+    {
+      "path": "data/source/oldtown/6/geometry.bin",
+      "git_blob_sha1": "47d25b15fe54fe1d32f97644fa1c3384c483a915",
+      "size": 888
+    },
+    {
+      "path": "data/source/oldtown/6/node.json",
+      "git_blob_sha1": "bc8067a45660efc2ddb46b7c64d30d5839bb7613",
+      "size": 1678
+    },
+    {
+      "path": "data/source/oldtown/6160/geometry.bin",
+      "git_blob_sha1": "78f680313516f423bb55aa192ae0c9e9c2efb412",
+      "size": 163176
+    },
+    {
+      "path": "data/source/oldtown/6160/node.json",
+      "git_blob_sha1": "d13ff22554f40abba14f2ec06cdfd471512f851c",
+      "size": 2176
+    },
+    {
+      "path": "data/source/oldtown/6172/geometry.bin",
+      "git_blob_sha1": "5472dc6f820ef78631854342428deece30075e08",
+      "size": 133952
+    },
+    {
+      "path": "data/source/oldtown/6172/node.json",
+      "git_blob_sha1": "9fc37dbfb31c9bb8fea0547fb951a4d378a05b39",
+      "size": 2068
+    },
+    {
+      "path": "data/source/oldtown/6185/geometry.bin",
+      "git_blob_sha1": "00846f77bd3b00498ed573ec32495d2ad6829f8e",
+      "size": 56008
+    },
+    {
+      "path": "data/source/oldtown/6185/node.json",
+      "git_blob_sha1": "6854f6354bdfe0ead902bf3e79dfb0c151f7e38b",
+      "size": 2072
+    },
+    {
+      "path": "data/source/oldtown/6195/geometry.bin",
+      "git_blob_sha1": "eeb6b41c53fd1d6fdffd0e055c9fff3c66de8562",
+      "size": 2828236
+    },
+    {
+      "path": "data/source/oldtown/6195/node.json",
+      "git_blob_sha1": "f9eccbb89e3edb33149ffc5f00a8e02020b54195",
+      "size": 2062
+    },
+    {
+      "path": "data/source/oldtown/6354/geometry.bin",
+      "git_blob_sha1": "f619cf74f8626a3bd81333797c21be985b677152",
+      "size": 2763288
+    },
+    {
+      "path": "data/source/oldtown/6354/node.json",
+      "git_blob_sha1": "bddac576c0a19bf8b0e319aac6a3ad10c3fa4fd9",
+      "size": 2064
+    },
+    {
+      "path": "data/source/oldtown/6420/geometry.bin",
+      "git_blob_sha1": "77b5fa13f85ad554777b64eb7b0ad9e58aa8d7a0",
+      "size": 2229504
+    },
+    {
+      "path": "data/source/oldtown/6420/node.json",
+      "git_blob_sha1": "36b82d4127242c4e92dde17ab2f26340f565da91",
+      "size": 2071
+    },
+    {
+      "path": "data/source/oldtown/6452/geometry.bin",
+      "git_blob_sha1": "292ebe4fdfd170e8969fd26b59704de50416e447",
+      "size": 2843820
+    },
+    {
+      "path": "data/source/oldtown/6452/node.json",
+      "git_blob_sha1": "9f9e6f8da313bba2d1a1e54b6cfb21c0bbef358a",
+      "size": 2049
+    },
+    {
+      "path": "data/source/oldtown/6587/geometry.bin",
+      "git_blob_sha1": "33cee17668b33d9aadfbcddaef0086336ffaff35",
+      "size": 3007516
+    },
+    {
+      "path": "data/source/oldtown/6587/node.json",
+      "git_blob_sha1": "b7929f003550aef2efc35a7242f9de7d2719647f",
+      "size": 2065
+    },
+    {
+      "path": "data/source/oldtown/6838/geometry.bin",
+      "git_blob_sha1": "d67bcf946893554a7e1241c724abe03969f98daf",
+      "size": 2860516
+    },
+    {
+      "path": "data/source/oldtown/6838/node.json",
+      "git_blob_sha1": "90a7cad688c5e7575860a95993d304c1ba18bc84",
+      "size": 2060
+    },
+    {
+      "path": "data/source/oldtown/6915/geometry.bin",
+      "git_blob_sha1": "ff6a7f7ce66d156a46bd2350a12f9797c99bd556",
+      "size": 3600604
+    },
+    {
+      "path": "data/source/oldtown/6915/node.json",
+      "git_blob_sha1": "7991b6aed2d4ec14129017d6d167079b8eb7fe5f",
+      "size": 2071
+    },
+    {
+      "path": "data/source/oldtown/698/geometry.bin",
+      "git_blob_sha1": "35cfab7ecf4614cfe5ac4088c4276d6812afb1be",
+      "size": 2183144
+    },
+    {
+      "path": "data/source/oldtown/698/node.json",
+      "git_blob_sha1": "b35b5ce2d9908a1a9a24bcf5761db0282f563549",
+      "size": 2053
+    },
+    {
+      "path": "data/source/oldtown/7/geometry.bin",
+      "git_blob_sha1": "954d4fd0db89cfd189934524db3613936971b0f8",
+      "size": 219300
+    },
+    {
+      "path": "data/source/oldtown/7/node.json",
+      "git_blob_sha1": "d87229bd06ff68c3fc4090a634e9a85300330c14",
+      "size": 1627
+    },
+    {
+      "path": "data/source/oldtown/7130/geometry.bin",
+      "git_blob_sha1": "a028a7eca2b7452213f3c542698834bcbc3d2c93",
+      "size": 2676144
+    },
+    {
+      "path": "data/source/oldtown/7130/node.json",
+      "git_blob_sha1": "eec500907a636151099103d4ac1b314f37c1c698",
+      "size": 2067
+    },
+    {
+      "path": "data/source/oldtown/7169/geometry.bin",
+      "git_blob_sha1": "f91873791bee29f5653a6713a31ad32f69f93433",
+      "size": 2742920
+    },
+    {
+      "path": "data/source/oldtown/7169/node.json",
+      "git_blob_sha1": "87c1b0ae2102f89e4330712b8e34cad265386a44",
+      "size": 2071
+    },
+    {
+      "path": "data/source/oldtown/7246/geometry.bin",
+      "git_blob_sha1": "6a6a2d0e92eaf4232c56a17364a10ae7c961115f",
+      "size": 2754236
+    },
+    {
+      "path": "data/source/oldtown/7246/node.json",
+      "git_blob_sha1": "6b922a926df873fc6fd694a0f37810b09d0a77f0",
+      "size": 2068
+    },
+    {
+      "path": "data/source/oldtown/7358/geometry.bin",
+      "git_blob_sha1": "c96a5de1fe728fe947819e6ed3274d634fd3f178",
+      "size": 526648
+    },
+    {
+      "path": "data/source/oldtown/7358/node.json",
+      "git_blob_sha1": "06187e66d9844dda647b15e7e7fe68494efe6de9",
+      "size": 2074
+    },
+    {
+      "path": "data/source/oldtown/7396/geometry.bin",
+      "git_blob_sha1": "f7edf7b8fda9f850564eabff425e398ba06ad062",
+      "size": 2296676
+    },
+    {
+      "path": "data/source/oldtown/7396/node.json",
+      "git_blob_sha1": "afa51aab696ef19ca98ec2acd58aec4a50c68e8f",
+      "size": 2074
+    },
+    {
+      "path": "data/source/oldtown/7427/geometry.bin",
+      "git_blob_sha1": "e8f8ee6a60440163936b81d8a00dfb0476479e0f",
+      "size": 2787068
+    },
+    {
+      "path": "data/source/oldtown/7427/node.json",
+      "git_blob_sha1": "7153f1ce63e87677a3532faf99656a97b5633f63",
+      "size": 2070
+    },
+    {
+      "path": "data/source/oldtown/7507/geometry.bin",
+      "git_blob_sha1": "f00674a4078d3e882ed2d3db43c1bf1e8f7ab2b9",
+      "size": 2864888
+    },
+    {
+      "path": "data/source/oldtown/7507/node.json",
+      "git_blob_sha1": "65a52cd33d3fe87bf3abb1ac0a9bfef469d5216c",
+      "size": 2067
+    },
+    {
+      "path": "data/source/oldtown/7602/geometry.bin",
+      "git_blob_sha1": "3bf571fe8f5b5814d9872631f156a9b33396facd",
+      "size": 963020
+    },
+    {
+      "path": "data/source/oldtown/7602/node.json",
+      "git_blob_sha1": "cbef47b169d779e19b52491eaf4029cb1b267f69",
+      "size": 2065
+    },
+    {
+      "path": "data/source/oldtown/7631/geometry.bin",
+      "git_blob_sha1": "f0c6c45783af0aab80d206ee64297e893f190fd9",
+      "size": 1631748
+    },
+    {
+      "path": "data/source/oldtown/7631/node.json",
+      "git_blob_sha1": "6126259a45c6038c95c64f41c88289f66123b5b7",
+      "size": 2072
+    },
+    {
+      "path": "data/source/oldtown/7660/geometry.bin",
+      "git_blob_sha1": "a13c2083927a5f08b8f90e9171d9a248be1c9b40",
+      "size": 2792544
+    },
+    {
+      "path": "data/source/oldtown/7660/node.json",
+      "git_blob_sha1": "6fed848703b9c9751d5727f608a57eca83024345",
+      "size": 2063
+    },
+    {
+      "path": "data/source/oldtown/7906/geometry.bin",
+      "git_blob_sha1": "24f9aa1315a6b5c7ffdae17d5d4148f6d0a9492f",
+      "size": 439264
+    },
+    {
+      "path": "data/source/oldtown/7906/node.json",
+      "git_blob_sha1": "f390a89a07a6d3047af37d8ecf1b5adb6672bd26",
+      "size": 2069
+    },
+    {
+      "path": "data/source/oldtown/7924/geometry.bin",
+      "git_blob_sha1": "a59ed48787609fa5a14c632d16f85818da63d878",
+      "size": 317300
+    },
+    {
+      "path": "data/source/oldtown/7924/node.json",
+      "git_blob_sha1": "765f3bba6deb13ba6b75f5deeb0ce8771bbc5033",
+      "size": 2072
+    },
+    {
+      "path": "data/source/oldtown/7938/geometry.bin",
+      "git_blob_sha1": "f83570796e033ce08b7b58c64b3c911af42cc7a6",
+      "size": 2837568
+    },
+    {
+      "path": "data/source/oldtown/7938/node.json",
+      "git_blob_sha1": "31d319f7ea793d72cf2cf5f2a4099e58744ba97c",
+      "size": 2062
+    },
+    {
+      "path": "data/source/oldtown/8/geometry.bin",
+      "git_blob_sha1": "4f0cb2b68a93d0e38498b4dbd49fe51a6a504d5f",
+      "size": 235420
+    },
+    {
+      "path": "data/source/oldtown/8/node.json",
+      "git_blob_sha1": "eb192d962b62852966f9645183eb61e454a8bc91",
+      "size": 1626
+    },
+    {
+      "path": "data/source/oldtown/8011/geometry.bin",
+      "git_blob_sha1": "63b565abbc116aeb7e9b611cbd317b1d47b7a114",
+      "size": 2789064
+    },
+    {
+      "path": "data/source/oldtown/8011/node.json",
+      "git_blob_sha1": "35e5acc4e5fa9c74d1b4c309fce3ca24d12edc49",
+      "size": 2064
+    },
+    {
+      "path": "data/source/oldtown/8253/geometry.bin",
+      "git_blob_sha1": "fcb903f1cce9e3b05cfec8498d3d3cd20bdd50fb",
+      "size": 2733124
+    },
+    {
+      "path": "data/source/oldtown/8253/node.json",
+      "git_blob_sha1": "c34d89ebe7919d406e3da4a77b6082910b5aeafe",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/836/geometry.bin",
+      "git_blob_sha1": "f646966a7131bce316258737c7dbc6e3ffb558d9",
+      "size": 547564
+    },
+    {
+      "path": "data/source/oldtown/836/node.json",
+      "git_blob_sha1": "db9cad9ded3f8f60e1ff59da2fa61c81899c511b",
+      "size": 2063
+    },
+    {
+      "path": "data/source/oldtown/8459/geometry.bin",
+      "git_blob_sha1": "37f7a6101f7f5b1b2ab20cf7d144c6dcf3b826d4",
+      "size": 913176
+    },
+    {
+      "path": "data/source/oldtown/8459/node.json",
+      "git_blob_sha1": "b7268724dff88728ab3c33f23c8f5759376289fc",
+      "size": 2064
+    },
+    {
+      "path": "data/source/oldtown/8482/geometry.bin",
+      "git_blob_sha1": "84947a6ff78821848d722ec3917c7fe34880cca8",
+      "size": 2121104
+    },
+    {
+      "path": "data/source/oldtown/8482/node.json",
+      "git_blob_sha1": "a98eb529a0e6e5d84ec8f9238a2aa8db6d01c84b",
+      "size": 2061
+    },
+    {
+      "path": "data/source/oldtown/8540/geometry.bin",
+      "git_blob_sha1": "61c1d8e7e9f9de3f5cfe2d3dae2effcb7b0a037f",
+      "size": 2891740
+    },
+    {
+      "path": "data/source/oldtown/8540/node.json",
+      "git_blob_sha1": "e3dcf2b8593a7d9bdd986e4129ea1ea0049e2575",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/8560/geometry.bin",
+      "git_blob_sha1": "2472f56a7b841c1c790a90fa4ee5c6fc019b131d",
+      "size": 2125736
+    },
+    {
+      "path": "data/source/oldtown/8560/node.json",
+      "git_blob_sha1": "a65a5ca9a2e65f02ab2a4d1cb11871253766ae59",
+      "size": 2068
+    },
+    {
+      "path": "data/source/oldtown/860/geometry.bin",
+      "git_blob_sha1": "100a79f1fcb2fad589185f9374dab2376deaf7bd",
+      "size": 66292
+    },
+    {
+      "path": "data/source/oldtown/860/node.json",
+      "git_blob_sha1": "65f3c4bf16589cdf0211fa2357519d8eb526cb2c",
+      "size": 2071
+    },
+    {
+      "path": "data/source/oldtown/8601/geometry.bin",
+      "git_blob_sha1": "88e4f9a9793628843f147ada1e37832e2820080c",
+      "size": 2911412
+    },
+    {
+      "path": "data/source/oldtown/8601/node.json",
+      "git_blob_sha1": "cb8d82ba31c472bff84eaf105cfe7aed02268a02",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/8676/geometry.bin",
+      "git_blob_sha1": "6faff540d2b29c1d0b632e3c60cc9def9e8ef721",
+      "size": 2652340
+    },
+    {
+      "path": "data/source/oldtown/8676/node.json",
+      "git_blob_sha1": "3e87b6b270779e31ae71de0d8e6cc47823a553dd",
+      "size": 2061
+    },
+    {
+      "path": "data/source/oldtown/8713/geometry.bin",
+      "git_blob_sha1": "97553980a5d8111ed54ea58eeceb41464ad28dff",
+      "size": 2759052
+    },
+    {
+      "path": "data/source/oldtown/8713/node.json",
+      "git_blob_sha1": "651260c7c39faadfd2e0eadf4f4cea5cd208dad7",
+      "size": 2067
+    },
+    {
+      "path": "data/source/oldtown/872/geometry.bin",
+      "git_blob_sha1": "c85c29c6e3e06c2ead20bc72be7a34185a497a1f",
+      "size": 2178400
+    },
+    {
+      "path": "data/source/oldtown/872/node.json",
+      "git_blob_sha1": "8ab1c64753445daf5e1483f65fc1a6408fb2cc06",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/8755/geometry.bin",
+      "git_blob_sha1": "626c508539fc2eeef83d9d27476088902d951557",
+      "size": 2802456
+    },
+    {
+      "path": "data/source/oldtown/8755/node.json",
+      "git_blob_sha1": "ec9d3b1df06ad5e0840837ee8764e8171ea140cd",
+      "size": 2062
+    },
+    {
+      "path": "data/source/oldtown/8884/geometry.bin",
+      "git_blob_sha1": "98087c4ca90cf80e87559a60efb30197c41950d2",
+      "size": 4920
+    },
+    {
+      "path": "data/source/oldtown/8884/node.json",
+      "git_blob_sha1": "3370e800d16eff0b0ca6676b50410254531306ed",
+      "size": 2058
+    },
+    {
+      "path": "data/source/oldtown/8898/geometry.bin",
+      "git_blob_sha1": "49cf78efd80a01527f75c6f6c44288f23e086d68",
+      "size": 9000
+    },
+    {
+      "path": "data/source/oldtown/8898/node.json",
+      "git_blob_sha1": "947acaaebfb35ef34114c40966c7c3e1e60fd1ef",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/8930/geometry.bin",
+      "git_blob_sha1": "6de4142019c99756789b38014688ea75df7815e0",
+      "size": 240
+    },
+    {
+      "path": "data/source/oldtown/8930/node.json",
+      "git_blob_sha1": "f39f7f596c1082222053cef7c9c1c9cb176e94cc",
+      "size": 2186
+    },
+    {
+      "path": "data/source/oldtown/8939/geometry.bin",
+      "git_blob_sha1": "9197dc8e3f53f48c6970f930bba074804e370eee",
+      "size": 1104
+    },
+    {
+      "path": "data/source/oldtown/8939/node.json",
+      "git_blob_sha1": "f79d547659c3b48ed5aea867a6ef0d63ae998060",
+      "size": 2183
+    },
+    {
+      "path": "data/source/oldtown/8948/geometry.bin",
+      "git_blob_sha1": "f91e99844ad9c8fc48f0f9250a0dc532252949eb",
+      "size": 2616
+    },
+    {
+      "path": "data/source/oldtown/8948/node.json",
+      "git_blob_sha1": "adbb86673ee932f83f5ae19c465101ac8aa1d726",
+      "size": 2170
+    },
+    {
+      "path": "data/source/oldtown/8957/geometry.bin",
+      "git_blob_sha1": "c2a6db71992892b341b67d6ae841a8560c27f52a",
+      "size": 888
+    },
+    {
+      "path": "data/source/oldtown/8957/node.json",
+      "git_blob_sha1": "22e5776464f41088ee532536992446baa2bf6b12",
+      "size": 2186
+    },
+    {
+      "path": "data/source/oldtown/8966/geometry.bin",
+      "git_blob_sha1": "42511df3e77d72bbe481dd279d1be53ee455fa03",
+      "size": 2400
+    },
+    {
+      "path": "data/source/oldtown/8966/node.json",
+      "git_blob_sha1": "867ae390158cb461623e151b5566431d6b107d4e",
+      "size": 2174
+    },
+    {
+      "path": "data/source/oldtown/8975/geometry.bin",
+      "git_blob_sha1": "1b0a4806f539b6e3e38d55d9a2068431f4d311a8",
+      "size": 67884
+    },
+    {
+      "path": "data/source/oldtown/8975/node.json",
+      "git_blob_sha1": "686654e4ae0052a62ee4509ee9510ef22766121e",
+      "size": 2068
+    },
+    {
+      "path": "data/source/oldtown/8996/geometry.bin",
+      "git_blob_sha1": "b20cf3208e6e51f3996cf3b47af9c5314d02a1d4",
+      "size": 21136
+    },
+    {
+      "path": "data/source/oldtown/8996/node.json",
+      "git_blob_sha1": "a28364c1a8ef9f0a7e412caf767a008cdb92d96b",
+      "size": 2067
+    },
+    {
+      "path": "data/source/oldtown/9/geometry.bin",
+      "git_blob_sha1": "e34c3ef073b50047ee3a37b053c560ed1bd8c399",
+      "size": 132
+    },
+    {
+      "path": "data/source/oldtown/9/node.json",
+      "git_blob_sha1": "abed8487bd43e5baafe5895743d7b61da40a9b27",
+      "size": 1689
+    },
+    {
+      "path": "data/source/oldtown/9035/geometry.bin",
+      "git_blob_sha1": "ab624700c466cfdae6e513c431d0dbd3e4c6782d",
+      "size": 23568
+    },
+    {
+      "path": "data/source/oldtown/9035/node.json",
+      "git_blob_sha1": "2122042787b3843d0241a7dd6742f0718ccc22de",
+      "size": 2175
+    },
+    {
+      "path": "data/source/oldtown/9044/geometry.bin",
+      "git_blob_sha1": "fef7892ba67cff98307a5c2b299574460ba2387a",
+      "size": 1752
+    },
+    {
+      "path": "data/source/oldtown/9044/node.json",
+      "git_blob_sha1": "e885d6bb72e8daa9962642b31c56b0a1e2359b26",
+      "size": 2171
+    },
+    {
+      "path": "data/source/oldtown/9062/geometry.bin",
+      "git_blob_sha1": "3aab82c2de2a7ca9f2cdfe4741841e6781e1e8d1",
+      "size": 54640
+    },
+    {
+      "path": "data/source/oldtown/9062/node.json",
+      "git_blob_sha1": "b10d2511d7d2111a2dbee31a6079c6e50469716a",
+      "size": 2063
+    },
+    {
+      "path": "data/source/oldtown/9085/geometry.bin",
+      "git_blob_sha1": "164bad9091d3be2b4638dab408eaf6ec50b98808",
+      "size": 23576
+    },
+    {
+      "path": "data/source/oldtown/9085/node.json",
+      "git_blob_sha1": "0c0ab2626ed7a280ca9ec5b254add8af77ca7ca5",
+      "size": 2072
+    },
+    {
+      "path": "data/source/oldtown/9117/geometry.bin",
+      "git_blob_sha1": "f4d9d168ce6cdebdb5059274684fa75da7a4a9ee",
+      "size": 6736
+    },
+    {
+      "path": "data/source/oldtown/9117/node.json",
+      "git_blob_sha1": "60c17bf98942d16c03fb8d53cdb08a07594d1915",
+      "size": 2067
+    },
+    {
+      "path": "data/source/oldtown/9127/geometry.bin",
+      "git_blob_sha1": "eb09fe6508c5ee5eab8139d61e55f21e45d4cc76",
+      "size": 14096
+    },
+    {
+      "path": "data/source/oldtown/9127/node.json",
+      "git_blob_sha1": "5824e3f44142220db43b76ba9b5ad041552b51a1",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/9144/geometry.bin",
+      "git_blob_sha1": "d0b2307d089b4ee58b7a2013daa20937f3c0f1a1",
+      "size": 22876
+    },
+    {
+      "path": "data/source/oldtown/9144/node.json",
+      "git_blob_sha1": "9a992cf7263905780c87dfe0b90aa43cabcff955",
+      "size": 2060
+    },
+    {
+      "path": "data/source/oldtown/9154/geometry.bin",
+      "git_blob_sha1": "af25484e99b394b6adaba4caf082a4362e1aa743",
+      "size": 197148
+    },
+    {
+      "path": "data/source/oldtown/9154/node.json",
+      "git_blob_sha1": "0ffaa5ef9d5acf2ab7e0042f62fc07163da9a374",
+      "size": 2068
+    },
+    {
+      "path": "data/source/oldtown/9183/geometry.bin",
+      "git_blob_sha1": "dc56cb89785939de876b1879ae63596d6d8e4bf4",
+      "size": 2680
+    },
+    {
+      "path": "data/source/oldtown/9183/node.json",
+      "git_blob_sha1": "80172ae697cc22afca67f0ac2574126901a81a3e",
+      "size": 2068
+    },
+    {
+      "path": "data/source/oldtown/9193/geometry.bin",
+      "git_blob_sha1": "0bb8b574f0eaf16af77369900d65681733e00934",
+      "size": 5208
+    },
+    {
+      "path": "data/source/oldtown/9193/node.json",
+      "git_blob_sha1": "ce6d8b2b5b05115c1cf4df36a97212c582dae664",
+      "size": 2176
+    },
+    {
+      "path": "data/source/oldtown/9202/geometry.bin",
+      "git_blob_sha1": "ff0e03a64cca668034cd82ee24910aadb70c4149",
+      "size": 103672
+    },
+    {
+      "path": "data/source/oldtown/9202/node.json",
+      "git_blob_sha1": "7dd6de3c569a8dc0561f83f0142cf6ae70bce776",
+      "size": 2067
+    },
+    {
+      "path": "data/source/oldtown/9237/geometry.bin",
+      "git_blob_sha1": "3b5a341aeebbf4d01204efa23e5fdcda554bdec8",
+      "size": 81408
+    },
+    {
+      "path": "data/source/oldtown/9237/node.json",
+      "git_blob_sha1": "d78eafec049a0021b65386ee73557fbef9792992",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/9257/geometry.bin",
+      "git_blob_sha1": "48559fd1a20fdeeb63da27c715bd4eed106d130d",
+      "size": 5672
+    },
+    {
+      "path": "data/source/oldtown/9257/node.json",
+      "git_blob_sha1": "bae4f79d8daf4391821e908cf3c5fe3fb864c45d",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/9269/geometry.bin",
+      "git_blob_sha1": "308fa2bffe2736fc72834521f7b014433f5aed3c",
+      "size": 145420
+    },
+    {
+      "path": "data/source/oldtown/9269/node.json",
+      "git_blob_sha1": "b13ccd21035af3023b8fe500d214224a69cd40fd",
+      "size": 2061
+    },
+    {
+      "path": "data/source/oldtown/9293/geometry.bin",
+      "git_blob_sha1": "2c19059b5d0da599e08bc7f7867943d31423de5f",
+      "size": 68908
+    },
+    {
+      "path": "data/source/oldtown/9293/node.json",
+      "git_blob_sha1": "78b85de58a08e6e2366938b1b9ba1ca05943809e",
+      "size": 2057
+    },
+    {
+      "path": "data/source/oldtown/9317/geometry.bin",
+      "git_blob_sha1": "e77bbb0404b431b7d5681da5bc8313ce9c6bd55b",
+      "size": 117844
+    },
+    {
+      "path": "data/source/oldtown/9317/node.json",
+      "git_blob_sha1": "d1d6d2c3d6979600897395ef22bc2cdb5a27123f",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/9337/geometry.bin",
+      "git_blob_sha1": "5d39de811e6c62df59dee17250950f5b5ba10167",
+      "size": 78948
+    },
+    {
+      "path": "data/source/oldtown/9337/node.json",
+      "git_blob_sha1": "285920d0fae6eec9efc96961f62e5254350f394a",
+      "size": 2068
+    },
+    {
+      "path": "data/source/oldtown/9358/geometry.bin",
+      "git_blob_sha1": "ba0ef1df77f2f47f5e107139e4cdb3690beb9581",
+      "size": 12896
+    },
+    {
+      "path": "data/source/oldtown/9358/node.json",
+      "git_blob_sha1": "f4f5a83e437e52e79d673b821ef4ee6d5c4c1f1c",
+      "size": 2074
+    },
+    {
+      "path": "data/source/oldtown/9371/geometry.bin",
+      "git_blob_sha1": "6de6ea82465ad743642dcdc413e5245900d8f782",
+      "size": 17768
+    },
+    {
+      "path": "data/source/oldtown/9371/node.json",
+      "git_blob_sha1": "5ee6d686b6d8e491b31fc583eeff4b44e5e131d1",
+      "size": 2052
+    },
+    {
+      "path": "data/source/oldtown/9389/geometry.bin",
+      "git_blob_sha1": "35e7e4d31b0d1d879a554919deef91d09d32d1ac",
+      "size": 42360
+    },
+    {
+      "path": "data/source/oldtown/9389/node.json",
+      "git_blob_sha1": "e2818e1260fc7cbdc40f67f8552bc476a2a9061f",
+      "size": 2064
+    },
+    {
+      "path": "data/source/oldtown/9403/geometry.bin",
+      "git_blob_sha1": "b99c91ed0b3b74ad3da105349fb1576496a48796",
+      "size": 31552
+    },
+    {
+      "path": "data/source/oldtown/9403/node.json",
+      "git_blob_sha1": "6b218f6c62f1274ae1fe79fe2ba3c63d52647c82",
+      "size": 2068
+    },
+    {
+      "path": "data/source/oldtown/9421/geometry.bin",
+      "git_blob_sha1": "3d6667e62fb8b923ca78a6c1563f2141f2832c7d",
+      "size": 32600
+    },
+    {
+      "path": "data/source/oldtown/9421/node.json",
+      "git_blob_sha1": "e60f783a965fe336063f810be033d60187590829",
+      "size": 2068
+    },
+    {
+      "path": "data/source/oldtown/9444/geometry.bin",
+      "git_blob_sha1": "a072e15aa815d36a375e60244e3a6b5ead87958b",
+      "size": 28792
+    },
+    {
+      "path": "data/source/oldtown/9444/node.json",
+      "git_blob_sha1": "e98be6d826c12b6dda7712009a1eb53ea77bda92",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/9459/geometry.bin",
+      "git_blob_sha1": "33a09bbf72ad0f3e83926060a876886af86c363c",
+      "size": 29820
+    },
+    {
+      "path": "data/source/oldtown/9459/node.json",
+      "git_blob_sha1": "30e13d8f8fd060fe13b948e56d0c347c96876ecf",
+      "size": 2044
+    },
+    {
+      "path": "data/source/oldtown/9483/geometry.bin",
+      "git_blob_sha1": "fbe3c0c808f4d3bef1cf3cd39bcf74e68d166ec1",
+      "size": 261084
+    },
+    {
+      "path": "data/source/oldtown/9483/node.json",
+      "git_blob_sha1": "f56c1c598f37291a00f8324c8d6c344a89bb6e4d",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/9508/geometry.bin",
+      "git_blob_sha1": "f892c038ce106aed98916827d567394385adaa5a",
+      "size": 2960
+    },
+    {
+      "path": "data/source/oldtown/9508/node.json",
+      "git_blob_sha1": "b8b0d2333f2e711c7a62a347e2eaee1a2bacfdcd",
+      "size": 2074
+    },
+    {
+      "path": "data/source/oldtown/9517/geometry.bin",
+      "git_blob_sha1": "2a5937e88be3a135051824ee2f27071b438b9eb7",
+      "size": 16704
+    },
+    {
+      "path": "data/source/oldtown/9517/node.json",
+      "git_blob_sha1": "d5f0f6da6f987c7471176c42ee6e988966c1859e",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/9527/geometry.bin",
+      "git_blob_sha1": "d72c329f8ec8eaa845f039a56f98ca98fdd93665",
+      "size": 552
+    },
+    {
+      "path": "data/source/oldtown/9527/node.json",
+      "git_blob_sha1": "af01bdc6a95ecef30c4e0ef8d33bc41fd1626774",
+      "size": 2178
+    },
+    {
+      "path": "data/source/oldtown/9536/geometry.bin",
+      "git_blob_sha1": "20318635dff69bf4531e28a53a274df15b5329d1",
+      "size": 157348
+    },
+    {
+      "path": "data/source/oldtown/9536/node.json",
+      "git_blob_sha1": "17163aebe455ef8efbb13c1513f96daf6707711b",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/9548/geometry.bin",
+      "git_blob_sha1": "97bc90e67cff09a0400857715dc61798e3cf5743",
+      "size": 1608
+    },
+    {
+      "path": "data/source/oldtown/9548/node.json",
+      "git_blob_sha1": "d1d0a83be2f72e71b22a9958468e0ca137c5c82a",
+      "size": 2176
+    },
+    {
+      "path": "data/source/oldtown/9557/geometry.bin",
+      "git_blob_sha1": "d5b55ba975e23ef4f4de22638b3a5f00b17fdc03",
+      "size": 12976
+    },
+    {
+      "path": "data/source/oldtown/9557/node.json",
+      "git_blob_sha1": "de75157c61a2d08d971a5e34a571551a6c002dc3",
+      "size": 2074
+    },
+    {
+      "path": "data/source/oldtown/9567/geometry.bin",
+      "git_blob_sha1": "a2456573ee70e783d58fb1ee96433d39a95e4f26",
+      "size": 3472
+    },
+    {
+      "path": "data/source/oldtown/9567/node.json",
+      "git_blob_sha1": "144477abe1b7431f08fb7c3ef92702a664b6ef13",
+      "size": 2067
+    },
+    {
+      "path": "data/source/oldtown/9577/geometry.bin",
+      "git_blob_sha1": "cb1a639a89bee0206a433e07b7985a468f081b37",
+      "size": 12248
+    },
+    {
+      "path": "data/source/oldtown/9577/node.json",
+      "git_blob_sha1": "649fbc85b7c626c9900c380ca438dacb58f4dca7",
+      "size": 2058
+    },
+    {
+      "path": "data/source/oldtown/9592/geometry.bin",
+      "git_blob_sha1": "46efbef85f60ac91f3c434f4b8ca3212c1802693",
+      "size": 10616
+    },
+    {
+      "path": "data/source/oldtown/9592/node.json",
+      "git_blob_sha1": "181bb2377dd45132dfda62c4864cbed37a6ff7a2",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/9604/geometry.bin",
+      "git_blob_sha1": "4de28a28f8a0b201804d78a408373b1d054237cc",
+      "size": 41536
+    },
+    {
+      "path": "data/source/oldtown/9604/node.json",
+      "git_blob_sha1": "07696e1fc82385fc0a78beb007fa330a61d9192b",
+      "size": 2064
+    },
+    {
+      "path": "data/source/oldtown/9614/geometry.bin",
+      "git_blob_sha1": "a667a69253a93ccdae27b554e61da1bb40070690",
+      "size": 3192
+    },
+    {
+      "path": "data/source/oldtown/9614/node.json",
+      "git_blob_sha1": "b0db627d25222ce5a0743f3dfc789f426c271f7e",
+      "size": 2173
+    },
+    {
+      "path": "data/source/oldtown/9623/geometry.bin",
+      "git_blob_sha1": "05eea181807aad30c07309bbb4198359180f33c4",
+      "size": 19032
+    },
+    {
+      "path": "data/source/oldtown/9623/node.json",
+      "git_blob_sha1": "664806103ceac237818a675bf1d015999d94f7e0",
+      "size": 2172
+    },
+    {
+      "path": "data/source/oldtown/9632/geometry.bin",
+      "git_blob_sha1": "556c857f6af1c4a9b19260b0556e4e987bfd5975",
+      "size": 10384
+    },
+    {
+      "path": "data/source/oldtown/9632/node.json",
+      "git_blob_sha1": "c7b931ec3021abd11cbd1fc29af3ff89e6d31fa8",
+      "size": 2070
+    },
+    {
+      "path": "data/source/oldtown/9642/geometry.bin",
+      "git_blob_sha1": "8e1dc390d8ada0fe4a680f4aab7102caca254d38",
+      "size": 1888
+    },
+    {
+      "path": "data/source/oldtown/9642/node.json",
+      "git_blob_sha1": "b536922a345252e29f01a9d3a88c54a10c9286c7",
+      "size": 2070
+    },
+    {
+      "path": "data/source/oldtown/9652/geometry.bin",
+      "git_blob_sha1": "e9688e75d8c2e8dbcf8c0515f2316083ce7c02c2",
+      "size": 5368
+    },
+    {
+      "path": "data/source/oldtown/9652/node.json",
+      "git_blob_sha1": "e67c4a900fc68b5d769a6e64335f2e274db9a91d",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/9662/geometry.bin",
+      "git_blob_sha1": "17187863fcdeb4835a1dbac4cd35b13b34a67117",
+      "size": 2284
+    },
+    {
+      "path": "data/source/oldtown/9662/node.json",
+      "git_blob_sha1": "d3acafb6f2bf106734bb9355a4a9bf32126cc78d",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/9672/geometry.bin",
+      "git_blob_sha1": "1dee8ad57eeabb4ad06962eeac01f00cf2c42477",
+      "size": 26684
+    },
+    {
+      "path": "data/source/oldtown/9672/node.json",
+      "git_blob_sha1": "c7c5c926a1c0304be29c9e0ae09e8b807a3112e8",
+      "size": 2066
+    },
+    {
+      "path": "data/source/oldtown/9687/geometry.bin",
+      "git_blob_sha1": "5bf1be228a63fa95402e9a10a633008cd1c75935",
+      "size": 3984
+    },
+    {
+      "path": "data/source/oldtown/9687/node.json",
+      "git_blob_sha1": "145b1b7f33a0343cfbf2fb6fabcad127a4e297b3",
+      "size": 2178
+    },
+    {
+      "path": "data/source/oldtown/9696/geometry.bin",
+      "git_blob_sha1": "f719ae1caae462cb391345bd43ed8da8cf1c0776",
+      "size": 21456
+    },
+    {
+      "path": "data/source/oldtown/9696/node.json",
+      "git_blob_sha1": "74f24a7aaf1b9819b92d97dd4a8ae9fbe121c138",
+      "size": 2064
+    },
+    {
+      "path": "data/source/oldtown/9709/geometry.bin",
+      "git_blob_sha1": "895365ccac466ec8e5ad2633bec5b3ae77c60c1a",
+      "size": 3456
+    },
+    {
+      "path": "data/source/oldtown/9709/node.json",
+      "git_blob_sha1": "b72fda1a017c2efddea9b4875338e26be5f01f6c",
+      "size": 2170
+    },
+    {
+      "path": "data/source/oldtown/9718/geometry.bin",
+      "git_blob_sha1": "592ce684a94fbe51b6929dda92c4481c76fbc895",
+      "size": 2680
+    },
+    {
+      "path": "data/source/oldtown/9718/node.json",
+      "git_blob_sha1": "fab426363527b6709360008c24aef1a9f24bcccf",
+      "size": 2071
+    },
+    {
+      "path": "data/source/oldtown/9728/geometry.bin",
+      "git_blob_sha1": "6b5d2bca4fdad8519f4e3892216fe467d7d60e3e",
+      "size": 4692
+    },
+    {
+      "path": "data/source/oldtown/9728/node.json",
+      "git_blob_sha1": "67dccdcd70c8dd0434aa2cd22b6f03aa86855323",
+      "size": 2070
+    },
+    {
+      "path": "data/source/oldtown/9738/geometry.bin",
+      "git_blob_sha1": "02326f56c22f4439cea1749c9136cc7728fcda2b",
+      "size": 12628
+    },
+    {
+      "path": "data/source/oldtown/9738/node.json",
+      "git_blob_sha1": "2f868a2ba8a3934202523444c23f97195a9d8f9f",
+      "size": 2072
+    },
+    {
+      "path": "data/source/oldtown/9753/geometry.bin",
+      "git_blob_sha1": "e3ba6c02877ff6c3f189057b858b3300fe2f7ea0",
+      "size": 5848
+    },
+    {
+      "path": "data/source/oldtown/9753/node.json",
+      "git_blob_sha1": "bf72279ecdb9832cee38676a3ca6fb125352329f",
+      "size": 2068
+    },
+    {
+      "path": "data/source/oldtown/9763/geometry.bin",
+      "git_blob_sha1": "64cd66f76eac520d3e88894bc12ef22bcb0597c7",
+      "size": 51600
+    },
+    {
+      "path": "data/source/oldtown/9763/node.json",
+      "git_blob_sha1": "7d870e09eb08663e57887a539b4f3063b90af7cb",
+      "size": 2064
+    },
+    {
+      "path": "data/source/oldtown/9775/geometry.bin",
+      "git_blob_sha1": "63e8f084d302573953a88a4b78b914f7e03e7749",
+      "size": 28896
+    },
+    {
+      "path": "data/source/oldtown/9775/node.json",
+      "git_blob_sha1": "fccaada092c4680ed02d4f3c6281c6c5c4338973",
+      "size": 2064
+    },
+    {
+      "path": "data/source/oldtown/978/geometry.bin",
+      "git_blob_sha1": "830aa16378996040d69b11d424b7bf98143b7b1c",
+      "size": 564476
+    },
+    {
+      "path": "data/source/oldtown/978/node.json",
+      "git_blob_sha1": "024b673ebd566a1947088ee44e4131bc54916bc6",
+      "size": 2061
+    },
+    {
+      "path": "data/source/oldtown/9787/geometry.bin",
+      "git_blob_sha1": "98b2086edbfb49397b282d97d7956d7e8e4a50ad",
+      "size": 54604
+    },
+    {
+      "path": "data/source/oldtown/9787/node.json",
+      "git_blob_sha1": "71f66a43ee1e8beddec4a9898db9735573ae2378",
+      "size": 2072
+    },
+    {
+      "path": "data/source/oldtown/9801/geometry.bin",
+      "git_blob_sha1": "4aa1c5791ca6b3a69d7a6e5f67b0e8f92b4e4153",
+      "size": 79188
+    },
+    {
+      "path": "data/source/oldtown/9801/node.json",
+      "git_blob_sha1": "f47bc42ae5419fbd2193a198abc178be4e118dc3",
+      "size": 2070
+    },
+    {
+      "path": "data/source/oldtown/9817/geometry.bin",
+      "git_blob_sha1": "850840e17152396eff601936b61ce7ec03677ad8",
+      "size": 11688
+    },
+    {
+      "path": "data/source/oldtown/9817/node.json",
+      "git_blob_sha1": "ea516c5244b60a15ec378a45814b96939ddc5fdd",
+      "size": 2068
+    },
+    {
+      "path": "data/source/oldtown/9829/geometry.bin",
+      "git_blob_sha1": "b08e951664ecfb20bb79428e9715ddc85a2a430b",
+      "size": 1080
+    },
+    {
+      "path": "data/source/oldtown/9829/node.json",
+      "git_blob_sha1": "924b5ed65727282a163b6ab49b41d1a0876bcc61",
+      "size": 2184
+    },
+    {
+      "path": "data/source/oldtown/9838/geometry.bin",
+      "git_blob_sha1": "8a378ad55358055eef14c408666caca4f3c63538",
+      "size": 1872
+    },
+    {
+      "path": "data/source/oldtown/9838/node.json",
+      "git_blob_sha1": "a55569e2079fd4eda7a1913e6fbc5a12552af446",
+      "size": 2168
+    },
+    {
+      "path": "data/source/oldtown/9847/geometry.bin",
+      "git_blob_sha1": "e2ae2518fe768356f301f8de7dc97dde29e7d7ad",
+      "size": 114200
+    },
+    {
+      "path": "data/source/oldtown/9847/node.json",
+      "git_blob_sha1": "71822f09924aa634424c840d99e41dbd79426730",
+      "size": 2059
+    },
+    {
+      "path": "data/source/oldtown/selection.json",
+      "git_blob_sha1": "4c4d86f187859c9363d9d197a7e09d969c0adebe",
+      "size": 2532
+    },
+    {
+      "path": "data/derived/orthophoto.tif",
+      "git_blob_sha1": "5bbd404e75eb469dd932e2530f402cac62e3f3dc",
+      "size": 1765675
+    },
+    {
+      "path": "data/derived/places.geojson",
+      "git_blob_sha1": "002fe575644f7cf6f2a0c5e307b41dc841ca4b7d",
+      "size": 4886
+    },
+    {
+      "path": "data/derived/terrain.tif",
+      "git_blob_sha1": "2c0f042947a721f3861cb932587faea10a7fd656",
+      "size": 799695
+    },
+    {
+      "path": "pipeline.py",
+      "git_blob_sha1": "eac28094497c4238fce67c68b991956ccd1d50b3",
+      "size": 22756
+    }
+  ]
+}
