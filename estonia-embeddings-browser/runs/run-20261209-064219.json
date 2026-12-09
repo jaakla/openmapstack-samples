@@ -1,10 +1,10 @@
 {
-  "run_id": "run-20261208-210231",
-  "started_at": "2026-12-08T21:02:31.084066+00:00",
-  "completed_at": "2026-12-08T21:02:40.587526+00:00",
+  "run_id": "run-20261209-064219",
+  "started_at": "2026-12-09T06:42:19.888746+00:00",
+  "completed_at": "2026-12-09T06:42:30.145612+00:00",
   "status": "passed",
-  "inputs_hash": "sha256:4d61a57417896e1cb2fd6be3d5af160df7f83dabb8c230dd96e4b7599cd14cae",
-  "outputs_hash": "sha256:63bc63b74bc819a855eb545b35ed15456f5ac3452b3bdfc2d573d35a8085070a",
+  "inputs_hash": "sha256:6d66d5f3f10f6164b17e366eee9406dbda598d92c9d88fbd9b852a1e6aa40a4b",
+  "outputs_hash": "sha256:cf48d4b49f4d1a73bde1a6144f0af5885f61110f41318fd2dc36789781c87bc4",
   "validation_report": "validation/latest-report.json",
   "environment": {
     "python": "3.13.15",
@@ -52,21 +52,21 @@
     },
     {
       "path": "web/app.js",
-      "sha256": "sha256:3e96227a92e3aa471d2d5625cfd0ac4e185eeea4f30a04938b37e4183da00be6"
+      "sha256": "sha256:7d1817098d20bace20feac7c902f40a92d0466a322539533c609ef291c4b538f"
     },
     {
       "path": "web/dashboard-template.html",
-      "sha256": "sha256:ddeff058ba2323b759bba388ba293ec5f6100fa3d9a96b0ef7af73f1b7c6d0d0"
+      "sha256": "sha256:c918d4d93ef9a06b5f3b4e0641ba380bd3626be6a4dd80e0481428ddb978c96a"
     },
     {
       "path": "web/style.css",
-      "sha256": "sha256:ca085d1c69debdd970e1b4ab22e5dfc3e8a69f3800575b4bc0c88c13930d5e2a"
+      "sha256": "sha256:884064f642573b2e8deff6f272a2f0ed4dc21a4eff7e2f7aee3a883a0e8a89ec"
     }
   ],
   "outputs": [
     {
       "path": "dashboard.html",
-      "sha256": "sha256:95ed0e68515fa2e62bb8cbc54fd804a56b70955ead3ed5a495f32fa81d572909"
+      "sha256": "sha256:05f4bb314d46419672e87b1a9dcdb2fda1c35ef4bbd1f839751400f4ee189705"
     },
     {
       "path": "data/derived/estonia-aoi.geojson",
@@ -126,11 +126,11 @@
     },
     {
       "path": "delivery/dashboard-evidence.json",
-      "sha256": "sha256:744839faa90a61b4c6c781900a413baf3fc6f852ba1cf6b0bdd382fbc8e48a0a"
+      "sha256": "sha256:9905c22e075afe1a876f3250fdce24142ff7e8ff22a96220bebe7c0ea1488d95"
     },
     {
       "path": "findings.md",
-      "sha256": "sha256:2023bfe8991aa980103367f3fa1301e27d12d2cdcbbe2bd8c8437520a4474cc6"
+      "sha256": "sha256:f8f50d65db400eea9114aed49d3a5f296d148fd349c8db901adc7fc1e4815cba"
     }
   ]
 }
