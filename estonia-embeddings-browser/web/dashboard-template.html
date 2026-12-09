@@ -498,24 +498,28 @@
         <span id="hover-coords" class="hud-coords">—</span>
       </div>
 
-      <aside id="photo-card" class="photo-card hidden" aria-label="Estonian landscape visual analog">
+      <aside id="photo-card" class="photo-card hidden" aria-label="Matched Estonian location photos">
         <div class="photo-card-bar">
-          <button id="btn-photo-expand" class="photo-pill-trigger" type="button" title="Toggle landscape photo preview">
+          <button id="btn-photo-expand" class="photo-pill-trigger" type="button" title="Toggle photo window">
             <span class="photo-bar-icon" aria-hidden="true">&#128247;</span>
-            <span id="photo-bar-label" class="photo-bar-label">Estonia Visual Analog</span>
+            <span id="photo-bar-label" class="photo-bar-label">—</span>
           </button>
           <div class="photo-bar-actions">
-            <div id="photo-rank-pills" class="photo-rank-pills" role="group" aria-label="Top 3 matched landscape photos"></div>
+            <div id="photo-rank-pills" class="photo-rank-pills" role="group" aria-label="Top 3 matched prototypes"></div>
             <button id="btn-photo-min" class="photo-min-btn" type="button" title="Minimize photo window" aria-label="Minimize photo window" aria-expanded="true">&minus;</button>
           </div>
         </div>
         <div id="photo-card-body" class="photo-card-body">
-          <a id="photo-link" class="photo-frame" href="#" target="_blank" rel="noopener noreferrer" title="Open full photo on Wikimedia Commons">
-            <img id="photo-img" src="" alt="" loading="lazy" decoding="async" />
+          <div class="photo-frame">
+            <a id="photo-link" class="photo-img-link" href="#" target="_blank" rel="noopener noreferrer" title="Open full photo on Wikimedia Commons">
+              <img id="photo-img" src="" alt="" loading="lazy" decoding="async" />
+            </a>
+            <button id="btn-photo-prev" class="photo-nav photo-prev" type="button" title="Previous photo" aria-label="Previous photo">&lsaquo;</button>
+            <button id="btn-photo-next" class="photo-nav photo-next" type="button" title="Next photo" aria-label="Next photo">&rsaquo;</button>
             <span id="photo-sim-badge" class="photo-sim-badge">cos 1.00</span>
-          </a>
+            <div id="photo-dots" class="photo-dots" role="group" aria-label="Choose photo"></div>
+          </div>
           <div class="photo-meta">
-            <div id="photo-title" class="photo-title">—</div>
             <div id="photo-desc" class="photo-desc">—</div>
             <div class="photo-credit">
               <a id="photo-credit-link" href="#" target="_blank" rel="noopener noreferrer">Wikimedia Commons</a>

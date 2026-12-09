@@ -277,6 +277,8 @@ const state = {
   prototypePhotos: null,
   photoTopMatches: [],
   photoActiveIdx: 0,
+  photoSlideById: {},
+  lastPrimaryProtoId: null,
   photoMinimized: window.innerWidth <= 760,
   prototypes: [],
   landmarksGeojson: null,
@@ -436,8 +438,10 @@ const el = {
   btnPhotoMin: document.getElementById("btn-photo-min"),
   photoLink: document.getElementById("photo-link"),
   photoImg: document.getElementById("photo-img"),
+  btnPhotoPrev: document.getElementById("btn-photo-prev"),
+  btnPhotoNext: document.getElementById("btn-photo-next"),
+  photoDots: document.getElementById("photo-dots"),
   photoSimBadge: document.getElementById("photo-sim-badge"),
-  photoTitle: document.getElementById("photo-title"),
   photoDesc: document.getElementById("photo-desc"),
   photoCreditLink: document.getElementById("photo-credit-link"),
   legendCard: document.getElementById("legend-card"),
@@ -1369,6 +1373,13 @@ function syncPhotoCardMinimized() {
   el.btnPhotoMin.setAttribute("aria-expanded", state.photoMinimized ? "false" : "true");
 }
 
+function getPrototypePhotoList(protoId) {
+  if (!state.prototypePhotos || !protoId) return [];
+  const entry = state.prototypePhotos[protoId];
+  if (!entry) return [];
+  return Array.isArray(entry) ? entry : [entry];
+}
+
 function renderActivePhotoMatch() {
   if (!el.photoCard || !state.prototypePhotos || !state.photoTopMatches.length) {
     if (el.photoCard) el.photoCard.classList.add("hidden");
@@ -1376,21 +1387,24 @@ function renderActivePhotoMatch() {
   }
   const idx = Math.min(state.photoActiveIdx, state.photoTopMatches.length - 1);
   const match = state.photoTopMatches[idx];
-  const photo = state.prototypePhotos[match.id];
-  if (!photo) {
+  const photos = getPrototypePhotoList(match.id);
+  if (!photos.length) {
     el.photoCard.classList.add("hidden");
     return;
   }
+
+  const slideIdx = ((state.photoSlideById[match.id] || 0) % photos.length + photos.length) % photos.length;
+  state.photoSlideById[match.id] = slideIdx;
+  const photo = photos[slideIdx];
 
   el.photoCard.classList.remove("hidden");
   syncPhotoCardMinimized();
 
   el.photoBarLabel.textContent = state.photoMinimized
     ? `${match.name} (${match.sim.toFixed(2)})`
-    : "Estonia Visual Analog";
+    : match.name;
   el.photoSimBadge.textContent = `cos ${match.sim.toFixed(2)}`;
-  el.photoTitle.textContent = `${match.name} · ${match.clc_hint}`;
-  el.photoDesc.textContent = match.description;
+  el.photoDesc.textContent = `${match.clc_hint} · ${match.description}`;
   el.photoLink.href = photo.page_url;
   el.photoImg.alt = `${match.name}: ${match.description} (Estonia)`;
   if (el.photoImg.getAttribute("src") !== photo.thumb_url) {
@@ -1404,7 +1418,21 @@ function renderActivePhotoMatch() {
     el.photoImg.src = photo.thumb_url;
   }
   el.photoCreditLink.href = photo.page_url;
-  el.photoCreditLink.textContent = `Photo: ${photo.author} (${photo.license}) ↗`;
+  el.photoCreditLink.textContent = `${slideIdx + 1}/${photos.length} · ${photo.author} (${photo.license}) ↗`;
+
+  const hasMulti = photos.length > 1;
+  if (el.btnPhotoPrev) el.btnPhotoPrev.classList.toggle("hidden", !hasMulti);
+  if (el.btnPhotoNext) el.btnPhotoNext.classList.toggle("hidden", !hasMulti);
+  if (el.photoDots) {
+    el.photoDots.innerHTML = hasMulti
+      ? photos
+          .map(
+            (_, si) =>
+              `<button class="photo-dot${si === slideIdx ? " active" : ""}" data-slide-idx="${si}" type="button" aria-label="Photo ${si + 1} of ${photos.length}"></button>`
+          )
+          .join("")
+      : "";
+  }
 
   el.photoRankPills.innerHTML = state.photoTopMatches
     .map(
@@ -1412,6 +1440,16 @@ function renderActivePhotoMatch() {
         `<button class="photo-rank-btn${i === idx ? " active" : ""}" data-photo-idx="${i}" type="button" title="#${i + 1}: ${m.name} (${m.sim.toFixed(2)})">${i + 1}</button>`
     )
     .join("");
+}
+
+function stepPhotoSlide(delta) {
+  if (!state.photoTopMatches.length) return;
+  const match = state.photoTopMatches[Math.min(state.photoActiveIdx, state.photoTopMatches.length - 1)];
+  const photos = getPrototypePhotoList(match.id);
+  if (photos.length <= 1) return;
+  const cur = state.photoSlideById[match.id] || 0;
+  state.photoSlideById[match.id] = (cur + delta + photos.length) % photos.length;
+  renderActivePhotoMatch();
 }
 
 function updatePhotoCardForVector(vecMain) {
@@ -1422,6 +1460,17 @@ function updatePhotoCardForVector(vecMain) {
   const top3 = decodeVectorPrototypes(vecMain);
   state.photoTopMatches = top3;
   state.photoActiveIdx = 0;
+  if (top3.length > 0) {
+    const primaryId = top3[0].id;
+    const photos = getPrototypePhotoList(primaryId);
+    // Alternate to next photo automatically when consecutive clicks match the same prototype
+    if (state.lastPrimaryProtoId === primaryId && photos.length > 1) {
+      state.photoSlideById[primaryId] = ((state.photoSlideById[primaryId] || 0) + 1) % photos.length;
+    } else if (state.photoSlideById[primaryId] == null) {
+      state.photoSlideById[primaryId] = 0;
+    }
+    state.lastPrimaryProtoId = primaryId;
+  }
   if (state.prototypePhotos) {
     renderActivePhotoMatch();
   }
@@ -3484,6 +3533,17 @@ async function init() {
       const btn = ev.target.closest("[data-photo-idx]");
       if (!btn) return;
       state.photoActiveIdx = parseInt(btn.dataset.photoIdx, 10) || 0;
+      renderActivePhotoMatch();
+    });
+  }
+  if (el.btnPhotoPrev) el.btnPhotoPrev.addEventListener("click", () => stepPhotoSlide(-1));
+  if (el.btnPhotoNext) el.btnPhotoNext.addEventListener("click", () => stepPhotoSlide(1));
+  if (el.photoDots) {
+    el.photoDots.addEventListener("click", (ev) => {
+      const dot = ev.target.closest("[data-slide-idx]");
+      if (!dot || !state.photoTopMatches.length) return;
+      const match = state.photoTopMatches[Math.min(state.photoActiveIdx, state.photoTopMatches.length - 1)];
+      state.photoSlideById[match.id] = parseInt(dot.dataset.slideIdx, 10) || 0;
       renderActivePhotoMatch();
     });
   }

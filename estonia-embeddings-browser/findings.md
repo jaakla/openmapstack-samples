@@ -6,7 +6,7 @@ question: Build an interactive OpenMapStack browser for Google Satellite Embeddi
   heatmaps across multiple similarity metrics, multi-year change detection and change-vector
   similarity (2018/2021/2025), semantic land-cover hints (prototypes + OSM/CORINE),
   and on-demand high-res up to native 10 m streaming over a reference basemap.
-run_id: run-20261208-231206
+run_id: run-20261209-064219
 scope: Estonia PoC bounding box (21.50°E–28.30°E, 57.45°N–59.85°N) across 2018, 2021,
   and 2025 with n=64 curated land-cover prototypes and optimal-n coverage sweep
 validation:
@@ -282,7 +282,7 @@ evidence:
 
 Build an interactive OpenMapStack browser for Google Satellite Embedding V1 Annual (GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL) over Estonia supporting click-to-similarity heatmaps across multiple similarity metrics, multi-year change detection and change-vector similarity (2018/2021/2025), semantic land-cover hints (prototypes + OSM/CORINE), and on-demand high-res up to native 10 m streaming over a reference basemap.
 
-Scope: Estonia PoC bounding box (21.50°E–28.30°E, 57.45°N–59.85°N) across 2018, 2021, and 2025 with n=64 curated land-cover prototypes and optimal-n coverage sweep. Run: `run-20261208-231206`. Validation: **passed**.
+Scope: Estonia PoC bounding box (21.50°E–28.30°E, 57.45°N–59.85°N) across 2018, 2021, and 2025 with n=64 curated land-cover prototypes and optimal-n coverage sweep. Run: `run-20261209-064219`. Validation: **passed**.
 
 ## multiyear-coverage-and-norm
 

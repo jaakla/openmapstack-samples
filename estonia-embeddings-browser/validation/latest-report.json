@@ -1,5 +1,5 @@
 {
-  "run_id": "run-20261208-231206",
+  "run_id": "run-20261209-064219",
   "status": "passed",
   "checks": [
     {
@@ -107,8 +107,8 @@
       "curated_p01_coverage": 0.8878
     }
   ],
-  "started_at": "2026-12-08T23:12:06.664429+00:00",
-  "completed_at": "2026-12-08T23:12:15.121165+00:00",
-  "inputs_hash": "sha256:7c67984fa49336355050e3b2a55aa9bd40f049541daa1e610e46ddb3ec762046",
-  "outputs_hash": "sha256:55ab7ef8bd6682bdd64b3833bf14f20333953a7c2919416862ddeda743c33d3a"
+  "started_at": "2026-12-09T06:42:19.888746+00:00",
+  "completed_at": "2026-12-09T06:42:30.145612+00:00",
+  "inputs_hash": "sha256:6d66d5f3f10f6164b17e366eee9406dbda598d92c9d88fbd9b852a1e6aa40a4b",
+  "outputs_hash": "sha256:cf48d4b49f4d1a73bde1a6144f0af5885f61110f41318fd2dc36789781c87bc4"
 }

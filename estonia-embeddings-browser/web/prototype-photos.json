@@ -1,578 +1,1845 @@
 {
-  "gulf_of_finland": {
-    "title": "Soome Laht (Talvel).jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d2/Soome_Laht_%28Talvel%29.jpg/500px-Soome_Laht_%28Talvel%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Soome_Laht_(Talvel).jpg",
-    "author": "Heleen18",
-    "license": "CC BY-SA 3.0",
-    "width": 3264,
-    "height": 2448
-  },
-  "gulf_of_riga": {
-    "title": "Vialiki Voz Conference 2025 Pärnumaa Cows on the Baltic Sea Coast.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Vialiki_Voz_Conference_2025_P%C3%A4rnumaa_Cows_on_the_Baltic_Sea_Coast.jpg/500px-Vialiki_Voz_Conference_2025_P%C3%A4rnumaa_Cows_on_the_Baltic_Sea_Coast.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Vialiki_Voz_Conference_2025_P%C3%A4rnumaa_Cows_on_the_Baltic_Sea_Coast.jpg",
-    "author": "Marharyta Laktsevich-Iskryk",
-    "license": "CC BY-SA 4.0",
-    "width": 4024,
-    "height": 2684
-  },
-  "vainameri_strait": {
-    "title": "Väinameri view from the ferry 2.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/V%C3%A4inameri_view_from_the_ferry_2.jpg/500px-V%C3%A4inameri_view_from_the_ferry_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:V%C3%A4inameri_view_from_the_ferry_2.jpg",
-    "author": "Ymblanter",
-    "license": "CC BY-SA 4.0",
-    "width": 3342,
-    "height": 2472
-  },
-  "baltic_west_saaremaa": {
-    "title": "Coastal Forest, Saaremaa, Estonia.JPG",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Coastal_Forest%2C_Saaremaa%2C_Estonia.JPG/500px-Coastal_Forest%2C_Saaremaa%2C_Estonia.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Coastal_Forest,_Saaremaa,_Estonia.JPG",
-    "author": "KalervoK",
-    "license": "CC BY-SA 4.0",
-    "width": 5184,
-    "height": 3456
-  },
-  "parnu_bay": {
-    "title": "Vana-Pärnu linnuvaatlustorn 2021. aastal muuli poolt vaadatuna.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Vana-P%C3%A4rnu_linnuvaatlustorn_2021._aastal_muuli_poolt_vaadatuna.jpg/500px-Vana-P%C3%A4rnu_linnuvaatlustorn_2021._aastal_muuli_poolt_vaadatuna.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Vana-P%C3%A4rnu_linnuvaatlustorn_2021._aastal_muuli_poolt_vaadatuna.jpg",
-    "author": "Sillerkiil",
-    "license": "CC BY-SA 4.0",
-    "width": 5412,
-    "height": 3608
-  },
-  "lake_peipsi": {
-    "title": "Beach of Peipsi lake,Estonia3.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Beach_of_Peipsi_lake%2CEstonia3.jpg/500px-Beach_of_Peipsi_lake%2CEstonia3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Beach_of_Peipsi_lake,Estonia3.jpg",
-    "author": "KalervoK",
-    "license": "CC BY-SA 4.0",
-    "width": 5079,
-    "height": 3363
-  },
-  "lake_vortsjarv": {
-    "title": "Lake Võrtsjärv in midsummer 2019.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Lake_V%C3%B5rtsj%C3%A4rv_in_midsummer_2019.jpg/500px-Lake_V%C3%B5rtsj%C3%A4rv_in_midsummer_2019.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Lake_V%C3%B5rtsj%C3%A4rv_in_midsummer_2019.jpg",
-    "author": "Heidi Soosalu",
-    "license": "CC BY-SA 4.0",
-    "width": 3968,
-    "height": 2976
-  },
-  "lake_ulemiste": {
-    "title": "Ülemiste järv.JPG",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/%C3%9Clemiste_j%C3%A4rv.JPG/500px-%C3%9Clemiste_j%C3%A4rv.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:%C3%9Clemiste_j%C3%A4rv.JPG",
-    "author": "Ilme Parik",
-    "license": "CC BY-SA 3.0",
-    "width": 2929,
-    "height": 1947
-  },
-  "narva_reservoir": {
-    "title": "Narva veehoidla sügisel vaade Kulgu sadama kohalt.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Narva_veehoidla_s%C3%BCgisel_vaade_Kulgu_sadama_kohalt.jpg/500px-Narva_veehoidla_s%C3%BCgisel_vaade_Kulgu_sadama_kohalt.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Narva_veehoidla_s%C3%BCgisel_vaade_Kulgu_sadama_kohalt.jpg",
-    "author": "Marko Vainu",
-    "license": "CC BY-SA 4.0",
-    "width": 4000,
-    "height": 2664
-  },
-  "lake_lammijarv": {
-    "title": "Lighthouse at Peipsi Lake Estonia.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Lighthouse_at_Peipsi_Lake_Estonia.jpg/500px-Lighthouse_at_Peipsi_Lake_Estonia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Lighthouse_at_Peipsi_Lake_Estonia.jpg",
-    "author": "5R-MFT",
-    "license": "CC BY-SA 4.0",
-    "width": 4624,
-    "height": 2604
-  },
-  "matsalu_reedbed": {
-    "title": "Matsalu roostik.JPG",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Matsalu_roostik.JPG/500px-Matsalu_roostik.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Matsalu_roostik.JPG",
-    "author": "Olev Mihkelmaa, olev.ee",
-    "license": "CC BY-SA 3.0",
-    "width": 1200,
-    "height": 800
-  },
-  "kasari_floodplain": {
-    "title": "Matsalu Kloostri luht kasari jõgi.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Matsalu_Kloostri_luht_kasari_j%C3%B5gi.jpg/500px-Matsalu_Kloostri_luht_kasari_j%C3%B5gi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Matsalu_Kloostri_luht_kasari_j%C3%B5gi.jpg",
-    "author": "Pimik",
-    "license": "CC BY-SA 3.0",
-    "width": 1711,
-    "height": 1141
-  },
-  "emajoe_suursoo": {
-    "title": "Emajõe-Suursoo 2020-03.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Emaj%C3%B5e-Suursoo_2020-03.jpg/500px-Emaj%C3%B5e-Suursoo_2020-03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Emaj%C3%B5e-Suursoo_2020-03.jpg",
-    "author": "Vaido Otsar",
-    "license": "CC BY-SA 4.0",
-    "width": 5760,
-    "height": 3840
-  },
-  "kaina_bay_wetland": {
-    "title": "2019 08 27 foto Käina laht droonilt (003).jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/2019_08_27_foto_K%C3%A4ina_laht_droonilt_%28003%29.jpg/500px-2019_08_27_foto_K%C3%A4ina_laht_droonilt_%28003%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:2019_08_27_foto_K%C3%A4ina_laht_droonilt_(003).jpg",
-    "author": "Esthonos",
-    "license": "CC BY-SA 4.0",
-    "width": 3360,
-    "height": 1890
-  },
-  "tallinn_center": {
-    "title": "Õhuvaade vanalinnale.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/%C3%95huvaade_vanalinnale.jpg/500px-%C3%95huvaade_vanalinnale.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:%C3%95huvaade_vanalinnale.jpg",
-    "author": "Maa-amet / Estonian Land Board",
-    "license": "CC BY-SA 4.0",
-    "width": 6000,
-    "height": 4000
-  },
-  "tartu_center": {
-    "title": "Night reflections of houses, bridge and the moon on the water of Emajõgi river in Tartu, Tartumaa, Estonia, November 2020 - Flickr - sergei.gussev.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/83/Night_reflections_of_houses%2C_bridge_and_the_moon_on_the_water_of_Emaj%C3%B5gi_river_in_Tartu%2C_Tartumaa%2C_Estonia%2C_November_2020_-_Flickr_-_sergei.gussev.jpg/500px-Night_reflections_of_houses%2C_bridge_and_the_moon_on_the_water_of_Emaj%C3%B5gi_river_in_Tartu%2C_Tartumaa%2C_Estonia%2C_November_2020_-_Flickr_-_sergei.gussev.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Night_reflections_of_houses,_bridge_and_the_moon_on_the_water_of_Emaj%C3%B5gi_river_in_Tartu,_Tartumaa,_Estonia,_November_2020_-_Flickr_-_sergei.gussev.jpg",
-    "author": "Sergei Gussev",
-    "license": "CC BY 4.0",
-    "width": 3947,
-    "height": 2957
-  },
-  "narva_center": {
-    "title": "Narva cityscape, Apr 2009.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ac/Narva_cityscape%2C_Apr_2009.jpg/500px-Narva_cityscape%2C_Apr_2009.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Narva_cityscape,_Apr_2009.jpg",
-    "author": "Hannu",
-    "license": "Public domain",
-    "width": 3072,
-    "height": 2048
-  },
-  "parnu_center": {
-    "title": "Pärnu kesklinn - Aerial photo of Pärnu in Estonia.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/P%C3%A4rnu_kesklinn_-_Aerial_photo_of_P%C3%A4rnu_in_Estonia.jpg/500px-P%C3%A4rnu_kesklinn_-_Aerial_photo_of_P%C3%A4rnu_in_Estonia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:P%C3%A4rnu_kesklinn_-_Aerial_photo_of_P%C3%A4rnu_in_Estonia.jpg",
-    "author": "Kristian Pikner",
-    "license": "CC BY-SA 4.0",
-    "width": 4290,
-    "height": 2756
-  },
-  "rakvere_town": {
-    "title": "Aerial view of Rakvere castle in winter of 2022.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Aerial_view_of_Rakvere_castle_in_winter_of_2022.jpg/500px-Aerial_view_of_Rakvere_castle_in_winter_of_2022.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Rakvere_castle_in_winter_of_2022.jpg",
-    "author": "Sillerkiil",
-    "license": "CC BY-SA 4.0",
-    "width": 4000,
-    "height": 2250
-  },
-  "viljandi_town": {
-    "title": "Viljandi järv 1.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/30/Viljandi_j%C3%A4rv_1.jpg/500px-Viljandi_j%C3%A4rv_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Viljandi_j%C3%A4rv_1.jpg",
-    "author": "Marrx",
-    "license": "CC BY-SA 4.0",
-    "width": 4160,
-    "height": 3120
-  },
-  "lasnamae_housing": {
-    "title": "A view from Pae Pedestrian Bridge in Tallinn, Lasnamäe (Pae Jalakäijate Sild).jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/A_view_from_Pae_Pedestrian_Bridge_in_Tallinn%2C_Lasnam%C3%A4e_%28Pae_Jalak%C3%A4ijate_Sild%29.jpg/500px-A_view_from_Pae_Pedestrian_Bridge_in_Tallinn%2C_Lasnam%C3%A4e_%28Pae_Jalak%C3%A4ijate_Sild%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:A_view_from_Pae_Pedestrian_Bridge_in_Tallinn,_Lasnam%C3%A4e_(Pae_Jalak%C3%A4ijate_Sild).jpg",
-    "author": "VadiMiXeries",
-    "license": "CC BY-SA 4.0",
-    "width": 8160,
-    "height": 6120
-  },
-  "nomme_suburb": {
-    "title": "Tallinn Nõmme Old post office.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/33/Tallinn_N%C3%B5mme_Old_post_office.jpg/500px-Tallinn_N%C3%B5mme_Old_post_office.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Tallinn_N%C3%B5mme_Old_post_office.jpg",
-    "author": "Ymblanter",
-    "license": "CC BY-SA 4.0",
-    "width": 3474,
-    "height": 2610
-  },
-  "peetri_suburb": {
-    "title": "Peetri kool 1 - OlariPilnik.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/eb/Peetri_kool_1_-_OlariPilnik.jpg/500px-Peetri_kool_1_-_OlariPilnik.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Peetri_kool_1_-_OlariPilnik.jpg",
-    "author": "Olari Pilnik",
-    "license": "CC BY-SA 4.0",
-    "width": 4847,
-    "height": 2962
-  },
-  "kuressaare_town": {
-    "title": "Kuressaare aerial 1.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Kuressaare_aerial_1.jpg/500px-Kuressaare_aerial_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Kuressaare_aerial_1.jpg",
-    "author": "kallerna",
-    "license": "CC BY-SA 4.0",
-    "width": 4000,
-    "height": 2615
-  },
-  "haapsalu_town": {
-    "title": "Haapsalu sadamad 2015.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Haapsalu_sadamad_2015.jpg/500px-Haapsalu_sadamad_2015.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Haapsalu_sadamad_2015.jpg",
-    "author": "Hiiumaamudeliklubi",
-    "license": "CC BY-SA 4.0",
-    "width": 4000,
-    "height": 2406
-  },
-  "voru_town": {
-    "title": "Võru. Tamula järve äärne. 1.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/V%C3%B5ru._Tamula_j%C3%A4rve_%C3%A4%C3%A4rne._1.jpg/500px-V%C3%B5ru._Tamula_j%C3%A4rve_%C3%A4%C3%A4rne._1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:V%C3%B5ru._Tamula_j%C3%A4rve_%C3%A4%C3%A4rne._1.jpg",
-    "author": "Marrx",
-    "license": "CC BY-SA 4.0",
-    "width": 4288,
-    "height": 3216
-  },
-  "muuga_port": {
-    "title": "Muuga harbour (7954742170).jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Muuga_harbour_%287954742170%29.jpg/500px-Muuga_harbour_%287954742170%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Muuga_harbour_(7954742170).jpg",
-    "author": "Guillaume Speurt",
-    "license": "CC BY-SA 2.0",
-    "width": 3265,
-    "height": 2376
-  },
-  "paldiski_port": {
-    "title": "Paldiski Lõunasadam novembris 2015 1.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Paldiski_L%C3%B5unasadam_novembris_2015_1.jpg/500px-Paldiski_L%C3%B5unasadam_novembris_2015_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Paldiski_L%C3%B5unasadam_novembris_2015_1.jpg",
-    "author": "Ott Heinapuu",
-    "license": "CC0",
-    "width": 3264,
-    "height": 2448
-  },
-  "tallinn_airport": {
-    "title": "Tallinn Airport passenger terminal and runway.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Tallinn_Airport_passenger_terminal_and_runway.jpg/500px-Tallinn_Airport_passenger_terminal_and_runway.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Tallinn_Airport_passenger_terminal_and_runway.jpg",
-    "author": "TLL-EETN",
-    "license": "CC BY-SA 4.0",
-    "width": 9375,
-    "height": 6250
-  },
-  "amari_airbase": {
-    "title": "Dutch F-35 fighter at Ämari Air Base (20250401gtf1001).jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Dutch_F-35_fighter_at_%C3%84mari_Air_Base_%2820250401gtf1001%29.jpg/500px-Dutch_F-35_fighter_at_%C3%84mari_Air_Base_%2820250401gtf1001%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Dutch_F-35_fighter_at_%C3%84mari_Air_Base_(20250401gtf1001).jpg",
-    "author": "Netherlands Ministry of Defence",
-    "license": "CC BY-SA 4.0",
-    "width": 3000,
-    "height": 2000
-  },
-  "kohtla_jarve_chem": {
-    "title": "VKG Energia panoraam.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/VKG_Energia_panoraam.jpg/500px-VKG_Energia_panoraam.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:VKG_Energia_panoraam.jpg",
-    "author": "Kaupo Kikkas",
-    "license": "CC BY-SA 4.0",
-    "width": 3500,
-    "height": 2333
-  },
-  "eesti_power_plant": {
-    "title": "Eesti Elektrijaam.JPG",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Eesti_Elektrijaam.JPG/500px-Eesti_Elektrijaam.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Eesti_Elektrijaam.JPG",
-    "author": "Andres Meesak",
-    "license": "CC BY-SA 4.0",
-    "width": 6048,
-    "height": 4032
-  },
-  "narva_quarry": {
-    "title": "Ubja põlevkivikarjäär.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Ubja_p%C3%B5levkivikarj%C3%A4%C3%A4r.jpg/500px-Ubja_p%C3%B5levkivikarj%C3%A4%C3%A4r.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Ubja_p%C3%B5levkivikarj%C3%A4%C3%A4r.jpg",
-    "author": "Kunda Nordic Tsement",
-    "license": "CC BY-SA 4.0",
-    "width": 2808,
-    "height": 1872
-  },
-  "aidu_quarry": {
-    "title": "Aidu sõudekanal, mai 2020.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Aidu_s%C3%B5udekanal%2C_mai_2020.jpg/500px-Aidu_s%C3%B5udekanal%2C_mai_2020.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Aidu_s%C3%B5udekanal,_mai_2020.jpg",
-    "author": "Jaan Künnap",
-    "license": "CC BY-SA 4.0",
-    "width": 3000,
-    "height": 2000
-  },
-  "harku_limestone": {
-    "title": "Harku karjäär.JPG",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Harku_karj%C3%A4%C3%A4r.JPG/500px-Harku_karj%C3%A4%C3%A4r.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Harku_karj%C3%A4%C3%A4r.JPG",
-    "author": "Tarmo Roop",
-    "license": "CC BY-SA 3.0",
-    "width": 3008,
-    "height": 2000
-  },
-  "tootsi_peat_wind": {
-    "title": "Tootsi tuulepark, vaade Pärnust.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Tootsi_tuulepark%2C_vaade_P%C3%A4rnust.jpg/500px-Tootsi_tuulepark%2C_vaade_P%C3%A4rnust.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Tootsi_tuulepark,_vaade_P%C3%A4rnust.jpg",
-    "author": "Margus Leedo",
-    "license": "CC BY-SA 4.0",
-    "width": 5472,
-    "height": 3648
-  },
-  "lavassaare_peat": {
-    "title": "Peat extraction in Estonia.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Peat_extraction_in_Estonia.jpg/500px-Peat_extraction_in_Estonia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Peat_extraction_in_Estonia.jpg",
-    "author": "Ivo Kruusamägi",
-    "license": "CC BY-SA 4.0",
-    "width": 6016,
-    "height": 4000
-  },
-  "sangla_peat": {
-    "title": "Peedla raba.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Peedla_raba.jpg/500px-Peedla_raba.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Peedla_raba.jpg",
-    "author": "Zosma",
-    "license": "CC BY-SA 3.0",
-    "width": 1600,
-    "height": 1200
-  },
-  "soomaa_kuresoo": {
-    "title": "Hüpassaare raba.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/H%C3%BCpassaare_raba.jpg/500px-H%C3%BCpassaare_raba.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:H%C3%BCpassaare_raba.jpg",
-    "author": "Johan Viirok",
-    "license": "CC BY 2.0",
-    "width": 3850,
-    "height": 2574
-  },
-  "endla_bog": {
-    "title": "Männikjärve raba Endla looduskaitsealal.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/M%C3%A4nnikj%C3%A4rve_raba_Endla_looduskaitsealal.jpg/500px-M%C3%A4nnikj%C3%A4rve_raba_Endla_looduskaitsealal.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:M%C3%A4nnikj%C3%A4rve_raba_Endla_looduskaitsealal.jpg",
-    "author": "Margareeta1",
-    "license": "CC BY-SA 4.0",
-    "width": 4000,
-    "height": 2661
-  },
-  "nigula_bog": {
-    "title": "Nigula raba, Salupeaksi soosaare ürgmets talvel 18. jaanuar 2020.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Nigula_raba%2C_Salupeaksi_soosaare_%C3%BCrgmets_talvel_18._jaanuar_2020.jpg/500px-Nigula_raba%2C_Salupeaksi_soosaare_%C3%BCrgmets_talvel_18._jaanuar_2020.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Nigula_raba,_Salupeaksi_soosaare_%C3%BCrgmets_talvel_18._jaanuar_2020.jpg",
-    "author": "Jaan Künnap",
-    "license": "CC BY-SA 4.0",
-    "width": 3000,
-    "height": 2000
-  },
-  "muraka_bog": {
-    "title": "Viru Raba tornist.JPG",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Viru_Raba_tornist.JPG/500px-Viru_Raba_tornist.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Viru_Raba_tornist.JPG",
-    "author": "Kaupo Kütt",
-    "license": "CC BY-SA 3.0",
-    "width": 3888,
-    "height": 2592
-  },
-  "puhatu_bog": {
-    "title": "Seli raba15.JPG",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Seli_raba15.JPG/500px-Seli_raba15.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Seli_raba15.JPG",
-    "author": "Ilme Parik",
-    "license": "CC BY-SA 3.0",
-    "width": 3008,
-    "height": 2000
-  },
-  "laanemaa_suursoo": {
-    "title": "Marimetsa raba matkarada. Laudtee.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Marimetsa_raba_matkarada._Laudtee.jpg/500px-Marimetsa_raba_matkarada._Laudtee.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Marimetsa_raba_matkarada._Laudtee.jpg",
-    "author": "Elvis Antson",
-    "license": "CC BY-SA 4.0",
-    "width": 5028,
-    "height": 3352
-  },
-  "alutaguse_forest": {
-    "title": "Alutaguse forests.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Alutaguse_forests.jpg/500px-Alutaguse_forests.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Alutaguse_forests.jpg",
-    "author": "Ivo Kruusamägi",
-    "license": "CC BY-SA 4.0",
-    "width": 6016,
-    "height": 4000
-  },
-  "korvemaa_pine": {
-    "title": "Põhja-Kõrvemaa LKA. 02.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/P%C3%B5hja-K%C3%B5rvemaa_LKA._02.jpg/500px-P%C3%B5hja-K%C3%B5rvemaa_LKA._02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:P%C3%B5hja-K%C3%B5rvemaa_LKA._02.jpg",
-    "author": "Aleksandr Abrosimov",
-    "license": "CC BY-SA 4.0",
-    "width": 5284,
-    "height": 3510
-  },
-  "hiiumaa_kopu_pine": {
-    "title": "Luitemännik Nõva maastikukaitsealal.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Luitem%C3%A4nnik_N%C3%B5va_maastikukaitsealal.jpg/500px-Luitem%C3%A4nnik_N%C3%B5va_maastikukaitsealal.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Luitem%C3%A4nnik_N%C3%B5va_maastikukaitsealal.jpg",
-    "author": "MinuHiiumaa",
-    "license": "CC BY-SA 3.0 ee",
-    "width": 6214,
-    "height": 2757
-  },
-  "taevaskoja_pine": {
-    "title": "Varing Suur-Taevaskojas.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Varing_Suur-Taevaskojas.jpg/500px-Varing_Suur-Taevaskojas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Varing_Suur-Taevaskojas.jpg",
-    "author": "Ilme Parik",
-    "license": "CC BY-SA 4.0",
-    "width": 6000,
-    "height": 4000
-  },
-  "soomaa_forest": {
-    "title": "Soomaa rahvuspargi teed suurvee ajal.JPG",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Soomaa_rahvuspargi_teed_suurvee_ajal.JPG/500px-Soomaa_rahvuspargi_teed_suurvee_ajal.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Soomaa_rahvuspargi_teed_suurvee_ajal.JPG",
-    "author": "Juta.lopp",
-    "license": "CC BY-SA 3.0",
-    "width": 5472,
-    "height": 3648
-  },
-  "naissaar_island_forest": {
-    "title": "Kiviriidad Naissaarel.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e3/Kiviriidad_Naissaarel.jpg/500px-Kiviriidad_Naissaarel.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Kiviriidad_Naissaarel.jpg",
-    "author": "Iifar",
-    "license": "CC BY-SA 3.0",
-    "width": 3600,
-    "height": 2310
-  },
-  "lahemaa_forest": {
-    "title": "Lahemaa rahvuspark 20.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Lahemaa_rahvuspark_20.jpg/500px-Lahemaa_rahvuspark_20.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Lahemaa_rahvuspark_20.jpg",
-    "author": "FrDr",
-    "license": "CC BY-SA 4.0",
-    "width": 5472,
-    "height": 3648
-  },
-  "karula_hilly_forest": {
-    "title": "Väikene Saarjärv, Antsla vallas.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/V%C3%A4ikene_Saarj%C3%A4rv%2C_Antsla_vallas.jpg/500px-V%C3%A4ikene_Saarj%C3%A4rv%2C_Antsla_vallas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:V%C3%A4ikene_Saarj%C3%A4rv,_Antsla_vallas.jpg",
-    "author": "Aleksander Kaasik",
-    "license": "CC BY-SA 4.0",
-    "width": 5184,
-    "height": 3456
-  },
-  "haanja_upland_forest": {
-    "title": "Haanja kõrgustik.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Haanja_k%C3%B5rgustik.jpg/500px-Haanja_k%C3%B5rgustik.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Haanja_k%C3%B5rgustik.jpg",
-    "author": "Aleksander Kaasik",
-    "license": "CC BY-SA 4.0",
-    "width": 4272,
-    "height": 2848
-  },
-  "jarvselja_oldgrowth": {
-    "title": "Järvselja LKA.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/J%C3%A4rvselja_LKA.jpg/500px-J%C3%A4rvselja_LKA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:J%C3%A4rvselja_LKA.jpg",
-    "author": "Marko Vainu",
-    "license": "CC BY-SA 4.0",
-    "width": 4000,
-    "height": 2664
-  },
-  "saaremaa_deciduous": {
-    "title": "Mändjala mets, Saaremaa.JPG",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/M%C3%A4ndjala_mets%2C_Saaremaa.JPG/500px-M%C3%A4ndjala_mets%2C_Saaremaa.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:M%C3%A4ndjala_mets,_Saaremaa.JPG",
-    "author": "Piret.kuub",
-    "license": "CC BY-SA 3.0",
-    "width": 1182,
-    "height": 959
-  },
-  "jarvamaa_farmland": {
-    "title": "Kollino 2023.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Kollino_2023.jpg/500px-Kollino_2023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Kollino_2023.jpg",
-    "author": "Minnekon",
-    "license": "CC BY-SA 4.0",
-    "width": 4608,
-    "height": 3456
-  },
-  "pandivere_cropland": {
-    "title": "Lehmihaka.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Lehmihaka.jpg/500px-Lehmihaka.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Lehmihaka.jpg",
-    "author": "KalervoK",
-    "license": "CC BY 3.0",
-    "width": 3888,
-    "height": 2592
-  },
-  "tartumaa_arable": {
-    "title": "Laupa küla põllud.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Laupa_k%C3%BCla_p%C3%B5llud.jpg/500px-Laupa_k%C3%BCla_p%C3%B5llud.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Laupa_k%C3%BCla_p%C3%B5llud.jpg",
-    "author": "Ivo Kruusamägi",
-    "license": "CC BY-SA 4.0",
-    "width": 5568,
-    "height": 3712
-  },
-  "raplamaa_farmland": {
-    "title": "Circles (49686613057).jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Circles_%2849686613057%29.jpg/500px-Circles_%2849686613057%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Circles_(49686613057).jpg",
-    "author": "Rait Koch from Antsla, Eesti",
-    "license": "Public domain",
-    "width": 4000,
-    "height": 3000
-  },
-  "viljandimaa_fields": {
-    "title": "Abruka maastik.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Abruka_maastik.jpg/500px-Abruka_maastik.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Abruka_maastik.jpg",
-    "author": "Ilme Parik",
-    "license": "CC BY-SA 4.0",
-    "width": 4817,
-    "height": 2575
-  },
-  "saaremaa_alvar": {
-    "title": "Atla loopealne Saaremaal2.JPG",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Atla_loopealne_Saaremaal2.JPG/500px-Atla_loopealne_Saaremaal2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Atla_loopealne_Saaremaal2.JPG",
-    "author": "Alevtiina",
-    "license": "CC BY-SA 3.0",
-    "width": 3008,
-    "height": 2000
-  },
-  "muhu_alvar_pasture": {
-    "title": "Mõisaküla loopealne Muhus.JPG",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/48/M%C3%B5isak%C3%BCla_loopealne_Muhus.JPG/500px-M%C3%B5isak%C3%BCla_loopealne_Muhus.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:M%C3%B5isak%C3%BCla_loopealne_Muhus.JPG",
-    "author": "Alevtiina",
-    "license": "CC BY-SA 3.0",
-    "width": 2816,
-    "height": 2112
-  },
-  "otepaa_mosaic": {
-    "title": "Udune sügishommik Pühajärve mõisapargis.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/27/Udune_s%C3%BCgishommik_P%C3%BChaj%C3%A4rve_m%C3%B5isapargis.jpg/500px-Udune_s%C3%BCgishommik_P%C3%BChaj%C3%A4rve_m%C3%B5isapargis.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Udune_s%C3%BCgishommik_P%C3%BChaj%C3%A4rve_m%C3%B5isapargis.jpg",
-    "author": "Hei1972",
-    "license": "CC BY-SA 4.0",
-    "width": 3357,
-    "height": 1869
-  },
-  "vilsandi_coastal_heath": {
-    "title": "Kiipsaare leaning lighthouse.jpg",
-    "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Kiipsaare_leaning_lighthouse.jpg/500px-Kiipsaare_leaning_lighthouse.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
-    "page_url": "https://commons.wikimedia.org/wiki/File:Kiipsaare_leaning_lighthouse.jpg",
-    "author": "Abrget47j",
-    "license": "CC BY-SA 3.0",
-    "width": 3483,
-    "height": 2322
-  }
+  "gulf_of_finland": [
+    {
+      "title": "Frozen Gulf of Finland as seen from Uutela, Vuosaari, Helsinki, Finland, 2018 February.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/Frozen_Gulf_of_Finland_as_seen_from_Uutela%2C_Vuosaari%2C_Helsinki%2C_Finland%2C_2018_February.jpg/500px-Frozen_Gulf_of_Finland_as_seen_from_Uutela%2C_Vuosaari%2C_Helsinki%2C_Finland%2C_2018_February.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Frozen_Gulf_of_Finland_as_seen_from_Uutela,_Vuosaari,_Helsinki,_Finland,_2018_February.jpg",
+      "author": "Ximonic (Simo Räsänen)",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Gulf of Finland in Shepelevo.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/67/Gulf_of_Finland_in_Shepelevo.jpg/500px-Gulf_of_Finland_in_Shepelevo.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Gulf_of_Finland_in_Shepelevo.jpg",
+      "author": "Alexey Komarov",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Frozen coast of the Gulf of Finland in Uutela, Vuosaari, Helsinki, Finland, 2018 February.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Frozen_coast_of_the_Gulf_of_Finland_in_Uutela%2C_Vuosaari%2C_Helsinki%2C_Finland%2C_2018_February.jpg/500px-Frozen_coast_of_the_Gulf_of_Finland_in_Uutela%2C_Vuosaari%2C_Helsinki%2C_Finland%2C_2018_February.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Frozen_coast_of_the_Gulf_of_Finland_in_Uutela,_Vuosaari,_Helsinki,_Finland,_2018_February.jpg",
+      "author": "Ximonic (Simo Räsänen)",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Gulf of Finland (29400836595).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dd/Gulf_of_Finland_%2829400836595%29.jpg/500px-Gulf_of_Finland_%2829400836595%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Gulf_of_Finland_(29400836595).jpg",
+      "author": "Maxence",
+      "license": "CC BY 2.0"
+    }
+  ],
+  "gulf_of_riga": [
+    {
+      "title": "Baltic sea, Estonia - panoramio.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Baltic_sea%2C_Estonia_-_panoramio.jpg/500px-Baltic_sea%2C_Estonia_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Baltic_sea,_Estonia_-_panoramio.jpg",
+      "author": "Laima Gūtmane (simka)",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "The Baltic Sea in Pirita in winter (8560393152).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/The_Baltic_Sea_in_Pirita_in_winter_%288560393152%29.jpg/500px-The_Baltic_Sea_in_Pirita_in_winter_%288560393152%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:The_Baltic_Sea_in_Pirita_in_winter_(8560393152).jpg",
+      "author": "Guillaume Speurt from Vilnius, Lithuania",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Baltic Sea (2).JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/Baltic_Sea_%282%29.JPG/500px-Baltic_Sea_%282%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Baltic_Sea_(2).JPG",
+      "author": "Alina Zienowicz Ala z",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "vainameri_strait": [
+    {
+      "title": "Väinameri view from the ferry 2.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/V%C3%A4inameri_view_from_the_ferry_2.jpg/500px-V%C3%A4inameri_view_from_the_ferry_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:V%C3%A4inameri_view_from_the_ferry_2.jpg",
+      "author": "Ymblanter",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Väinameri view from the ferry 1.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/V%C3%A4inameri_view_from_the_ferry_1.jpg/500px-V%C3%A4inameri_view_from_the_ferry_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:V%C3%A4inameri_view_from_the_ferry_1.jpg",
+      "author": "Ymblanter",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Pullapää nina 2024.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Pullap%C3%A4%C3%A4_nina_2024.jpg/500px-Pullap%C3%A4%C3%A4_nina_2024.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Pullap%C3%A4%C3%A4_nina_2024.jpg",
+      "author": "Minnekon",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Vormsi, Seasaar ja Noarootsi 2024.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/Vormsi%2C_Seasaar_ja_Noarootsi_2024.jpg/500px-Vormsi%2C_Seasaar_ja_Noarootsi_2024.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Vormsi,_Seasaar_ja_Noarootsi_2024.jpg",
+      "author": "Minnekon",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "baltic_west_saaremaa": [
+    {
+      "title": "Coastal Forest, Saaremaa, Estonia.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/ba/Coastal_Forest%2C_Saaremaa%2C_Estonia.JPG/500px-Coastal_Forest%2C_Saaremaa%2C_Estonia.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Coastal_Forest,_Saaremaa,_Estonia.JPG",
+      "author": "KalervoK",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Coastal Forest, Saaremaa, Estonia.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Coastal_Forest%2C_Saaremaa%2C_Estonia.jpg/500px-Coastal_Forest%2C_Saaremaa%2C_Estonia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Coastal_Forest,_Saaremaa,_Estonia.jpg",
+      "author": "KalervoK",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Läänemeri.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c9/L%C3%A4%C3%A4nemeri.jpg/500px-L%C3%A4%C3%A4nemeri.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:L%C3%A4%C3%A4nemeri.jpg",
+      "author": "Amadvr",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "HIRAIN Saaremaa Island, Estonia operation Swift Response (7798980).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/HIRAIN_Saaremaa_Island%2C_Estonia_operation_Swift_Response_%287798980%29.jpg/500px-HIRAIN_Saaremaa_Island%2C_Estonia_operation_Swift_Response_%287798980%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:HIRAIN_Saaremaa_Island,_Estonia_operation_Swift_Response_(7798980).jpg",
+      "author": "U.S. Army National Guard photo by Sgt. Patrick Mayabb",
+      "license": "Public domain"
+    }
+  ],
+  "parnu_bay": [
+    {
+      "title": "Vana-Pärnu linnuvaatlustorn 2021. aastal muuli poolt vaadatuna.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Vana-P%C3%A4rnu_linnuvaatlustorn_2021._aastal_muuli_poolt_vaadatuna.jpg/500px-Vana-P%C3%A4rnu_linnuvaatlustorn_2021._aastal_muuli_poolt_vaadatuna.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Vana-P%C3%A4rnu_linnuvaatlustorn_2021._aastal_muuli_poolt_vaadatuna.jpg",
+      "author": "Sillerkiil",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Valgerand.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Valgerand.jpg/500px-Valgerand.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Valgerand.jpg",
+      "author": "Gerdy Ling",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "Pärnu-Strand03.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/P%C3%A4rnu-Strand03.jpg/500px-P%C3%A4rnu-Strand03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:P%C3%A4rnu-Strand03.jpg",
+      "author": "Nikater",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "022 ojako.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/32/022_ojako.jpg/500px-022_ojako.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:022_ojako.jpg",
+      "author": "Ave Maria Mõistlik",
+      "license": "CC BY-SA 2.5"
+    }
+  ],
+  "lake_peipsi": [
+    {
+      "title": "Lighthouse at Peipsi Lake Estonia.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Lighthouse_at_Peipsi_Lake_Estonia.jpg/500px-Lighthouse_at_Peipsi_Lake_Estonia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Lighthouse_at_Peipsi_Lake_Estonia.jpg",
+      "author": "5R-MFT",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Lake Peipus- Peipsi järv - panoramio.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Lake_Peipus-_Peipsi_j%C3%A4rv_-_panoramio.jpg/500px-Lake_Peipus-_Peipsi_j%C3%A4rv_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Lake_Peipus-_Peipsi_j%C3%A4rv_-_panoramio.jpg",
+      "author": "Modris Putns",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Lake Peipus- Peipsi järv - panoramio (1).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Lake_Peipus-_Peipsi_j%C3%A4rv_-_panoramio_%281%29.jpg/500px-Lake_Peipus-_Peipsi_j%C3%A4rv_-_panoramio_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Lake_Peipus-_Peipsi_j%C3%A4rv_-_panoramio_(1).jpg",
+      "author": "Modris Putns",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Lake Peipus- Peipsi järv - panoramio (2).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/51/Lake_Peipus-_Peipsi_j%C3%A4rv_-_panoramio_%282%29.jpg/500px-Lake_Peipus-_Peipsi_j%C3%A4rv_-_panoramio_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Lake_Peipus-_Peipsi_j%C3%A4rv_-_panoramio_(2).jpg",
+      "author": "Modris Putns",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "lake_vortsjarv": [
+    {
+      "title": "Lake Võrtsjärv in midsummer 2019.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/Lake_V%C3%B5rtsj%C3%A4rv_in_midsummer_2019.jpg/500px-Lake_V%C3%B5rtsj%C3%A4rv_in_midsummer_2019.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Lake_V%C3%B5rtsj%C3%A4rv_in_midsummer_2019.jpg",
+      "author": "Heidi Soosalu",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Väike-Rakke, Võrtsjärv.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/V%C3%A4ike-Rakke%2C_V%C3%B5rtsj%C3%A4rv.jpg/500px-V%C3%A4ike-Rakke%2C_V%C3%B5rtsj%C3%A4rv.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:V%C3%A4ike-Rakke,_V%C3%B5rtsj%C3%A4rv.jpg",
+      "author": "Sanqui",
+      "license": "CC0"
+    },
+    {
+      "title": "Võrtsjärv Elva vald Vooremäe.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/V%C3%B5rtsj%C3%A4rv_Elva_vald_Voorem%C3%A4e.jpg/500px-V%C3%B5rtsj%C3%A4rv_Elva_vald_Voorem%C3%A4e.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:V%C3%B5rtsj%C3%A4rv_Elva_vald_Voorem%C3%A4e.jpg",
+      "author": "Oktoober",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Võrtsjärv hilistalvel.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/V%C3%B5rtsj%C3%A4rv_hilistalvel.jpg/500px-V%C3%B5rtsj%C3%A4rv_hilistalvel.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:V%C3%B5rtsj%C3%A4rv_hilistalvel.jpg",
+      "author": "Marks66",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "lake_ulemiste": [
+    {
+      "title": "Tallinn aerial 2022.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6f/Tallinn_aerial_2022.jpg/500px-Tallinn_aerial_2022.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Tallinn_aerial_2022.jpg",
+      "author": "kallerna",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Ülemiste järv.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/60/%C3%9Clemiste_j%C3%A4rv.JPG/500px-%C3%9Clemiste_j%C3%A4rv.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:%C3%9Clemiste_j%C3%A4rv.JPG",
+      "author": "Ilme Parik",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Ülemiste veepuhastusjaam.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/%C3%9Clemiste_veepuhastusjaam.jpg/500px-%C3%9Clemiste_veepuhastusjaam.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:%C3%9Clemiste_veepuhastusjaam.jpg",
+      "author": "Kaupo Kalda",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Ülemiste.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/%C3%9Clemiste.JPG/500px-%C3%9Clemiste.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:%C3%9Clemiste.JPG",
+      "author": "Bjoertvedt",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "narva_reservoir": [
+    {
+      "title": "Narva veehoidla sügisel vaade Kulgu sadama kohalt.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6c/Narva_veehoidla_s%C3%BCgisel_vaade_Kulgu_sadama_kohalt.jpg/500px-Narva_veehoidla_s%C3%BCgisel_vaade_Kulgu_sadama_kohalt.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Narva_veehoidla_s%C3%BCgisel_vaade_Kulgu_sadama_kohalt.jpg",
+      "author": "Marko Vainu",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "4554. Ivangorod. Narva reservoir.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/4554._Ivangorod._Narva_reservoir.jpg/500px-4554._Ivangorod._Narva_reservoir.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:4554._Ivangorod._Narva_reservoir.jpg",
+      "author": "GAlexandrova",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "4553. Ivangorod. Border post.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/4553._Ivangorod._Border_post.jpg/500px-4553._Ivangorod._Border_post.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:4553._Ivangorod._Border_post.jpg",
+      "author": "GAlexandrova",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "1108. Нарвское водохранилище (вечером).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f1/1108._%D0%9D%D0%B0%D1%80%D0%B2%D1%81%D0%BA%D0%BE%D0%B5_%D0%B2%D0%BE%D0%B4%D0%BE%D1%85%D1%80%D0%B0%D0%BD%D0%B8%D0%BB%D0%B8%D1%89%D0%B5_%28%D0%B2%D0%B5%D1%87%D0%B5%D1%80%D0%BE%D0%BC%29.jpg/500px-1108._%D0%9D%D0%B0%D1%80%D0%B2%D1%81%D0%BA%D0%BE%D0%B5_%D0%B2%D0%BE%D0%B4%D0%BE%D1%85%D1%80%D0%B0%D0%BD%D0%B8%D0%BB%D0%B8%D1%89%D0%B5_%28%D0%B2%D0%B5%D1%87%D0%B5%D1%80%D0%BE%D0%BC%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:1108._%D0%9D%D0%B0%D1%80%D0%B2%D1%81%D0%BA%D0%BE%D0%B5_%D0%B2%D0%BE%D0%B4%D0%BE%D1%85%D1%80%D0%B0%D0%BD%D0%B8%D0%BB%D0%B8%D1%89%D0%B5_(%D0%B2%D0%B5%D1%87%D0%B5%D1%80%D0%BE%D0%BC).jpg",
+      "author": "GAlexandrova",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "lake_lammijarv": [
+    {
+      "title": "Peipus Kallaste 3.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f3/Peipus_Kallaste_3.JPG/500px-Peipus_Kallaste_3.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Peipus_Kallaste_3.JPG",
+      "author": "Julian Nyča",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Peipus Mustvee 3.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/Peipus_Mustvee_3.JPG/500px-Peipus_Mustvee_3.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Peipus_Mustvee_3.JPG",
+      "author": "Julian Nyča",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Lake Peipus, Estonia.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8e/Lake_Peipus%2C_Estonia.jpg/500px-Lake_Peipus%2C_Estonia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Lake_Peipus,_Estonia.jpg",
+      "author": "C5eWq",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Lake Peipus.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Lake_Peipus.jpg/500px-Lake_Peipus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Lake_Peipus.jpg",
+      "author": "C5eWq",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "matsalu_reedbed": [
+    {
+      "title": "Matsalu roostik.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e6/Matsalu_roostik.JPG/500px-Matsalu_roostik.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Matsalu_roostik.JPG",
+      "author": "Olev Mihkelmaa, olev.ee",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Matsalu rahvuspark 04.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c5/Matsalu_rahvuspark_04.jpg/500px-Matsalu_rahvuspark_04.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Matsalu_rahvuspark_04.jpg",
+      "author": "FrDr",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Matsalu rahvuspark 06.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/80/Matsalu_rahvuspark_06.jpg/500px-Matsalu_rahvuspark_06.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Matsalu_rahvuspark_06.jpg",
+      "author": "FrDr",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Matsalu rahvuspark 08.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b4/Matsalu_rahvuspark_08.jpg/500px-Matsalu_rahvuspark_08.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Matsalu_rahvuspark_08.jpg",
+      "author": "FrDr",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "kasari_floodplain": [
+    {
+      "title": "Vaade Kasari jõele.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Vaade_Kasari_j%C3%B5ele.jpg/500px-Vaade_Kasari_j%C3%B5ele.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Vaade_Kasari_j%C3%B5ele.jpg",
+      "author": "Kndl",
+      "license": "CC0"
+    },
+    {
+      "title": "Kasari jõgi, Penijõe välibaas (1).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/ff/Kasari_j%C3%B5gi%2C_Penij%C3%B5e_v%C3%A4libaas_%281%29.jpg/500px-Kasari_j%C3%B5gi%2C_Penij%C3%B5e_v%C3%A4libaas_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kasari_j%C3%B5gi,_Penij%C3%B5e_v%C3%A4libaas_(1).jpg",
+      "author": "Valgepea",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Kasari jõgi (5).JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f9/Kasari_j%C3%B5gi_%285%29.JPG/500px-Kasari_j%C3%B5gi_%285%29.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kasari_j%C3%B5gi_(5).JPG",
+      "author": "Ilme Parik",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Kasari jõgi loojanguvärvides.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/Kasari_j%C3%B5gi_loojanguv%C3%A4rvides.jpg/500px-Kasari_j%C3%B5gi_loojanguv%C3%A4rvides.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kasari_j%C3%B5gi_loojanguv%C3%A4rvides.jpg",
+      "author": "Kairi Kalmann",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "emajoe_suursoo": [
+    {
+      "title": "Emajõe-Suursoo 2020-03.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Emaj%C3%B5e-Suursoo_2020-03.jpg/500px-Emaj%C3%B5e-Suursoo_2020-03.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Emaj%C3%B5e-Suursoo_2020-03.jpg",
+      "author": "Vaido Otsar",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Emajõe-Suursoo 2020-01.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Emaj%C3%B5e-Suursoo_2020-01.jpg/500px-Emaj%C3%B5e-Suursoo_2020-01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Emaj%C3%B5e-Suursoo_2020-01.jpg",
+      "author": "Vaido Otsar",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Emajõe-Suursoo 2020-02.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1c/Emaj%C3%B5e-Suursoo_2020-02.jpg/500px-Emaj%C3%B5e-Suursoo_2020-02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Emaj%C3%B5e-Suursoo_2020-02.jpg",
+      "author": "Vaido Otsar",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Emajõe-Suursoo maastikukaitseala (Peipsiveere looduskaitseala) algus Kavastu poolt 31.05.2014.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/ab/Emaj%C3%B5e-Suursoo_maastikukaitseala_%28Peipsiveere_looduskaitseala%29_algus_Kavastu_poolt_31.05.2014.JPG/500px-Emaj%C3%B5e-Suursoo_maastikukaitseala_%28Peipsiveere_looduskaitseala%29_algus_Kavastu_poolt_31.05.2014.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Emaj%C3%B5e-Suursoo_maastikukaitseala_(Peipsiveere_looduskaitseala)_algus_Kavastu_poolt_31.05.2014.JPG",
+      "author": "Misosoof",
+      "license": "CC BY-SA 3.0 ee"
+    }
+  ],
+  "kaina_bay_wetland": [
+    {
+      "title": "2019 08 27 foto Käina laht droonilt (005).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/2019_08_27_foto_K%C3%A4ina_laht_droonilt_%28005%29.jpg/500px-2019_08_27_foto_K%C3%A4ina_laht_droonilt_%28005%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:2019_08_27_foto_K%C3%A4ina_laht_droonilt_(005).jpg",
+      "author": "Esthonos",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "2019 08 27 foto Käina laht droonilt (007) Wiki.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e0/2019_08_27_foto_K%C3%A4ina_laht_droonilt_%28007%29_Wiki.jpg/500px-2019_08_27_foto_K%C3%A4ina_laht_droonilt_%28007%29_Wiki.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:2019_08_27_foto_K%C3%A4ina_laht_droonilt_(007)_Wiki.jpg",
+      "author": "Esthonos",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "2019 08 27 foto Käina laht droonilt (008) W.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/2019_08_27_foto_K%C3%A4ina_laht_droonilt_%28008%29_W.jpg/500px-2019_08_27_foto_K%C3%A4ina_laht_droonilt_%28008%29_W.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:2019_08_27_foto_K%C3%A4ina_laht_droonilt_(008)_W.jpg",
+      "author": "Esthonos",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Käina laht OlariPilnik-1.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/09/K%C3%A4ina_laht_OlariPilnik-1.jpg/500px-K%C3%A4ina_laht_OlariPilnik-1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:K%C3%A4ina_laht_OlariPilnik-1.jpg",
+      "author": "Olari Pilnik",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "tallinn_center": [
+    {
+      "title": "Õhuvaade vanalinnale.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ef/%C3%95huvaade_vanalinnale.jpg/500px-%C3%95huvaade_vanalinnale.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:%C3%95huvaade_vanalinnale.jpg",
+      "author": "Maa-amet / Estonian Land Board",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Vanalinn päikeseloojangul. Drooni vaade.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d7/Vanalinn_p%C3%A4ikeseloojangul._Drooni_vaade.jpg/500px-Vanalinn_p%C3%A4ikeseloojangul._Drooni_vaade.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Vanalinn_p%C3%A4ikeseloojangul._Drooni_vaade.jpg",
+      "author": "Aleksandr Abrosimov",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Vana Thomas koidikul.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Vana_Thomas_koidikul.jpg/500px-Vana_Thomas_koidikul.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Vana_Thomas_koidikul.jpg",
+      "author": "Aleksandr Abrosimov",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Stenbocki maja.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Stenbocki_maja.jpg/500px-Stenbocki_maja.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Stenbocki_maja.jpg",
+      "author": "Hrleophotos",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "tartu_center": [
+    {
+      "title": "Jalutajad Emajõe jääl 2018. aasta veebruaris.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/02/Jalutajad_Emaj%C3%B5e_j%C3%A4%C3%A4l_2018._aasta_veebruaris.jpg/500px-Jalutajad_Emaj%C3%B5e_j%C3%A4%C3%A4l_2018._aasta_veebruaris.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Jalutajad_Emaj%C3%B5e_j%C3%A4%C3%A4l_2018._aasta_veebruaris.jpg",
+      "author": "Sillerkiil",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Emajõgi in Tartu.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Emaj%C3%B5gi_in_Tartu.jpg/500px-Emaj%C3%B5gi_in_Tartu.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Emaj%C3%B5gi_in_Tartu.jpg",
+      "author": "Ivo Kruusamägi",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Traditional river barge Jõmmu decorated for christmas on the riverside of Emajõgi in Ülejõe, Tartu (December 2021).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Traditional_river_barge_J%C3%B5mmu_decorated_for_christmas_on_the_riverside_of_Emaj%C3%B5gi_in_%C3%9Clej%C3%B5e%2C_Tartu_%28December_2021%29.jpg/500px-Traditional_river_barge_J%C3%B5mmu_decorated_for_christmas_on_the_riverside_of_Emaj%C3%B5gi_in_%C3%9Clej%C3%B5e%2C_Tartu_%28December_2021%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Traditional_river_barge_J%C3%B5mmu_decorated_for_christmas_on_the_riverside_of_Emaj%C3%B5gi_in_%C3%9Clej%C3%B5e,_Tartu_(December_2021).jpg",
+      "author": "Sillerkiil",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Aerial view of Ülejõe, Emajõgi and Lodjakoda in Tartu, Estonia 2.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/dc/Aerial_view_of_%C3%9Clej%C3%B5e%2C_Emaj%C3%B5gi_and_Lodjakoda_in_Tartu%2C_Estonia_2.jpg/500px-Aerial_view_of_%C3%9Clej%C3%B5e%2C_Emaj%C3%B5gi_and_Lodjakoda_in_Tartu%2C_Estonia_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_%C3%9Clej%C3%B5e,_Emaj%C3%B5gi_and_Lodjakoda_in_Tartu,_Estonia_2.jpg",
+      "author": "Sillerkiil",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "narva_center": [
+    {
+      "title": "Fortresses by Narva river, Estonia and Russia.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Fortresses_by_Narva_river%2C_Estonia_and_Russia.jpg/500px-Fortresses_by_Narva_river%2C_Estonia_and_Russia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Fortresses_by_Narva_river,_Estonia_and_Russia.jpg",
+      "author": "KalervoK",
+      "license": "CC0"
+    },
+    {
+      "title": "Narva Castle, Estonia.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/99/Narva_Castle%2C_Estonia.jpg/500px-Narva_Castle%2C_Estonia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Narva_Castle,_Estonia.jpg",
+      "author": "KalervoK",
+      "license": "CC0"
+    },
+    {
+      "title": "Narva Castle, Narva, Estonia.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Narva_Castle%2C_Narva%2C_Estonia.jpg/500px-Narva_Castle%2C_Narva%2C_Estonia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Narva_Castle,_Narva,_Estonia.jpg",
+      "author": "KalervoK",
+      "license": "CC0"
+    },
+    {
+      "title": "Narva Castle (or Hermann Castle) in Narva, Estonia.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3b/Narva_Castle_%28or_Hermann_Castle%29_in_Narva%2C_Estonia.jpg/500px-Narva_Castle_%28or_Hermann_Castle%29_in_Narva%2C_Estonia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Narva_Castle_(or_Hermann_Castle)_in_Narva,_Estonia.jpg",
+      "author": "KalervoK",
+      "license": "CC0"
+    }
+  ],
+  "parnu_center": [
+    {
+      "title": "Pärnu kesklinn - Aerial photo of Pärnu in Estonia.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/50/P%C3%A4rnu_kesklinn_-_Aerial_photo_of_P%C3%A4rnu_in_Estonia.jpg/500px-P%C3%A4rnu_kesklinn_-_Aerial_photo_of_P%C3%A4rnu_in_Estonia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:P%C3%A4rnu_kesklinn_-_Aerial_photo_of_P%C3%A4rnu_in_Estonia.jpg",
+      "author": "Kristian Pikner",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Aerial photo of Pärnu Beach Stadium.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/06/Aerial_photo_of_P%C3%A4rnu_Beach_Stadium.jpg/500px-Aerial_photo_of_P%C3%A4rnu_Beach_Stadium.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Aerial_photo_of_P%C3%A4rnu_Beach_Stadium.jpg",
+      "author": "Kristian Pikner",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Beti ait ja Pärnu jõgi.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a6/Beti_ait_ja_P%C3%A4rnu_j%C3%B5gi.jpg/500px-Beti_ait_ja_P%C3%A4rnu_j%C3%B5gi.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Beti_ait_ja_P%C3%A4rnu_j%C3%B5gi.jpg",
+      "author": "Margus Leedo",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Vana-Pärnu linnaosa.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e2/Vana-P%C3%A4rnu_linnaosa.jpg/500px-Vana-P%C3%A4rnu_linnaosa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Vana-P%C3%A4rnu_linnaosa.jpg",
+      "author": "Margus Leedo",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "rakvere_town": [
+    {
+      "title": "Aerial view of Rakvere castle in winter of 2022.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/49/Aerial_view_of_Rakvere_castle_in_winter_of_2022.jpg/500px-Aerial_view_of_Rakvere_castle_in_winter_of_2022.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Rakvere_castle_in_winter_of_2022.jpg",
+      "author": "Sillerkiil",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Aerial view of Rakvere in winter of 2022 0017.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/11/Aerial_view_of_Rakvere_in_winter_of_2022_0017.jpg/500px-Aerial_view_of_Rakvere_in_winter_of_2022_0017.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Rakvere_in_winter_of_2022_0017.jpg",
+      "author": "Sillerkiil",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Aerial view of Rakvere in winter of 2022 0018.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Aerial_view_of_Rakvere_in_winter_of_2022_0018.jpg/500px-Aerial_view_of_Rakvere_in_winter_of_2022_0018.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Aerial_view_of_Rakvere_in_winter_of_2022_0018.jpg",
+      "author": "Sillerkiil",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Kunda-Aru karjäär.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c6/Kunda-Aru_karj%C3%A4%C3%A4r.jpg/500px-Kunda-Aru_karj%C3%A4%C3%A4r.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kunda-Aru_karj%C3%A4%C3%A4r.jpg",
+      "author": "Ville Hyvönen",
+      "license": "CC BY-SA 2.0"
+    }
+  ],
+  "viljandi_town": [
+    {
+      "title": "Vaade Viljandi raekojale vanast vee tornist.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Vaade_Viljandi_raekojale_vanast_vee_tornist.jpg/500px-Vaade_Viljandi_raekojale_vanast_vee_tornist.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Vaade_Viljandi_raekojale_vanast_vee_tornist.jpg",
+      "author": "Ilme Parik",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Ugala teater.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3d/Ugala_teater.jpg/500px-Ugala_teater.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Ugala_teater.jpg",
+      "author": "Katre Sulane",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Lossimäed Viljandis.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Lossim%C3%A4ed_Viljandis.jpg/500px-Lossim%C3%A4ed_Viljandis.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Lossim%C3%A4ed_Viljandis.jpg",
+      "author": "Ilme Parik",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Viljandi lossimägedepaljand.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Viljandi_lossim%C3%A4gedepaljand.jpg/500px-Viljandi_lossim%C3%A4gedepaljand.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Viljandi_lossim%C3%A4gedepaljand.jpg",
+      "author": "Ilme Parik",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "lasnamae_housing": [
+    {
+      "title": "A view from Pae Pedestrian Bridge in Tallinn, Lasnamäe (Pae Jalakäijate Sild).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/95/A_view_from_Pae_Pedestrian_Bridge_in_Tallinn%2C_Lasnam%C3%A4e_%28Pae_Jalak%C3%A4ijate_Sild%29.jpg/500px-A_view_from_Pae_Pedestrian_Bridge_in_Tallinn%2C_Lasnam%C3%A4e_%28Pae_Jalak%C3%A4ijate_Sild%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:A_view_from_Pae_Pedestrian_Bridge_in_Tallinn,_Lasnam%C3%A4e_(Pae_Jalak%C3%A4ijate_Sild).jpg",
+      "author": "VadiMiXeries",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Pae Tallinn 2.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Pae_Tallinn_2.jpg/500px-Pae_Tallinn_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Pae_Tallinn_2.jpg",
+      "author": "Liilia Moroz",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Lasnamäe Sinimäe.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Lasnam%C3%A4e_Sinim%C3%A4e.jpg/500px-Lasnam%C3%A4e_Sinim%C3%A4e.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Lasnam%C3%A4e_Sinim%C3%A4e.jpg",
+      "author": "Goakkis",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Paepark 1.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/93/Paepark_1.jpg/500px-Paepark_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Paepark_1.jpg",
+      "author": "HartOve",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "nomme_suburb": [
+    {
+      "title": "Tallinn-Nõmme.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3e/Tallinn-N%C3%B5mme.JPG/500px-Tallinn-N%C3%B5mme.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Tallinn-N%C3%B5mme.JPG",
+      "author": "Dmitry G",
+      "license": "Public domain"
+    },
+    {
+      "title": "Nõmme, Tallinn, Estonia - panoramio (16).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1b/N%C3%B5mme%2C_Tallinn%2C_Estonia_-_panoramio_%2816%29.jpg/500px-N%C3%B5mme%2C_Tallinn%2C_Estonia_-_panoramio_%2816%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:N%C3%B5mme,_Tallinn,_Estonia_-_panoramio_(16).jpg",
+      "author": "jadestarr",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Nõmme, Tallinn, Estonia - panoramio (15).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d4/N%C3%B5mme%2C_Tallinn%2C_Estonia_-_panoramio_%2815%29.jpg/500px-N%C3%B5mme%2C_Tallinn%2C_Estonia_-_panoramio_%2815%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:N%C3%B5mme,_Tallinn,_Estonia_-_panoramio_(15).jpg",
+      "author": "jadestarr",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Nõmme, Tallinn, Estonia - panoramio - jadestarr.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7b/N%C3%B5mme%2C_Tallinn%2C_Estonia_-_panoramio_-_jadestarr.jpg/500px-N%C3%B5mme%2C_Tallinn%2C_Estonia_-_panoramio_-_jadestarr.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:N%C3%B5mme,_Tallinn,_Estonia_-_panoramio_-_jadestarr.jpg",
+      "author": "jadestarr",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "peetri_suburb": [
+    {
+      "title": "Kuldala tee vaade Tln poolt.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e4/Kuldala_tee_vaade_Tln_poolt.JPG/500px-Kuldala_tee_vaade_Tln_poolt.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kuldala_tee_vaade_Tln_poolt.JPG",
+      "author": "Raul1972",
+      "license": "Public domain"
+    },
+    {
+      "title": "Kuldala tee 2012a.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/28/Kuldala_tee_2012a.JPG/500px-Kuldala_tee_2012a.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kuldala_tee_2012a.JPG",
+      "author": "Raul1972",
+      "license": "Public domain"
+    },
+    {
+      "title": "Kuldala tee 10 2005a.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fb/Kuldala_tee_10_2005a.JPG/500px-Kuldala_tee_10_2005a.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kuldala_tee_10_2005a.JPG",
+      "author": "Raul1972",
+      "license": "Public domain"
+    },
+    {
+      "title": "Kuldala tee 05 2006a.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/54/Kuldala_tee_05_2006a.JPG/500px-Kuldala_tee_05_2006a.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kuldala_tee_05_2006a.JPG",
+      "author": "Raul1972",
+      "license": "Public domain"
+    }
+  ],
+  "kuressaare_town": [
+    {
+      "title": "Kuressaare aerial 1.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/74/Kuressaare_aerial_1.jpg/500px-Kuressaare_aerial_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kuressaare_aerial_1.jpg",
+      "author": "kallerna",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Kuressaare aerial 2.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Kuressaare_aerial_2.jpg/500px-Kuressaare_aerial_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kuressaare_aerial_2.jpg",
+      "author": "kallerna",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Kuressaare aerial 3.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Kuressaare_aerial_3.jpg/500px-Kuressaare_aerial_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kuressaare_aerial_3.jpg",
+      "author": "kallerna",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Kuressaare linn ja sadam 2015.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c0/Kuressaare_linn_ja_sadam_2015.jpg/500px-Kuressaare_linn_ja_sadam_2015.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kuressaare_linn_ja_sadam_2015.jpg",
+      "author": "Hiiumaamudeliklubi",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "haapsalu_town": [
+    {
+      "title": "Haapsalu sadamad 2015.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e7/Haapsalu_sadamad_2015.jpg/500px-Haapsalu_sadamad_2015.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Haapsalu_sadamad_2015.jpg",
+      "author": "Hiiumaamudeliklubi",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Veskiviik1.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b1/Veskiviik1.jpg/500px-Veskiviik1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Veskiviik1.jpg",
+      "author": "Olari Pilnik",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Sadama tänav-1.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/c4/Sadama_t%C3%A4nav-1.jpg/500px-Sadama_t%C3%A4nav-1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Sadama_t%C3%A4nav-1.jpg",
+      "author": "Olari Pilnik",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Vasikaholmi rand2.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0c/Vasikaholmi_rand2.jpg/500px-Vasikaholmi_rand2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Vasikaholmi_rand2.jpg",
+      "author": "Olari Pilnik",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "voru_town": [
+    {
+      "title": "Võru. Tamula järve äärne. 1.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/V%C3%B5ru._Tamula_j%C3%A4rve_%C3%A4%C3%A4rne._1.jpg/500px-V%C3%B5ru._Tamula_j%C3%A4rve_%C3%A4%C3%A4rne._1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:V%C3%B5ru._Tamula_j%C3%A4rve_%C3%A4%C3%A4rne._1.jpg",
+      "author": "Marrx",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Võru. Tamula järve äärne. 3.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/V%C3%B5ru._Tamula_j%C3%A4rve_%C3%A4%C3%A4rne._3.jpg/500px-V%C3%B5ru._Tamula_j%C3%A4rve_%C3%A4%C3%A4rne._3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:V%C3%B5ru._Tamula_j%C3%A4rve_%C3%A4%C3%A4rne._3.jpg",
+      "author": "Marrx",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Võru. Tamula järve äärne. 4.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e5/V%C3%B5ru._Tamula_j%C3%A4rve_%C3%A4%C3%A4rne._4.jpg/500px-V%C3%B5ru._Tamula_j%C3%A4rve_%C3%A4%C3%A4rne._4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:V%C3%B5ru._Tamula_j%C3%A4rve_%C3%A4%C3%A4rne._4.jpg",
+      "author": "Marrx",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Võru Tamula maja 2019 06 01.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/V%C3%B5ru_Tamula_maja_2019_06_01.jpg/500px-V%C3%B5ru_Tamula_maja_2019_06_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:V%C3%B5ru_Tamula_maja_2019_06_01.jpg",
+      "author": "Vaido Otsar",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "muuga_port": [
+    {
+      "title": "Muuga harbour (7954742170).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Muuga_harbour_%287954742170%29.jpg/500px-Muuga_harbour_%287954742170%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Muuga_harbour_(7954742170).jpg",
+      "author": "Guillaume Speurt",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Muuga harbour (7954750128).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Muuga_harbour_%287954750128%29.jpg/500px-Muuga_harbour_%287954750128%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Muuga_harbour_(7954750128).jpg",
+      "author": "Guillaume Speurt",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Muuga harbour (7954756912).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Muuga_harbour_%287954756912%29.jpg/500px-Muuga_harbour_%287954756912%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Muuga_harbour_(7954756912).jpg",
+      "author": "Guillaume Speurt from Vilnius, Lithuania",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "Muuga harbour (7954760834).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a9/Muuga_harbour_%287954760834%29.jpg/500px-Muuga_harbour_%287954760834%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Muuga_harbour_(7954760834).jpg",
+      "author": "Guillaume Speurt from Vilnius, Lithuania",
+      "license": "CC BY-SA 2.0"
+    }
+  ],
+  "paldiski_port": [
+    {
+      "title": "Paldiski Lõunasadam novembris 2015 1.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/46/Paldiski_L%C3%B5unasadam_novembris_2015_1.jpg/500px-Paldiski_L%C3%B5unasadam_novembris_2015_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Paldiski_L%C3%B5unasadam_novembris_2015_1.jpg",
+      "author": "Ott Heinapuu",
+      "license": "CC0"
+    },
+    {
+      "title": "Paldiski Lõunasadam novembris 2015 2.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d9/Paldiski_L%C3%B5unasadam_novembris_2015_2.jpg/500px-Paldiski_L%C3%B5unasadam_novembris_2015_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Paldiski_L%C3%B5unasadam_novembris_2015_2.jpg",
+      "author": "Ott Heinapuu",
+      "license": "CC0"
+    },
+    {
+      "title": "Paldiski Lõunasadam novembris 2015 3.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/aa/Paldiski_L%C3%B5unasadam_novembris_2015_3.jpg/500px-Paldiski_L%C3%B5unasadam_novembris_2015_3.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Paldiski_L%C3%B5unasadam_novembris_2015_3.jpg",
+      "author": "Ott Heinapuu",
+      "license": "CC0"
+    },
+    {
+      "title": "Paldiski Põhjasadam, 2016.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5c/Paldiski_P%C3%B5hjasadam%2C_2016.jpg/500px-Paldiski_P%C3%B5hjasadam%2C_2016.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Paldiski_P%C3%B5hjasadam,_2016.jpg",
+      "author": "WikedKentaur",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "tallinn_airport": [
+    {
+      "title": "Tallinn Airport passenger terminal and runway.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d5/Tallinn_Airport_passenger_terminal_and_runway.jpg/500px-Tallinn_Airport_passenger_terminal_and_runway.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Tallinn_Airport_passenger_terminal_and_runway.jpg",
+      "author": "TLL-EETN",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Landin on Tallinn Ulemiste (TLL).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/db/Landin_on_Tallinn_Ulemiste_%28TLL%29.jpg/500px-Landin_on_Tallinn_Ulemiste_%28TLL%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Landin_on_Tallinn_Ulemiste_(TLL).jpg",
+      "author": "Ville Hyvönen",
+      "license": "CC BY-SA 2.0"
+    },
+    {
+      "title": "YL-BBE taking off from the single asphalt-concrete Runway in Tallinn Airport Tallinn 5 September 2016.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/YL-BBE_taking_off_from_the_single_asphalt-concrete_Runway_in_Tallinn_Airport_Tallinn_5_September_2016.jpg/500px-YL-BBE_taking_off_from_the_single_asphalt-concrete_Runway_in_Tallinn_Airport_Tallinn_5_September_2016.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:YL-BBE_taking_off_from_the_single_asphalt-concrete_Runway_in_Tallinn_Airport_Tallinn_5_September_2016.jpg",
+      "author": "Pjotr Mahhonin",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Tallinn.- Aéroport international (Lasnamäe).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fa/Tallinn.-_A%C3%A9roport_international_%28Lasnam%C3%A4e%29.jpg/500px-Tallinn.-_A%C3%A9roport_international_%28Lasnam%C3%A4e%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Tallinn.-_A%C3%A9roport_international_(Lasnam%C3%A4e).jpg",
+      "author": "Pierre André Leclercq",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "amari_airbase": [
+    {
+      "title": "Dutch F-35 fighter at Ämari Air Base (20250401gtf1001).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/42/Dutch_F-35_fighter_at_%C3%84mari_Air_Base_%2820250401gtf1001%29.jpg/500px-Dutch_F-35_fighter_at_%C3%84mari_Air_Base_%2820250401gtf1001%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Dutch_F-35_fighter_at_%C3%84mari_Air_Base_(20250401gtf1001).jpg",
+      "author": "Netherlands Ministry of Defence",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "A-10 from Michigan Air National Guard lands in Estonia.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/A-10_from_Michigan_Air_National_Guard_lands_in_Estonia.jpg/500px-A-10_from_Michigan_Air_National_Guard_lands_in_Estonia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:A-10_from_Michigan_Air_National_Guard_lands_in_Estonia.jpg",
+      "author": "US Army Europe Images",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "C-17 Globemaster at Amari Air Base, Estonia.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/78/C-17_Globemaster_at_Amari_Air_Base%2C_Estonia.jpg/500px-C-17_Globemaster_at_Amari_Air_Base%2C_Estonia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:C-17_Globemaster_at_Amari_Air_Base,_Estonia.jpg",
+      "author": "US Army Europe Images",
+      "license": "CC BY 2.0"
+    },
+    {
+      "title": "F-22 Raptor parked at Ämari Air Base, Estonia, Sept. 4, 2015.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0f/F-22_Raptor_parked_at_%C3%84mari_Air_Base%2C_Estonia%2C_Sept._4%2C_2015.jpg/500px-F-22_Raptor_parked_at_%C3%84mari_Air_Base%2C_Estonia%2C_Sept._4%2C_2015.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:F-22_Raptor_parked_at_%C3%84mari_Air_Base,_Estonia,_Sept._4,_2015.jpg",
+      "author": "U.S. Air Force photo/ Tech. Sgt. Ryan Crane",
+      "license": "Public domain"
+    }
+  ],
+  "kohtla_jarve_chem": [
+    {
+      "title": "VKG Energia panoraam.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/VKG_Energia_panoraam.jpg/500px-VKG_Energia_panoraam.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:VKG_Energia_panoraam.jpg",
+      "author": "Kaupo Kikkas",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "VKG Ojamaa konveier.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/77/VKG_Ojamaa_konveier.jpg/500px-VKG_Ojamaa_konveier.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:VKG_Ojamaa_konveier.jpg",
+      "author": "Kaupo Kikkas",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "VKG Petroter seadmed.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/VKG_Petroter_seadmed.jpg/500px-VKG_Petroter_seadmed.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:VKG_Petroter_seadmed.jpg",
+      "author": "Viru Keemia Grupp",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Kohtla-Järve 2007 1.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b2/Kohtla-J%C3%A4rve_2007_1.jpg/500px-Kohtla-J%C3%A4rve_2007_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kohtla-J%C3%A4rve_2007_1.jpg",
+      "author": "Hendrix",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "eesti_power_plant": [
+    {
+      "title": "Auvere tehisjärv (3).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Auvere_tehisj%C3%A4rv_%283%29.jpg/500px-Auvere_tehisj%C3%A4rv_%283%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Auvere_tehisj%C3%A4rv_(3).jpg",
+      "author": "Jaan Künnap",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Eesti Elektrijaam.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Eesti_Elektrijaam.JPG/500px-Eesti_Elektrijaam.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Eesti_Elektrijaam.JPG",
+      "author": "Andres Meesak",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Tartu Elektrijaam öösel.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Tartu_Elektrijaam_%C3%B6%C3%B6sel.jpg/500px-Tartu_Elektrijaam_%C3%B6%C3%B6sel.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Tartu_Elektrijaam_%C3%B6%C3%B6sel.jpg",
+      "author": "Tarmo Haud",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Ellamaa elektrijaam, asukohaga Turbas..JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Ellamaa_elektrijaam%2C_asukohaga_Turbas..JPG/500px-Ellamaa_elektrijaam%2C_asukohaga_Turbas..JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Ellamaa_elektrijaam,_asukohaga_Turbas..JPG",
+      "author": "Neeme Sihv",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "narva_quarry": [
+    {
+      "title": "Ubja põlevkivikarjäär.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Ubja_p%C3%B5levkivikarj%C3%A4%C3%A4r.jpg/500px-Ubja_p%C3%B5levkivikarj%C3%A4%C3%A4r.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Ubja_p%C3%B5levkivikarj%C3%A4%C3%A4r.jpg",
+      "author": "Kunda Nordic Tsement",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Open and working mine - panoramio.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a3/Open_and_working_mine_-_panoramio.jpg/500px-Open_and_working_mine_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Open_and_working_mine_-_panoramio.jpg",
+      "author": "Aulo Aasmaa",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "Open and working mine - panoramio - Aulo Aasmaa.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Open_and_working_mine_-_panoramio_-_Aulo_Aasmaa.jpg/500px-Open_and_working_mine_-_panoramio_-_Aulo_Aasmaa.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Open_and_working_mine_-_panoramio_-_Aulo_Aasmaa.jpg",
+      "author": "Aulo Aasmaa",
+      "license": "CC BY 3.0"
+    },
+    {
+      "title": "Open and working mine - panoramio - Aulo Aasmaa (1).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Open_and_working_mine_-_panoramio_-_Aulo_Aasmaa_%281%29.jpg/500px-Open_and_working_mine_-_panoramio_-_Aulo_Aasmaa_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Open_and_working_mine_-_panoramio_-_Aulo_Aasmaa_(1).jpg",
+      "author": "Aulo Aasmaa",
+      "license": "CC BY 3.0"
+    }
+  ],
+  "aidu_quarry": [
+    {
+      "title": "Aidu sõudekanal, mai 2020.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7c/Aidu_s%C3%B5udekanal%2C_mai_2020.jpg/500px-Aidu_s%C3%B5udekanal%2C_mai_2020.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Aidu_s%C3%B5udekanal,_mai_2020.jpg",
+      "author": "Jaan Künnap",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Aidu sõudekanali stardipaik, mai 2020.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Aidu_s%C3%B5udekanali_stardipaik%2C_mai_2020.jpg/500px-Aidu_s%C3%B5udekanali_stardipaik%2C_mai_2020.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Aidu_s%C3%B5udekanali_stardipaik,_mai_2020.jpg",
+      "author": "Jaan Künnap",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Aidu sõudekanali treeningkanal, mai 2020.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/24/Aidu_s%C3%B5udekanali_treeningkanal%2C_mai_2020.jpg/500px-Aidu_s%C3%B5udekanali_treeningkanal%2C_mai_2020.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Aidu_s%C3%B5udekanali_treeningkanal,_mai_2020.jpg",
+      "author": "Jaan Künnap",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Aidu mine.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/00/Aidu_mine.jpg/500px-Aidu_mine.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Aidu_mine.jpg",
+      "author": "Hannu",
+      "license": "Public domain"
+    }
+  ],
+  "harku_limestone": [
+    {
+      "title": "Harku karjäär.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a8/Harku_karj%C3%A4%C3%A4r.JPG/500px-Harku_karj%C3%A4%C3%A4r.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Harku_karj%C3%A4%C3%A4r.JPG",
+      "author": "Tarmo Roop",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Rummu karjäär 1.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/79/Rummu_karj%C3%A4%C3%A4r_1.JPG/500px-Rummu_karj%C3%A4%C3%A4r_1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Rummu_karj%C3%A4%C3%A4r_1.JPG",
+      "author": "User:Avjoska",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Rummu karjäär.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/Rummu_karj%C3%A4%C3%A4r.JPG/500px-Rummu_karj%C3%A4%C3%A4r.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Rummu_karj%C3%A4%C3%A4r.JPG",
+      "author": "User:Avjoska",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Rummu karjäär, 2021.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9a/Rummu_karj%C3%A4%C3%A4r%2C_2021.jpg/500px-Rummu_karj%C3%A4%C3%A4r%2C_2021.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Rummu_karj%C3%A4%C3%A4r,_2021.jpg",
+      "author": "User:Sininine",
+      "license": "CC BY 4.0"
+    }
+  ],
+  "tootsi_peat_wind": [
+    {
+      "title": "Tootsi tuulepark, vaade Pärnust.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/04/Tootsi_tuulepark%2C_vaade_P%C3%A4rnust.jpg/500px-Tootsi_tuulepark%2C_vaade_P%C3%A4rnust.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Tootsi_tuulepark,_vaade_P%C3%A4rnust.jpg",
+      "author": "Margus Leedo",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Tuhavälja tuulepark 1.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/47/Tuhav%C3%A4lja_tuulepark_1.JPG/500px-Tuhav%C3%A4lja_tuulepark_1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Tuhav%C3%A4lja_tuulepark_1.JPG",
+      "author": "Andres Meesak",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Hanila tuulepark 1.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Hanila_tuulepark_1.JPG/500px-Hanila_tuulepark_1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Hanila_tuulepark_1.JPG",
+      "author": "Olev Mihkelmaa, olev.ee",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Virtsu tuulepark 1.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/56/Virtsu_tuulepark_1.JPG/500px-Virtsu_tuulepark_1.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Virtsu_tuulepark_1.JPG",
+      "author": "Olev Mihkelmaa, olev.ee",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "lavassaare_peat": [
+    {
+      "title": "Peedla raba.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1f/Peedla_raba.jpg/500px-Peedla_raba.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Peedla_raba.jpg",
+      "author": "Zosma",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Peat extraction in Estonia.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5b/Peat_extraction_in_Estonia.jpg/500px-Peat_extraction_in_Estonia.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Peat_extraction_in_Estonia.jpg",
+      "author": "Ivo Kruusamägi",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Männiku karjäär talvel.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2c/M%C3%A4nniku_karj%C3%A4%C3%A4r_talvel.jpg/500px-M%C3%A4nniku_karj%C3%A4%C3%A4r_talvel.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:M%C3%A4nniku_karj%C3%A4%C3%A4r_talvel.jpg",
+      "author": "Tibukonn",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "sangla_peat": [
+    {
+      "title": "Masinad Kuislemma turbarabas.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Masinad_Kuislemma_turbarabas.JPG/500px-Masinad_Kuislemma_turbarabas.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Masinad_Kuislemma_turbarabas.JPG",
+      "author": "Valgepea",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Sügis Mukri rabas.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3c/S%C3%BCgis_Mukri_rabas.jpg/500px-S%C3%BCgis_Mukri_rabas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:S%C3%BCgis_Mukri_rabas.jpg",
+      "author": "Hei1972",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Ohtu raba turbatootmisala.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/Ohtu_raba_turbatootmisala.jpg/500px-Ohtu_raba_turbatootmisala.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Ohtu_raba_turbatootmisala.jpg",
+      "author": "Ivar Leidus",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "soomaa_kuresoo": [
+    {
+      "title": "Kuresoo raba 2020 01.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b3/Kuresoo_raba_2020_01.jpg/500px-Kuresoo_raba_2020_01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kuresoo_raba_2020_01.jpg",
+      "author": "Vaido Otsar",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Kuresoo raba 2020 02.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ce/Kuresoo_raba_2020_02.jpg/500px-Kuresoo_raba_2020_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kuresoo_raba_2020_02.jpg",
+      "author": "Vaido Otsar",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "9528 Kuresoo Kaluskose 29072022 HBS.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a7/9528_Kuresoo_Kaluskose_29072022_HBS.jpg/500px-9528_Kuresoo_Kaluskose_29072022_HBS.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:9528_Kuresoo_Kaluskose_29072022_HBS.jpg",
+      "author": "Hakonnet",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Rabajärv eestimaal, Hüpassaares.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/e8/Rabaj%C3%A4rv_eestimaal%2C_H%C3%BCpassaares.jpg/500px-Rabaj%C3%A4rv_eestimaal%2C_H%C3%BCpassaares.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Rabaj%C3%A4rv_eestimaal,_H%C3%BCpassaares.jpg",
+      "author": "Tibukonn",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "endla_bog": [
+    {
+      "title": "Männikjärve raba Endla looduskaitsealal.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/f7/M%C3%A4nnikj%C3%A4rve_raba_Endla_looduskaitsealal.jpg/500px-M%C3%A4nnikj%C3%A4rve_raba_Endla_looduskaitsealal.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:M%C3%A4nnikj%C3%A4rve_raba_Endla_looduskaitsealal.jpg",
+      "author": "Margareeta1",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Männikjärve raba01.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/M%C3%A4nnikj%C3%A4rve_raba01.jpg/500px-M%C3%A4nnikj%C3%A4rve_raba01.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:M%C3%A4nnikj%C3%A4rve_raba01.jpg",
+      "author": "Iifar",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Männikjärve raba tornist.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/M%C3%A4nnikj%C3%A4rve_raba_tornist.jpg/500px-M%C3%A4nnikj%C3%A4rve_raba_tornist.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:M%C3%A4nnikj%C3%A4rve_raba_tornist.jpg",
+      "author": "Abrget47j",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Männikjärve raba laugas.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/M%C3%A4nnikj%C3%A4rve_raba_laugas.jpg/500px-M%C3%A4nnikj%C3%A4rve_raba_laugas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:M%C3%A4nnikj%C3%A4rve_raba_laugas.jpg",
+      "author": "Abrget47j",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "nigula_bog": [
+    {
+      "title": "Hoone Nigula rabas.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Hoone_Nigula_rabas.jpg/500px-Hoone_Nigula_rabas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Hoone_Nigula_rabas.jpg",
+      "author": "Margus Leedo",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Nigula raba, Salupeaksi soosaare ürgmets talvel 18. jaanuar 2020.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/36/Nigula_raba%2C_Salupeaksi_soosaare_%C3%BCrgmets_talvel_18._jaanuar_2020.jpg/500px-Nigula_raba%2C_Salupeaksi_soosaare_%C3%BCrgmets_talvel_18._jaanuar_2020.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Nigula_raba,_Salupeaksi_soosaare_%C3%BCrgmets_talvel_18._jaanuar_2020.jpg",
+      "author": "Jaan Künnap",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Nigula raba, Salupeaksi soosaare ürgmets talvel 18. jaanuar 2020 (2).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Nigula_raba%2C_Salupeaksi_soosaare_%C3%BCrgmets_talvel_18._jaanuar_2020_%282%29.jpg/500px-Nigula_raba%2C_Salupeaksi_soosaare_%C3%BCrgmets_talvel_18._jaanuar_2020_%282%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Nigula_raba,_Salupeaksi_soosaare_%C3%BCrgmets_talvel_18._jaanuar_2020_(2).jpg",
+      "author": "Jaan Künnap",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Nigula raba, Salupeaksi soosaare ürgmets talvel 18. jaanuar 2020 (3).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ec/Nigula_raba%2C_Salupeaksi_soosaare_%C3%BCrgmets_talvel_18._jaanuar_2020_%283%29.jpg/500px-Nigula_raba%2C_Salupeaksi_soosaare_%C3%BCrgmets_talvel_18._jaanuar_2020_%283%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Nigula_raba,_Salupeaksi_soosaare_%C3%BCrgmets_talvel_18._jaanuar_2020_(3).jpg",
+      "author": "Jaan Künnap",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "muraka_bog": [
+    {
+      "title": "Viru Raba tornist.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/53/Viru_Raba_tornist.JPG/500px-Viru_Raba_tornist.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Viru_Raba_tornist.JPG",
+      "author": "Kaupo Kütt",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Viru raba laudtee.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4b/Viru_raba_laudtee.jpg/500px-Viru_raba_laudtee.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Viru_raba_laudtee.jpg",
+      "author": "Tiit Hallas",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Viru raba laugas.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a4/Viru_raba_laugas.JPG/500px-Viru_raba_laugas.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Viru_raba_laugas.JPG",
+      "author": "Helenaanna",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Viru Bog at winter.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cd/Viru_Bog_at_winter.jpg/500px-Viru_Bog_at_winter.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Viru_Bog_at_winter.jpg",
+      "author": "Abrget47j",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "puhatu_bog": [
+    {
+      "title": "Seli raba15.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/Seli_raba15.JPG/500px-Seli_raba15.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Seli_raba15.JPG",
+      "author": "Ilme Parik",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Selisoo raba, Ida-Virumaa.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b5/Selisoo_raba%2C_Ida-Virumaa.JPG/500px-Selisoo_raba%2C_Ida-Virumaa.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Selisoo_raba,_Ida-Virumaa.JPG",
+      "author": "Aime Pae",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Selisoo raba laukad, Ida-Virumaa.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/22/Selisoo_raba_laukad%2C_Ida-Virumaa.JPG/500px-Selisoo_raba_laukad%2C_Ida-Virumaa.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Selisoo_raba_laukad,_Ida-Virumaa.JPG",
+      "author": "Aime Pae",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Seli järv.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ea/Seli_j%C3%A4rv.jpg/500px-Seli_j%C3%A4rv.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Seli_j%C3%A4rv.jpg",
+      "author": "User:Salura",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "laanemaa_suursoo": [
+    {
+      "title": "Marimetsa raba matkarada. Laudtee.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/29/Marimetsa_raba_matkarada._Laudtee.jpg/500px-Marimetsa_raba_matkarada._Laudtee.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Marimetsa_raba_matkarada._Laudtee.jpg",
+      "author": "Elvis Antson",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Marimetsa raba laugas1.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/5e/Marimetsa_raba_laugas1.jpg/500px-Marimetsa_raba_laugas1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Marimetsa_raba_laugas1.jpg",
+      "author": "Ilme Parik",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Marimetsa raba jändrik.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Marimetsa_raba_j%C3%A4ndrik.jpg/500px-Marimetsa_raba_j%C3%A4ndrik.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Marimetsa_raba_j%C3%A4ndrik.jpg",
+      "author": "Ilme Parik",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Marimetsa raba suvehommikul.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7f/Marimetsa_raba_suvehommikul.jpg/500px-Marimetsa_raba_suvehommikul.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Marimetsa_raba_suvehommikul.jpg",
+      "author": "Margus6",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "alutaguse_forest": [
+    {
+      "title": "Kurtna Liivjärv.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/bf/Kurtna_Liivj%C3%A4rv.JPG/500px-Kurtna_Liivj%C3%A4rv.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kurtna_Liivj%C3%A4rv.JPG",
+      "author": "Marko Vainu",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Kurtna Saarejärv.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Kurtna_Saarej%C3%A4rv.JPG/500px-Kurtna_Saarej%C3%A4rv.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kurtna_Saarej%C3%A4rv.JPG",
+      "author": "Marko Vainu",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Kurtna Virtsiku järv.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/e/ee/Kurtna_Virtsiku_j%C3%A4rv.JPG/500px-Kurtna_Virtsiku_j%C3%A4rv.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kurtna_Virtsiku_j%C3%A4rv.JPG",
+      "author": "Marko Vainu",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Kuivanud Kihljärv 2015 aasta septembris.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Kuivanud_Kihlj%C3%A4rv_2015_aasta_septembris.JPG/500px-Kuivanud_Kihlj%C3%A4rv_2015_aasta_septembris.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kuivanud_Kihlj%C3%A4rv_2015_aasta_septembris.JPG",
+      "author": "Marko Vainu",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "korvemaa_pine": [
+    {
+      "title": "Venejärv. Põhja-Kõrvemaa looduskaitseala. Estonia..jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7e/Venej%C3%A4rv._P%C3%B5hja-K%C3%B5rvemaa_looduskaitseala._Estonia..jpg/500px-Venej%C3%A4rv._P%C3%B5hja-K%C3%B5rvemaa_looduskaitseala._Estonia..jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Venej%C3%A4rv._P%C3%B5hja-K%C3%B5rvemaa_looduskaitseala._Estonia..jpg",
+      "author": "Aleksandr Abrosimov",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Venejärv. Põhja-Kõrvemaa Nature Reserve. Estonian..jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/19/Venej%C3%A4rv._P%C3%B5hja-K%C3%B5rvemaa_Nature_Reserve._Estonian..jpg/500px-Venej%C3%A4rv._P%C3%B5hja-K%C3%B5rvemaa_Nature_Reserve._Estonian..jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Venej%C3%A4rv._P%C3%B5hja-K%C3%B5rvemaa_Nature_Reserve._Estonian..jpg",
+      "author": "Aleksandr Abrosimov",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Venejärv. Põhja-Kõrvemaa Nature Reserve..jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Venej%C3%A4rv._P%C3%B5hja-K%C3%B5rvemaa_Nature_Reserve..jpg/500px-Venej%C3%A4rv._P%C3%B5hja-K%C3%B5rvemaa_Nature_Reserve..jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Venej%C3%A4rv._P%C3%B5hja-K%C3%B5rvemaa_Nature_Reserve..jpg",
+      "author": "Aleksandr Abrosimov",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Forest trail in Põhja-Kõrvemaa, 2015-10.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/90/Forest_trail_in_P%C3%B5hja-K%C3%B5rvemaa%2C_2015-10.jpg/500px-Forest_trail_in_P%C3%B5hja-K%C3%B5rvemaa%2C_2015-10.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Forest_trail_in_P%C3%B5hja-K%C3%B5rvemaa,_2015-10.jpg",
+      "author": "Merevaht",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "hiiumaa_kopu_pine": [
+    {
+      "title": "Ristna lighthouse view to the west.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Ristna_lighthouse_view_to_the_west.jpg/500px-Ristna_lighthouse_view_to_the_west.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Ristna_lighthouse_view_to_the_west.jpg",
+      "author": "Ymblanter",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Kõpu Peninsula 5.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7a/K%C3%B5pu_Peninsula_5.jpg/500px-K%C3%B5pu_Peninsula_5.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:K%C3%B5pu_Peninsula_5.jpg",
+      "author": "Ymblanter",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Kõpu Peninsula 4.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/K%C3%B5pu_Peninsula_4.jpg/500px-K%C3%B5pu_Peninsula_4.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:K%C3%B5pu_Peninsula_4.jpg",
+      "author": "Ymblanter",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Kõpu Peninsula 1.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/43/K%C3%B5pu_Peninsula_1.jpg/500px-K%C3%B5pu_Peninsula_1.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:K%C3%B5pu_Peninsula_1.jpg",
+      "author": "Ymblanter",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "taevaskoja_pine": [
+    {
+      "title": "Talv Väike-Taevaskojas.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fd/Talv_V%C3%A4ike-Taevaskojas.jpg/500px-Talv_V%C3%A4ike-Taevaskojas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Talv_V%C3%A4ike-Taevaskojas.jpg",
+      "author": "Külli Kolina",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Saesaare HEJ.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/Saesaare_HEJ.jpg/500px-Saesaare_HEJ.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Saesaare_HEJ.jpg",
+      "author": "VillaK",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Alutaguse forests.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Alutaguse_forests.jpg/500px-Alutaguse_forests.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Alutaguse_forests.jpg",
+      "author": "Ivo Kruusamägi",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "soomaa_forest": [
+    {
+      "title": "Soomaa rahvuspark.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Soomaa_rahvuspark.JPG/500px-Soomaa_rahvuspark.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Soomaa_rahvuspark.JPG",
+      "author": "Juta.lopp",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Raudna jõgi Kuusekäära kohal.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/26/Raudna_j%C3%B5gi_Kuusek%C3%A4%C3%A4ra_kohal.jpg/500px-Raudna_j%C3%B5gi_Kuusek%C3%A4%C3%A4ra_kohal.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Raudna_j%C3%B5gi_Kuusek%C3%A4%C3%A4ra_kohal.jpg",
+      "author": "Marko Vainu",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Raudna jõgi-masterplaan-2008.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Raudna_j%C3%B5gi-masterplaan-2008.jpg/500px-Raudna_j%C3%B5gi-masterplaan-2008.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Raudna_j%C3%B5gi-masterplaan-2008.jpg",
+      "author": "Joonas Plaan",
+      "license": "CC BY 2.0"
+    }
+  ],
+  "naissaar_island_forest": [
+    {
+      "title": "Naissaar north coast.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/Naissaar_north_coast.jpg/500px-Naissaar_north_coast.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Naissaar_north_coast.jpg",
+      "author": "Liilia Moroz",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Naissaar (Estonia).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/63/Naissaar_%28Estonia%29.jpg/500px-Naissaar_%28Estonia%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Naissaar_(Estonia).jpg",
+      "author": "Treehill",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Naissaar aerial.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/ca/Naissaar_aerial.jpg/500px-Naissaar_aerial.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Naissaar_aerial.jpg",
+      "author": "Migro",
+      "license": "Public domain"
+    },
+    {
+      "title": "Northwestern coast of Nargen - panoramio.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/88/Northwestern_coast_of_Nargen_-_panoramio.jpg/500px-Northwestern_coast_of_Nargen_-_panoramio.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Northwestern_coast_of_Nargen_-_panoramio.jpg",
+      "author": "Andre Kaur",
+      "license": "CC BY 3.0"
+    }
+  ],
+  "lahemaa_forest": [
+    {
+      "title": "Lahemaa rahvuspark 20.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b7/Lahemaa_rahvuspark_20.jpg/500px-Lahemaa_rahvuspark_20.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Lahemaa_rahvuspark_20.jpg",
+      "author": "FrDr",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Lahemaa rahvuspark 23.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/d/d0/Lahemaa_rahvuspark_23.jpg/500px-Lahemaa_rahvuspark_23.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Lahemaa_rahvuspark_23.jpg",
+      "author": "FrDr",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Boreal pine forest 10 years after fire, 2016-09.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/Boreal_pine_forest_10_years_after_fire%2C_2016-09.jpg/500px-Boreal_pine_forest_10_years_after_fire%2C_2016-09.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Boreal_pine_forest_10_years_after_fire,_2016-09.jpg",
+      "author": "Hannu~commonswiki",
+      "license": "Public domain"
+    },
+    {
+      "title": "Boreal pine forest 4 years after fire, 2010-07, 2.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/4d/Boreal_pine_forest_4_years_after_fire%2C_2010-07%2C_2.jpg/500px-Boreal_pine_forest_4_years_after_fire%2C_2010-07%2C_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Boreal_pine_forest_4_years_after_fire,_2010-07,_2.jpg",
+      "author": "Hannu",
+      "license": "Public domain"
+    }
+  ],
+  "karula_hilly_forest": [
+    {
+      "title": "Väikene Saarjärv, Antsla vallas.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3f/V%C3%A4ikene_Saarj%C3%A4rv%2C_Antsla_vallas.jpg/500px-V%C3%A4ikene_Saarj%C3%A4rv%2C_Antsla_vallas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:V%C3%A4ikene_Saarj%C3%A4rv,_Antsla_vallas.jpg",
+      "author": "Aleksander Kaasik",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Karula maastik 2010.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/31/Karula_maastik_2010.jpg/500px-Karula_maastik_2010.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Karula_maastik_2010.jpg",
+      "author": "Vaido Otsar",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "KalleteJärv.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6e/KalleteJ%C3%A4rv.JPG/500px-KalleteJ%C3%A4rv.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:KalleteJ%C3%A4rv.JPG",
+      "author": "Kk",
+      "license": "Public domain"
+    },
+    {
+      "title": "KarulaSavijärv.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9b/KarulaSavij%C3%A4rv.JPG/500px-KarulaSavij%C3%A4rv.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:KarulaSavij%C3%A4rv.JPG",
+      "author": "Kk",
+      "license": "Public domain"
+    }
+  ],
+  "haanja_upland_forest": [
+    {
+      "title": "Haanja kõrgustik.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/55/Haanja_k%C3%B5rgustik.jpg/500px-Haanja_k%C3%B5rgustik.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Haanja_k%C3%B5rgustik.jpg",
+      "author": "Aleksander Kaasik",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Vaade Suure Munamäe vaatetornist 2013 02.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Vaade_Suure_Munam%C3%A4e_vaatetornist_2013_02.jpg/500px-Vaade_Suure_Munam%C3%A4e_vaatetornist_2013_02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Vaade_Suure_Munam%C3%A4e_vaatetornist_2013_02.jpg",
+      "author": "Vaido Otsar",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Suur Munamägi (1).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Suur_Munam%C3%A4gi_%281%29.jpg/500px-Suur_Munam%C3%A4gi_%281%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Suur_Munam%C3%A4gi_(1).jpg",
+      "author": "Kristian Pikner",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Haanja 2010 01 2.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cc/Haanja_2010_01_2.jpg/500px-Haanja_2010_01_2.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Haanja_2010_01_2.jpg",
+      "author": "Vaido Otsar",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "jarvselja_oldgrowth": [
+    {
+      "title": "Järvselja LKA.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/68/J%C3%A4rvselja_LKA.jpg/500px-J%C3%A4rvselja_LKA.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:J%C3%A4rvselja_LKA.jpg",
+      "author": "Marko Vainu",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Alutaguse forests.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/c/cf/Alutaguse_forests.jpg/500px-Alutaguse_forests.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Alutaguse_forests.jpg",
+      "author": "Ivo Kruusamägi",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Luitemännik Nõva maastikukaitsealal.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1d/Luitem%C3%A4nnik_N%C3%B5va_maastikukaitsealal.jpg/500px-Luitem%C3%A4nnik_N%C3%B5va_maastikukaitsealal.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Luitem%C3%A4nnik_N%C3%B5va_maastikukaitsealal.jpg",
+      "author": "MinuHiiumaa",
+      "license": "CC BY-SA 3.0 ee"
+    },
+    {
+      "title": "Põhja-Kõrvemaa LKA. 02.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/89/P%C3%B5hja-K%C3%B5rvemaa_LKA._02.jpg/500px-P%C3%B5hja-K%C3%B5rvemaa_LKA._02.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:P%C3%B5hja-K%C3%B5rvemaa_LKA._02.jpg",
+      "author": "Aleksandr Abrosimov",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "saaremaa_deciduous": [
+    {
+      "title": "IMG Viidumae4.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/52/IMG_Viidumae4.JPG/500px-IMG_Viidumae4.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:IMG_Viidumae4.JPG",
+      "author": "Veljo Puujalg",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Mändjala mets, Saaremaa.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/1e/M%C3%A4ndjala_mets%2C_Saaremaa.JPG/500px-M%C3%A4ndjala_mets%2C_Saaremaa.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:M%C3%A4ndjala_mets,_Saaremaa.JPG",
+      "author": "Piret.kuub",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Abruka mets.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/4/44/Abruka_mets.JPG/500px-Abruka_mets.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Abruka_mets.JPG",
+      "author": "Piret.kuub",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "jarvamaa_farmland": [
+    {
+      "title": "Laineline viljapõld.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8a/Laineline_viljap%C3%B5ld.jpg/500px-Laineline_viljap%C3%B5ld.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Laineline_viljap%C3%B5ld.jpg",
+      "author": "Aleksander Kaasik",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Kollino 2023.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Kollino_2023.jpg/500px-Kollino_2023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kollino_2023.jpg",
+      "author": "Minnekon",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Käbli küla 2023.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/94/K%C3%A4bli_k%C3%BCla_2023.jpg/500px-K%C3%A4bli_k%C3%BCla_2023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:K%C3%A4bli_k%C3%BCla_2023.jpg",
+      "author": "Minnekon",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Koristatud viljapõld.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Koristatud_viljap%C3%B5ld.jpg/500px-Koristatud_viljap%C3%B5ld.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Koristatud_viljap%C3%B5ld.jpg",
+      "author": "Marta Tamm",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "pandivere_cropland": [
+    {
+      "title": "Viljapõld.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/20/Viljap%C3%B5ld.jpg/500px-Viljap%C3%B5ld.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Viljap%C3%B5ld.jpg",
+      "author": "Marta Tamm",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Viljapõld.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/85/Viljap%C3%B5ld.JPG/500px-Viljap%C3%B5ld.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Viljap%C3%B5ld.JPG",
+      "author": "Olev Mihkelmaa, olev.ee",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Valma rapsipõld.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/a/a2/Valma_rapsip%C3%B5ld.jpg/500px-Valma_rapsip%C3%B5ld.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Valma_rapsip%C3%B5ld.jpg",
+      "author": "Pille Priks",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Rapsipõld (Brassica napus) Toosi külas.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/3a/Rapsip%C3%B5ld_%28Brassica_napus%29_Toosi_k%C3%BClas.jpg/500px-Rapsip%C3%B5ld_%28Brassica_napus%29_Toosi_k%C3%BClas.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Rapsip%C3%B5ld_(Brassica_napus)_Toosi_k%C3%BClas.jpg",
+      "author": "Iifar",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "tartumaa_arable": [
+    {
+      "title": "Küntud põld Lõuna-Eestis.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/7d/K%C3%BCntud_p%C3%B5ld_L%C3%B5una-Eestis.jpg/500px-K%C3%BCntud_p%C3%B5ld_L%C3%B5una-Eestis.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:K%C3%BCntud_p%C3%B5ld_L%C3%B5una-Eestis.jpg",
+      "author": "Aleksander Kaasik",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Kollino 2023.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Kollino_2023.jpg/500px-Kollino_2023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kollino_2023.jpg",
+      "author": "Minnekon",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Koristatud viljapõld.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Koristatud_viljap%C3%B5ld.jpg/500px-Koristatud_viljap%C3%B5ld.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Koristatud_viljap%C3%B5ld.jpg",
+      "author": "Marta Tamm",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "raplamaa_farmland": [
+    {
+      "title": "Sunrise over a misty field with distant buildings, Ahtme, Kohtla-Järve, Ida-Virumaa, Estonia, June 2021 - Flickr - sergei.gussev.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/75/Sunrise_over_a_misty_field_with_distant_buildings%2C_Ahtme%2C_Kohtla-J%C3%A4rve%2C_Ida-Virumaa%2C_Estonia%2C_June_2021_-_Flickr_-_sergei.gussev.jpg/500px-Sunrise_over_a_misty_field_with_distant_buildings%2C_Ahtme%2C_Kohtla-J%C3%A4rve%2C_Ida-Virumaa%2C_Estonia%2C_June_2021_-_Flickr_-_sergei.gussev.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Sunrise_over_a_misty_field_with_distant_buildings,_Ahtme,_Kohtla-J%C3%A4rve,_Ida-Virumaa,_Estonia,_June_2021_-_Flickr_-_sergei.gussev.jpg",
+      "author": "Sergei Gussev",
+      "license": "CC BY 4.0"
+    },
+    {
+      "title": "Kollino 2023.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Kollino_2023.jpg/500px-Kollino_2023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kollino_2023.jpg",
+      "author": "Minnekon",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Koristatud viljapõld.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/2a/Koristatud_viljap%C3%B5ld.jpg/500px-Koristatud_viljap%C3%B5ld.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Koristatud_viljap%C3%B5ld.jpg",
+      "author": "Marta Tamm",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "viljandimaa_fields": [
+    {
+      "title": "Abruka maastik.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6a/Abruka_maastik.jpg/500px-Abruka_maastik.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Abruka_maastik.jpg",
+      "author": "Ilme Parik",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Aksi loodetipu maastik vaatega lõuna suunas.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/39/Aksi_loodetipu_maastik_vaatega_l%C3%B5una_suunas.JPG/500px-Aksi_loodetipu_maastik_vaatega_l%C3%B5una_suunas.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Aksi_loodetipu_maastik_vaatega_l%C3%B5una_suunas.JPG",
+      "author": "Ivo Kruusamägi",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Kollino 2023.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8b/Kollino_2023.jpg/500px-Kollino_2023.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kollino_2023.jpg",
+      "author": "Minnekon",
+      "license": "CC BY-SA 4.0"
+    }
+  ],
+  "saaremaa_alvar": [
+    {
+      "title": "Atla loopealne Saaremaal2.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/2/23/Atla_loopealne_Saaremaal2.JPG/500px-Atla_loopealne_Saaremaal2.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Atla_loopealne_Saaremaal2.JPG",
+      "author": "Alevtiina",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Lõo loopealne Saaremaal.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/6/6d/L%C3%B5o_loopealne_Saaremaal.JPG/500px-L%C3%B5o_loopealne_Saaremaal.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:L%C3%B5o_loopealne_Saaremaal.JPG",
+      "author": "Alevtiina",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Atla loopealne Saaremaal.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/f/fc/Atla_loopealne_Saaremaal.JPG/500px-Atla_loopealne_Saaremaal.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Atla_loopealne_Saaremaal.JPG",
+      "author": "Alevtiina",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "muhu_alvar_pasture": [
+    {
+      "title": "Kesselaid. Rand.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Kesselaid._Rand.jpg/500px-Kesselaid._Rand.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kesselaid._Rand.jpg",
+      "author": "Ivo Kruusamägi from Estonian Wikipedia",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Kesselaiu pank.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/9f/Kesselaiu_pank.JPG/500px-Kesselaiu_pank.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kesselaiu_pank.JPG",
+      "author": "Ivo Kruusamägi from Estonian Wikipedia",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Suursääre ots, Kesselaid.JPG",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/9/92/Suurs%C3%A4%C3%A4re_ots%2C_Kesselaid.JPG/500px-Suurs%C3%A4%C3%A4re_ots%2C_Kesselaid.JPG?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Suurs%C3%A4%C3%A4re_ots,_Kesselaid.JPG",
+      "author": "Ivo Kruusamägi from Estonian Wikipedia",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Kesselaid 08apr07.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/15/Kesselaid_08apr07.jpg/500px-Kesselaid_08apr07.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kesselaid_08apr07.jpg",
+      "author": "Jaan Rebane",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "otepaa_mosaic": [
+    {
+      "title": "Otepää - wmee-029.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/b/b8/Otep%C3%A4%C3%A4_-_wmee-029.jpg/500px-Otep%C3%A4%C3%A4_-_wmee-029.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Otep%C3%A4%C3%A4_-_wmee-029.jpg",
+      "author": "Ivo Kruusamägi",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Otepää - wmee-030.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/5/57/Otep%C3%A4%C3%A4_-_wmee-030.jpg/500px-Otep%C3%A4%C3%A4_-_wmee-030.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Otep%C3%A4%C3%A4_-_wmee-030.jpg",
+      "author": "Ivo Kruusamägi",
+      "license": "CC BY-SA 4.0"
+    },
+    {
+      "title": "Palu järv (Palu jõgi).jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/3/34/Palu_j%C3%A4rv_%28Palu_j%C3%B5gi%29.jpg/500px-Palu_j%C3%A4rv_%28Palu_j%C3%B5gi%29.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Palu_j%C3%A4rv_(Palu_j%C3%B5gi).jpg",
+      "author": "Ivar Leidus (Iifar)",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Mõrtsuka järv 2009.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/0/0b/M%C3%B5rtsuka_j%C3%A4rv_2009.jpg/500px-M%C3%B5rtsuka_j%C3%A4rv_2009.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:M%C3%B5rtsuka_j%C3%A4rv_2009.jpg",
+      "author": "Metsavend",
+      "license": "CC BY-SA 3.0"
+    }
+  ],
+  "vilsandi_coastal_heath": [
+    {
+      "title": "Kiipsaare leaning lighthouse.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/1/14/Kiipsaare_leaning_lighthouse.jpg/500px-Kiipsaare_leaning_lighthouse.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Kiipsaare_leaning_lighthouse.jpg",
+      "author": "Abrget47j",
+      "license": "CC BY-SA 3.0"
+    },
+    {
+      "title": "Harilaid Kuivastus.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/8/8d/Harilaid_Kuivastus.jpg/500px-Harilaid_Kuivastus.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Harilaid_Kuivastus.jpg",
+      "author": "Ave Maria Mõistlik",
+      "license": "CC BY-SA 2.5"
+    },
+    {
+      "title": "Elda pank.jpg",
+      "thumb_url": "https://thumb.wikimedia.org/wikipedia/commons/thumb/7/76/Elda_pank.jpg/500px-Elda_pank.jpg?utm_source=commons.wikimedia.org&utm_campaign=imageinfo&utm_content=thumbnail",
+      "page_url": "https://commons.wikimedia.org/wiki/File:Elda_pank.jpg",
+      "author": "Amadvr",
+      "license": "CC BY-SA 4.0"
+    }
+  ]
 }
