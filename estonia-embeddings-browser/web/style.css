@@ -942,10 +942,81 @@ input[type="range"] {
   overflow: hidden;
 }
 
-#map {
+#map,
+#map-compare {
   width: 100%;
   height: 100%;
   cursor: crosshair;
+}
+
+/* One pane by default; compare mode splits the map area into two synchronised panes */
+.map-pane {
+  position: relative;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+}
+
+#map-wrap.split {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 2px;
+  background: var(--oms-border);
+}
+
+#map-wrap.split .map-pane {
+  min-width: 0;
+  min-height: 0;
+}
+
+.pane-title {
+  position: absolute;
+  top: 10px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: 11;
+  max-width: calc(100% - 110px);
+  padding: 4px 10px;
+  border-radius: 999px;
+  background: var(--oms-surface);
+  border: 1px solid var(--oms-border);
+  box-shadow: var(--shadow);
+  font-size: 11.5px;
+  font-weight: 650;
+  color: var(--oms-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  pointer-events: none;
+}
+
+#map-wrap.split .map-hud {
+  top: 44px;
+  max-width: calc(100% - 70px);
+  flex-wrap: wrap;
+}
+
+.compare-legend {
+  width: 260px;
+}
+
+/* The prototype photo card would cover the half-width panes; the verbal hint stays in the sidebar */
+#map-wrap.split .photo-card {
+  display: none;
+}
+
+.compare-legend .legend-title {
+  font-weight: 600;
+  line-height: 1.3;
+}
+
+.model-note {
+  margin-top: 5px;
+}
+
+.segmented .seg-btn:disabled {
+  opacity: 0.45;
+  cursor: not-allowed;
 }
 
 .map-hud {
@@ -1463,5 +1534,48 @@ input[type="range"] {
   }
   .photo-frame {
     height: 120px;
+  }
+  /* Compare mode on a phone: panes stacked, compact legends, photo card out of the way */
+  #map-wrap.split {
+    grid-template-columns: 1fr;
+    grid-template-rows: 1fr 1fr;
+  }
+  #app:has(#map-wrap.split) #sidebar {
+    height: 36vh;
+  }
+  #map-wrap.split .legend-card {
+    width: auto;
+    max-width: calc(100% - 64px);
+    right: 6px;
+    bottom: 34px;
+    padding: 4px 6px;
+  }
+  #map-wrap.split .legend-title {
+    font-size: 9.5px;
+    margin-bottom: 3px;
+  }
+  #map-wrap.split .legend-bar {
+    height: 6px;
+  }
+  #map-wrap.split .legend-ticks {
+    font-size: 9px;
+    margin-top: 1px;
+  }
+  #map-wrap.split .legend-badge {
+    display: none;
+  }
+  #map-wrap.split .map-hud {
+    top: 38px;
+    left: 8px;
+    font-size: 10.5px;
+    padding: 4px 7px;
+  }
+  .pane-title {
+    top: 6px;
+    font-size: 10.5px;
+    max-width: calc(100% - 70px);
+  }
+  #map-wrap.split .maplibregl-ctrl-scale {
+    display: none;
   }
 }

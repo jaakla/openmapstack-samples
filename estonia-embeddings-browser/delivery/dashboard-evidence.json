@@ -28,6 +28,16 @@
             "id": "A4",
             "statement": "The canonical similarity transparency cutoff is 0.60 on year 2025 with Gulf of Finland as initial reference probe; departing from canonical controls labels the view exploratory with one-click reset.",
             "rationale": "A 0.60 cutoff cleanly highlights matching land-cover classes over the reference basemap while letting analysts inspect full distributions."
+          },
+          {
+            "id": "A5",
+            "statement": "A TESSERA cell is the unit-normalised mean of the unit-normalised TESSERA v1.1 10 m pixel vectors inside the same 320 m x 320 m UTM block whose overview value the AlphaEarth cell holds; the cube stores round(127 * u) in int8 with -128 as nodata.",
+            "rationale": "AlphaEarth overview pixels are 32 x 32 block means, so averaging the same TESSERA pixels makes the two layers differ only by model; cosine-type measures need only the direction, which the int8 values fully give."
+          },
+          {
+            "id": "A6",
+            "statement": "Vectors of the two models are never combined in one computation; the browser compares the models only through percentile ranks of scores (rank-matched cutoffs and the rank-agreement view), and TESSERA thresholds are the AlphaEarth ones translated by quantile.",
+            "rationale": "The 64-D AlphaEarth and 128-D TESSERA spaces are unrelated, so raw scores are not comparable."
           }
         ]
       },
@@ -507,6 +517,72 @@
             ]
           },
           "rationale": "Provides both deterministic validation benchmarks and zero-shot semantic prototype labels (with CORINE CLC hints) for decoding clicked vectors."
+        },
+        "tessera_embeddings_2025": {
+          "role": "authoritative_input",
+          "provider": "TESSERA project (Feng et al. 2025) via Source Cooperative",
+          "dataset": "TESSERA v1.1 annual embeddings, dclimate Zarr store (2025 Estonia extraction)",
+          "source_url": "https://data.source.coop/tessera/tessera/zarr/v1.1-dclimate/",
+          "portal_page": "https://geotessera.org/about",
+          "access": {
+            "method": "http(s)",
+            "retrieved_at": "2026-12-15T17:38:17+00:00",
+            "downloaded_at": "2026-12-15T17:38:17+00:00",
+            "file": {
+              "name": "data/source/tessera_estonia_2025_extract.json",
+              "format": "JSON extraction record (store identity, ETags, sampling, stats, cube SHA-256)",
+              "size_bytes": 25335,
+              "row_count": 549900,
+              "column_count": 128
+            },
+            "request_spec": "HTTP Range reads of 630,675 needed inner chunks (consecutive Morton-ordered chunks merged, 215,605 requests) of embeddings time index 8 (2025) in groups utm34/utm35, covering the AlphaEarth 320 m block of every grid cell; result cube data/derived/estonia_tessera_2025.bin.gz (sha256:0f7aec7f963a15fb6cf3005c9eaee8f8680ee3fb7dfa9167ec887ca3f8501dfa)."
+          },
+          "version": {
+            "published_at": "2026-09-13",
+            "identifier": "tessera-v1.1-dclimate/migration-2251c6dd8c4e5c35",
+            "etag": "356bce576060465dfed3105e809ce829"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tessera_estonia_2025_extract.json",
+            "sha256": "sha256:7cc91b3ee70f1a5a6b47af28b11940e7eb1c1346e6af3012aadcec4dac23075d",
+            "captured_at": "2026-12-15T17:38:17+00:00"
+          },
+          "selection": {
+            "bbox": [
+              21.5,
+              57.449327,
+              28.3,
+              59.85
+            ],
+            "filter": "time = 2025 (index 8); every grid cell's AlphaEarth 320 m block in UTM 34N/35N",
+            "semantic_predicates": [
+              {
+                "field": "embeddings",
+                "domain_value": "int8 x 128 per 10 m pixel; an all-zero vector is nodata (checked against non-finite scales)"
+              }
+            ],
+            "completeness": {
+              "matched": 630675,
+              "returned": 630675,
+              "page_size": 630675,
+              "pages": 1
+            }
+          },
+          "license": {
+            "name": "CC0 1.0",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+          },
+          "schema": {
+            "crs": "EPSG:3857",
+            "key": "pixel_index",
+            "columns": [
+              "T000",
+              "T001",
+              "T127"
+            ]
+          },
+          "rationale": "Second embedding model for 2025 on the AlphaEarth grid; attribution requested: Feng, Z. et al. (2025). TESSERA: Temporal Embeddings of Surface Spectra for Earth Representation and Analysis. arXiv:2506.20380 (library https://github.com/ucam-eo/geotessera)."
         }
       },
       "overrides": [],
@@ -598,6 +674,29 @@
             "output": "optimal_n_analysis"
           },
           {
+            "id": "extract_tessera_embeddings",
+            "operation": "zarr_range_read_aef_block_mean",
+            "inputs": [
+              "tessera_embeddings_2025",
+              "aef_tile_index_2025",
+              "aef_embeddings_2025"
+            ],
+            "crs": "EPSG:3857",
+            "implementation": "scripts/fetch_tessera.py (offline acquisition; pipeline.py verifies the cube SHA-256)",
+            "output": "tessera_cube_bundles"
+          },
+          {
+            "id": "build_tessera_views",
+            "operation": "tessera_prototypes_rank_calibration_and_meta",
+            "inputs": [
+              "tessera_cube_bundles",
+              "landmark_samples",
+              "embedding_rasters"
+            ],
+            "crs": "EPSG:3857",
+            "output": "tessera_views"
+          },
+          {
             "id": "render_delivery",
             "operation": "render_dashboard",
             "inputs": [
@@ -606,7 +705,8 @@
               "landmark_similarity",
               "optimal_n_analysis",
               "embedding_cube_bundles",
-              "pca_preview"
+              "pca_preview",
+              "tessera_views"
             ],
             "output": "delivery_views"
           },
@@ -617,7 +717,8 @@
               "estonia_aoi",
               "landmark_samples",
               "landmark_similarity",
-              "optimal_n_analysis"
+              "optimal_n_analysis",
+              "tessera_views"
             ],
             "output": "findings_doc"
           }
@@ -890,6 +991,83 @@
             "csv",
             "xlsx"
           ]
+        },
+        "landmark_similarity_tessera": {
+          "path": "data/derived/landmark-similarity-tessera.csv",
+          "format": "CSV",
+          "kind": "table",
+          "generated_by": "build_tessera_views",
+          "table": {
+            "key": [
+              "landmark_id"
+            ],
+            "columns": [
+              {
+                "name": "landmark_id",
+                "type": "string",
+                "label": "Landmark ID"
+              },
+              {
+                "name": "name",
+                "type": "string",
+                "label": "Location"
+              },
+              {
+                "name": "land_cover_class",
+                "type": "string",
+                "label": "Land Cover"
+              },
+              {
+                "name": "clc_hint",
+                "type": "string",
+                "label": "CORINE CLC Hint"
+              },
+              {
+                "name": "lon",
+                "type": "number",
+                "unit": "deg",
+                "label": "Longitude"
+              },
+              {
+                "name": "lat",
+                "type": "number",
+                "unit": "deg",
+                "label": "Latitude"
+              },
+              {
+                "name": "tessera_valid",
+                "type": "boolean",
+                "label": "TESSERA data at cell"
+              },
+              {
+                "name": "sim_to_sea",
+                "type": "number",
+                "unit": "cosine",
+                "label": "TESSERA Sim to Sea"
+              },
+              {
+                "name": "sim_to_tallinn",
+                "type": "number",
+                "unit": "cosine",
+                "label": "TESSERA Sim to Tallinn"
+              },
+              {
+                "name": "sim_to_soomaa_bog",
+                "type": "number",
+                "unit": "cosine",
+                "label": "TESSERA Sim to Soomaa Bog"
+              },
+              {
+                "name": "change_2018_2025",
+                "type": "number",
+                "unit": "cosine_dist",
+                "label": "TESSERA Change 2018–2025"
+              }
+            ]
+          },
+          "downloads": [
+            "csv"
+          ]
         }
       },
       "warnings": [
@@ -908,6 +1086,30 @@
           "issue": "int8_quantization_tolerance",
           "statement": "AlphaEarth COGs store 64-D embeddings as non-linearly quantized signed 8-bit integers, introducing up to ±0.004 L2 norm tolerance relative to raw float32 Earth Engine outputs.",
           "mitigation": "Exact dequantization ((v / 127.5)^2) * sign(v) is applied prior to similarity and change calculations and validated per run against [0.98, 1.02]."
+        },
+        {
+          "id": "DATA-003",
+          "severity": "medium",
+          "layer": "tessera_embeddings_2025",
+          "issue": "no_overview_levels",
+          "statement": "The TESSERA store has no overview levels: the country-wide ~438 m TESSERA cube is built offline, and the browser can read native 10 m TESSERA pixels only for a capped window of about 4 x 4 km.",
+          "mitigation": "Use Fetch TESSERA native 10 m in the Map tab at zoom >= 11.5 for local checks."
+        },
+        {
+          "id": "DATA-004",
+          "severity": "low",
+          "layer": "tessera_embeddings_2025",
+          "issue": "partial_coverage_open_sea",
+          "statement": "TESSERA cells over open sea outside the store's coverage are nodata, so TESSERA heatmaps leave them blank.",
+          "mitigation": "Compare mode and the agreement view only rank cells that are valid in both models."
+        },
+        {
+          "id": "DATA-005",
+          "severity": "medium",
+          "layer": "tessera_embeddings_2025",
+          "issue": "scores_not_comparable_across_models",
+          "statement": "AlphaEarth and TESSERA similarity values live in different embedding spaces and cannot be compared numerically.",
+          "mitigation": "Compare the two heatmaps by rank: rank-matched cutoffs and the percentile-rank agreement view."
         }
       ]
     },
@@ -916,8 +1118,9 @@
       "landmark_samples_parquet": "sha256:d9bd5aa0f484f91bebf1320bfbe4484845b2ab4a412cb422137a9946d4639337",
       "landmark_samples_geojson": "sha256:e911188fe692d89f50cbccd4c2756061a53c5e2e92f1eae8b40727e78322fe9d",
       "landmark_similarity": "sha256:b2bac18b35a3d0cba4e1fdcec9a80acf11d407758307ab683ac10f7d9b01eb13",
-      "optimal_n_analysis": "sha256:f739d39ef17eae3bd8964722252160f4da5031ad6cf03ec2b76be690177e9f27"
+      "optimal_n_analysis": "sha256:f739d39ef17eae3bd8964722252160f4da5031ad6cf03ec2b76be690177e9f27",
+      "landmark_similarity_tessera": "sha256:89f713a74f4cda1e2bcdae635caef9de10d7be37f74fe7d29c7a6e3b7951e146"
     }
   },
-  "view_sha256": "sha256:05f4bb314d46419672e87b1a9dcdb2fda1c35ef4bbd1f839751400f4ee189705"
+  "view_sha256": "sha256:4d69c9bc22f71ce818668b521ea873323ccbe8815ca0ddc87d755ba23d656d8e"
 }

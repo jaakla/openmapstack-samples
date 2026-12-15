@@ -1,5 +1,9 @@
 /* Estonia Satellite Embeddings Browser — OpenMapStack v1 / openmapstack-views/0.1
- * 8 Interactive Operations over Multi-Year (2018/2021/2025) 64-D AlphaEarth Embeddings:
+ * Two embedding models on one EPSG:3857 grid: AlphaEarth Foundations V1 (64-D) and TESSERA v1.1 (128-D).
+ * The model selector drives every operation. Vectors of the two models are never mixed in one
+ * computation: compare mode computes each heatmap in its own embedding space and only compares
+ * the resulting scores by percentile rank.
+ * 8 Interactive Operations over Multi-Year (2018/2021/2025) embeddings:
  *   1. Single-Year Similarity (Cosine, Angular, Euclidean L2, Manhattan L1, Gaussian RBF) + Few-Shot Multi-Reference
  *   2. Multi-Year Diff & Click-on-Diff Similarity (Total Change, Same Change Type, Same Change Amount)
  *   3. Vector Arithmetic (+ Positive / - Negative Few-Shot Query)
@@ -55,6 +59,23 @@ const METRIC_INFO = {
   mode_all: { label: "Sim to Global Mode (All)", short: "M_all", min: -1, max: 1, defaultCutoff: 0.85 },
 };
 
+// Per-model metric ranges and default cutoffs. AlphaEarth keeps METRIC_INFO unchanged; TESSERA
+// applies the pipeline's rank-matched overrides (same share of cells above the default cutoff).
+function metricInfo(key, modelId) {
+  const base = METRIC_INFO[key] || METRIC_INFO.cosine;
+  const mid = modelId || state.model;
+  if (mid === "aef") return base;
+  const p = MODELS[mid].params;
+  if (!p) return base;
+  const info = { ...base, ...((p.metric_overrides || {})[key] || {}) };
+  if (key === "rbf") info.label = `Gaussian RBF (σ=${p.rbfSigma.toFixed(2)})`;
+  return info;
+}
+
+function modelParams(modelId) {
+  return MODELS[modelId || state.model].params || AEF_PARAMS;
+}
+
 // Qualitative 16-color palette for K-Means clusters (high contrast, colorblind-conscious)
 const CLUSTER_COLORS = [
   [31, 120, 180],
@@ -87,6 +108,63 @@ for (let i = 0; i < 256; i++) {
     DEQUANT_LUT[i] = n * n * (v < 0 ? -1 : v > 0 ? 1 : 0);
   }
 }
+
+// TESSERA cubes store unit vectors requantised as round(127 * u); -128 = nodata
+const LINEAR_LUT = new Float32Array(256);
+for (let i = 0; i < 256; i++) {
+  const v = i - 128;
+  LINEAR_LUT[i] = v === -128 ? 0 : v / 127;
+}
+
+// AlphaEarth thresholds of the original browser. TESSERA uses its own values: rank-matched
+// through the pipeline's per-model quantile tables (data/derived/estonia_tessera_*.json).
+const AEF_PARAMS = {
+  rbfSigma: 0.35,
+  seaLandCos: 0.75, // land-only mean/mode: cos(v, sea prototype) below this is "land"
+  analogMinCos: 0.6, // distant analog candidates
+  stableChange: 0.08, // change magnitude below this is "stable"; change-direction needs |Δv| >= this
+  coherenceTight: 0.84,
+  coherenceModerate: 0.7,
+  looFloor: 0.55,
+  looCeil: 0.78,
+  looAbs: 0.65,
+  looExcluded: 0.72,
+};
+
+const MODELS = {
+  aef: {
+    id: "aef",
+    label: "AlphaEarth",
+    long: "AlphaEarth Foundations V1",
+    credit: "Google & Google DeepMind, CC-BY 4.0",
+    dims: 64,
+    lut: DEQUANT_LUT,
+    years: [2018, 2021, 2025],
+    cubeFile: (y) => `data/derived/estonia_aef_${y}.bin.gz`,
+    sizeHint: "~20 MB",
+    params: AEF_PARAMS,
+    calib: null,
+    prototypes: [],
+    ready: true,
+  },
+  tessera: {
+    id: "tessera",
+    label: "TESSERA",
+    long: "TESSERA v1.1",
+    credit: "Feng et al. 2025, arXiv:2506.20380, CC0",
+    dims: 128,
+    lut: LINEAR_LUT,
+    years: [],
+    cubeFile: (y) => `data/derived/estonia_tessera_${y}.bin.gz`,
+    metaFile: (y) => `data/derived/estonia_tessera_${y}.json`,
+    sizeHint: "",
+    params: null,
+    calib: null,
+    prototypes: null,
+    meta: null,
+    ready: false,
+  },
+};
 
 const PALETTE_STOPS = {
   magma: [
@@ -231,6 +309,44 @@ function lonLatToUtm(lonDeg, latDeg, zone) {
   return [x, y];
 }
 
+// Inverse of lonLatToUtm (WGS84, northern hemisphere; Snyder 1987 series), returns [lon, lat]
+function utmToLonLat(x, y, zone) {
+  const a = 6378137.0;
+  const f = 1 / 298.257223563;
+  const k0 = 0.9996;
+  const e2 = f * (2 - f);
+  const ep2 = e2 / (1 - e2);
+  const e1 = (1 - Math.sqrt(1 - e2)) / (1 + Math.sqrt(1 - e2));
+  const lon0 = (((zone - 1) * 6 - 180 + 3) * Math.PI) / 180;
+  const M = y / k0;
+  const mu = M / (a * (1 - e2 / 4 - (3 * e2 * e2) / 64 - (5 * e2 * e2 * e2) / 256));
+  const phi1 =
+    mu +
+    ((3 * e1) / 2 - (27 * e1 ** 3) / 32) * Math.sin(2 * mu) +
+    ((21 * e1 * e1) / 16 - (55 * e1 ** 4) / 32) * Math.sin(4 * mu) +
+    ((151 * e1 ** 3) / 96) * Math.sin(6 * mu) +
+    ((1097 * e1 ** 4) / 512) * Math.sin(8 * mu);
+  const sin1 = Math.sin(phi1);
+  const cos1 = Math.cos(phi1);
+  const tan1 = Math.tan(phi1);
+  const N1 = a / Math.sqrt(1 - e2 * sin1 * sin1);
+  const T1 = tan1 * tan1;
+  const C1 = ep2 * cos1 * cos1;
+  const R1 = (a * (1 - e2)) / Math.pow(1 - e2 * sin1 * sin1, 1.5);
+  const D = (x - 500000.0) / (N1 * k0);
+  const lat =
+    phi1 -
+    ((N1 * tan1) / R1) *
+      ((D * D) / 2 -
+        ((5 + 3 * T1 + 10 * C1 - 4 * C1 * C1 - 9 * ep2) * D ** 4) / 24 +
+        ((61 + 90 * T1 + 298 * C1 + 45 * T1 * T1 - 252 * ep2 - 3 * C1 * C1) * D ** 6) / 720);
+  const lon =
+    lon0 +
+    (D - ((1 + 2 * T1 + C1) * D ** 3) / 6 + ((5 - 2 * C1 + 28 * T1 - 3 * C1 * C1 + 8 * ep2 + 24 * T1 * T1) * D ** 5) / 120) /
+      cos1;
+  return [(lon * 180) / Math.PI, (lat * 180) / Math.PI];
+}
+
 const CLC_LABELS = {
   "111": "Continuous urban fabric",
   "112": "Discontinuous urban fabric",
@@ -270,7 +386,12 @@ const state = {
   theme: "dark",
   meta: null,
   pcaDataUri: null,
-  cubesByYear: {},
+  model: "aef", // "aef" | "tessera": drives every operation
+  cubes: { aef: {}, tessera: {} }, // model -> year -> { data: Int8Array (HWC), dims, lut, model, year }
+  cubePromises: {},
+  compare: false, // split view: selected model (left/top) + the other model (right/bottom)
+  compareView: "heatmap", // "heatmap" | "agreement"
+  cmp: { map: null, marker: null, simGrid: null, dataUrl: EMPTY_PNG, cutoff: null, share: null, rankDiff: null, syncing: false, model: null },
   tilesByYear: {},
   cogCache: new Map(),
   describeCache: new Map(),
@@ -342,6 +463,7 @@ const state = {
   marker: null,
   offscreenCanvas: document.createElement("canvas"),
   hiresCanvas: document.createElement("canvas"),
+  cmpCanvas: document.createElement("canvas"),
   sortCol: "sim_to_sea",
   sortAsc: false,
   describeSeq: 0,
@@ -453,6 +575,22 @@ const el = {
   legendMax: document.getElementById("legend-max"),
   sidebar: document.getElementById("sidebar"),
   btnToggleSidebar: document.getElementById("btn-toggle-sidebar"),
+  modelSwitch: document.getElementById("model-switch"),
+  modelNote: document.getElementById("model-note"),
+  subtitleModel: document.getElementById("subtitle-model"),
+  chkCompare: document.getElementById("chk-compare"),
+  compareControls: document.getElementById("compare-controls"),
+  compareView: document.getElementById("compare-view"),
+  mapWrap: document.getElementById("map-wrap"),
+  mainTitle: document.getElementById("main-pane-title"),
+  cmpPane: document.getElementById("compare-pane"),
+  cmpTitle: document.getElementById("compare-pane-title"),
+  cmpLegend: document.getElementById("compare-legend"),
+  cmpLegendHeading: document.getElementById("compare-legend-heading"),
+  cmpLegendBar: document.getElementById("compare-legend-bar"),
+  cmpLegendMin: document.getElementById("compare-legend-min"),
+  cmpLegendMid: document.getElementById("compare-legend-mid"),
+  cmpLegendMax: document.getElementById("compare-legend-max"),
 };
 
 function setStatus(kind, msg) {
@@ -472,6 +610,8 @@ function activeMetricKey() {
 function updateExploratoryState() {
   const isFile = window.location.protocol === "file:";
   const isCanonical =
+    state.model === "aef" &&
+    !state.compare &&
     state.opMode === CANONICAL.opMode &&
     state.year === CANONICAL.year &&
     state.metric === CANONICAL.metric &&
@@ -485,7 +625,7 @@ function updateExploratoryState() {
 }
 
 function configureSliderRangeForMetric(metricKey, resetValue = false) {
-  const info = METRIC_INFO[metricKey] || METRIC_INFO.cosine;
+  const info = metricInfo(metricKey);
   state.simMin = info.min;
   state.simMax = info.max;
   el.cutoffSlider.min = String(info.min);
@@ -494,41 +634,125 @@ function configureSliderRangeForMetric(metricKey, resetValue = false) {
   else state.cutoff = Math.min(info.max - 0.02, Math.max(info.min, state.cutoff));
   el.cutoffSlider.value = state.cutoff.toFixed(2);
   el.cutoffVal.textContent = state.cutoff.toFixed(2);
-  el.histRange.textContent = `[${info.min} … ${info.max > 0 ? "+" : ""}${info.max}]`;
+  const fmt = (v) => (Number.isInteger(v) ? String(v) : v.toFixed(2));
+  el.histRange.textContent = `[${fmt(info.min)} … ${info.max > 0 ? "+" : ""}${fmt(info.max)}]`;
 }
 
-async function ensureYearLoaded(year) {
-  if (state.cubesByYear[year]) return state.cubesByYear[year];
-  if (window.location.protocol === "file:") return null;
-  setStatus("loading", `Loading ${year} Estonia 64-D cube (~20 MB gzip)…`);
-  const resp = await fetch(`data/derived/estonia_aef_${year}.bin.gz`);
-  if (!resp.ok) throw new Error(`Failed to load year ${year} cube (${resp.status})`);
-  const rawAb = await resp.arrayBuffer();
-  const rawU8 = new Uint8Array(rawAb);
-  let chw;
-  // Detect gzip magic bytes (0x1f 0x8b); handles both raw .bin.gz (GitHub Pages / http.server) and CDN-decoded responses
-  if (rawU8.length >= 2 && rawU8[0] === 0x1f && rawU8[1] === 0x8b) {
-    if (typeof DecompressionStream !== "function") {
-      throw new Error("Browser does not support native gzip DecompressionStream");
-    }
-    const ds = new DecompressionStream("gzip");
-    const ab = await new Response(new Blob([rawU8]).stream().pipeThrough(ds)).arrayBuffer();
-    chw = new Int8Array(ab);
-  } else {
-    chw = new Int8Array(rawAb);
+function modelYears(modelId) {
+  return MODELS[modelId || state.model].years;
+}
+
+function hasYear(year, modelId) {
+  return modelYears(modelId).includes(year);
+}
+
+// Lazily load a model's sidecar (prototype bank, rank-matched parameters, store identity).
+async function ensureModelReady(modelId) {
+  const m = MODELS[modelId];
+  if (m.ready) return m;
+  if (!m.readyPromise) {
+    m.readyPromise = (async () => {
+      const metaYear = m.years.includes(CANONICAL.year) ? CANONICAL.year : m.years[m.years.length - 1];
+      const resp = await fetch(m.metaFile(metaYear));
+      if (!resp.ok) throw new Error(`Failed to load ${m.label} metadata (${resp.status})`);
+      const meta = await resp.json();
+      m.meta = meta;
+      m.prototypes = meta.prototypes || [];
+      m.params = { ...AEF_PARAMS, ...(meta.ui_params || {}) };
+      m.calib = meta.rank_calibration || null;
+      m.ready = true;
+      return m;
+    })().catch((err) => {
+      m.readyPromise = null;
+      throw err;
+    });
   }
-  const hw = state.meta.width * state.meta.height;
-  const bands = 64;
-  // Transpose band-major CHW (64, H*W) -> pixel-major HWC (H*W, 64) for fast similarity inner loops
+  return m.readyPromise;
+}
+
+// Stream a band-major CHW (D, H*W) int8 cube straight into a pixel-major HWC (H*W, D) array for fast
+// similarity inner loops. Decompressing chunk by chunk avoids holding the gzip bytes and a full CHW
+// copy next to the HWC cube (keeps the tab small with both 2025 cubes loaded).
+async function fetchCubeHwc(url, bands, hw, label) {
+  const resp = await fetch(url);
+  if (!resp.ok || !resp.body) throw new Error(`Failed to load ${label} cube (${resp.status})`);
+  const reader = resp.body.getReader();
+  const first = await reader.read();
+  const head = first.value || new Uint8Array(0);
+  // gzip magic (0x1f 0x8b): raw .bin.gz from GitHub Pages / http.server; otherwise a CDN already decoded it
+  const isGzip = head.length >= 2 && head[0] === 0x1f && head[1] === 0x8b;
+  let source = new ReadableStream({
+    start(controller) {
+      if (head.length) controller.enqueue(head);
+      if (first.done) controller.close();
+    },
+    async pull(controller) {
+      const { value, done } = await reader.read();
+      if (done) controller.close();
+      else controller.enqueue(value);
+    },
+    cancel(reason) {
+      reader.cancel(reason);
+    },
+  });
+  if (isGzip) {
+    if (typeof DecompressionStream !== "function") throw new Error("Browser does not support native gzip DecompressionStream");
+    source = source.pipeThrough(new DecompressionStream("gzip"));
+  }
   const hwc = new Int8Array(hw * bands);
-  for (let b = 0; b < bands; b++) {
-    const bOff = b * hw;
-    for (let i = 0; i < hw; i++) {
-      hwc[i * 64 + b] = chw[bOff + i];
+  const total = hw * bands;
+  let pos = 0;
+  let band = 0;
+  let pix = 0;
+  const sr = source.getReader();
+  for (;;) {
+    const { value, done } = await sr.read();
+    if (done) break;
+    if (pos + value.length > total) throw new Error(`${label} cube is larger than expected`);
+    const bytes = new Int8Array(value.buffer, value.byteOffset, value.byteLength);
+    for (let k = 0; k < bytes.length; k++) {
+      hwc[pix * bands + band] = bytes[k];
+      if (++pix === hw) {
+        pix = 0;
+        band++;
+      }
     }
+    pos += bytes.length;
   }
-  state.cubesByYear[year] = hwc;
+  if (pos !== total) throw new Error(`${label} cube has unexpected size ${pos}`);
   return hwc;
+}
+
+// Returns a cube object { data, dims, lut, model, year } or null when the model has no such year.
+async function ensureYearLoaded(year, modelId) {
+  const mid = modelId || state.model;
+  const m = MODELS[mid];
+  if (state.cubes[mid][year]) return state.cubes[mid][year];
+  if (window.location.protocol === "file:") return null;
+  if (!m.years.includes(year)) return null;
+  await ensureModelReady(mid);
+  const key = `${mid}:${year}`;
+  if (!state.cubePromises[key]) {
+    state.cubePromises[key] = (async () => {
+      setStatus("loading", `Loading ${year} ${m.label} ${m.dims}-D Estonia cube (${m.sizeHint || "gzip"})…`);
+      const hw = state.meta.width * state.meta.height;
+      const data = await fetchCubeHwc(m.cubeFile(year), m.dims, hw, `${m.label} ${year}`);
+      const cube = { data, dims: m.dims, lut: m.lut, model: mid, year };
+      state.cubes[mid][year] = cube;
+      return cube;
+    })().finally(() => {
+      delete state.cubePromises[key];
+    });
+  }
+  return state.cubePromises[key];
+}
+
+function gridOf(cube) {
+  return { width: state.meta.width, height: state.meta.height, bbox_3857: state.meta.bbox_3857, cube };
+}
+
+function modelPrototypes(modelId) {
+  return MODELS[modelId || state.model].prototypes || [];
 }
 
 async function ensureTilesManifest(year) {
@@ -556,6 +780,12 @@ function syncOpModeUI() {
 }
 
 async function resetToCanonical() {
+  if (state.compare) setCompare(false);
+  if (state.model !== "aef") {
+    state.model = "aef";
+    if (state.hires && state.hires.model !== "aef") clearHiresViewport();
+    syncModelUI();
+  }
   state.opMode = CANONICAL.opMode;
   state.year = CANONICAL.year;
   state.yearA = CANONICAL.yearA;
@@ -589,9 +819,9 @@ async function resetToCanonical() {
   syncOpModeUI();
   configureSliderRangeForMetric("cosine", true);
   const isFile = window.location.protocol === "file:";
-  setOverlayMode(isFile && !state.cubesByYear[CANONICAL.year] ? "pca" : CANONICAL.mode);
+  setOverlayMode(isFile && !state.cubes.aef[CANONICAL.year] ? "pca" : CANONICAL.mode);
 
-  if (state.cubesByYear[CANONICAL.year]) {
+  if (state.cubes.aef[CANONICAL.year]) {
     await runQueryAt(CANONICAL.queryLon, CANONICAL.queryLat, CANONICAL.queryLabel);
   }
   updateLegend();
@@ -654,80 +884,98 @@ function setupTableSortingAndFilter() {
   });
 }
 
-function sampleVectorFromCube(cubeObj, lon, lat, patchAvg) {
-  const [xMin, yMin, xMax, yMax] = cubeObj.bbox_3857;
+// Locate (row, col) of lon/lat in a grid object: the EPSG:3857 country grid / AlphaEarth hi-res
+// viewport (bbox_3857), or a native UTM window of TESSERA (kind "utm": x0/y0 = top-left, 10 m pixels).
+function gridCellOf(gridObj, lon, lat) {
+  if (gridObj.kind === "utm") {
+    const [ux, uy] = lonLatToUtm(lon, lat, gridObj.zone);
+    const col = Math.floor((ux - gridObj.x0) / gridObj.pixel);
+    const row = Math.floor((gridObj.y0 - uy) / gridObj.pixel);
+    if (col < 0 || row < 0 || col >= gridObj.width || row >= gridObj.height) return null;
+    return [row, col];
+  }
+  const [xMin, yMin, xMax, yMax] = gridObj.bbox_3857;
   const [x, y] = lonLatToMercator(lon, lat);
   if (x < xMin || x > xMax || y < yMin || y > yMax) return null;
+  const col = Math.min(gridObj.width - 1, Math.max(0, Math.floor(((x - xMin) / (xMax - xMin)) * gridObj.width)));
+  const row = Math.min(gridObj.height - 1, Math.max(0, Math.floor(((yMax - y) / (yMax - yMin)) * gridObj.height)));
+  return [row, col];
+}
 
-  const col = Math.min(cubeObj.width - 1, Math.max(0, Math.floor(((x - xMin) / (xMax - xMin)) * cubeObj.width)));
-  const row = Math.min(cubeObj.height - 1, Math.max(0, Math.floor(((yMax - y) / (yMax - yMin)) * cubeObj.height)));
+function sampleVectorFromCube(gridObj, lon, lat, patchAvg) {
+  const rc = gridCellOf(gridObj, lon, lat);
+  if (!rc) return null;
+  const [row, col] = rc;
+  const { data, dims: D, lut } = gridObj.cube;
 
-  const vec = new Float32Array(64);
-  const data = cubeObj.cube;
+  const vec = new Float32Array(D);
   const radius = patchAvg ? 1 : 0;
   let count = 0;
 
   for (let dr = -radius; dr <= radius; dr++) {
     const r = row + dr;
-    if (r < 0 || r >= cubeObj.height) continue;
+    if (r < 0 || r >= gridObj.height) continue;
     for (let dc = -radius; dc <= radius; dc++) {
       const c = col + dc;
-      if (c < 0 || c >= cubeObj.width) continue;
-      const offset = (r * cubeObj.width + c) * 64;
+      if (c < 0 || c >= gridObj.width) continue;
+      const offset = (r * gridObj.width + c) * D;
       if (data[offset] === -128) continue;
-      for (let b = 0; b < 64; b++) vec[b] += DEQUANT_LUT[data[offset + b] + 128];
+      for (let b = 0; b < D; b++) vec[b] += lut[data[offset + b] + 128];
       count++;
     }
   }
   if (count === 0) return null;
 
   let normSq = 0;
-  for (let b = 0; b < 64; b++) {
+  for (let b = 0; b < D; b++) {
     vec[b] /= count;
     normSq += vec[b] * vec[b];
   }
   const norm = Math.sqrt(normSq);
   if (norm < 1e-6) return null;
-  for (let b = 0; b < 64; b++) vec[b] /= norm;
-  return { vector: vec, norm, row, col };
+  for (let b = 0; b < D; b++) vec[b] /= norm;
+  return { vector: vec, norm, row, col, model: gridObj.cube.model };
 }
 
-function computeSingleYearField(cubeData, numPixels, qVec, metric) {
+function computeSingleYearField(cube, numPixels, qVec, metric) {
   const out = new Float32Array(numPixels);
-  const lut = DEQUANT_LUT;
+  const { data: cubeData, dims: D, lut } = cube;
+  if (qVec.length !== D) throw new Error(`Query vector (${qVec.length}-D) does not belong to this ${D}-D model`);
 
   if (metric === "manhattan") {
+    const l1Max = 2.0 * Math.sqrt(D); // largest L1 distance between two unit vectors in D dims
     for (let p = 0; p < numPixels; p++) {
-      const base = p << 6;
+      const base = p * D;
       if (cubeData[base] === -128) {
         out[p] = NaN;
         continue;
       }
       let l1 = 0.0;
-      for (let b = 0; b < 64; b += 4) {
+      for (let b = 0; b < D; b += 4) {
         l1 +=
           Math.abs(lut[cubeData[base + b] + 128] - qVec[b]) +
           Math.abs(lut[cubeData[base + b + 1] + 128] - qVec[b + 1]) +
           Math.abs(lut[cubeData[base + b + 2] + 128] - qVec[b + 2]) +
           Math.abs(lut[cubeData[base + b + 3] + 128] - qVec[b + 3]);
       }
-      const s = 1.0 - l1 / 16.0;
+      const s = 1.0 - l1 / l1Max;
       out[p] = s < 0 ? 0 : s > 1 ? 1 : s;
     }
     return out;
   }
 
   const invPi = 1.0 / Math.PI;
-  const rbfScale = -1.0 / (2.0 * 0.35 * 0.35);
+  const sigma = modelParams(cube.model).rbfSigma;
+  const rbfScale = -1.0 / (2.0 * sigma * sigma);
 
   for (let p = 0; p < numPixels; p++) {
-    const base = p << 6;
+    const base = p * D;
     if (cubeData[base] === -128) {
       out[p] = NaN;
       continue;
     }
     let dot = 0.0;
-    for (let b = 0; b < 64; b += 8) {
+    for (let b = 0; b < D; b += 8) {
       dot +=
         lut[cubeData[base + b] + 128] * qVec[b] +
         lut[cubeData[base + b + 1] + 128] * qVec[b + 1] +
@@ -750,20 +998,24 @@ function computeSingleYearField(cubeData, numPixels, qVec, metric) {
   return out;
 }
 
-function computeMultiYearField(cubeA, cubeB, numPixels, diffSubmode, qDeltaUnit, qChangeAmt) {
+function computeMultiYearField(cubeObjA, cubeObjB, numPixels, diffSubmode, qDeltaUnit, qChangeAmt) {
+  if (cubeObjA.model !== cubeObjB.model) throw new Error("Multi-year change needs two years of the same model");
   const out = new Float32Array(numPixels);
-  const lut = DEQUANT_LUT;
+  const cubeA = cubeObjA.data;
+  const cubeB = cubeObjB.data;
+  const { dims: D, lut } = cubeObjA;
+  const minMag = modelParams(cubeObjA.model).stableChange;
 
   if (diffSubmode === "change_dir_sim" && qDeltaUnit) {
     for (let p = 0; p < numPixels; p++) {
-      const base = p << 6;
+      const base = p * D;
       if (cubeA[base] === -128 || cubeB[base] === -128) {
         out[p] = NaN;
         continue;
       }
       let dot = 0.0;
       let normSq = 0.0;
-      for (let b = 0; b < 64; b += 4) {
+      for (let b = 0; b < D; b += 4) {
         const d0 = lut[cubeB[base + b] + 128] - lut[cubeA[base + b] + 128];
         const d1 = lut[cubeB[base + b + 1] + 128] - lut[cubeA[base + b + 1] + 128];
         const d2 = lut[cubeB[base + b + 2] + 128] - lut[cubeA[base + b + 2] + 128];
@@ -772,19 +1024,19 @@ function computeMultiYearField(cubeA, cubeB, numPixels, diffSubmode, qDeltaUnit,
         normSq += d0 * d0 + d1 * d1 + d2 * d2 + d3 * d3;
       }
       const mag = Math.sqrt(normSq);
-      out[p] = mag < 0.08 ? 0.0 : Math.max(-1, Math.min(1, dot / mag));
+      out[p] = mag < minMag ? 0.0 : Math.max(-1, Math.min(1, dot / mag));
     }
     return out;
   }
 
   for (let p = 0; p < numPixels; p++) {
-    const base = p << 6;
+    const base = p * D;
     if (cubeA[base] === -128 || cubeB[base] === -128) {
       out[p] = NaN;
       continue;
     }
     let dot = 0.0;
-    for (let b = 0; b < 64; b += 8) {
+    for (let b = 0; b < D; b += 8) {
       dot +=
         lut[cubeA[base + b] + 128] * lut[cubeB[base + b] + 128] +
         lut[cubeA[base + b + 1] + 128] * lut[cubeB[base + b + 1] + 128] +
@@ -802,36 +1054,36 @@ function computeMultiYearField(cubeA, cubeB, numPixels, diffSubmode, qDeltaUnit,
 }
 
 // Operation 4: Global Rarity & Local Edge Anomaly
-function computeAnomalyField(cube, width, height, submode) {
+function computeAnomalyField(cubeObj, width, height, submode) {
   const numPixels = width * height;
   const out = new Float32Array(numPixels);
-  const lut = DEQUANT_LUT;
+  const { data: cube, dims: D, lut } = cubeObj;
 
   if (submode === "global_rarity") {
-    const mean = new Float32Array(64);
+    const mean = new Float32Array(D);
     let cnt = 0;
     for (let p = 0; p < numPixels; p += 4) {
-      const base = p << 6;
+      const base = p * D;
       if (cube[base] === -128) continue;
-      for (let b = 0; b < 64; b++) mean[b] += lut[cube[base + b] + 128];
+      for (let b = 0; b < D; b++) mean[b] += lut[cube[base + b] + 128];
       cnt++;
     }
     let normSq = 0;
-    for (let b = 0; b < 64; b++) {
+    for (let b = 0; b < D; b++) {
       mean[b] /= Math.max(cnt, 1);
       normSq += mean[b] * mean[b];
     }
     const norm = Math.sqrt(normSq) || 1;
-    for (let b = 0; b < 64; b++) mean[b] /= norm;
+    for (let b = 0; b < D; b++) mean[b] /= norm;
 
     for (let p = 0; p < numPixels; p++) {
-      const base = p << 6;
+      const base = p * D;
       if (cube[base] === -128) {
         out[p] = NaN;
         continue;
       }
       let dot = 0;
-      for (let b = 0; b < 64; b += 8) {
+      for (let b = 0; b < D; b += 8) {
         dot +=
           lut[cube[base + b] + 128] * mean[b] +
           lut[cube[base + b + 1] + 128] * mean[b + 1] +
@@ -851,16 +1103,24 @@ function computeAnomalyField(cube, width, height, submode) {
   for (let r = 0; r < height; r++) {
     for (let c = 0; c < width; c++) {
       const p = r * width + c;
-      const base = p << 6;
-      if (cube[base] === -128 || r === 0 || c === 0 || r === height - 1 || c === width - 1) {
+      const base = p * D;
+      if (cube[base] === -128) {
+        out[p] = NaN; // nodata cell (TESSERA open sea); AlphaEarth has none
+        continue;
+      }
+      if (r === 0 || c === 0 || r === height - 1 || c === width - 1) {
         out[p] = 0;
         continue;
       }
-      const bR = (p + 1) << 6;
-      const bD = (p + width) << 6;
+      const bR = (p + 1) * D;
+      const bD = (p + width) * D;
+      if (cube[bR] === -128 || cube[bD] === -128) {
+        out[p] = NaN; // no contrast defined next to nodata (TESSERA open sea)
+        continue;
+      }
       let dotR = 0;
       let dotD = 0;
-      for (let b = 0; b < 64; b += 4) {
+      for (let b = 0; b < D; b += 4) {
         const v0 = lut[cube[base + b] + 128];
         const v1 = lut[cube[base + b + 1] + 128];
         const v2 = lut[cube[base + b + 2] + 128];
@@ -883,36 +1143,36 @@ function computeAnomalyField(cube, width, height, submode) {
 }
 
 // Operation 5: Fast Client-Side Spherical K-Means++ Clustering
-function runSphericalKMeans(cube, numPixels, K) {
-  const lut = DEQUANT_LUT;
+function runSphericalKMeans(cubeObj, numPixels, K) {
+  const { data: cube, dims: D, lut } = cubeObj;
   // Deterministic strided training sample (~12,000 pixels) for ~150 ms execution
   const stride = Math.max(1, Math.floor(numPixels / 12000));
   const sampleIdx = [];
   for (let p = 0; p < numPixels; p += stride) {
-    if (cube[p << 6] !== -128) sampleIdx.push(p);
+    if (cube[p * D] !== -128) sampleIdx.push(p);
   }
   const S = sampleIdx.length;
-  const sample = new Float32Array(S * 64);
+  const sample = new Float32Array(S * D);
   for (let i = 0; i < S; i++) {
-    const base = sampleIdx[i] << 6;
-    const outB = i << 6;
-    for (let b = 0; b < 64; b++) sample[outB + b] = lut[cube[base + b] + 128];
+    const base = sampleIdx[i] * D;
+    const outB = i * D;
+    for (let b = 0; b < D; b++) sample[outB + b] = lut[cube[base + b] + 128];
   }
 
   // Deterministic K-Means++ (farthest-point / greedy spread seeding)
-  const centers = new Float32Array(K * 64);
+  const centers = new Float32Array(K * D);
   const firstIdx = Math.floor(S * 0.37);
-  for (let b = 0; b < 64; b++) centers[b] = sample[(firstIdx << 6) + b];
+  for (let b = 0; b < D; b++) centers[b] = sample[firstIdx * D + b];
 
   const bestSim = new Float32Array(S).fill(-2);
   for (let c = 1; c < K; c++) {
-    const prevC = (c - 1) << 6;
+    const prevC = (c - 1) * D;
     let worstIdx = 0;
     let worstVal = 2;
     for (let i = 0; i < S; i++) {
-      const sb = i << 6;
+      const sb = i * D;
       let dot = 0;
-      for (let b = 0; b < 64; b += 4) {
+      for (let b = 0; b < D; b += 4) {
         dot +=
           sample[sb + b] * centers[prevC + b] +
           sample[sb + b + 1] * centers[prevC + b + 1] +
@@ -925,26 +1185,26 @@ function runSphericalKMeans(cube, numPixels, K) {
         worstIdx = i;
       }
     }
-    const dst = c << 6;
-    const src = worstIdx << 6;
-    for (let b = 0; b < 64; b++) centers[dst + b] = sample[src + b];
+    const dst = c * D;
+    const src = worstIdx * D;
+    for (let b = 0; b < D; b++) centers[dst + b] = sample[src + b];
   }
 
   // 10 Lloyd iterations on sample
   const sLabels = new Int16Array(S);
-  const sums = new Float32Array(K * 64);
+  const sums = new Float32Array(K * D);
   const counts = new Uint32Array(K);
   for (let it = 0; it < 10; it++) {
     sums.fill(0);
     counts.fill(0);
     for (let i = 0; i < S; i++) {
-      const sb = i << 6;
+      const sb = i * D;
       let bestK = 0;
       let bestD = -2;
       for (let c = 0; c < K; c++) {
-        const cb = c << 6;
+        const cb = c * D;
         let dot = 0;
-        for (let b = 0; b < 64; b += 8) {
+        for (let b = 0; b < D; b += 8) {
           dot +=
             sample[sb + b] * centers[cb + b] +
             sample[sb + b + 1] * centers[cb + b + 1] +
@@ -962,16 +1222,16 @@ function runSphericalKMeans(cube, numPixels, K) {
       }
       sLabels[i] = bestK;
       counts[bestK]++;
-      const ob = bestK << 6;
-      for (let b = 0; b < 64; b++) sums[ob + b] += sample[sb + b];
+      const ob = bestK * D;
+      for (let b = 0; b < D; b++) sums[ob + b] += sample[sb + b];
     }
     for (let c = 0; c < K; c++) {
       if (counts[c] === 0) continue;
-      const cb = c << 6;
+      const cb = c * D;
       let nsq = 0;
-      for (let b = 0; b < 64; b++) nsq += sums[cb + b] * sums[cb + b];
+      for (let b = 0; b < D; b++) nsq += sums[cb + b] * sums[cb + b];
       const invN = 1.0 / (Math.sqrt(nsq) || 1);
-      for (let b = 0; b < 64; b++) centers[cb + b] = sums[cb + b] * invN;
+      for (let b = 0; b < D; b++) centers[cb + b] = sums[cb + b] * invN;
     }
   }
 
@@ -980,7 +1240,7 @@ function runSphericalKMeans(cube, numPixels, K) {
   const fullCounts = new Uint32Array(K);
   let validTot = 0;
   for (let p = 0; p < numPixels; p++) {
-    const base = p << 6;
+    const base = p * D;
     if (cube[base] === -128) {
       fullLabels[p] = -1;
       continue;
@@ -988,9 +1248,9 @@ function runSphericalKMeans(cube, numPixels, K) {
     let bestK = 0;
     let bestD = -2;
     for (let c = 0; c < K; c++) {
-      const cb = c << 6;
+      const cb = c * D;
       let dot = 0;
-      for (let b = 0; b < 64; b += 8) {
+      for (let b = 0; b < D; b += 8) {
         dot +=
           lut[cube[base + b] + 128] * centers[cb + b] +
           lut[cube[base + b + 1] + 128] * centers[cb + b + 1] +
@@ -1014,8 +1274,8 @@ function runSphericalKMeans(cube, numPixels, K) {
   // Auto-label each cluster using its closest curated Estonian prototype!
   const meta = [];
   for (let c = 0; c < K; c++) {
-    const vec = centers.subarray(c << 6, (c + 1) << 6);
-    const match = decodeVectorPrototypes(vec)[0];
+    const vec = centers.subarray(c * D, (c + 1) * D);
+    const match = decodeVectorPrototypes(vec, cubeObj.model)[0];
     meta.push({
       id: c,
       count: fullCounts[c],
@@ -1031,11 +1291,15 @@ function runSphericalKMeans(cube, numPixels, K) {
 }
 
 // Operation 6: 3-Year Trajectory (2018 -> 2021 -> 2025)
-function computeTrajectoryField(cube18, cube21, cube25, numPixels, submode) {
+function computeTrajectoryField(c18, c21, c25, numPixels, submode) {
+  if (c18.model !== c21.model || c21.model !== c25.model) throw new Error("Trajectory needs three years of the same model");
   const out = new Float32Array(numPixels);
-  const lut = DEQUANT_LUT;
+  const { dims: D, lut } = c25;
+  const cube18 = c18.data;
+  const cube21 = c21.data;
+  const cube25 = c25.data;
   for (let p = 0; p < numPixels; p++) {
-    const base = p << 6;
+    const base = p * D;
     if (cube18[base] === -128 || cube21[base] === -128 || cube25[base] === -128) {
       out[p] = NaN;
       continue;
@@ -1043,7 +1307,7 @@ function computeTrajectoryField(cube18, cube21, cube25, numPixels, submode) {
     let d12 = 0;
     let d23 = 0;
     let d13 = 0;
-    for (let b = 0; b < 64; b += 4) {
+    for (let b = 0; b < D; b += 4) {
       const a0 = lut[cube18[base + b] + 128], b0 = lut[cube21[base + b] + 128], c0 = lut[cube25[base + b] + 128];
       const a1 = lut[cube18[base + b + 1] + 128], b1 = lut[cube21[base + b + 1] + 128], c1 = lut[cube25[base + b + 1] + 128];
       const a2 = lut[cube18[base + b + 2] + 128], b2 = lut[cube21[base + b + 2] + 128], c2 = lut[cube25[base + b + 2] + 128];
@@ -1069,7 +1333,7 @@ function computeTrajectoryField(cube18, cube21, cube25, numPixels, submode) {
 }
 
 // Operation 7: Distant Analog Finder (mask local radius + return top-5 distant twins)
-function maskLocalAndFindAnalogs(simGrid, width, height, bbox3857, clickLon, clickLat, radiusKm) {
+function maskLocalAndFindAnalogs(simGrid, width, height, bbox3857, clickLon, clickLat, radiusKm, minSim = 0.6) {
   const [xMin, yMin, xMax, yMax] = bbox3857;
   const [cx, cy] = lonLatToMercator(clickLon, clickLat);
   const cosLat = Math.cos((clickLat * Math.PI) / 180);
@@ -1095,7 +1359,7 @@ function maskLocalAndFindAnalogs(simGrid, width, height, bbox3857, clickLon, cli
       } else {
         const val = simGrid[idx];
         masked[idx] = val;
-        if (!Number.isNaN(val) && val > 0.6 && (r % 2 === 0 && c % 2 === 0)) {
+        if (!Number.isNaN(val) && val > minSim && (r % 2 === 0 && c % 2 === 0)) {
           candidates.push({ val, px, py });
         }
       }
@@ -1114,19 +1378,20 @@ function maskLocalAndFindAnalogs(simGrid, width, height, bbox3857, clickLon, cli
 }
 
 // Operation 8: Global / Land-Only Spherical Mean & vMF Density Mode
-function computeCentralTendencyVector(cube, width, height, submode) {
+function computeCentralTendencyVector(cubeObj, width, height, submode) {
   const numPixels = width * height;
-  const lut = DEQUANT_LUT;
+  const { data: cube, dims: D, lut, model } = cubeObj;
   const landOnly = submode === "mean_land" || submode === "mode_land";
+  const seaLandCos = modelParams(model).seaLandCos;
 
-  // Sea reference vector (Gulf of Finland prototype) for separating sea vs land
-  const seaProto = state.prototypes.find((p) => p.id === "gulf_of_finland")?.vec || null;
+  // Sea reference vector (Gulf of Finland prototype of the same model) for separating sea vs land
+  const seaProto = modelPrototypes(model).find((p) => p.id === "gulf_of_finland")?.vec || null;
 
   const isIncluded = (base) => {
     if (cube[base] === -128) return false;
     if (!landOnly || !seaProto) return true;
     let d = 0;
-    for (let b = 0; b < 64; b += 8) {
+    for (let b = 0; b < D; b += 8) {
       d +=
         lut[cube[base + b] + 128] * seaProto[b] +
         lut[cube[base + b + 1] + 128] * seaProto[b + 1] +
@@ -1137,25 +1402,25 @@ function computeCentralTendencyVector(cube, width, height, submode) {
         lut[cube[base + b + 6] + 128] * seaProto[b + 6] +
         lut[cube[base + b + 7] + 128] * seaProto[b + 7];
     }
-    return d < 0.75;
+    return d < seaLandCos;
   };
 
   if (submode === "mean_all" || submode === "mean_land") {
-    const mean = new Float32Array(64);
+    const mean = new Float32Array(D);
     let cnt = 0;
     for (let p = 0; p < numPixels; p += 2) {
-      const base = p << 6;
+      const base = p * D;
       if (!isIncluded(base)) continue;
-      for (let b = 0; b < 64; b++) mean[b] += lut[cube[base + b] + 128];
+      for (let b = 0; b < D; b++) mean[b] += lut[cube[base + b] + 128];
       cnt++;
     }
     let nsq = 0;
-    for (let b = 0; b < 64; b++) {
+    for (let b = 0; b < D; b++) {
       mean[b] /= Math.max(cnt, 1);
       nsq += mean[b] * mean[b];
     }
     const norm = Math.sqrt(nsq) || 1;
-    for (let b = 0; b < 64; b++) mean[b] /= norm;
+    for (let b = 0; b < D; b++) mean[b] /= norm;
     return { vec: mean, countUsed: cnt * 2 };
   }
 
@@ -1163,10 +1428,10 @@ function computeCentralTendencyVector(cube, width, height, submode) {
   const refStride = Math.max(1, Math.floor(numPixels / 4500));
   const refs = [];
   for (let p = 0; p < numPixels; p += refStride) {
-    const base = p << 6;
+    const base = p * D;
     if (!isIncluded(base)) continue;
-    const v = new Float32Array(64);
-    for (let b = 0; b < 64; b++) v[b] = lut[cube[base + b] + 128];
+    const v = new Float32Array(D);
+    for (let b = 0; b < D; b++) v[b] = lut[cube[base + b] + 128];
     refs.push(v);
   }
   const candStride = Math.max(1, Math.floor(refs.length / 450));
@@ -1179,7 +1444,7 @@ function computeCentralTendencyVector(cube, width, height, submode) {
     for (let j = 0; j < refs.length; j++) {
       const rj = refs[j];
       let dot = 0;
-      for (let b = 0; b < 64; b += 8) {
+      for (let b = 0; b < D; b += 8) {
         dot +=
           ci[b] * rj[b] +
           ci[b + 1] * rj[b + 1] +
@@ -1197,7 +1462,7 @@ function computeCentralTendencyVector(cube, width, height, submode) {
       bestIdx = i;
     }
   }
-  return { vec: refs[bestIdx] || new Float32Array(64), countUsed: refs.length };
+  return { vec: refs[bestIdx] || new Float32Array(D), countUsed: refs.length };
 }
 
 async function runCentralMode() {
@@ -1236,27 +1501,33 @@ async function runCentralMode() {
 
   state.simGrid = field;
   const dtMs = performance.now() - t0;
-  const info = METRIC_INFO[state.centralSubmode];
+  const info = metricInfo(state.centralSubmode);
+  const mLabel = MODELS[cube.model].label;
   el.queryEmpty.classList.add("hidden");
   el.queryInfo.classList.remove("hidden");
-  el.queryLabel.textContent = `${info.label} (${state.year})`;
+  el.queryLabel.textContent = `${info.label} (${mLabel} ${state.year})`;
   el.queryCoords.textContent = `Closest real pixel (medoid): ${mLat.toFixed(4)}°N, ${mLon.toFixed(4)}°E (cos=${bestSim.toFixed(3)})`;
   el.metricMs.textContent = `${Math.round(dtMs)} ms`;
 
-  drawVectorBars(vec, 1.0, `${info.label} 64-D Vector (${state.year})`);
+  drawVectorBars(vec, 1.0, `${info.label} ${cube.dims}-D ${mLabel} Vector (${state.year})`);
   updateVerbalBox(vec, null, null, mLon, mLat, null);
 
   if (state.mode !== "similarity") setOverlayMode("similarity");
   recolorizeField();
   syncLayerVisibilityAndOpacity();
-  setStatus("ready", `${info.label} (${state.year}, ${Math.round(dtMs)} ms)`);
+  setStatus("ready", `${info.label} · ${mLabel} (${state.year}, ${Math.round(dtMs)} ms)`);
 }
 
-function decodeVectorPrototypes(vec) {
-  if (!state.prototypes || !state.prototypes.length || !vec) return [];
-  const scored = state.prototypes.map((p) => {
+// Decode a vector against the prototype bank of ITS OWN model (never across models).
+function decodeVectorPrototypes(vec, modelId) {
+  const mid = modelId || state.model;
+  const bank = modelPrototypes(mid);
+  if (!bank.length || !vec) return [];
+  const D = MODELS[mid].dims;
+  if (vec.length !== D) return [];
+  const scored = bank.map((p) => {
     let dot = 0;
-    for (let i = 0; i < 64; i++) dot += vec[i] * p.vec[i];
+    for (let i = 0; i < D; i++) dot += vec[i] * p.vec[i];
     return { ...p, sim: dot };
   });
   scored.sort((a, b) => b.sim - a.sim);
@@ -1482,13 +1753,15 @@ function updateVerbalBox(vecMain, extraHeadline, extraSub, lon, lat, mapFeatures
     el.verbalHeadline.textContent = extraHeadline;
     el.verbalPrototypes.textContent = extraSub || "";
   } else {
+    const m = MODELS[state.model];
     if (top3.length > 0) {
       const best = top3[0];
       el.verbalHeadline.textContent = `${best.name}: ${best.description} (${best.clc_hint})`;
       el.verbalPrototypes.textContent =
-        "Top prototypes (n=64): " + top3.map((m) => `${m.name} (${m.sim.toFixed(2)})`).join(" · ");
+        `Top ${m.label} prototypes (n=${modelPrototypes().length}): ` +
+        top3.map((p) => `${p.name} (${p.sim.toFixed(2)})`).join(" · ");
     } else {
-      el.verbalHeadline.textContent = "64-D embedding sampled";
+      el.verbalHeadline.textContent = `${m.dims}-D ${m.label} embedding sampled`;
       el.verbalPrototypes.textContent = "";
     }
   }
@@ -1654,7 +1927,8 @@ function drawVectorBars(vec, norm, title) {
   const W = canvas.width;
   const H = canvas.height;
   ctx.clearRect(0, 0, W, H);
-  el.vecTitle.textContent = title || "64-D Embedding Vector (A00–A63)";
+  const D = vec.length;
+  el.vecTitle.textContent = title || `${D}-D ${MODELS[state.model].label} Embedding Vector`;
 
   const midY = H / 2;
   ctx.strokeStyle = "rgba(148, 163, 184, 0.25)";
@@ -1664,10 +1938,10 @@ function drawVectorBars(vec, norm, title) {
   ctx.stroke();
 
   let maxAbs = 0.05;
-  for (let i = 0; i < 64; i++) if (Math.abs(vec[i]) > maxAbs) maxAbs = Math.abs(vec[i]);
+  for (let i = 0; i < D; i++) if (Math.abs(vec[i]) > maxAbs) maxAbs = Math.abs(vec[i]);
 
-  const barW = W / 64;
-  for (let i = 0; i < 64; i++) {
+  const barW = W / D;
+  for (let i = 0; i < D; i++) {
     const v = vec[i];
     const barH = (Math.abs(v) / maxAbs) * (midY - 4);
     ctx.fillStyle = v >= 0 ? "#f59e0b" : "#38bdf8";
@@ -1677,19 +1951,31 @@ function drawVectorBars(vec, norm, title) {
   el.vecNorm.textContent = `‖v‖ = ${norm.toFixed(3)}`;
 }
 
+function hiresActive() {
+  return Boolean(state.hires && state.hires.model === state.model && state.hires.year === state.year);
+}
+
+function pcaUrlFor(modelId) {
+  if (modelId === "aef") {
+    return window.location.protocol === "file:" ? state.pcaDataUri || EMPTY_PNG : state.meta.pca_preview_file;
+  }
+  return MODELS[modelId].meta?.pca_preview_file || EMPTY_PNG;
+}
+
 function updateLegend() {
   el.legendCard.classList.remove("hidden");
+  const mLabel = MODELS[state.model].label;
   if (!state.groupAnalysis || state.mode === "none") {
     el.legendHeading.textContent = "Reference Layers";
     el.legendRes.textContent = "Estonia AOI";
     el.legendBar.style.background = "linear-gradient(90deg, #94a3b8 0%, #f59e0b 100%)";
     el.legendMin.textContent = "AOI";
     el.legendMid.textContent = "";
-    el.legendMax.textContent = "n=64";
+    el.legendMax.textContent = `n=${modelPrototypes().length || 64}`;
     return;
   }
   if (state.mode === "pca") {
-    el.legendHeading.textContent = "Embeddings PCA (RGB)";
+    el.legendHeading.textContent = `${mLabel} PCA (RGB)`;
     el.legendRes.textContent = `2025 ~${Math.round(state.meta?.ground_resolution_m || 438)} m`;
     el.legendBar.style.background = "linear-gradient(90deg, #0d6e8a 0%, #e03c7f 50%, #e5ea33 100%)";
     el.legendMin.textContent = "PC1";
@@ -1698,7 +1984,7 @@ function updateLegend() {
     return;
   }
   if (state.opMode === "cluster") {
-    el.legendHeading.textContent = `Spherical K-Means (K=${state.kmeansK})`;
+    el.legendHeading.textContent = `K-Means (K=${state.kmeansK}) · ${mLabel}`;
     el.legendRes.textContent = `${state.year} ~438 m`;
     el.legendBar.style.background =
       "linear-gradient(90deg, #1f78b4 0%, #33a02c 25%, #e31a1c 50%, #ff7f00 75%, #6a3d9a 100%)";
@@ -1708,14 +1994,14 @@ function updateLegend() {
     return;
   }
   const key = activeMetricKey();
-  const info = METRIC_INFO[key] || METRIC_INFO.cosine;
-  el.legendHeading.textContent = info.label;
+  const info = metricInfo(key);
+  el.legendHeading.textContent = `${info.label} · ${mLabel}`;
   const yrBadge =
     state.opMode === "diff"
       ? `${state.yearA}→${state.yearB}`
       : state.opMode === "trajectory"
         ? "2018→21→25"
-        : state.hires && state.hires.year === state.year && state.opMode === "single"
+        : hiresActive() && state.opMode === "single"
           ? `${state.year} ${state.hires.native_10m ? "10 m" : "~" + Math.round(state.hires.ground_resolution_m) + " m"}`
           : `${state.year} ~${Math.round(state.meta?.ground_resolution_m || 438)} m`;
   el.legendRes.textContent = yrBadge;
@@ -1738,9 +2024,7 @@ function attachMapLayers() {
   const corners = bboxToCorners(state.meta.bbox_4326);
 
   if (!map.getSource("aef-pca-src")) {
-    const pcaUrl =
-      window.location.protocol === "file:" ? state.pcaDataUri || EMPTY_PNG : state.meta.pca_preview_file;
-    map.addSource("aef-pca-src", { type: "image", url: pcaUrl, coordinates: corners });
+    map.addSource("aef-pca-src", { type: "image", url: pcaUrlFor(state.model), coordinates: corners });
   }
   if (!map.getLayer("aef-pca-layer")) {
     map.addLayer(
@@ -1819,7 +2103,7 @@ function attachMapLayers() {
 function attachOrUpdateHiresLayer(beforeId) {
   const map = state.map;
   if (!map || !state.hires) return;
-  const corners = bboxToCorners(state.hires.bbox_4326);
+  const corners = state.hires.corners || bboxToCorners(state.hires.bbox_4326);
   const src = map.getSource("aef-hires-src");
   if (src) src.updateImage({ url: state.hires.dataUrl, coordinates: corners });
   else map.addSource("aef-hires-src", { type: "image", url: state.hires.dataUrl, coordinates: corners });
@@ -1868,8 +2152,7 @@ function syncLayerVisibilityAndOpacity() {
       state.mode === "similarity" &&
       state.opMode === "single" &&
       Boolean(state.query) &&
-      Boolean(state.hires) &&
-      state.hires.year === state.year;
+      hiresActive();
     map.setLayoutProperty("aef-hires-layer", "visibility", showHires ? "visible" : "none");
     map.setPaintProperty("aef-hires-layer", "raster-opacity", state.opacity);
   }
@@ -1879,6 +2162,7 @@ function syncLayerVisibilityAndOpacity() {
   if (map.getLayer("estonia-aoi-line")) {
     map.setLayoutProperty("estonia-aoi-line", "visibility", state.groupContext ? "visible" : "none");
   }
+  syncCompareLayers();
   updateLegend();
   updateExploratoryState();
 }
@@ -1912,7 +2196,7 @@ function recolorizeField() {
   const src = state.map?.getSource("aef-sim-src");
   if (src) src.updateImage({ url: state.simDataUrl, coordinates: bboxToCorners(state.meta.bbox_4326) });
 
-  if (state.hires && state.hires.simGrid && state.opMode === "single" && state.hires.year === state.year) {
+  if (state.hires && state.hires.simGrid && state.opMode === "single" && hiresActive()) {
     state.hires.dataUrl = renderSimToDataUrl(
       state.hiresCanvas,
       state.hires.width,
@@ -1926,6 +2210,7 @@ function recolorizeField() {
   }
 
   drawHistogram(state.simGrid, state.cutoff, state.simMin, state.simMax, state.colorLUT);
+  if (state.compare) renderCompare();
   updateLegend();
   updateExploratoryState();
 }
@@ -1950,19 +2235,23 @@ function syncFewShotUI() {
 }
 
 function analyzeFewShotCoherence() {
+  const D = MODELS[state.model].dims;
+  const P = modelParams();
+  // Only vectors of the active model take part (points are re-sampled when the model changes)
   const pts = state.fewShotPoints;
-  const active = pts.filter((p) => p.included && p.vector);
+  const usable = (p) => p.vector && p.vector.length === D;
+  const active = pts.filter((p) => p.included && usable(p));
   const k = active.length;
 
   // Compute centroid of all active points
   let centroid = null;
   if (k > 0) {
-    centroid = new Float32Array(64);
-    for (const p of active) for (let b = 0; b < 64; b++) centroid[b] += p.vector[b];
+    centroid = new Float32Array(D);
+    for (const p of active) for (let b = 0; b < D; b++) centroid[b] += p.vector[b];
     let nsq = 0;
-    for (let b = 0; b < 64; b++) nsq += centroid[b] * centroid[b];
+    for (let b = 0; b < D; b++) nsq += centroid[b] * centroid[b];
     const norm = Math.sqrt(nsq) || 1;
-    for (let b = 0; b < 64; b++) centroid[b] /= norm;
+    for (let b = 0; b < D; b++) centroid[b] /= norm;
   }
 
   // Pairwise cosine similarity among active points
@@ -1972,7 +2261,7 @@ function analyzeFewShotCoherence() {
   for (let i = 0; i < k; i++) {
     for (let j = i + 1; j < k; j++) {
       let d = 0;
-      for (let b = 0; b < 64; b++) d += active[i].vector[b] * active[j].vector[b];
+      for (let b = 0; b < D; b++) d += active[i].vector[b] * active[j].vector[b];
       pairSum += d;
       pairCount++;
       if (d < pairMin) pairMin = d;
@@ -1982,16 +2271,16 @@ function analyzeFewShotCoherence() {
 
   // Leave-one-out similarity to average for every point (included or excluded)
   const looScores = pts.map((pt) => {
-    if (!pt.vector || k === 0) return { simToAvg: NaN, diffToAvg: NaN, isOutlier: false };
+    if (!usable(pt) || k === 0) return { simToAvg: NaN, diffToAvg: NaN, isOutlier: false };
     const others = active.filter((a) => a.uid !== pt.uid);
     if (others.length === 0) return { simToAvg: 1.0, diffToAvg: 0.0, isOutlier: false };
-    const mu = new Float32Array(64);
-    for (const o of others) for (let b = 0; b < 64; b++) mu[b] += o.vector[b];
+    const mu = new Float32Array(D);
+    for (const o of others) for (let b = 0; b < D; b++) mu[b] += o.vector[b];
     let nsq = 0;
-    for (let b = 0; b < 64; b++) nsq += mu[b] * mu[b];
+    for (let b = 0; b < D; b++) nsq += mu[b] * mu[b];
     const norm = Math.sqrt(nsq) || 1;
     let dot = 0;
-    for (let b = 0; b < 64; b++) dot += pt.vector[b] * (mu[b] / norm);
+    for (let b = 0; b < D; b++) dot += pt.vector[b] * (mu[b] / norm);
     dot = Math.max(-1, Math.min(1, dot));
     return { simToAvg: dot, diffToAvg: Math.max(0, 1.0 - dot), isOutlier: false };
   });
@@ -2006,16 +2295,16 @@ function analyzeFewShotCoherence() {
       activeLoo.reduce((acc, x) => acc + (x.s - meanS) ** 2, 0) / activeLoo.length
     );
     const thresh =
-      activeLoo.length >= 3 ? Math.min(0.78, Math.max(0.55, meanS - 1.25 * stdS)) : 0.65;
+      activeLoo.length >= 3 ? Math.min(P.looCeil, Math.max(P.looFloor, meanS - 1.25 * stdS)) : P.looAbs;
     for (const x of activeLoo) {
-      if (x.s < thresh && (meanS - x.s > 0.06 || x.s < 0.65)) {
+      if (x.s < thresh && (meanS - x.s > 0.06 || x.s < P.looAbs)) {
         looScores[x.i].isOutlier = true;
       }
     }
   }
   // Also flag excluded points that are far from the active centroid
   for (let i = 0; i < pts.length; i++) {
-    if (!pts[i].included && !Number.isNaN(looScores[i].simToAvg) && looScores[i].simToAvg < 0.72) {
+    if (!pts[i].included && !Number.isNaN(looScores[i].simToAvg) && looScores[i].simToAvg < P.looExcluded) {
       looScores[i].isOutlier = true;
     }
   }
@@ -2042,10 +2331,11 @@ function renderFewShotTableAndMarkers(analysis) {
     const outliers = pts.filter((p, i) => p.included && looScores[i].isOutlier).length;
     let verdict = "Tight cluster";
     let cls = "coherence-good";
-    if (meanPairwise < 0.7) {
+    const P = modelParams();
+    if (meanPairwise < P.coherenceModerate) {
       verdict = "Heterogeneous — check outliers";
       cls = "coherence-bad";
-    } else if (meanPairwise < 0.84) {
+    } else if (meanPairwise < P.coherenceTight) {
       verdict = "Moderate spread";
       cls = "coherence-warn";
     }
@@ -2129,14 +2419,11 @@ async function recomputeFewShotField(resampleForYear = false) {
   const cube = await ensureYearLoaded(state.year);
   if (!cube || !state.meta) return;
 
-  if (resampleForYear) {
+  const modelChanged = state.fewShotPoints.some((pt) => pt.model !== cube.model);
+  if (resampleForYear || modelChanged) {
     for (const pt of state.fewShotPoints) {
-      const s = sampleVectorFromCube(
-        { width: state.meta.width, height: state.meta.height, bbox_3857: state.meta.bbox_3857, cube },
-        pt.lon,
-        pt.lat,
-        state.patchAvg
-      );
+      const s = sampleVectorFromCube(gridOf(cube), pt.lon, pt.lat, state.patchAvg);
+      pt.model = cube.model;
       if (s) {
         pt.vector = s.vector;
         pt.norm = s.norm;
@@ -2144,6 +2431,9 @@ async function recomputeFewShotField(resampleForYear = false) {
         pt.decodedClass = top ? top.land_cover_class : "unknown";
         pt.decodedName = top ? top.name : "Custom";
         pt.clcHint = top ? top.clc_hint : "";
+      } else {
+        pt.vector = null; // nodata in this model (e.g. TESSERA open sea)
+        pt.decodedClass = "nodata";
       }
     }
   }
@@ -2168,7 +2458,7 @@ async function recomputeFewShotField(resampleForYear = false) {
     state.fewShotAgg,
     state.metric
   );
-  if (state.hires && state.hires.year === state.year) {
+  if (hiresActive()) {
     state.hires.simGrid = computeFewShotField(
       state.hires.cube,
       state.hires.width * state.hires.height,
@@ -2192,11 +2482,11 @@ async function recomputeFewShotField(resampleForYear = false) {
   el.queryEmpty.classList.add("hidden");
   el.queryInfo.classList.remove("hidden");
   el.queryLabel.textContent = state.query.label;
-  el.queryCoords.textContent = `Year ${state.year} · Pairwise coherence ${analysis.meanPairwise.toFixed(3)}`;
+  el.queryCoords.textContent = `${MODELS[cube.model].label} ${state.year} · Pairwise coherence ${analysis.meanPairwise.toFixed(3)}`;
   el.metricMs.textContent = `${Math.round(dtMs)} ms`;
 
   if (state.mode !== "similarity") setOverlayMode("similarity");
-  drawVectorBars(analysis.centroid, 1.0, `Few-Shot Centroid (${analysis.active.length} active shots, ${state.year})`);
+  drawVectorBars(analysis.centroid, 1.0, `Few-Shot Centroid · ${MODELS[cube.model].label} (${analysis.active.length} shots, ${state.year})`);
   const top3 = decodeVectorPrototypes(analysis.centroid);
   const hl = top3[0]
     ? `Few-shot profile: ${top3[0].name} — ${top3[0].description} (${top3[0].clc_hint})`
@@ -2218,24 +2508,20 @@ async function addFewShotPoint(lon, lat, label = "Point") {
   const cube = await ensureYearLoaded(state.year);
   if (!cube || !state.meta) return;
   let sampled = null;
-  if (state.hires && state.hires.year === state.year) {
+  if (hiresActive()) {
     sampled = sampleVectorFromCube(state.hires, lon, lat, state.patchAvg);
   }
   if (!sampled) {
-    sampled = sampleVectorFromCube(
-      { width: state.meta.width, height: state.meta.height, bbox_3857: state.meta.bbox_3857, cube },
-      lon,
-      lat,
-      state.patchAvg
-    );
+    sampled = sampleVectorFromCube(gridOf(cube), lon, lat, state.patchAvg);
   }
   if (!sampled) {
-    setStatus("error", "Clicked outside Estonia embedding bounds.");
+    setStatus("error", `No ${MODELS[cube.model].label} embedding here (outside bounds or nodata).`);
     return;
   }
   const top = decodeVectorPrototypes(sampled.vector)[0];
   state.fewShotPoints.push({
     uid: ++state.fewShotSeq,
+    model: cube.model,
     lon,
     lat,
     label,
@@ -2275,16 +2561,12 @@ async function applyFewShotPreset(key) {
   const cube = await ensureYearLoaded(state.year);
   if (!cube || !state.meta) return;
   for (const [lon, lat, lbl] of coords) {
-    const s = sampleVectorFromCube(
-      { width: state.meta.width, height: state.meta.height, bbox_3857: state.meta.bbox_3857, cube },
-      lon,
-      lat,
-      state.patchAvg
-    );
+    const s = sampleVectorFromCube(gridOf(cube), lon, lat, state.patchAvg);
     if (!s) continue;
     const top = decodeVectorPrototypes(s.vector)[0];
     state.fewShotPoints.push({
       uid: ++state.fewShotSeq,
+      model: cube.model,
       lon,
       lat,
       label: lbl,
@@ -2303,6 +2585,10 @@ async function applyFewShotPreset(key) {
 
 async function recomputeDiffField() {
   if (!state.meta) return;
+  if (!opAvailable("diff")) {
+    setStatus("error", unavailableMessage("diff"));
+    return;
+  }
   const cubeA = await ensureYearLoaded(state.yearA);
   const cubeB = await ensureYearLoaded(state.yearB);
   if (!cubeA || !cubeB) return;
@@ -2311,42 +2597,34 @@ async function recomputeDiffField() {
   const totalPixels = state.meta.width * state.meta.height;
   let qDeltaUnit = null;
   let qChangeAmt = null;
+  const D = cubeA.dims;
+  const mLabel = MODELS[cubeA.model].label;
 
   if (state.query) {
-    const sA = sampleVectorFromCube(
-      { width: state.meta.width, height: state.meta.height, bbox_3857: state.meta.bbox_3857, cube: cubeA },
-      state.query.lon,
-      state.query.lat,
-      state.patchAvg
-    );
-    const sB = sampleVectorFromCube(
-      { width: state.meta.width, height: state.meta.height, bbox_3857: state.meta.bbox_3857, cube: cubeB },
-      state.query.lon,
-      state.query.lat,
-      state.patchAvg
-    );
+    const sA = sampleVectorFromCube(gridOf(cubeA), state.query.lon, state.query.lat, state.patchAvg);
+    const sB = sampleVectorFromCube(gridOf(cubeB), state.query.lon, state.query.lat, state.patchAvg);
     if (sA && sB) {
       let dot = 0;
-      const delta = new Float32Array(64);
+      const delta = new Float32Array(D);
       let dNormSq = 0;
-      for (let i = 0; i < 64; i++) {
+      for (let i = 0; i < D; i++) {
         dot += sA.vector[i] * sB.vector[i];
         delta[i] = sB.vector[i] - sA.vector[i];
         dNormSq += delta[i] * delta[i];
       }
       qChangeAmt = Math.max(0, Math.min(1, 1.0 - dot));
       const dNorm = Math.sqrt(dNormSq);
-      qDeltaUnit = new Float32Array(64);
-      if (dNorm > 1e-6) for (let i = 0; i < 64; i++) qDeltaUnit[i] = delta[i] / dNorm;
+      qDeltaUnit = new Float32Array(D);
+      if (dNorm > 1e-6) for (let i = 0; i < D; i++) qDeltaUnit[i] = delta[i] / dNorm;
 
       const topA = decodeVectorPrototypes(sA.vector)[0];
       const topB = decodeVectorPrototypes(sB.vector)[0];
       const hl =
-        qChangeAmt < 0.08
-          ? `Stable (${state.yearA}→${state.yearB}, Δ=${qChangeAmt.toFixed(3)}): ${topB?.name || ""}`
-          : `Changed (${state.yearA}→${state.yearB}, Δ=${qChangeAmt.toFixed(3)}): ${topA?.land_cover_class} → ${topB?.land_cover_class}`;
+        qChangeAmt < modelParams().stableChange
+          ? `Stable (${mLabel} ${state.yearA}→${state.yearB}, Δ=${qChangeAmt.toFixed(3)}): ${topB?.name || ""}`
+          : `Changed (${mLabel} ${state.yearA}→${state.yearB}, Δ=${qChangeAmt.toFixed(3)}): ${topA?.land_cover_class} → ${topB?.land_cover_class}`;
       const sub = `${state.yearA}: ${topA?.name} (${topA?.sim.toFixed(2)}) · ${state.yearB}: ${topB?.name} (${topB?.sim.toFixed(2)})`;
-      drawVectorBars(delta, dNorm, `64-D Change Vector Δv (${state.yearA}→${state.yearB})`);
+      drawVectorBars(delta, dNorm, `${D}-D ${mLabel} Change Vector Δv (${state.yearA}→${state.yearB})`);
       updateVerbalBox(sB.vector, hl, sub, state.query.lon, state.query.lat, state.query.mapFeatures);
     }
   }
@@ -2357,7 +2635,7 @@ async function recomputeDiffField() {
   if (state.mode !== "similarity") setOverlayMode("similarity");
   recolorizeField();
   syncLayerVisibilityAndOpacity();
-  setStatus("ready", `${METRIC_INFO[state.diffSubmode].label} ${state.yearA}→${state.yearB} (${Math.round(dtMs)} ms)`);
+  setStatus("ready", `${metricInfo(state.diffSubmode).label} · ${mLabel} ${state.yearA}→${state.yearB} (${Math.round(dtMs)} ms)`);
 }
 
 function renderArithChips() {
@@ -2373,29 +2651,39 @@ function renderArithChips() {
 async function recomputeArithmeticField() {
   const cube = await ensureYearLoaded(state.year);
   if (!cube || !state.meta) return;
-  const pos = state.arithPoints.filter((p) => p.sign === "pos");
-  const neg = state.arithPoints.filter((p) => p.sign === "neg");
+  // Points carry vectors of the model they were sampled from: re-sample after a model or year change
+  for (const pt of state.arithPoints) {
+    if (pt.model !== cube.model || pt.year !== cube.year) {
+      const s = sampleVectorFromCube(gridOf(cube), pt.lon, pt.lat, false);
+      pt.vector = s ? s.vector : null;
+      pt.model = cube.model;
+      pt.year = cube.year;
+    }
+  }
+  const D = cube.dims;
+  const pos = state.arithPoints.filter((p) => p.sign === "pos" && p.vector);
+  const neg = state.arithPoints.filter((p) => p.sign === "neg" && p.vector);
   if (pos.length === 0) {
     setStatus("ready", "Vector Arithmetic: click map to add + Positive examples");
     return;
   }
   const t0 = performance.now();
-  const q = new Float32Array(64);
-  for (const p of pos) for (let b = 0; b < 64; b++) q[b] += p.vector[b] / pos.length;
+  const q = new Float32Array(D);
+  for (const p of pos) for (let b = 0; b < D; b++) q[b] += p.vector[b] / pos.length;
   if (neg.length > 0 && state.arithAlpha > 0) {
-    for (const n of neg) for (let b = 0; b < 64; b++) q[b] -= (state.arithAlpha * n.vector[b]) / neg.length;
+    for (const n of neg) for (let b = 0; b < D; b++) q[b] -= (state.arithAlpha * n.vector[b]) / neg.length;
   }
   let nsq = 0;
-  for (let b = 0; b < 64; b++) nsq += q[b] * q[b];
+  for (let b = 0; b < D; b++) nsq += q[b] * q[b];
   const norm = Math.sqrt(nsq) || 1;
-  for (let b = 0; b < 64; b++) q[b] /= norm;
+  for (let b = 0; b < D; b++) q[b] /= norm;
 
   state.simGrid = computeSingleYearField(cube, state.meta.width * state.meta.height, q, "cosine");
   const dtMs = performance.now() - t0;
   el.queryEmpty.classList.add("hidden");
   el.queryInfo.classList.remove("hidden");
   el.queryLabel.textContent = `Vector Arithmetic (+${pos.length} / −${neg.length}, α=${state.arithAlpha.toFixed(2)})`;
-  el.queryCoords.textContent = `Year ${state.year} · Composite query vector`;
+  el.queryCoords.textContent = `${MODELS[cube.model].label} ${state.year} · Composite query vector`;
   el.metricMs.textContent = `${Math.round(dtMs)} ms`;
   drawVectorBars(q, 1.0, `Composite Query Vector (+${pos.length} − ${state.arithAlpha.toFixed(1)}×${neg.length})`);
   updateVerbalBox(q, null, null, null, null, null);
@@ -2416,7 +2704,7 @@ async function runAnomalyMode() {
   if (state.mode !== "similarity") setOverlayMode("similarity");
   recolorizeField();
   syncLayerVisibilityAndOpacity();
-  setStatus("ready", `${METRIC_INFO[state.anomalySubmode].label} (${state.year}, ${Math.round(dtMs)} ms)`);
+  setStatus("ready", `${metricInfo(state.anomalySubmode).label} · ${MODELS[cube.model].label} (${state.year}, ${Math.round(dtMs)} ms)`);
 }
 
 async function runClusterMode() {
@@ -2456,10 +2744,14 @@ async function runClusterMode() {
   if (state.mode !== "similarity") setOverlayMode("similarity");
   recolorizeField();
   syncLayerVisibilityAndOpacity();
-  setStatus("ready", `K-Means++ (K=${state.kmeansK}, ${state.year}) done in ${Math.round(dtMs)} ms`);
+  setStatus("ready", `K-Means++ (K=${state.kmeansK}, ${MODELS[cube.model].label} ${state.year}) done in ${Math.round(dtMs)} ms`);
 }
 
 async function runTrajectoryMode() {
+  if (!opAvailable("trajectory")) {
+    setStatus("error", unavailableMessage("trajectory"));
+    return;
+  }
   const c18 = await ensureYearLoaded(2018);
   const c21 = await ensureYearLoaded(2021);
   const c25 = await ensureYearLoaded(2025);
@@ -2471,7 +2763,7 @@ async function runTrajectoryMode() {
   if (state.mode !== "similarity") setOverlayMode("similarity");
   recolorizeField();
   syncLayerVisibilityAndOpacity();
-  setStatus("ready", `${METRIC_INFO[state.trajSubmode].label} (${Math.round(dtMs)} ms)`);
+  setStatus("ready", `${metricInfo(state.trajSubmode).label} · ${MODELS[c25.model].label} (${Math.round(dtMs)} ms)`);
 }
 
 async function runQueryAt(lon, lat, label = "Clicked Location", mapFeatures = null) {
@@ -2499,17 +2791,20 @@ async function runQueryAt(lon, lat, label = "Clicked Location", mapFeatures = nu
 
   // Operation 6: 3-year trajectory inspection on click
   if (state.opMode === "trajectory") {
+    if (!opAvailable("trajectory")) {
+      setStatus("error", unavailableMessage("trajectory"));
+      return;
+    }
     const c18 = await ensureYearLoaded(2018);
     const c21 = await ensureYearLoaded(2021);
     const c25 = await ensureYearLoaded(2025);
     if (!c18 || !c21 || !c25) return;
-    const mk = (c) => ({ width: state.meta.width, height: state.meta.height, bbox_3857: state.meta.bbox_3857, cube: c });
-    const s18 = sampleVectorFromCube(mk(c18), lon, lat, state.patchAvg);
-    const s21 = sampleVectorFromCube(mk(c21), lon, lat, state.patchAvg);
-    const s25 = sampleVectorFromCube(mk(c25), lon, lat, state.patchAvg);
+    const s18 = sampleVectorFromCube(gridOf(c18), lon, lat, state.patchAvg);
+    const s21 = sampleVectorFromCube(gridOf(c21), lon, lat, state.patchAvg);
+    const s25 = sampleVectorFromCube(gridOf(c25), lon, lat, state.patchAvg);
     if (s18 && s21 && s25) {
       let d12 = 0, d23 = 0, d13 = 0;
-      for (let i = 0; i < 64; i++) {
+      for (let i = 0; i < c25.dims; i++) {
         d12 += s18.vector[i] * s21.vector[i];
         d23 += s21.vector[i] * s25.vector[i];
         d13 += s18.vector[i] * s25.vector[i];
@@ -2517,29 +2812,39 @@ async function runQueryAt(lon, lat, label = "Clicked Location", mapFeatures = nu
       const m18 = decodeVectorPrototypes(s18.vector)[0];
       const m21 = decodeVectorPrototypes(s21.vector)[0];
       const m25 = decodeVectorPrototypes(s25.vector)[0];
-      const hl = `Trajectory Δ(18→21)=${(1 - d12).toFixed(3)} · Δ(21→25)=${(1 - d23).toFixed(3)} · Net=${(1 - d13).toFixed(3)}`;
+      const hl = `${MODELS[c25.model].label} trajectory Δ(18→21)=${(1 - d12).toFixed(3)} · Δ(21→25)=${(1 - d23).toFixed(3)} · Net=${(1 - d13).toFixed(3)}`;
       const sub = `2018: ${m18?.name} → 2021: ${m21?.name} → 2025: ${m25?.name}`;
-      drawVectorBars(s25.vector, s25.norm, "2025 Vector at Clicked Trajectory Point");
+      drawVectorBars(s25.vector, s25.norm, `2025 ${MODELS[c25.model].label} Vector at Clicked Trajectory Point`);
       updateVerbalBox(s25.vector, hl, sub, lon, lat, mapFeatures);
     }
     return;
   }
 
   const cube = await ensureYearLoaded(state.year);
-  if (!cube) return;
+  if (!cube) {
+    setStatus("error", `${MODELS[state.model].label} has no ${state.year} cube in this sample.`);
+    return;
+  }
+  const mLabel = MODELS[cube.model].label;
 
   // Operation 3: Vector arithmetic (+ Pos / - Neg)
   if (state.opMode === "arithmetic") {
-    const s = sampleVectorFromCube(
-      { width: state.meta.width, height: state.meta.height, bbox_3857: state.meta.bbox_3857, cube },
-      lon,
-      lat,
-      state.patchAvg
-    );
-    if (!s) return;
+    const s = sampleVectorFromCube(gridOf(cube), lon, lat, state.patchAvg);
+    if (!s) {
+      setStatus("error", `No ${mLabel} embedding at this point (outside bounds or nodata).`);
+      return;
+    }
     const guess = decodeVectorPrototypes(s.vector)[0];
     const shortLabel = label === "Clicked Location" && guess ? guess.name : label;
-    state.arithPoints.push({ sign: state.arithSign, lon, lat, label: shortLabel, vector: s.vector });
+    state.arithPoints.push({
+      sign: state.arithSign,
+      lon,
+      lat,
+      label: shortLabel,
+      vector: s.vector,
+      model: cube.model,
+      year: cube.year,
+    });
     renderArithChips();
     await recomputeArithmeticField();
     return;
@@ -2547,14 +2852,9 @@ async function runQueryAt(lon, lat, label = "Clicked Location", mapFeatures = nu
 
   // Operation 4, 5, or 8: Inspect clicked point without overwriting global anomaly/cluster/mean-mode map
   if (state.opMode === "anomaly" || state.opMode === "cluster" || state.opMode === "central") {
-    const s = sampleVectorFromCube(
-      { width: state.meta.width, height: state.meta.height, bbox_3857: state.meta.bbox_3857, cube },
-      lon,
-      lat,
-      state.patchAvg
-    );
+    const s = sampleVectorFromCube(gridOf(cube), lon, lat, state.patchAvg);
     if (s) {
-      drawVectorBars(s.vector, s.norm, `64-D Vector (${state.year}) at Clicked Spot`);
+      drawVectorBars(s.vector, s.norm, `${cube.dims}-D ${mLabel} Vector (${state.year}) at Clicked Spot`);
       updateVerbalBox(s.vector, null, null, lon, lat, mapFeatures);
     }
     return;
@@ -2569,20 +2869,22 @@ async function runQueryAt(lon, lat, label = "Clicked Location", mapFeatures = nu
   const t0 = performance.now();
   let sampled = null;
   let sampledFromHires = false;
-  if (state.opMode === "single" && state.hires && state.hires.year === state.year) {
+  if (state.opMode === "single" && hiresActive()) {
     sampled = sampleVectorFromCube(state.hires, lon, lat, state.patchAvg);
     if (sampled) sampledFromHires = true;
   }
   if (!sampled) {
-    sampled = sampleVectorFromCube(
-      { width: state.meta.width, height: state.meta.height, bbox_3857: state.meta.bbox_3857, cube },
-      lon,
-      lat,
-      state.patchAvg
-    );
+    sampled = sampleVectorFromCube(gridOf(cube), lon, lat, state.patchAvg);
   }
   if (!sampled) {
-    setStatus("error", "Clicked outside Estonia embedding bounds.");
+    // Nothing to rank against in this model: hide the heatmap rather than leave another one on screen
+    state.simGrid = null;
+    if (state.compare) {
+      await updateCompareForQuery(lon, lat);
+      renderCompare();
+    }
+    syncLayerVisibilityAndOpacity();
+    setStatus("error", `No ${mLabel} embedding at this point (outside bounds or nodata).`);
     return;
   }
 
@@ -2590,6 +2892,7 @@ async function runQueryAt(lon, lat, label = "Clicked Location", mapFeatures = nu
   let field = computeSingleYearField(cube, totalPixels, sampled.vector, state.metric);
 
   if (state.opMode === "analog") {
+    const minSim = modelParams().analogMinCos;
     const { masked, top5 } = maskLocalAndFindAnalogs(
       field,
       state.meta.width,
@@ -2597,12 +2900,13 @@ async function runQueryAt(lon, lat, label = "Clicked Location", mapFeatures = nu
       state.meta.bbox_3857,
       lon,
       lat,
-      state.analogRadiusKm
+      state.analogRadiusKm,
+      minSim
     );
     field = masked;
     el.analogResults.innerHTML = "";
     if (!top5.length) {
-      el.analogResults.innerHTML = '<div class="help-text">No distant matches > 0.60 outside radius.</div>';
+      el.analogResults.innerHTML = `<div class="help-text">No distant ${mLabel} matches > ${minSim.toFixed(2)} outside radius.</div>`;
     } else {
       top5.forEach((hit, i) => {
         const btn = document.createElement("button");
@@ -2615,7 +2919,7 @@ async function runQueryAt(lon, lat, label = "Clicked Location", mapFeatures = nu
         el.analogResults.appendChild(btn);
       });
     }
-  } else if (state.hires && state.hires.year === state.year) {
+  } else if (hiresActive()) {
     state.hires.simGrid = computeSingleYearField(
       state.hires.cube,
       state.hires.width * state.hires.height,
@@ -2633,19 +2937,22 @@ async function runQueryAt(lon, lat, label = "Clicked Location", mapFeatures = nu
     label: sampledFromHires ? `${label} (${state.hires.native_10m ? "10 m" : "Hi-Res"})` : label,
     vector: sampled.vector,
     norm: sampled.norm,
+    model: cube.model,
     mapFeatures,
   };
   el.queryLabel.textContent = state.query.label;
   el.metricMs.textContent = `${Math.round(dtMs)} ms`;
 
   if (state.mode !== "similarity") setOverlayMode("similarity");
-  drawVectorBars(sampled.vector, sampled.norm, `64-D Embedding Vector (${state.year}, A00–A63)`);
+  const bandHint = cube.model === "aef" ? ", A00–A63" : "";
+  drawVectorBars(sampled.vector, sampled.norm, `${cube.dims}-D ${mLabel} Vector (${state.year}${bandHint})`);
   updateVerbalBox(sampled.vector, null, null, lon, lat, mapFeatures);
+  if (state.compare && state.opMode === "single") await updateCompareForQuery(lon, lat);
   recolorizeField();
   syncLayerVisibilityAndOpacity();
 
   const key = activeMetricKey();
-  setStatus("ready", `${METRIC_INFO[key].label} (${state.year}, ${Math.round(dtMs)} ms)`);
+  setStatus("ready", `${metricInfo(key).label} · ${mLabel} (${state.year}, ${Math.round(dtMs)} ms)`);
 }
 
 function clearSelection() {
@@ -2658,6 +2965,12 @@ function clearSelection() {
     state.marker.remove();
     state.marker = null;
   }
+  if (state.cmp.marker) {
+    state.cmp.marker.remove();
+    state.cmp.marker = null;
+  }
+  state.cmp.simGrid = null;
+  if (state.compare) renderCompare();
   el.queryInfo.classList.add("hidden");
   el.queryEmpty.classList.remove("hidden");
   el.hoverHud.classList.add("hidden");
@@ -2690,6 +3003,7 @@ function setTheme(theme) {
     });
   }
   if (state.map) state.map.setStyle(BASEMAPS[theme]);
+  if (state.cmp.map) state.cmp.map.setStyle(BASEMAPS[theme]);
 }
 
 function estimateViewportGroundResM() {
@@ -2842,23 +3156,44 @@ function getCachedCog(scUrl) {
   return state.cogCache.get(scUrl);
 }
 
+const TESSERA_NATIVE_MIN_ZOOM = 11.5;
+
 function updateHiresButtonState() {
   if (!state.map || !state.meta) return;
   const z = state.map.getZoom();
+  if (state.model === "tessera") {
+    // TESSERA has no overviews: only native 10 m windows (capped near 4 x 4 km); mid zooms use the coarse cube
+    const yearOk = hasYear(state.year, "tessera") && (state.meta && MODELS.tessera.meta?.native);
+    const canFetch = z >= TESSERA_NATIVE_MIN_ZOOM && yearOk;
+    el.btnHires.disabled = !canFetch;
+    el.btnHires.textContent = canFetch
+      ? `Fetch TESSERA native 10 m (≤ ${MODELS.tessera.meta.native.max_window_km} km)`
+      : "Fetch TESSERA native 10 m window";
+    if (!state.hires || state.hires.model !== "tessera") {
+      el.hiresStatus.textContent = canFetch
+        ? `Zoom ${z.toFixed(1)} ready — reads the native 10 m TESSERA pixels around the map centre straight from the Zarr shards on Source Cooperative (HTTP Range).`
+        : `Zoom ${z.toFixed(1)}: zoom ≥ ${TESSERA_NATIVE_MIN_ZOOM} to stream a native 10 m TESSERA window. TESSERA has no overview levels, so lower zooms use the ~438 m cube.`;
+    }
+    return;
+  }
   const canFetch = z >= 9.5;
   el.btnHires.disabled = !canFetch;
   const estM = Math.max(10, Math.round(estimateViewportGroundResM()));
   const nativeTag = estM <= 15 ? "native 10 m!" : `~${estM} m`;
   el.btnHires.textContent = canFetch ? `Fetch ${state.year} (${nativeTag})` : "Fetch High-Res Viewport";
-  if (!canFetch && !state.hires) {
+  if (!canFetch && (!state.hires || state.hires.model !== "aef")) {
     el.hiresStatus.textContent = `Zoom ${z.toFixed(1)} (zoom ≥ 9.5 for high-res; ≥ 12.5 for native 10 m)`;
-  } else if (canFetch && !state.hires) {
+  } else if (canFetch && (!state.hires || state.hires.model !== "aef")) {
     el.hiresStatus.textContent = `Zoom ${z.toFixed(1)} ready — streams ${nativeTag} via HTTP Range from Source Coop (${state.year}).`;
   }
 }
 
 async function fetchHighResViewport() {
   if (!state.map || !state.meta) return;
+  if (state.model === "tessera") {
+    await fetchTesseraNativeWindow();
+    return;
+  }
   const b = state.map.getBounds();
   const [ew, es, ee, en] = state.meta.bbox_4326;
   const w = Math.max(ew, b.getWest());
@@ -3031,6 +3366,7 @@ async function fetchHighResViewport() {
     const native10m = ovrFactor === 1;
 
     state.hires = {
+      model: "aef",
       year: yr,
       width,
       height,
@@ -3038,7 +3374,7 @@ async function fetchHighResViewport() {
       bbox_3857: [xMin, yMin, xMax, yMax],
       ground_resolution_m: Math.round(groundResM * 10) / 10,
       native_10m: native10m,
-      cube: mosaic,
+      cube: { data: mosaic, dims: 64, lut: DEQUANT_LUT, model: "aef", year: yr },
       simGrid: null,
       dataUrl: EMPTY_PNG,
     };
@@ -3049,26 +3385,138 @@ async function fetchHighResViewport() {
       : `~${Math.round(groundResM)} m (COG ${sourceResM} m)`;
     el.hiresStatus.textContent = `Loaded ${yr} ${width}×${height} at ${resLabel} directly from ${hitTiles.length} Source Coop COG(s) in ${elapsedS}s.`;
 
-    if (state.opMode === "single" && state.fewShotMode === "multi") {
-      await recomputeFewShotField(false);
-    } else if (state.opMode === "single" && state.query) {
-      state.hires.simGrid = computeSingleYearField(
-        state.hires.cube,
-        state.hires.width * state.hires.height,
-        state.query.vector,
-        state.metric
-      );
-      recolorizeField();
-      syncLayerVisibilityAndOpacity();
-    } else if (state.opMode === "single") {
-      const c = state.map.getCenter();
-      await runQueryAt(c.lng, c.lat, "Viewport Center");
-    }
+    await refreshAfterHiresLoad();
     setStatus("ready", `High-res ${resLabel} streamed in browser`);
   } catch (err) {
     console.error(err);
     el.hiresStatus.textContent = `High-res fetch failed: ${err.message}`;
     setStatus("error", "High-res fetch failed (overview still active)");
+  } finally {
+    updateHiresButtonState();
+  }
+}
+
+async function refreshAfterHiresLoad() {
+  if (state.opMode === "single" && state.fewShotMode === "multi") {
+    await recomputeFewShotField(false);
+  } else if (state.opMode === "single" && state.query && state.query.vector && state.query.model === state.hires.model) {
+    state.hires.simGrid = computeSingleYearField(
+      state.hires.cube,
+      state.hires.width * state.hires.height,
+      state.query.vector,
+      state.metric
+    );
+    recolorizeField();
+    syncLayerVisibilityAndOpacity();
+  } else if (state.opMode === "single") {
+    const c = state.map.getCenter();
+    await runQueryAt(c.lng, c.lat, "Viewport Center");
+  }
+}
+
+// --- Native 10 m TESSERA window (Zarr shards on Source Cooperative, HTTP Range, no server) ---
+let _tesseraNativePromise = null;
+function ensureTesseraNativeLibs() {
+  if (!_tesseraNativePromise) {
+    _tesseraNativePromise = (async () => {
+      if (!window.fzstd) await loadScriptOnce("web/vendor/fzstd.js");
+      if (!window.Blosc1) await loadScriptOnce("web/vendor/blosc1-decode.js");
+      if (!window.TesseraNative) await loadScriptOnce("web/tessera-native.js");
+    })().catch((err) => {
+      _tesseraNativePromise = null;
+      throw err;
+    });
+  }
+  return _tesseraNativePromise;
+}
+
+async function fetchTesseraNativeWindow() {
+  const native = MODELS.tessera.meta?.native;
+  if (!native || !hasYear(state.year, "tessera")) {
+    el.hiresStatus.textContent = `No TESSERA ${state.year} store metadata in this sample.`;
+    return;
+  }
+  const yr = state.year;
+  const center = state.map.getCenter();
+  const zone = center.lng < 24 ? 34 : 35;
+  const group = native.groups[`utm${zone}`];
+  const timeIndex = native.time_index_by_year[String(yr)];
+  if (!group || timeIndex == null) {
+    el.hiresStatus.textContent = `TESSERA ${yr}: no UTM ${zone}N group or time index recorded.`;
+    return;
+  }
+  el.btnHires.disabled = true;
+  setStatus("loading", `Streaming TESSERA ${yr} native 10 m window via HTTP Range…`);
+  el.hiresStatus.textContent = "Loading Zarr shard reader…";
+  try {
+    await ensureTesseraNativeLibs();
+    const [cx, cy] = lonLatToUtm(center.lng, center.lat, zone);
+    const b = state.map.getBounds();
+    const corners = [
+      lonLatToUtm(b.getWest(), b.getNorth(), zone),
+      lonLatToUtm(b.getEast(), b.getNorth(), zone),
+      lonLatToUtm(b.getEast(), b.getSouth(), zone),
+      lonLatToUtm(b.getWest(), b.getSouth(), zone),
+    ];
+    const t0 = performance.now();
+    const win = await window.TesseraNative.fetchWindow({
+      storeUrl: native.store_url,
+      group: `utm${zone}`,
+      transform: group.transform,
+      timeIndex,
+      centerX: cx,
+      centerY: cy,
+      viewport: {
+        xmin: Math.min(...corners.map((c) => c[0])),
+        xmax: Math.max(...corners.map((c) => c[0])),
+        ymin: Math.min(...corners.map((c) => c[1])),
+        ymax: Math.max(...corners.map((c) => c[1])),
+      },
+      maxChunks: native.max_window_chunks,
+      concurrency: 6,
+      onProgress: (p) => {
+        el.hiresStatus.textContent =
+          p.phase === "index"
+            ? `Reading ${p.shards} shard index(es) (${(p.bytes / 1e6).toFixed(2)} MB)…`
+            : `Streaming ${p.chunks} chunks · ${(p.bytesDone / 1e6).toFixed(1)} / ${(p.bytesTotal / 1e6).toFixed(1)} MB (${p.requestsDone}/${p.requests} range requests)…`;
+      },
+    });
+    const elapsedS = ((performance.now() - t0) / 1000).toFixed(1);
+    // Image corners (top-left, top-right, bottom-right, bottom-left) of the native UTM pixel grid
+    const x1 = win.x0 + win.width * win.pixel;
+    const y1 = win.y0 - win.height * win.pixel;
+    const toLL = (x, y) => utmToLonLat(x, y, zone);
+    state.hires = {
+      kind: "utm",
+      model: "tessera",
+      year: yr,
+      zone,
+      x0: win.x0,
+      y0: win.y0,
+      pixel: win.pixel,
+      width: win.width,
+      height: win.height,
+      corners: [toLL(win.x0, win.y0), toLL(x1, win.y0), toLL(x1, y1), toLL(win.x0, y1)],
+      ground_resolution_m: win.pixel,
+      native_10m: true,
+      cube: { data: win.data, dims: 128, lut: LINEAR_LUT, model: "tessera", year: yr },
+      simGrid: null,
+      dataUrl: EMPTY_PNG,
+      stats: win.stats,
+    };
+    el.btnHiresClear.classList.remove("hidden");
+    const km = ((win.width * win.pixel) / 1000).toFixed(2);
+    el.hiresStatus.textContent =
+      `Loaded TESSERA ${yr} native 10 m: ${win.width}×${win.height} px (${km} km), ${win.stats.chunks} chunks, ` +
+      `${(win.stats.bytes / 1e6).toFixed(1)} MB in ${win.stats.requests} range requests, ${elapsedS}s` +
+      (win.stats.emptyChunks ? ` (${win.stats.emptyChunks} empty chunks)` : "") +
+      ".";
+    await refreshAfterHiresLoad();
+    setStatus("ready", `TESSERA native 10 m window streamed in browser (${(win.stats.bytes / 1e6).toFixed(1)} MB, ${elapsedS}s)`);
+  } catch (err) {
+    console.error(err);
+    el.hiresStatus.textContent = `TESSERA native fetch failed: ${err.message}`;
+    setStatus("error", "TESSERA native fetch failed (the ~438 m cube is still active)");
   } finally {
     updateHiresButtonState();
   }
@@ -3109,28 +3557,483 @@ function handleMouseMove(ev) {
     el.hoverHud.classList.add("hidden");
     return;
   }
-  const val = state.simGrid[r * state.meta.width + c];
+  const idx = r * state.meta.width + c;
+  const val = state.simGrid[idx];
+  const info = metricInfo(activeMetricKey());
+  const fmt = (v) => `${v >= 0 && info.min < 0 ? "+" : ""}${v.toFixed(3)}`;
+  if (state.compare && state.cmp.simGrid && state.cmp.ranksPrimary && state.cmp.ranksOther) {
+    // Raw scores of the two models are not comparable: show each with its percentile rank
+    const other = state.cmp.model;
+    const v2 = state.cmp.simGrid[idx];
+    const part = (label, v, ranks) =>
+      Number.isNaN(v) ? `${label}: nodata` : `${label} ${info.short} ${fmt(v)} (rank ${Math.round(100 * ranks[idx])}%)`;
+    const rP = state.cmp.ranksPrimary;
+    const rO = state.cmp.ranksOther;
+    if (Number.isNaN(val) && Number.isNaN(v2)) {
+      el.hoverHud.classList.add("hidden");
+      return;
+    }
+    el.hoverHud.classList.remove("hidden");
+    el.hoverSim.textContent = `${part(MODELS[state.model].label, val, rP)} · ${part(MODELS[other].label, v2, rO)}`;
+    el.hoverCoords.textContent = `${lat.toFixed(3)}°N, ${lng.toFixed(3)}°E`;
+    return;
+  }
   if (Number.isNaN(val)) {
     el.hoverHud.classList.add("hidden");
     return;
   }
-  const info = METRIC_INFO[activeMetricKey()] || METRIC_INFO.cosine;
   el.hoverHud.classList.remove("hidden");
-  el.hoverSim.textContent = `${info.short} = ${val >= 0 && info.min < 0 ? "+" : ""}${val.toFixed(3)}`;
+  el.hoverSim.textContent = `${MODELS[state.model].label} ${info.short} = ${fmt(val)}`;
   el.hoverCoords.textContent = `${lat.toFixed(3)}°N, ${lng.toFixed(3)}°E`;
+}
+
+// --- Model selector ---
+
+function opAvailable(op, modelId) {
+  const years = modelYears(modelId);
+  if (op === "diff") return years.length >= 2 && years.includes(state.yearA) && years.includes(state.yearB);
+  if (op === "trajectory") return [2018, 2021, 2025].every((y) => years.includes(y));
+  return years.includes(state.year);
+}
+
+function unavailableMessage(op, modelId) {
+  const m = MODELS[modelId || state.model];
+  const ys = m.years.join(", ") || "none";
+  if (op === "diff") return `${m.label}: change needs both ${state.yearA} and ${state.yearB} (extracted years: ${ys}).`;
+  if (op === "trajectory") return `${m.label}: the trajectory needs 2018, 2021 and 2025 (extracted years: ${ys}).`;
+  return `${m.label} has no ${state.year} cube (extracted years: ${ys}).`;
+}
+
+function syncModelUI() {
+  const m = MODELS[state.model];
+  el.modelSwitch.querySelectorAll(".seg-btn").forEach((btn) => {
+    const active = btn.dataset.model === state.model;
+    btn.classList.toggle("active", active);
+    btn.setAttribute("aria-pressed", active ? "true" : "false");
+  });
+  // Years and operations a model does not have are disabled, not hidden
+  for (const sel of [el.yearSelect, el.yearASelect, el.yearBSelect]) {
+    sel.querySelectorAll("option").forEach((opt) => {
+      opt.disabled = !m.years.includes(parseInt(opt.value, 10));
+    });
+  }
+  el.opSelect.querySelectorAll("option").forEach((opt) => {
+    const needs = opt.value === "diff" ? 2 : opt.value === "trajectory" ? 3 : 1;
+    opt.disabled = m.years.length < needs;
+  });
+  el.metricSelect.querySelector('option[value="rbf"]').textContent = `Gaussian RBF Kernel (σ = ${m.params ? m.params.rbfSigma.toFixed(2) : "0.35"})`;
+  el.metricSelect.querySelector('option[value="manhattan"]').textContent = `Manhattan L1 Similarity (1 − d/${(2 * Math.sqrt(m.dims)).toFixed(m.dims === 64 ? 0 : 1)})`;
+  el.modelNote.textContent =
+    `${m.long} · ${m.dims}-D · ${m.credit} · years ${m.years.join(", ") || "—"}. ` +
+    (state.compare
+      ? "Compare mode: each heatmap is computed in its own model's space; the second pane uses a rank-matched cutoff."
+      : "Every operation below runs on this model only.");
+  if (el.subtitleModel) el.subtitleModel.textContent = `${m.label} ${m.dims}-D`;
+}
+
+async function setModel(modelId) {
+  if (!MODELS[modelId] || modelId === state.model) return;
+  const prev = state.model;
+  try {
+    setStatus("loading", `Loading ${MODELS[modelId].label}…`);
+    await ensureModelReady(modelId);
+    if (!hasYear(state.year, modelId)) {
+      state.year = modelYears(modelId).includes(CANONICAL.year) ? CANONICAL.year : modelYears(modelId).slice(-1)[0];
+      el.yearSelect.value = String(state.year);
+    }
+    if (!(await ensureYearLoaded(state.year, modelId))) throw new Error(unavailableMessage("single", modelId));
+  } catch (err) {
+    console.error(err);
+    setStatus("error", `Could not switch to ${MODELS[modelId].label}: ${err.message}`);
+    return;
+  }
+  state.model = modelId;
+  if (state.compare) state.cmp.model = prev;
+  // Model-specific state is recomputed in the new space; nothing carries vectors across models
+  state.clusterLabels = null;
+  state.simGrid = null; // hides the previous model's heatmap until the new one is drawn
+  if (state.hires && state.hires.model !== modelId) clearHiresViewport();
+  syncModelUI();
+  updatePcaSource();
+  syncLayerVisibilityAndOpacity();
+  if (!opAvailable(state.opMode)) {
+    const lostOp = state.opMode;
+    state.opMode = "single";
+    syncOpModeUI();
+    setStatus("ready", `${unavailableMessage(lostOp)} Switched to single-year similarity.`);
+  }
+  configureSliderRangeForMetric(activeMetricKey(), true);
+  await rerunCurrentOperation();
+  updateHiresButtonState();
+  updateExploratoryState();
+}
+
+async function rerunCurrentOperation() {
+  if (state.opMode === "diff") await recomputeDiffField();
+  else if (state.opMode === "anomaly") await runAnomalyMode();
+  else if (state.opMode === "cluster") await runClusterMode();
+  else if (state.opMode === "trajectory") await runTrajectoryMode();
+  else if (state.opMode === "central") await runCentralMode();
+  else if (state.opMode === "arithmetic") {
+    if (!state.arithPoints.length) await applyArithPreset("inland_water");
+    else await recomputeArithmeticField();
+  } else if (state.opMode === "single" && state.fewShotMode === "multi") {
+    await recomputeFewShotField(false);
+  } else if (state.query) {
+    await runQueryAt(state.query.lon, state.query.lat, state.query.label, state.query.mapFeatures);
+  } else {
+    syncLayerVisibilityAndOpacity();
+  }
+}
+
+function updatePcaSource() {
+  // Only swap an image when its URL really changes (each swap cancels a pending load)
+  const src = state.map?.getSource("aef-pca-src");
+  const mainUrl = pcaUrlFor(state.model);
+  if (src && state.meta && src.url !== mainUrl) src.updateImage({ url: mainUrl, coordinates: bboxToCorners(state.meta.bbox_4326) });
+  const csrc = state.cmp.map?.getSource("cmp-pca-src");
+  const cmpUrl = state.cmp.model ? pcaUrlFor(state.cmp.model) : null;
+  if (csrc && state.meta && cmpUrl && csrc.url !== cmpUrl) {
+    csrc.updateImage({ url: cmpUrl, coordinates: bboxToCorners(state.meta.bbox_4326) });
+  }
+}
+
+// --- Compare mode: one click -> similarity in both models, side by side ---
+
+function otherModel(modelId) {
+  return (modelId || state.model) === "aef" ? "tessera" : "aef";
+}
+
+// Percentile rank in [0, 1] of every valid value (NaN stays NaN); ties share the lower rank.
+function percentileRanks(field) {
+  const n = field.length;
+  const vals = [];
+  for (let i = 0; i < n; i++) if (!Number.isNaN(field[i])) vals.push(field[i]);
+  const sorted = Float32Array.from(vals).sort();
+  const m = sorted.length;
+  const out = new Float32Array(n);
+  for (let i = 0; i < n; i++) {
+    const v = field[i];
+    if (Number.isNaN(v)) {
+      out[i] = NaN;
+      continue;
+    }
+    let lo = 0;
+    let hi = m;
+    while (lo < hi) {
+      const mid = (lo + hi) >> 1;
+      if (sorted[mid] < v) lo = mid + 1;
+      else hi = mid;
+    }
+    out[i] = m > 1 ? lo / (m - 1) : 1;
+  }
+  return { ranks: out, sorted };
+}
+
+function shareAtOrAbove(field, cutoff) {
+  let valid = 0;
+  let above = 0;
+  for (let i = 0; i < field.length; i++) {
+    const v = field[i];
+    if (Number.isNaN(v)) continue;
+    valid++;
+    if (v >= cutoff) above++;
+  }
+  return valid ? above / valid : 0;
+}
+
+async function updateCompareForQuery(lon, lat) {
+  const other = otherModel();
+  state.cmp.model = other;
+  state.cmp.simGrid = null;
+  state.cmp.note = "";
+  const m = MODELS[other];
+  try {
+    await ensureModelReady(other);
+    updatePcaSource();
+  } catch (err) {
+    state.cmp.note = `${m.label} could not be loaded: ${err.message}`;
+    return;
+  }
+  if (!hasYear(state.year, other)) {
+    state.cmp.note = `${m.label} has no ${state.year} cube (extracted: ${m.years.join(", ")}).`;
+    return;
+  }
+  const cube = await ensureYearLoaded(state.year, other);
+  if (!cube) return;
+  const s = sampleVectorFromCube(gridOf(cube), lon, lat, state.patchAvg);
+  if (!s) {
+    state.cmp.note = `No ${m.label} embedding at this point (nodata).`;
+    return;
+  }
+  // The other model's own query vector, compared only with its own cube
+  state.cmp.simGrid = computeSingleYearField(cube, state.meta.width * state.meta.height, s.vector, state.metric);
+  state.cmp.top = decodeVectorPrototypes(s.vector, other)[0] || null;
+  if (state.cmp.map) {
+    if (!state.cmp.marker) {
+      const markerEl = document.createElement("div");
+      markerEl.className = "query-marker";
+      state.cmp.marker = new maplibregl.Marker({ element: markerEl }).setLngLat([lon, lat]).addTo(state.cmp.map);
+    } else {
+      state.cmp.marker.setLngLat([lon, lat]);
+    }
+  }
+}
+
+function renderCompare() {
+  const cmp = state.cmp;
+  if (!state.compare || !cmp.map) return;
+  const corners = bboxToCorners(state.meta.bbox_4326);
+  const src = cmp.map.getSource("cmp-sim-src");
+  const info = metricInfo(state.metric, cmp.model);
+  const mOther = MODELS[cmp.model];
+  if (!cmp.simGrid || state.opMode !== "single") {
+    cmp.dataUrl = EMPTY_PNG;
+    cmp.ranksPrimary = null;
+    cmp.ranksOther = null;
+    if (src) src.updateImage({ url: EMPTY_PNG, coordinates: corners });
+    el.cmpTitle.textContent = `${mOther.label} ${mOther.dims}-D`;
+    el.cmpLegendHeading.textContent = cmp.note || "Click the map: both models compute a heatmap";
+    el.cmpLegendBar.style.background = "transparent";
+    el.cmpLegendMin.textContent = "";
+    el.cmpLegendMid.textContent = "";
+    el.cmpLegendMax.textContent = "";
+    return;
+  }
+  if (!state.simGrid) {
+    // The selected model has no data at the clicked cell: show the other model on its own default cutoff
+    cmp.ranksPrimary = null;
+    cmp.ranksOther = null;
+    const cut = info.defaultCutoff;
+    cmp.dataUrl = renderSimToDataUrl(state.cmpCanvas, state.meta.width, state.meta.height, cmp.simGrid, cut, info.max, state.colorLUT);
+    if (src) src.updateImage({ url: cmp.dataUrl, coordinates: corners });
+    el.cmpTitle.textContent = `${mOther.label} ${mOther.dims}-D · ${info.label}`;
+    el.cmpLegendHeading.textContent = `${info.label} · ${mOther.label} (own default cutoff; ${MODELS[state.model].label} has no data here)`;
+    el.cmpLegendBar.style.background = paletteCssGradient(state.palette);
+    el.cmpLegendMin.textContent = cut.toFixed(2);
+    el.cmpLegendMid.textContent = (0.5 * (cut + info.max)).toFixed(2);
+    el.cmpLegendMax.textContent = info.max.toFixed(2);
+    return;
+  }
+  // Percentile ranks of each model's own scores, over the cells valid in BOTH models (TESSERA has
+  // no open sea), recomputed only when a field changes (not on every cutoff-slider move)
+  if (cmp.rankSrcP !== state.simGrid || cmp.rankSrcO !== cmp.simGrid) {
+    const n = state.simGrid.length;
+    const fP = new Float32Array(n);
+    const fO = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const a = state.simGrid[i];
+      const b = cmp.simGrid[i];
+      const ok = !Number.isNaN(a) && !Number.isNaN(b);
+      fP[i] = ok ? a : NaN;
+      fO[i] = ok ? b : NaN;
+    }
+    cmp.P = percentileRanks(fP);
+    cmp.O = percentileRanks(fO);
+    cmp.fP = fP;
+    cmp.rankSrcP = state.simGrid;
+    cmp.rankSrcO = cmp.simGrid;
+  }
+  const P = cmp.P;
+  const O = cmp.O;
+  cmp.ranksPrimary = P.ranks;
+  cmp.ranksOther = O.ranks;
+  if (state.compareView === "agreement") {
+    // Rank-based agreement: percentile(selected model) − percentile(other model), never raw values
+    const n = state.simGrid.length;
+    const diff = new Float32Array(n);
+    for (let i = 0; i < n; i++) {
+      const a = P.ranks[i];
+      const b = O.ranks[i];
+      diff[i] = Number.isNaN(a) || Number.isNaN(b) ? NaN : a - b;
+    }
+    cmp.rankDiff = diff;
+    cmp.dataUrl = renderDivergingToDataUrl(state.cmpCanvas, state.meta.width, state.meta.height, diff, 1.0);
+    el.cmpTitle.textContent = `Rank agreement: ${MODELS[state.model].label} − ${mOther.label}`;
+    el.cmpLegendHeading.textContent = "Percentile-rank difference (rank-based; raw scores are not comparable)";
+    el.cmpLegendBar.style.background = paletteCssGradient("rdbu");
+    el.cmpLegendMin.textContent = `−1 ${mOther.label} ranks higher`;
+    el.cmpLegendMid.textContent = "0 agree";
+    el.cmpLegendMax.textContent = `+1 ${MODELS[state.model].label} higher`;
+  } else {
+    // Same share of (commonly valid) cells above the cutoff in both panes: the second cutoff is rank-matched
+    const share = shareAtOrAbove(cmp.fP, state.cutoff);
+    const m = O.sorted.length;
+    let cut = info.max;
+    if (m > 0 && share > 0) cut = O.sorted[Math.max(0, Math.min(m - 1, Math.floor((1 - share) * m)))];
+    cmp.cutoff = cut;
+    cmp.share = share;
+    const maxVal = Math.max(info.max, cut + 0.02);
+    cmp.dataUrl = renderSimToDataUrl(state.cmpCanvas, state.meta.width, state.meta.height, cmp.simGrid, cut, maxVal, state.colorLUT);
+    el.cmpTitle.textContent = `${mOther.label} ${mOther.dims}-D · ${info.label}`;
+    el.cmpLegendHeading.textContent = `${info.label} · ${mOther.label} (cutoff rank-matched: top ${(share * 100).toFixed(1)}%)`;
+    el.cmpLegendBar.style.background = paletteCssGradient(state.palette);
+    el.cmpLegendMin.textContent = cut.toFixed(2);
+    el.cmpLegendMid.textContent = (0.5 * (cut + maxVal)).toFixed(2);
+    el.cmpLegendMax.textContent = maxVal.toFixed(2);
+  }
+  if (src) src.updateImage({ url: cmp.dataUrl, coordinates: corners });
+  el.mainTitle.textContent = `${MODELS[state.model].label} ${MODELS[state.model].dims}-D · ${metricInfo(state.metric).label}`;
+}
+
+function renderDivergingToDataUrl(canvas, width, height, grid, span) {
+  canvas.width = width;
+  canvas.height = height;
+  const ctx = canvas.getContext("2d");
+  const img = ctx.createImageData(width, height);
+  const rgba = img.data;
+  const lut = buildColorLUT("rdbu");
+  for (let i = 0; i < grid.length; i++) {
+    const v = grid[i];
+    if (Number.isNaN(v)) continue;
+    const t = Math.max(0, Math.min(1, 0.5 + 0.5 * (v / span)));
+    const ci = (t * 255) | 0;
+    const pi = i << 2;
+    rgba[pi] = lut[ci * 3];
+    rgba[pi + 1] = lut[ci * 3 + 1];
+    rgba[pi + 2] = lut[ci * 3 + 2];
+    rgba[pi + 3] = 235;
+  }
+  ctx.putImageData(img, 0, 0);
+  return canvas.toDataURL("image/png");
+}
+
+function attachCompareLayers() {
+  const map = state.cmp.map;
+  if (!map || !state.meta) return;
+  const beforeId = findFirstLabelLayerId(map);
+  const corners = bboxToCorners(state.meta.bbox_4326);
+  if (!map.getSource("cmp-pca-src")) {
+    map.addSource("cmp-pca-src", { type: "image", url: pcaUrlFor(state.cmp.model || otherModel()), coordinates: corners });
+  }
+  if (!map.getLayer("cmp-pca-layer")) {
+    map.addLayer(
+      {
+        id: "cmp-pca-layer",
+        type: "raster",
+        source: "cmp-pca-src",
+        layout: { visibility: "none" },
+        paint: { "raster-opacity": state.opacity, "raster-resampling": "nearest", "raster-fade-duration": 0 },
+      },
+      beforeId
+    );
+  }
+  if (!map.getSource("cmp-sim-src")) {
+    map.addSource("cmp-sim-src", { type: "image", url: state.cmp.dataUrl || EMPTY_PNG, coordinates: corners });
+  }
+  if (!map.getLayer("cmp-sim-layer")) {
+    map.addLayer(
+      {
+        id: "cmp-sim-layer",
+        type: "raster",
+        source: "cmp-sim-src",
+        layout: { visibility: "visible" },
+        paint: { "raster-opacity": state.opacity, "raster-resampling": "linear", "raster-fade-duration": 0 },
+      },
+      beforeId
+    );
+  }
+  if (state.aoiGeojson && !map.getSource("cmp-aoi-src")) map.addSource("cmp-aoi-src", { type: "geojson", data: state.aoiGeojson });
+  if (map.getSource("cmp-aoi-src") && !map.getLayer("cmp-aoi-line")) {
+    map.addLayer({
+      id: "cmp-aoi-line",
+      type: "line",
+      source: "cmp-aoi-src",
+      paint: { "line-color": state.theme === "dark" ? "#94a3b8" : "#475569", "line-width": 1.3, "line-dasharray": [4, 4], "line-opacity": 0.55 },
+    });
+  }
+  syncCompareLayers();
+}
+
+function syncCompareLayers() {
+  const map = state.cmp.map;
+  if (!map || !state.compare) return;
+  if (map.getLayer("cmp-sim-layer")) {
+    map.setLayoutProperty("cmp-sim-layer", "visibility", state.groupAnalysis && state.mode === "similarity" ? "visible" : "none");
+    map.setPaintProperty("cmp-sim-layer", "raster-opacity", state.opacity);
+  }
+  if (map.getLayer("cmp-pca-layer")) {
+    map.setLayoutProperty("cmp-pca-layer", "visibility", state.groupAnalysis && state.mode === "pca" ? "visible" : "none");
+    map.setPaintProperty("cmp-pca-layer", "raster-opacity", state.opacity);
+  }
+  if (map.getLayer("cmp-aoi-line")) map.setLayoutProperty("cmp-aoi-line", "visibility", state.groupContext ? "visible" : "none");
+  const pcaOther = state.mode === "pca";
+  el.cmpLegend.classList.toggle("hidden", pcaOther);
+  if (pcaOther) el.cmpTitle.textContent = `${MODELS[state.cmp.model || otherModel()].label} PCA (RGB)`;
+}
+
+function syncCameras(from, to) {
+  if (state.cmp.syncing || !from || !to) return;
+  state.cmp.syncing = true;
+  to.jumpTo({ center: from.getCenter(), zoom: from.getZoom(), bearing: from.getBearing(), pitch: from.getPitch() });
+  state.cmp.syncing = false;
+}
+
+function ensureCompareMap() {
+  if (state.cmp.map) return state.cmp.map;
+  const cmap = new maplibregl.Map({
+    container: "map-compare",
+    style: BASEMAPS[state.theme],
+    center: state.map.getCenter(),
+    zoom: state.map.getZoom(),
+    minZoom: 5,
+    maxZoom: 16,
+    attributionControl: { compact: true, customAttribution: EMBEDDING_ATTRIBUTION },
+  });
+  state.cmp.map = cmap;
+  cmap.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+  cmap.on("style.load", attachCompareLayers);
+  cmap.on("error", logMapErrors);
+  cmap.once("load", () => collapseCompactAttribution(cmap));
+  cmap.on("move", () => syncCameras(cmap, state.map));
+  state.map.on("move", () => syncCameras(state.map, cmap));
+  cmap.on("click", (ev) => onMapClick(ev, cmap));
+  cmap.on("mousemove", handleMouseMove);
+  return cmap;
+}
+
+function setCompare(on) {
+  state.compare = Boolean(on);
+  el.chkCompare.checked = state.compare;
+  el.mapWrap.classList.toggle("split", state.compare);
+  el.compareControls.classList.toggle("hidden", !state.compare);
+  el.cmpPane.classList.toggle("hidden", !state.compare);
+  el.mainTitle.classList.toggle("hidden", !state.compare);
+  if (state.compare) {
+    state.cmp.model = otherModel();
+    if (state.opMode !== "single" || state.fewShotMode !== "single") {
+      state.opMode = "single";
+      state.fewShotMode = "single";
+      syncFewShotUI();
+      syncOpModeUI();
+      configureSliderRangeForMetric(state.metric, true);
+    }
+    ensureCompareMap();
+    el.mainTitle.textContent = `${MODELS[state.model].label} ${MODELS[state.model].dims}-D`;
+  } else {
+    state.cmp.simGrid = null;
+    state.cmp.ranksPrimary = null;
+    state.cmp.ranksOther = null;
+  }
+  syncModelUI();
+  requestAnimationFrame(() => {
+    state.map?.resize();
+    if (state.map) collapseCompactAttribution(state.map);
+    if (state.cmp.map) {
+      state.cmp.map.resize();
+      syncCameras(state.map, state.cmp.map);
+      collapseCompactAttribution(state.cmp.map);
+    }
+  });
+  updateExploratoryState();
 }
 
 async function applyArithPreset(presetKey) {
   const cube = await ensureYearLoaded(state.year);
   if (!cube || !state.meta) return;
   const sample = (lon, lat, label, sign) => {
-    const s = sampleVectorFromCube(
-      { width: state.meta.width, height: state.meta.height, bbox_3857: state.meta.bbox_3857, cube },
-      lon,
-      lat,
-      false
-    );
-    return s ? { sign, lon, lat, label, vector: s.vector } : null;
+    const s = sampleVectorFromCube(gridOf(cube), lon, lat, false);
+    return s ? { sign, lon, lat, label, vector: s.vector, model: cube.model, year: cube.year } : null;
   };
   if (presetKey === "inland_water") {
     state.arithPoints = [
@@ -3160,6 +4063,68 @@ async function applyArithPreset(presetKey) {
   await recomputeArithmeticField();
 }
 
+const EMBEDDING_ATTRIBUTION =
+  "Embeddings: AlphaEarth © Google &amp; Google DeepMind (CC-BY 4.0) · " +
+  '<a href="https://geotessera.org/about" target="_blank" rel="noopener">TESSERA v1.1</a> (Feng et al. 2025, CC0)';
+
+// Replacing an image overlay cancels its pending load; MapLibre reports that cancel as an
+// AbortError "error" event. Real errors are still logged.
+function logMapErrors(ev) {
+  const err = ev && ev.error;
+  if (err && err.name === "AbortError") return;
+  console.error(err || ev);
+}
+
+// A compact attribution starts expanded; on small panes collapse it to its (i) button after load
+function collapseCompactAttribution(map) {
+  const attrib = map.getContainer().querySelector(".maplibregl-ctrl-attrib.maplibregl-compact");
+  if (attrib && map.getContainer().clientWidth <= 640) {
+    attrib.classList.remove("maplibregl-compact-show");
+    attrib.removeAttribute("open");
+  }
+}
+
+function onMapClick(ev, mapInstance) {
+  const map = mapInstance || state.map;
+  const lmHits = map.getLayer("landmark-samples-circle")
+    ? map.queryRenderedFeatures(ev.point, { layers: ["landmark-samples-circle"] })
+    : [];
+  const baseFeatures = map
+    .queryRenderedFeatures(ev.point)
+    .filter((f) => !["landmark-samples-circle", "estonia-aoi-line", "cmp-aoi-line"].includes(f.layer?.id));
+  document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
+
+  // Shift+Click in Single-Year mode auto-promotes to Few-Shot multi-reference (not in compare mode)
+  if (state.opMode === "single" && ev.originalEvent?.shiftKey && state.fewShotMode !== "multi" && !state.compare) {
+    state.fewShotMode = "multi";
+    if (state.query && state.query.vector && state.query.model === state.model && state.fewShotPoints.length === 0) {
+      const top = decodeVectorPrototypes(state.query.vector)[0];
+      state.fewShotPoints.push({
+        uid: ++state.fewShotSeq,
+        model: state.model,
+        lon: state.query.lon,
+        lat: state.query.lat,
+        label: state.query.label,
+        decodedClass: top ? top.land_cover_class : "unknown",
+        decodedName: top ? top.name : state.query.label,
+        clcHint: top ? top.clc_hint : "",
+        vector: state.query.vector,
+        norm: state.query.norm || 1.0,
+        included: true,
+      });
+    }
+    syncFewShotUI();
+  }
+
+  if (lmHits.length > 0) {
+    const p = lmHits[0].properties;
+    const [lon, lat] = lmHits[0].geometry.coordinates;
+    runQueryAt(lon, lat, `${p.name} (${p.land_cover_class})`, baseFeatures);
+  } else {
+    runQueryAt(ev.lngLat.lng, ev.lngLat.lat, "Clicked Location", baseFeatures);
+  }
+}
+
 async function init() {
   setupTabs();
   setupTableSortingAndFilter();
@@ -3171,7 +4136,7 @@ async function init() {
     zoom: 6.8,
     minZoom: 5,
     maxZoom: 16,
-    attributionControl: true,
+    attributionControl: { customAttribution: EMBEDDING_ATTRIBUTION },
   });
   state.map = map;
 
@@ -3183,47 +4148,36 @@ async function init() {
     syncLayerVisibilityAndOpacity();
   });
 
-  map.on("click", (ev) => {
-    const lmHits = map.getLayer("landmark-samples-circle")
-      ? map.queryRenderedFeatures(ev.point, { layers: ["landmark-samples-circle"] })
-      : [];
-    const baseFeatures = map
-      .queryRenderedFeatures(ev.point)
-      .filter((f) => !["landmark-samples-circle", "estonia-aoi-line"].includes(f.layer?.id));
-    document.querySelectorAll(".preset-btn").forEach((b) => b.classList.remove("active"));
-
-    // Shift+Click in Single-Year mode auto-promotes to Few-Shot multi-reference!
-    if (state.opMode === "single" && ev.originalEvent?.shiftKey && state.fewShotMode !== "multi") {
-      state.fewShotMode = "multi";
-      if (state.query && state.query.vector && state.fewShotPoints.length === 0) {
-        const top = decodeVectorPrototypes(state.query.vector)[0];
-        state.fewShotPoints.push({
-          uid: ++state.fewShotSeq,
-          lon: state.query.lon,
-          lat: state.query.lat,
-          label: state.query.label,
-          decodedClass: top ? top.land_cover_class : "unknown",
-          decodedName: top ? top.name : state.query.label,
-          clcHint: top ? top.clc_hint : "",
-          vector: state.query.vector,
-          norm: state.query.norm || 1.0,
-          included: true,
-        });
-      }
-      syncFewShotUI();
-    }
-
-    if (lmHits.length > 0) {
-      const p = lmHits[0].properties;
-      const [lon, lat] = lmHits[0].geometry.coordinates;
-      runQueryAt(lon, lat, `${p.name} (${p.land_cover_class})`, baseFeatures);
-    } else {
-      runQueryAt(ev.lngLat.lng, ev.lngLat.lat, "Clicked Location", baseFeatures);
-    }
-  });
+  map.on("click", (ev) => onMapClick(ev, map));
+  map.on("error", logMapErrors);
+  map.once("load", () => collapseCompactAttribution(map));
 
   map.on("mousemove", handleMouseMove);
   map.on("zoomend", updateHiresButtonState);
+
+  // Model selector & compare mode
+  el.modelSwitch.addEventListener("click", async (ev) => {
+    const btn = ev.target.closest(".seg-btn");
+    if (btn && !btn.disabled) await setModel(btn.dataset.model);
+  });
+  el.chkCompare.addEventListener("change", async () => {
+    setCompare(el.chkCompare.checked);
+    if (state.compare) {
+      setStatus("loading", `Compare mode: loading ${MODELS[otherModel()].label}…`);
+      if (state.query) await runQueryAt(state.query.lon, state.query.lat, state.query.label, state.query.mapFeatures);
+      else setStatus("ready", "Compare mode: click the map to compute both heatmaps");
+    } else {
+      if (state.cmp.marker) {
+        state.cmp.marker.remove();
+        state.cmp.marker = null;
+      }
+      syncLayerVisibilityAndOpacity();
+    }
+  });
+  el.compareView.addEventListener("change", () => {
+    state.compareView = el.compareView.value;
+    renderCompare();
+  });
 
   // Wire controls
   el.btnResetCanonical.addEventListener("click", resetToCanonical);
@@ -3236,21 +4190,11 @@ async function init() {
   el.opSelect.addEventListener("change", async () => {
     state.opMode = el.opSelect.value;
     if (state.opMode !== "single") clearFewShotMarkers();
+    // Compare mode is a single-year similarity view: other operations leave it
+    if (state.compare && state.opMode !== "single") setCompare(false);
     syncOpModeUI();
     configureSliderRangeForMetric(activeMetricKey(), true);
-    if (state.opMode === "diff") await recomputeDiffField();
-    else if (state.opMode === "anomaly") await runAnomalyMode();
-    else if (state.opMode === "cluster") await runClusterMode();
-    else if (state.opMode === "trajectory") await runTrajectoryMode();
-    else if (state.opMode === "central") await runCentralMode();
-    else if (state.opMode === "arithmetic") {
-      if (!state.arithPoints.length) await applyArithPreset("inland_water");
-      else await recomputeArithmeticField();
-    } else if (state.opMode === "single" && state.fewShotMode === "multi") {
-      await recomputeFewShotField(false);
-    } else if (state.query) {
-      await runQueryAt(state.query.lon, state.query.lat, state.query.label, state.query.mapFeatures);
-    }
+    await rerunCurrentOperation();
     updateHiresButtonState();
     updateExploratoryState();
   });
@@ -3297,10 +4241,12 @@ async function init() {
     const btn = ev.target.closest(".seg-btn");
     if (!btn || btn.dataset.fs === state.fewShotMode) return;
     state.fewShotMode = btn.dataset.fs;
-    if (state.fewShotMode === "multi" && state.fewShotPoints.length === 0 && state.query?.vector) {
+    if (state.fewShotMode === "multi" && state.compare) setCompare(false);
+    if (state.fewShotMode === "multi" && state.fewShotPoints.length === 0 && state.query?.vector && state.query.model === state.model) {
       const top = decodeVectorPrototypes(state.query.vector)[0];
       state.fewShotPoints.push({
         uid: ++state.fewShotSeq,
+        model: state.model,
         lon: state.query.lon,
         lat: state.query.lat,
         label: state.query.label,
@@ -3570,21 +4516,31 @@ async function init() {
       state.pcaDataUri = boot.pca_data_uri || null;
       state.aoiGeojson = boot.aoi || null;
       state.landmarksGeojson = boot.landmarks || null;
-      state.prototypes = boot.prototypes || [];
+      MODELS.aef.prototypes = boot.prototypes || [];
+      const tess = boot.models?.tessera;
+      if (tess) {
+        MODELS.tessera.years = tess.available_years || [];
+        MODELS.tessera.sizeHint = tess.size_hint || "";
+      }
     }
+    // TESSERA is offered only when this build carries its cubes; it is fetched lazily on first use
+    el.modelSwitch.querySelector('[data-model="tessera"]').disabled = !MODELS.tessera.years.length || isFileProtocol;
+    el.chkCompare.disabled = !MODELS.tessera.years.length || isFileProtocol;
+    syncModelUI();
 
     if (state.meta) {
-      el.metaGridInfo.innerHTML = `<strong>Grid:</strong> ${state.meta.width}&times;${state.meta.height} &times; 64D (~${Math.round(
-        state.meta.ground_resolution_m
-      )} m, EPSG:3857, 2018/2021/2025, n=${state.prototypes.length} prototypes)`;
+      el.metaGridInfo.innerHTML =
+        `<strong>Grid:</strong> ${state.meta.width}&times;${state.meta.height} cells (~${Math.round(state.meta.ground_resolution_m)} m, EPSG:3857). ` +
+        `AlphaEarth 64-D: 2018/2021/2025, n=${MODELS.aef.prototypes.length} prototypes. ` +
+        `TESSERA v1.1 128-D: ${MODELS.tessera.years.join("/") || "—"} (same cells, own prototype bank).`;
     }
 
     if (!isFileProtocol && state.meta) {
-      await ensureYearLoaded(CANONICAL.year);
+      await ensureYearLoaded(CANONICAL.year, "aef");
     }
 
     const onReady = () => {
-      if (isFileProtocol && !state.cubesByYear[CANONICAL.year]) state.mode = "pca";
+      if (isFileProtocol && !state.cubes.aef[CANONICAL.year]) state.mode = "pca";
       attachMapLayers();
       if (state.meta) {
         map.fitBounds(
@@ -3597,8 +4553,8 @@ async function init() {
       }
       updateHiresButtonState();
 
-      if (state.cubesByYear[CANONICAL.year]) {
-        setStatus("ready", `Ready — 8 operations & ${state.prototypes.length} prototypes loaded!`);
+      if (state.cubes.aef[CANONICAL.year]) {
+        setStatus("ready", `Ready — 8 operations & ${MODELS.aef.prototypes.length} prototypes loaded!`);
         const seaBtn = el.presetGrid.querySelector('[data-label="Gulf of Finland"]');
         if (seaBtn) seaBtn.classList.add("active");
         runQueryAt(CANONICAL.queryLon, CANONICAL.queryLat, CANONICAL.queryLabel);

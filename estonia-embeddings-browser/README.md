@@ -1,8 +1,31 @@
 # Estonia Satellite Embeddings Browser — OpenMapStack Project (`openmapstack-project/v1`)
 
-A deterministic, reproducible **OpenMapStack (`0.6.0`)** geospatial project and interactive MapLibre web viewer for **Google Satellite Embedding V1 Annual** (`GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL`, years **2018**, **2021**, and **2025**, AlphaEarth Foundations) over **Estonia**.
+A deterministic, reproducible **OpenMapStack (`0.6.0`)** geospatial project and interactive MapLibre web viewer for two satellite embedding models over **Estonia** on one grid:
 
-Click anywhere on the map to decode its 64-D unit-length embedding vector against **64 curated Estonian land-cover prototypes** (plus live OpenStreetMap / CORINE hints via `/api/describe`) and compute instant country-wide heatmaps overlaid beneath vector labels on a **goplex.ee Protomaps** basemap, with on-demand COG streaming up to **native 10 m** resolution directly from Google Cloud Storage.
+- **Google Satellite Embedding V1 Annual** (`GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL`, AlphaEarth Foundations, 64-D, years **2018**, **2021**, **2025**);
+- **TESSERA v1.1** (128-D, Feng et al. 2025, years listed in [TESSERA v1.1](#tessera-v11-second-model-same-cells)).
+
+Click anywhere on the map to decode the embedding vector of the selected model against **64 curated Estonian land-cover prototypes** (each model has its own prototype bank) plus live OpenStreetMap / CORINE hints, and compute instant country-wide heatmaps overlaid beneath vector labels on a **goplex.ee Protomaps** basemap. Zoomed in, the browser streams **native 10 m** pixels of either model directly from Source Cooperative.
+
+---
+
+## TESSERA v1.1: second model, same cells
+
+- **Model selector.** *AlphaEarth · 64-D* / *TESSERA · 128-D* drives every operation below, the prototype decoding, the PCA overlay, the legend and the info text. TESSERA loads lazily, only when it is selected or compared.
+- **Compare mode.** One click computes the single-year similarity in **both** models and shows the two heatmaps side by side in synchronised maps (stacked on phones). The second pane uses a **rank-matched cutoff**: among the cells valid in both models it shows the same share of cells as the first pane. The optional **agreement view** shows the percentile rank in the selected model minus the percentile rank in the other model (each model's own scores, ranked over the cells valid in both). It is rank-based on purpose. Hovering shows both scores with their ranks.
+- **Never mixed.** The 64-D AlphaEarth and 128-D TESSERA spaces are unrelated, so a vector of one model is never combined with a vector of the other (the code checks dimensions and refuses). Each heatmap is computed in its own space; the models meet only through percentile ranks of scores. TESSERA's own thresholds (for example the RBF σ, the land/sea cut of the typicality mode, the analog floor and the default cutoffs) are the AlphaEarth values translated by quantile (`ui_params` in `data/derived/estonia_tessera_2025.json`).
+- **What one TESSERA cell is.** The AlphaEarth cube holds, for every EPSG:3857 cell, one pixel of a COG overview, and each overview pixel is the mean of a 32 × 32 block of native 10 m pixels (320 m × 320 m). `scripts/fetch_tessera.py` finds that exact block for every cell (same tile, same UTM zone), then averages the 32 × 32 TESSERA pixels of the same block: each pixel vector is unit-normalised (an all-zero int8 vector is nodata), the mean is unit-normalised again, and the cell stores `round(127 · u)` as int8 (`-128` = nodata). The two layers therefore differ only by model.
+- **Native 10 m TESSERA.** TESSERA has no overview levels, so mid zooms stay on the ~438 m cube. At zoom ≥ 11.5 the Map tab reads a capped native window of 13 × 13 inner chunks (416 × 416 pixels, 4.16 km) around the map centre straight from the Zarr shards (`HEAD` + HTTP `Range`, consecutive Morton-ordered chunks merged), decoded in the browser by `web/vendor/fzstd.js` and `web/vendor/blosc1-decode.js`. The status line shows the exact size and progress; with the mean inner-chunk size of the 2025 extraction (98.6 KB) a full window is about 16.7 MB.
+
+### TESSERA cubes in this build
+
+Values from `data/source/tessera_estonia_{year}_extract.json` and `validation/latest-report.json`:
+
+| Year | Cube (`.bin.gz`) | Cells with data | Inner chunks read | Download | Range requests | Download time |
+|---|---|---|---|---|---|---|
+| 2025 | 29,978,049 bytes | 453,790 of 549,900 (82.52%) | 630,675 | 62.16 GB | 215,605 | 73.4 min |
+
+Cells without data fall on empty chunks of the store; in 2025, 99.93% of them are sea-like in AlphaEarth (see `findings.md`). Cross-model agreement (Spearman ρ of the landmark cosine matrices and of the country-wide rankings for the quick sample locations) is reported in `findings.md` under `cross-model-rank-agreement`.
 
 ---
 
@@ -31,6 +54,12 @@ flowchart LR
         SC["Source Cooperative\naef_index.parquet\n(UTM tile catalog)"]
         GCS["Google Cloud Storage\nalphaearth_foundations\n(35 COGs/year, 8192x8192x64 int8)"]
         CUR["Curated Reference\n64 Estonian Land-Cover\nPrototypes + CORINE CLC"]
+        TZ["Source Cooperative\nTESSERA v1.1 Zarr\n(utm34/utm35, 128-D int8)"]
+    end
+
+    subgraph TFETCH["Stage 1b: TESSERA (scripts/fetch_tessera.py)"]
+        TPLAN["Recover each cell's AlphaEarth\n320 m block; plan inner chunks\n(Morton ranges, <= 16 requests)"]
+        TMEAN["Block mean of unit pixel vectors\n-> int8 round(127 u) cube"]
     end
 
     subgraph FETCH["Stage 1: Source Acquisition (scripts/fetch_sources.py)"]
@@ -62,6 +91,13 @@ flowchart LR
     SC --> DQ --> PARQ
     GCS --> WARP --> TIF
     CUR --> LM
+    TZ --> TPLAN --> TMEAN
+    PARQ --> TPLAN
+    TIF --> TPLAN
+    TMEAN --> TCUBE["data/derived/estonia_tessera_{yr}.bin.gz\n+ data/source/tessera_estonia_{yr}_extract.json"]
+    TCUBE --> TVIEW["Stage 2b: TESSERA bank, PCA,\nrank-matched params,\ncross-model rank agreement"]
+    TVIEW --> TBL
+    TVIEW --> VAL
 
     PARQ --> CUBE
     TIF --> CUBE
@@ -84,6 +120,8 @@ flowchart LR
 All runtime features now run **100% inside the browser** over static files and CORS-enabled HTTP `Range` requests — compatible with **GitHub Pages** or any plain static file server (`python3 -m http.server`, Nginx, Cloudflare Pages, S3).
 
 - **Lazy year cubes (`data/derived/estonia_aef_{yr}.bin.gz`, ~19.97 MB each):** Band-major (`CHW`) gzip-compressed `int8` cubes decompressed natively in-browser via `DecompressionStream("gzip")`. Only `2025` loads on startup; `2021` and `2018` load lazily when needed.
+- **Lazy TESSERA cubes (`data/derived/estonia_tessera_{yr}.bin.gz` + `.json`):** the same layout with 128 bands of requantised unit vectors; nothing TESSERA is fetched until the model is selected or compared. The sidecar JSON carries the store identity, the TESSERA prototype bank and the rank-matched parameters. Both 2025 cubes stay `int8` in memory (pixel-major `HWC`, no `Float32` copies of whole cubes).
+- **Native 10 m TESSERA (`web/tessera-native.js` + `web/vendor/fzstd.js` + `web/vendor/blosc1-decode.js`):** lazily loaded on the first native fetch; reads `https://data.source.coop/tessera/tessera/zarr/v1.1-dclimate/{utm34,utm35}/embeddings/c/{t}/0/{y}/{x}` shard indexes and inner chunks by HTTP `Range` (`Access-Control-Allow-Origin: *`).
 - **On-demand High-Res up to Native 10 m (`geotiff.js` + `fzstd` in `web/vendor/`):** Lazily loads `web/vendor/fzstd.js` (8 KB) and `web/vendor/geotiff.js` (538 KB) only when clicking **Fetch High-Res Viewport**, then reads the exact intersecting UTM 34N/35N window directly from **Source Cooperative** (`https://data.source.coop/tge-labs/aef/v1/annual/...`, `Access-Control-Allow-Origin: *`, `Accept-Ranges: bytes`) via HTTP `Range` requests.
 - **Verbal OSM / CORINE decoding:** Instant decoding via the embedded `n=64` prototype bank + MapLibre rendered Protomaps tags, asynchronously enriched directly from the browser via Nominatim (`CORS: *`) and Overpass (cached per coordinate).
 
@@ -131,16 +169,19 @@ estonia-embeddings-browser/
 ├── oms_helpers.py                   # OpenMapStack 0.6.0 helper facade (delivery evidence, credits, findings, read_findings)
 ├── server.py                        # Local/Tailscale HTTP server (dashboard.html, /api/hires up to native 10 m, /api/describe)
 ├── scripts/
-│   └── fetch_sources.py             # Reproducible multi-year source fetcher (Source Coop Parquet + 35 GCS COGs/year)
+│   ├── fetch_sources.py             # Reproducible multi-year source fetcher (Source Coop Parquet + 35 GCS COGs/year)
+│   └── fetch_tessera.py             # TESSERA v1.1 extractor (Zarr range reads -> one cube per year + pinned record)
 ├── web/
 │   ├── dashboard-template.html      # Accessible 4-tab dashboard template (Analysis / Map / Findings / Provenance)
-│   ├── app.js                       # Client-side 64-D similarity engine (8 ops + Few-Shot + Browser COG/OSM)
+│   ├── app.js                       # Client-side similarity engine for both models (8 ops + Few-Shot + compare mode)
+│   ├── tessera-native.js            # Lazy native 10 m TESSERA window reader (shard index + Morton-merged ranges)
 │   ├── style.css                    # Light/dark theme styles (openmapstack-views/0.1 tokens)
-│   └── vendor/                      # Lazy-loaded browser COG decoders (geotiff.js + fzstd.js, MIT)
+│   └── vendor/                      # Lazy-loaded decoders (geotiff.js, fzstd.js, blosc1-decode.js; MIT, see LICENSE.txt)
 ├── data/
 │   ├── source/                      # Immutable pinned source snapshots (SHA-256 verified)
 │   │   ├── aef_estonia_{2018,2021,2025}_tiles.parquet
 │   │   ├── aef_estonia_{2018,2021,2025}_overview.tif
+│   │   ├── tessera_estonia_{year}_extract.json   # pinned TESSERA extraction record (store identity, ETags, cube SHA-256)
 │   │   └── estonia_reference_landmarks.geojson   # n=64 verified Estonian land-cover prototypes + CORINE CLC hints
 │   └── derived/                     # Pipeline-generated analytical & view outputs
 │       ├── estonia-aoi.geojson
@@ -149,7 +190,10 @@ estonia-embeddings-browser/
 │       ├── landmark-similarity.csv / .xlsx
 │       ├── optimal-n-analysis.csv / .xlsx        # PCA dimensionality + Spherical K-Means++ K=4..128 sweep
 │       ├── estonia_aef_{2018,2021,2025}.bin.gz / .json  # ~20 MB gzipped CHW cubes (lazy-loaded per year)
-│       └── estonia_aef_2025_pca.png
+│       ├── estonia_aef_2025_pca.png
+│       ├── estonia_tessera_{year}.bin.gz / .json  # TESSERA cube (the only committed copy) + sidecar
+│       ├── estonia_tessera_2025_pca.png
+│       └── landmark-similarity-tessera.csv       # the 64 prototypes in TESSERA space
 ├── delivery/
 │   └── dashboard-evidence.json      # Input-bound openmapstack-delivery-evidence/v1 receipt
 ├── validation/
@@ -169,6 +213,7 @@ estonia-embeddings-browser/
 | `aef_tile_index_{2018,2021,2025}` | AlphaEarth Foundations V1 Annual GeoParquet Index (35 Estonia tiles/year) | Source Cooperative / Taylor Geospatial | `data/source/aef_estonia_{year}_tiles.parquet` (`local_snapshot`, SHA-256 pinned) | CC-BY 4.0 |
 | `aef_embeddings_{2018,2021,2025}` | `GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL` (64 bands `A00`–`A63`) | Google & Google DeepMind | `data/source/aef_estonia_{year}_overview.tif` (`local_snapshot`, 64-band ZSTD GeoTIFF in EPSG:3857) | CC-BY 4.0 |
 | `estonia_reference_landmarks` | 64 curated Estonian land-cover prototypes with CORINE CLC hints | Project author | `data/source/estonia_reference_landmarks.geojson` (`local_snapshot`, EPSG:4326) | CC0 1.0 |
+| `tessera_embeddings_{year}` | TESSERA v1.1 annual embeddings, `dclimate` Zarr store (128-D int8, 10 m, UTM 34N/35N groups) | TESSERA project (Feng et al. 2025) via Source Cooperative | `data/source/tessera_estonia_{year}_extract.json` (`local_snapshot` record: store URL, `migration_id`, `zarr.json` and shard ETags, cube SHA-256); the cube itself is `data/derived/estonia_tessera_{year}.bin.gz` | CC0 1.0 (attribution requested) |
 
 ### Coordinate Reference Systems
 - **Analysis CRS (`EPSG:3301`, L-EST97):** Metric AOI area (`area_km2_3301`) and projected Estonian prototype coordinates (`x_3301`, `y_3301`).
@@ -211,6 +256,22 @@ uvx --from "openmapstack[geo,visual]==0.6.0" openmapstack inspect project.yaml
 uv run --with duckdb --with rasterio --with numpy --with pyproj python3 scripts/fetch_sources.py --years 2018 2021 2025
 ```
 
+### 2b. Re-extract TESSERA v1.1 (optional, long download)
+
+```bash
+# Plan only: shard indexes (~21 MB) and the exact byte ranges, no chunk download
+uv run --python 3.13 --no-project --with "numpy>=2.0,<3" --with "numcodecs==0.16.1" --with "pyproj>=3.7,<4" \
+  --with "requests==2.32.5" --with "duckdb>=1.2,<2" --with "rasterio>=1.4,<2" \
+  python3 scripts/fetch_tessera.py --years 2025 --plan-only
+
+# Full extraction (streams the needed inner chunks, at most 16 concurrent requests, resumable with --resume)
+uv run --python 3.13 --no-project --with "numpy>=2.0,<3" --with "numcodecs==0.16.1" --with "pyproj>=3.7,<4" \
+  --with "requests==2.32.5" --with "duckdb>=1.2,<2" --with "rasterio>=1.4,<2" \
+  python3 scripts/fetch_tessera.py --years 2025 --resume
+```
+
+The script writes one committed cube per year (`data/derived/estonia_tessera_{year}.bin.gz`) and a pinned extraction record (`data/source/tessera_estonia_{year}_extract.json`: store URL, `migration_id`, `zarr.json` ETags, every shard's ETag, sampling definition, download statistics and the cube SHA-256). After a new extraction, update the `tessera_embeddings_{year}` pin in `project.yaml` with the record's SHA-256 and rerun the pipeline; the pipeline refuses a cube whose SHA-256 differs from its record (`tessera_cube_pinned`).
+
 ### 3. Serve statically (GitHub Pages / local / Tailscale — zero backend required)
 
 ```bash
@@ -228,4 +289,5 @@ python3 -m http.server 8788 --bind "$(tailscale ip -4)"
 
 - **Generated with:** AI using the free [OpenMapStack](https://jaakla.github.io/openmapstack-skills/) toolkit.
 - **Embeddings:** The AlphaEarth Foundations Satellite Embedding dataset (`GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL`, [CC-BY 4.0](https://creativecommons.org/licenses/by/4.0/)) is produced by Google and Google DeepMind.
+- **TESSERA:** TESSERA v1.1 embeddings ([CC0](https://creativecommons.org/publicdomain/zero/1.0/); attribution requested): Feng et al., “TESSERA: Temporal Embeddings of Surface Spectra for Earth Representation and Analysis”, [arXiv:2506.20380](https://arxiv.org/abs/2506.20380) (2025). About: <https://geotessera.org/about>; library: <https://github.com/ucam-eo/geotessera>. The browser reads the public `v1.1-dclimate` store on Source Cooperative.
 - **Basemap:** © OpenStreetMap contributors, Protomaps tiles by goplex.ee.
