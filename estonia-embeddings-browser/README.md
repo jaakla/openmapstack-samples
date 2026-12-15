@@ -3,7 +3,7 @@
 A deterministic, reproducible **OpenMapStack (`0.6.0`)** geospatial project and interactive MapLibre web viewer for two satellite embedding models over **Estonia** on one grid:
 
 - **Google Satellite Embedding V1 Annual** (`GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL`, AlphaEarth Foundations, 64-D, years **2018**, **2021**, **2025**);
-- **TESSERA v1.1** (128-D, Feng et al. 2025, years listed in [TESSERA v1.1](#tessera-v11-second-model-same-cells)).
+- **TESSERA v1.1** (128-D, Feng et al. 2025, years **2018**, **2021**, **2025**; see [TESSERA v1.1](#tessera-v11-second-model-same-cells)).
 
 Click anywhere on the map to decode the embedding vector of the selected model against **64 curated Estonian land-cover prototypes** (each model has its own prototype bank) plus live OpenStreetMap / CORINE hints, and compute instant country-wide heatmaps overlaid beneath vector labels on a **goplex.ee Protomaps** basemap. Zoomed in, the browser streams **native 10 m** pixels of either model directly from Source Cooperative.
 
@@ -23,6 +23,8 @@ Values from `data/source/tessera_estonia_{year}_extract.json` and `validation/la
 
 | Year | Cube (`.bin.gz`) | Cells with data | Inner chunks read | Download | Range requests | Download time |
 |---|---|---|---|---|---|---|
+| 2018 | 31,296,650 bytes | 453,790 of 549,900 (82.52%) | 630,672 | 63.60 GB | 215,607 | 72.3 min |
+| 2021 | 30,487,710 bytes | 453,838 of 549,900 (82.53%) | 630,770 | 62.80 GB | 215,630 | 71.1 min |
 | 2025 | 29,978,049 bytes | 453,790 of 549,900 (82.52%) | 630,675 | 62.16 GB | 215,605 | 73.4 min |
 
 Cells without data fall on empty chunks of the store; in 2025, 99.93% of them are sea-like in AlphaEarth (see `findings.md`). Cross-model agreement (Spearman ρ of the landmark cosine matrices and of the country-wide rankings for the quick sample locations) is reported in `findings.md` under `cross-model-rank-agreement`.
@@ -30,6 +32,8 @@ Cells without data fall on empty chunks of the store; in 2025, 99.93% of them ar
 ---
 
 ## Interactive Operations (8 Modes)
+
+Every operation runs on the model chosen in the selector (AlphaEarth or TESSERA) and only on that model's vectors. The description below uses the AlphaEarth parameters; TESSERA uses its own rank-matched values (for example its RBF σ, shown in the measure list) and the Manhattan normaliser `2·√D` (16 for 64-D, 22.6 for 128-D). Multi-year change and the trajectory need the model's 2018/2021/2025 cubes.
 
 1. **Single-Year Similarity (2018 / 2021 / 2025)** — Five similarity measures (Cosine dot product, Angular `1 - θ/π`, Euclidean L2, Manhattan L1, Gaussian RBF `σ=0.35`) plus **Few-Shot Multi-Reference Mode** (or `Shift+Click`) supporting Spherical Centroid, Nearest Exemplar (`max`), and Strict Consensus (`min`) with leave-one-out coherence & outlier exclusion.
 2. **Multi-Year Diff & Change Similarity (`A → B`)** — Total change magnitude (`1 - dot(v_A, v_B)`), click-on-diff **Same Change Type** (`cos(Δv)`), and **Same Change Amount**.

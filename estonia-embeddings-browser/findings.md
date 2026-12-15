@@ -9,10 +9,10 @@ question: 'Build an interactive OpenMapStack browser for Google Satellite Embedd
   TESSERA v1.1 embeddings as a second, never-mixed model on the same grid: a model
   selector drives every operation and a compare mode shows both models'' similarity
   heatmaps side by side.'
-run_id: run-20261215-190221
+run_id: run-20261215-212145
 scope: Estonia PoC bounding box (21.50°E–28.30°E, 57.45°N–59.85°N) across 2018, 2021,
   and 2025 with n=64 curated land-cover prototypes and optimal-n coverage sweep; TESSERA
-  v1.1 2025 on the same grid as a second, never-mixed embedding model
+  v1.1 2018, 2021, 2025 on the same grid as a second, never-mixed embedding model
 validation:
   status: passed
   checks:
@@ -63,7 +63,7 @@ validation:
   - id: tessera_prototype_classes_covered
     status: passed
 validation_report: validation/latest-report.json
-context_sha256: sha256:4080a55da67c1a2363ed59568bcce92a8b426913e32a54354e670c8230830073
+context_sha256: sha256:a26816f2468b7abd9b6d88196ec5f48cc406a9a15ef1f5a4de5b3d832a1224f1
 assumptions:
 - id: A1
   statement: Single-year similarity compares dequantized 64-D unit-length AlphaEarth
@@ -190,8 +190,8 @@ findings:
   - optimal_n_analysis
   - landmark_similarity
 - id: tessera-cube-and-cell-definition
-  statement: TESSERA v1.1 (2025) is stored on the same 900 × 611 EPSG:3857 grid as
-    AlphaEarth. One TESSERA cell is the unit-normalised mean of the unit-normalised
+  statement: TESSERA v1.1 (2018, 2021, 2025) is stored on the same 900 × 611 EPSG:3857
+    grid as AlphaEarth. One TESSERA cell is the unit-normalised mean of the unit-normalised
     10 m pixel vectors inside the same 320 m × 320 m block (32 × 32 pixels, same UTM
     zone) whose AlphaEarth overview value the AlphaEarth cell holds; that block was
     recovered for 549,900 of 549,900 cells by exact int8 equality (528,259 by the
@@ -211,7 +211,8 @@ findings:
     of Finland sea matches Gulf of Riga at +0.9760 and Lake Peipsi at +0.8898 vs +0.6146
     at Tallinn Center; Tallinn Center aligns with Tartu at +0.9245 and Soomaa Kuresoo
     bog with Endla bog at +0.9154. These cosines are TESSERA values and are not on
-    the AlphaEarth scale.
+    the AlphaEarth scale. Between TESSERA 2018 and 2025 the cosine change distance
+    at the 64 prototypes ranges from 0.0194 to 0.2430, highest at Järvamaa Grain Plain.
   evidence:
   - landmark_similarity_tessera
 - id: cross-model-rank-agreement
@@ -425,13 +426,13 @@ evidence:
       - csv
     files:
     - path: data/derived/landmark-similarity-tessera.csv
-      sha256: sha256:89f713a74f4cda1e2bcdae635caef9de10d7be37f74fe7d29c7a6e3b7951e146
+      sha256: sha256:7449894c44efc22653bd86a9e86662401670b6560d447b9eab137e8c58078f95
 ---
 # Findings
 
 Build an interactive OpenMapStack browser for Google Satellite Embedding V1 Annual (GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL) over Estonia supporting click-to-similarity heatmaps across multiple similarity metrics, multi-year change detection and change-vector similarity (2018/2021/2025), semantic land-cover hints (prototypes + OSM/CORINE), and on-demand high-res up to native 10 m streaming over a reference basemap. Adds TESSERA v1.1 embeddings as a second, never-mixed model on the same grid: a model selector drives every operation and a compare mode shows both models' similarity heatmaps side by side.
 
-Scope: Estonia PoC bounding box (21.50°E–28.30°E, 57.45°N–59.85°N) across 2018, 2021, and 2025 with n=64 curated land-cover prototypes and optimal-n coverage sweep; TESSERA v1.1 2025 on the same grid as a second, never-mixed embedding model. Run: `run-20261215-190221`. Validation: **passed**.
+Scope: Estonia PoC bounding box (21.50°E–28.30°E, 57.45°N–59.85°N) across 2018, 2021, and 2025 with n=64 curated land-cover prototypes and optimal-n coverage sweep; TESSERA v1.1 2018, 2021, 2025 on the same grid as a second, never-mixed embedding model. Run: `run-20261215-212145`. Validation: **passed**.
 
 ## multiyear-coverage-and-norm
 
@@ -477,7 +478,7 @@ Evidence:
 
 ## tessera-cube-and-cell-definition
 
-TESSERA v1.1 (2025) is stored on the same 900 × 611 EPSG:3857 grid as AlphaEarth. One TESSERA cell is the unit-normalised mean of the unit-normalised 10 m pixel vectors inside the same 320 m × 320 m block (32 × 32 pixels, same UTM zone) whose AlphaEarth overview value the AlphaEarth cell holds; that block was recovered for 549,900 of 549,900 cells by exact int8 equality (528,259 by the mosaic rule, 21,641 after a neighbour search). In 2025 82.52% of cells hold TESSERA data; the other 96,110 cells fall on empty store chunks, and 99.93% of them are sea-like in AlphaEarth (cosine ≥ 0.75 to its Gulf of Finland prototype), i.e. open sea outside the TESSERA coverage. The extraction read 630,675 inner chunks (62.2 GB in 215,605 range requests).
+TESSERA v1.1 (2018, 2021, 2025) is stored on the same 900 × 611 EPSG:3857 grid as AlphaEarth. One TESSERA cell is the unit-normalised mean of the unit-normalised 10 m pixel vectors inside the same 320 m × 320 m block (32 × 32 pixels, same UTM zone) whose AlphaEarth overview value the AlphaEarth cell holds; that block was recovered for 549,900 of 549,900 cells by exact int8 equality (528,259 by the mosaic rule, 21,641 after a neighbour search). In 2025 82.52% of cells hold TESSERA data; the other 96,110 cells fall on empty store chunks, and 99.93% of them are sea-like in AlphaEarth (cosine ≥ 0.75 to its Gulf of Finland prototype), i.e. open sea outside the TESSERA coverage. The extraction read 630,675 inner chunks (62.2 GB in 215,605 range requests).
 
 Evidence:
 
@@ -488,7 +489,7 @@ Limitation: TESSERA has no overview levels: in the browser only a capped native 
 
 ## tessera-landcover-similarity
 
-In TESSERA 2025 space, with its own prototype bank of 64 landmarks, Gulf of Finland sea matches Gulf of Riga at +0.9760 and Lake Peipsi at +0.8898 vs +0.6146 at Tallinn Center; Tallinn Center aligns with Tartu at +0.9245 and Soomaa Kuresoo bog with Endla bog at +0.9154. These cosines are TESSERA values and are not on the AlphaEarth scale.
+In TESSERA 2025 space, with its own prototype bank of 64 landmarks, Gulf of Finland sea matches Gulf of Riga at +0.9760 and Lake Peipsi at +0.8898 vs +0.6146 at Tallinn Center; Tallinn Center aligns with Tartu at +0.9245 and Soomaa Kuresoo bog with Endla bog at +0.9154. These cosines are TESSERA values and are not on the AlphaEarth scale. Between TESSERA 2018 and 2025 the cosine change distance at the 64 prototypes ranges from 0.0194 to 0.2430, highest at Järvamaa Grain Plain.
 
 Evidence:
 

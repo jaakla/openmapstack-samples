@@ -583,6 +583,138 @@
             ]
           },
           "rationale": "Second embedding model for 2025 on the AlphaEarth grid; attribution requested: Feng, Z. et al. (2025). TESSERA: Temporal Embeddings of Surface Spectra for Earth Representation and Analysis. arXiv:2506.20380 (library https://github.com/ucam-eo/geotessera)."
+        },
+        "tessera_embeddings_2018": {
+          "role": "authoritative_input",
+          "provider": "TESSERA project (Feng et al. 2025) via Source Cooperative",
+          "dataset": "TESSERA v1.1 annual embeddings, dclimate Zarr store (2018 Estonia extraction)",
+          "source_url": "https://data.source.coop/tessera/tessera/zarr/v1.1-dclimate/",
+          "portal_page": "https://geotessera.org/about",
+          "access": {
+            "method": "http(s)",
+            "retrieved_at": "2026-12-15T18:54:14+00:00",
+            "downloaded_at": "2026-12-15T18:54:14+00:00",
+            "file": {
+              "name": "data/source/tessera_estonia_2018_extract.json",
+              "format": "JSON extraction record (store identity, ETags, sampling, stats, cube SHA-256)",
+              "size_bytes": 25349,
+              "row_count": 549900,
+              "column_count": 128
+            },
+            "request_spec": "HTTP Range reads of 630,672 needed inner chunks (consecutive Morton-ordered chunks merged, 215,607 requests) of embeddings time index 1 (2018) in groups utm34/utm35, covering the AlphaEarth 320 m block of every grid cell; result cube data/derived/estonia_tessera_2018.bin.gz (sha256:5cac060c71537524e483be28d0aae5a6a1ca00441322ebd1e9a3348c7c169ad0)."
+          },
+          "version": {
+            "published_at": "2026-09-13",
+            "identifier": "tessera-v1.1-dclimate/migration-2251c6dd8c4e5c35",
+            "etag": "356bce576060465dfed3105e809ce829"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tessera_estonia_2018_extract.json",
+            "sha256": "sha256:efc0811a19d48a9ec2b65b212e80f834ce721736d105f4170ac42a37cf88e1b3",
+            "captured_at": "2026-12-15T18:54:14+00:00"
+          },
+          "selection": {
+            "bbox": [
+              21.5,
+              57.449327,
+              28.3,
+              59.85
+            ],
+            "filter": "time = 2018 (index 1); every grid cell's AlphaEarth 320 m block in UTM 34N/35N",
+            "semantic_predicates": [
+              {
+                "field": "embeddings",
+                "domain_value": "int8 x 128 per 10 m pixel; an all-zero vector is nodata (checked against non-finite scales)"
+              }
+            ],
+            "completeness": {
+              "matched": 630672,
+              "returned": 630672,
+              "page_size": 630672,
+              "pages": 1
+            }
+          },
+          "license": {
+            "name": "CC0 1.0",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+          },
+          "schema": {
+            "crs": "EPSG:3857",
+            "key": "pixel_index",
+            "columns": [
+              "T000",
+              "T001",
+              "T127"
+            ]
+          },
+          "rationale": "Second embedding model for 2018 on the AlphaEarth grid; attribution requested: Feng, Z. et al. (2025). TESSERA: Temporal Embeddings of Surface Spectra for Earth Representation and Analysis. arXiv:2506.20380 (library https://github.com/ucam-eo/geotessera)."
+        },
+        "tessera_embeddings_2021": {
+          "role": "authoritative_input",
+          "provider": "TESSERA project (Feng et al. 2025) via Source Cooperative",
+          "dataset": "TESSERA v1.1 annual embeddings, dclimate Zarr store (2021 Estonia extraction)",
+          "source_url": "https://data.source.coop/tessera/tessera/zarr/v1.1-dclimate/",
+          "portal_page": "https://geotessera.org/about",
+          "access": {
+            "method": "http(s)",
+            "retrieved_at": "2026-12-15T20:08:33+00:00",
+            "downloaded_at": "2026-12-15T20:08:33+00:00",
+            "file": {
+              "name": "data/source/tessera_estonia_2021_extract.json",
+              "format": "JSON extraction record (store identity, ETags, sampling, stats, cube SHA-256)",
+              "size_bytes": 25339,
+              "row_count": 549900,
+              "column_count": 128
+            },
+            "request_spec": "HTTP Range reads of 630,770 needed inner chunks (consecutive Morton-ordered chunks merged, 215,630 requests) of embeddings time index 4 (2021) in groups utm34/utm35, covering the AlphaEarth 320 m block of every grid cell; result cube data/derived/estonia_tessera_2021.bin.gz (sha256:a9e50454dc4e09109ecf9c0bb2c0a514aab35460dc9413b31551297587ab0090)."
+          },
+          "version": {
+            "published_at": "2026-09-13",
+            "identifier": "tessera-v1.1-dclimate/migration-2251c6dd8c4e5c35",
+            "etag": "356bce576060465dfed3105e809ce829"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tessera_estonia_2021_extract.json",
+            "sha256": "sha256:55ded360e622bcefb378c2fb7db247eecfaf0d6e75f3698db8e0d7d4a0b18be9",
+            "captured_at": "2026-12-15T20:08:33+00:00"
+          },
+          "selection": {
+            "bbox": [
+              21.5,
+              57.449327,
+              28.3,
+              59.85
+            ],
+            "filter": "time = 2021 (index 4); every grid cell's AlphaEarth 320 m block in UTM 34N/35N",
+            "semantic_predicates": [
+              {
+                "field": "embeddings",
+                "domain_value": "int8 x 128 per 10 m pixel; an all-zero vector is nodata (checked against non-finite scales)"
+              }
+            ],
+            "completeness": {
+              "matched": 630770,
+              "returned": 630770,
+              "page_size": 630770,
+              "pages": 1
+            }
+          },
+          "license": {
+            "name": "CC0 1.0",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+          },
+          "schema": {
+            "crs": "EPSG:3857",
+            "key": "pixel_index",
+            "columns": [
+              "T000",
+              "T001",
+              "T127"
+            ]
+          },
+          "rationale": "Second embedding model for 2021 on the AlphaEarth grid; attribution requested: Feng, Z. et al. (2025). TESSERA: Temporal Embeddings of Surface Spectra for Earth Representation and Analysis. arXiv:2506.20380 (library https://github.com/ucam-eo/geotessera)."
         }
       },
       "overrides": [],
@@ -677,8 +809,14 @@
             "id": "extract_tessera_embeddings",
             "operation": "zarr_range_read_aef_block_mean",
             "inputs": [
+              "tessera_embeddings_2018",
+              "tessera_embeddings_2021",
               "tessera_embeddings_2025",
+              "aef_tile_index_2018",
+              "aef_tile_index_2021",
               "aef_tile_index_2025",
+              "aef_embeddings_2018",
+              "aef_embeddings_2021",
               "aef_embeddings_2025"
             ],
             "crs": "EPSG:3857",
@@ -1119,8 +1257,8 @@
       "landmark_samples_geojson": "sha256:e911188fe692d89f50cbccd4c2756061a53c5e2e92f1eae8b40727e78322fe9d",
       "landmark_similarity": "sha256:b2bac18b35a3d0cba4e1fdcec9a80acf11d407758307ab683ac10f7d9b01eb13",
       "optimal_n_analysis": "sha256:f739d39ef17eae3bd8964722252160f4da5031ad6cf03ec2b76be690177e9f27",
-      "landmark_similarity_tessera": "sha256:89f713a74f4cda1e2bcdae635caef9de10d7be37f74fe7d29c7a6e3b7951e146"
+      "landmark_similarity_tessera": "sha256:7449894c44efc22653bd86a9e86662401670b6560d447b9eab137e8c58078f95"
     }
   },
-  "view_sha256": "sha256:4d69c9bc22f71ce818668b521ea873323ccbe8815ca0ddc87d755ba23d656d8e"
+  "view_sha256": "sha256:3df0b86f780f486cc8d135965c6017496c1038bcb99179bb3cca20c855f4cf01"
 }

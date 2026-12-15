@@ -1,65 +1,65 @@
 landmark_id,name,land_cover_class,clc_hint,lon,lat,tessera_valid,sim_to_sea,sim_to_tallinn,sim_to_soomaa_bog,change_2018_2025
-gulf_of_finland,Gulf of Finland,sea,523 Sea and ocean,24.65,59.62,true,1.0,0.6146,0.4057,
-baltic_west_saaremaa,Open Baltic West of Saaremaa,sea,523 Sea and ocean,21.65,58.35,true,0.9777,0.6027,0.3917,
-gulf_of_riga,Gulf of Riga,sea,523 Sea and ocean,23.75,58.05,true,0.976,0.5834,0.3647,
-lake_peipsi,Lake Peipsi,inland_water,512 Water bodies,27.35,58.65,true,0.8898,0.5687,0.4103,
-parnu_bay,Pärnu Coastal Bay,sea,521/523 Coastal bay,24.38,58.28,true,0.8835,0.5548,0.3341,
-narva_reservoir,Narva Reservoir,inland_water,512 Water bodies,28.18,59.28,true,0.8329,0.5879,0.4435,
-vainameri_strait,Väinameri Shallow Sea,sea,523 Sea and ocean,23.25,58.78,true,0.8201,0.5123,0.3437,
-lake_vortsjarv,Lake Võrtsjärv,inland_water,512 Water bodies,26.04,58.27,true,0.8175,0.582,0.4199,
-lake_ulemiste,Lake Ülemiste,inland_water,512 Water bodies,24.775,59.4,true,0.8026,0.5886,0.4423,
-lake_lammijarv,Lake Lämmijärv,inland_water,512 Water bodies,27.51,58.2,true,0.7791,0.5734,0.4352,
-kaina_bay_wetland,Käina Bay Lagoon (Hiiumaa),coastal_wetland,521/411 Coastal lagoon,22.79,58.81,true,0.7357,0.5776,0.4495,
-tallinn_center,Tallinn Center,urban,111 Continuous urban fabric,24.7536,59.437,true,0.6146,1.0,0.5305,
-tartu_center,Tartu Center,urban,111 Continuous urban fabric,26.729,58.378,true,0.5905,0.9245,0.6101,
-vilsandi_coastal_heath,Harilaid Coastal Dunes & Spit,grassland_alvar,"331/322 Beaches, dunes & heath",21.84,58.48,true,0.5795,0.6911,0.7572,
-parnu_center,Pärnu Center,urban,112 Discontinuous urban fabric,24.502,58.385,true,0.5607,0.973,0.5689,
-raplamaa_farmland,Raplamaa Farm Mosaic,cropland,242 Complex cultivation,24.72,58.96,true,0.541,0.7263,0.6153,
-soomaa_forest,Soomaa Wet Forest,coniferous_forest,312/313 Paludified forest,25.03,58.42,true,0.5264,0.7052,0.6226,
-korvemaa_pine,Kõrvemaa Sandy Pine,coniferous_forest,312 Coniferous forest,25.67,59.38,true,0.526,0.6995,0.7072,
-kuressaare_town,Kuressaare (Saaremaa),suburban,112 Discontinuous urban fabric,22.486,58.253,true,0.5229,0.9555,0.5395,
-hiiumaa_kopu_pine,Hiiumaa Kõpu Pine Forest,coniferous_forest,312 Coniferous forest,22.24,58.92,true,0.5207,0.719,0.5671,
-nomme_suburb,Nõmme Pine Suburb,suburban,112 Discontinuous urban fabric,24.675,59.383,true,0.5138,0.865,0.5823,
-muuga_port,Muuga Cargo Port,industrial,123 Port areas,24.955,59.488,true,0.5128,0.8858,0.6685,
-matsalu_reedbed,Matsalu Coastal Reedbed,coastal_wetland,411 Inland marshes,23.72,58.75,true,0.5101,0.7175,0.6252,
-narva_center,Narva Center,urban,111/112 Urban fabric,28.1903,59.3772,true,0.5052,0.9165,0.604,
-haapsalu_town,Haapsalu Coastal Town,suburban,112 Discontinuous urban fabric,23.541,58.943,true,0.5036,0.8967,0.5573,
-karula_hilly_forest,Karula Hilly Forest,mixed_forest,313 Mixed forest,26.525,57.72,true,0.5029,0.6791,0.65,
-jarvselja_oldgrowth,Järvselja Old-Growth Forest,mixed_forest,311/313 Mixed old-growth,27.31,58.28,true,0.4971,0.6686,0.6076,
-taevaskoja_pine,Taevaskoja Pine Forest,coniferous_forest,312 Coniferous forest,27.05,58.11,true,0.4834,0.6787,0.6504,
-rakvere_town,Rakvere Town,urban,112 Discontinuous urban fabric,26.355,59.347,true,0.4786,0.9048,0.5964,
-peetri_suburb,Peetri / Rae Suburb,suburban,112 New suburban sprawl,24.812,59.392,true,0.4719,0.7904,0.6269,
-viljandi_town,Viljandi Town,urban,112 Discontinuous urban fabric,25.595,58.364,true,0.4697,0.8149,0.6172,
-endla_bog,Endla Männikjärve Bog,raised_bog,412 Peat bogs,26.25,58.873,true,0.4598,0.6096,0.9154,
-muraka_bog,Muraka Mire (Alutaguse),raised_bog,412 Peat bogs,27.09,59.155,true,0.4592,0.5194,0.8617,
-tallinn_airport,Tallinn Airport,industrial,124 Airports,24.832,59.413,true,0.4534,0.6264,0.6848,
-voru_town,Võru Town,suburban,112 Discontinuous urban fabric,27.0,57.844,true,0.4528,0.8814,0.5597,
-lahemaa_forest,Lahemaa Mixed Forest,mixed_forest,313 Mixed forest,25.88,59.54,true,0.4507,0.695,0.6615,
-muhu_alvar_pasture,Muhu Alvar Pasture,grassland_alvar,231/321 Pastures & alvar,23.22,58.62,true,0.4473,0.6681,0.6204,
-eesti_power_plant,Auvere / Eesti Power Plant,industrial,121 Industrial & energy,27.905,59.272,true,0.4435,0.8229,0.6699,
-nigula_bog,Nigula Raised Bog,raised_bog,412 Peat bogs,24.69,58.005,true,0.4421,0.5396,0.9397,
-lasnamae_housing,Lasnamäe Panel District,suburban,111 High-density residential,24.845,59.442,true,0.442,0.7843,0.6022,
-haanja_upland_forest,Haanja Upland Forest,mixed_forest,313 Mixed forest,27.06,57.71,true,0.4406,0.7319,0.6208,
-tartumaa_arable,Tartumaa Arable Belt,cropland,211 Non-irrigated arable land,26.64,58.29,true,0.4328,0.6273,0.6494,
-amari_airbase,Ämari Airfield,industrial,124 Airports,24.208,59.26,true,0.4291,0.5766,0.66,
-tootsi_peat_wind,Tootsi Peat & Wind Park,mining,131/412 Peat extraction,24.82,58.59,true,0.4233,0.6443,0.7264,
-harku_limestone,Harku Limestone Quarry,mining,131 Mineral extraction sites,24.588,59.393,true,0.4143,0.7144,0.6726,
-naissaar_island_forest,Naissaar Island Forest,coniferous_forest,312 Coniferous forest,24.515,59.563,true,0.4084,0.6249,0.6323,
-lavassaare_peat,Lavassaare Peat Field,mining,131/412 Peat extraction,24.365,58.525,true,0.4082,0.5813,0.8832,
-saaremaa_deciduous,Saaremaa Broad-Leaved Woods,mixed_forest,311 Broad-leaved forest,22.66,58.46,true,0.4064,0.6599,0.6459,
-soomaa_kuresoo,Soomaa Kuresoo Bog,raised_bog,412 Peat bogs,25.12,58.47,true,0.4057,0.5305,1.0,
-pandivere_cropland,Pandivere Karst Cropland,cropland,211 Non-irrigated arable land,26.25,59.13,true,0.3957,0.7725,0.6029,
-paldiski_port,Paldiski South Harbour,industrial,123/121 Port & industrial,24.098,59.338,true,0.3924,0.6877,0.5864,
-emajoe_suursoo,Emajõe-Suursoo Delta Marsh,coastal_wetland,411 Inland marshes,27.2,58.39,true,0.3877,0.5352,0.8888,
-narva_quarry,Narva Oil Shale Quarry,mining,131 Mineral extraction sites,27.42,59.26,true,0.3779,0.6286,0.6314,
-laanemaa_suursoo,Läänemaa Suursoo Bog,raised_bog,412 Peat bogs,23.86,59.13,true,0.3756,0.6116,0.7329,
-sangla_peat,Sangla Peat Field,mining,131/412 Peat extraction,26.25,58.315,true,0.3733,0.5645,0.6603,
-otepaa_mosaic,Otepää Hilly Mosaic,grassland_alvar,243 Agriculture with natural veg,26.46,58.06,true,0.3637,0.6347,0.6379,
-kohtla_jarve_chem,Kohtla-Järve Industrial,industrial,121 Industrial units,27.255,59.403,true,0.3587,0.6653,0.5996,
-puhatu_bog,Puhatu Mire Complex,raised_bog,412 Peat bogs,27.64,59.165,true,0.3473,0.6344,0.6127,
-kasari_floodplain,Kasari Floodplain Meadow,coastal_wetland,411 Inland marshes,23.85,58.73,true,0.3356,0.5585,0.6328,
-viljandimaa_fields,Viljandimaa Rolling Fields,cropland,211 Non-irrigated arable land,25.52,58.23,true,0.334,0.6077,0.6373,
-saaremaa_alvar,Saaremaa Limestone Alvar,grassland_alvar,321/322 Natural grassland & heath,22.15,58.37,true,0.3129,0.596,0.6686,
-aidu_quarry,Aidu Reclaimed Quarry,mining,131 Mineral extraction sites,27.055,59.322,true,0.3017,0.6364,0.662,
-alutaguse_forest,Alutaguse Boreal Forest,coniferous_forest,312 Coniferous forest,27.32,59.14,true,0.2987,0.5798,0.5876,
-jarvamaa_farmland,Järvamaa Grain Plain,cropland,211 Non-irrigated arable land,25.68,58.95,true,0.2875,0.4963,0.6187,
+gulf_of_finland,Gulf of Finland,sea,523 Sea and ocean,24.65,59.62,true,1.0,0.6146,0.4057,0.0345
+baltic_west_saaremaa,Open Baltic West of Saaremaa,sea,523 Sea and ocean,21.65,58.35,true,0.9777,0.6027,0.3917,0.0194
+gulf_of_riga,Gulf of Riga,sea,523 Sea and ocean,23.75,58.05,true,0.976,0.5834,0.3647,0.0353
+lake_peipsi,Lake Peipsi,inland_water,512 Water bodies,27.35,58.65,true,0.8898,0.5687,0.4103,0.0562
+parnu_bay,Pärnu Coastal Bay,sea,521/523 Coastal bay,24.38,58.28,true,0.8835,0.5548,0.3341,0.0829
+narva_reservoir,Narva Reservoir,inland_water,512 Water bodies,28.18,59.28,true,0.8329,0.5879,0.4435,0.04
+vainameri_strait,Väinameri Shallow Sea,sea,523 Sea and ocean,23.25,58.78,true,0.8201,0.5123,0.3437,0.0623
+lake_vortsjarv,Lake Võrtsjärv,inland_water,512 Water bodies,26.04,58.27,true,0.8175,0.582,0.4199,0.0698
+lake_ulemiste,Lake Ülemiste,inland_water,512 Water bodies,24.775,59.4,true,0.8026,0.5886,0.4423,0.06
+lake_lammijarv,Lake Lämmijärv,inland_water,512 Water bodies,27.51,58.2,true,0.7791,0.5734,0.4352,0.085
+kaina_bay_wetland,Käina Bay Lagoon (Hiiumaa),coastal_wetland,521/411 Coastal lagoon,22.79,58.81,true,0.7357,0.5776,0.4495,0.0607
+tallinn_center,Tallinn Center,urban,111 Continuous urban fabric,24.7536,59.437,true,0.6146,1.0,0.5305,0.0199
+tartu_center,Tartu Center,urban,111 Continuous urban fabric,26.729,58.378,true,0.5905,0.9245,0.6101,0.0406
+vilsandi_coastal_heath,Harilaid Coastal Dunes & Spit,grassland_alvar,"331/322 Beaches, dunes & heath",21.84,58.48,true,0.5795,0.6911,0.7572,0.0573
+parnu_center,Pärnu Center,urban,112 Discontinuous urban fabric,24.502,58.385,true,0.5607,0.973,0.5689,0.021
+raplamaa_farmland,Raplamaa Farm Mosaic,cropland,242 Complex cultivation,24.72,58.96,true,0.541,0.7263,0.6153,0.0644
+soomaa_forest,Soomaa Wet Forest,coniferous_forest,312/313 Paludified forest,25.03,58.42,true,0.5264,0.7052,0.6226,0.1845
+korvemaa_pine,Kõrvemaa Sandy Pine,coniferous_forest,312 Coniferous forest,25.67,59.38,true,0.526,0.6995,0.7072,0.0947
+kuressaare_town,Kuressaare (Saaremaa),suburban,112 Discontinuous urban fabric,22.486,58.253,true,0.5229,0.9555,0.5395,0.0256
+hiiumaa_kopu_pine,Hiiumaa Kõpu Pine Forest,coniferous_forest,312 Coniferous forest,22.24,58.92,true,0.5207,0.719,0.5671,0.0715
+nomme_suburb,Nõmme Pine Suburb,suburban,112 Discontinuous urban fabric,24.675,59.383,true,0.5138,0.865,0.5823,0.05
+muuga_port,Muuga Cargo Port,industrial,123 Port areas,24.955,59.488,true,0.5128,0.8858,0.6685,0.0399
+matsalu_reedbed,Matsalu Coastal Reedbed,coastal_wetland,411 Inland marshes,23.72,58.75,true,0.5101,0.7175,0.6252,0.0793
+narva_center,Narva Center,urban,111/112 Urban fabric,28.1903,59.3772,true,0.5052,0.9165,0.604,0.0357
+haapsalu_town,Haapsalu Coastal Town,suburban,112 Discontinuous urban fabric,23.541,58.943,true,0.5036,0.8967,0.5573,0.0334
+karula_hilly_forest,Karula Hilly Forest,mixed_forest,313 Mixed forest,26.525,57.72,true,0.5029,0.6791,0.65,0.0953
+jarvselja_oldgrowth,Järvselja Old-Growth Forest,mixed_forest,311/313 Mixed old-growth,27.31,58.28,true,0.4971,0.6686,0.6076,0.1284
+taevaskoja_pine,Taevaskoja Pine Forest,coniferous_forest,312 Coniferous forest,27.05,58.11,true,0.4834,0.6787,0.6504,0.0892
+rakvere_town,Rakvere Town,urban,112 Discontinuous urban fabric,26.355,59.347,true,0.4786,0.9048,0.5964,0.0289
+peetri_suburb,Peetri / Rae Suburb,suburban,112 New suburban sprawl,24.812,59.392,true,0.4719,0.7904,0.6269,0.049
+viljandi_town,Viljandi Town,urban,112 Discontinuous urban fabric,25.595,58.364,true,0.4697,0.8149,0.6172,0.0368
+endla_bog,Endla Männikjärve Bog,raised_bog,412 Peat bogs,26.25,58.873,true,0.4598,0.6096,0.9154,0.1627
+muraka_bog,Muraka Mire (Alutaguse),raised_bog,412 Peat bogs,27.09,59.155,true,0.4592,0.5194,0.8617,0.1125
+tallinn_airport,Tallinn Airport,industrial,124 Airports,24.832,59.413,true,0.4534,0.6264,0.6848,0.0856
+voru_town,Võru Town,suburban,112 Discontinuous urban fabric,27.0,57.844,true,0.4528,0.8814,0.5597,0.0537
+lahemaa_forest,Lahemaa Mixed Forest,mixed_forest,313 Mixed forest,25.88,59.54,true,0.4507,0.695,0.6615,0.0899
+muhu_alvar_pasture,Muhu Alvar Pasture,grassland_alvar,231/321 Pastures & alvar,23.22,58.62,true,0.4473,0.6681,0.6204,0.1007
+eesti_power_plant,Auvere / Eesti Power Plant,industrial,121 Industrial & energy,27.905,59.272,true,0.4435,0.8229,0.6699,0.0517
+nigula_bog,Nigula Raised Bog,raised_bog,412 Peat bogs,24.69,58.005,true,0.4421,0.5396,0.9397,0.0697
+lasnamae_housing,Lasnamäe Panel District,suburban,111 High-density residential,24.845,59.442,true,0.442,0.7843,0.6022,0.0582
+haanja_upland_forest,Haanja Upland Forest,mixed_forest,313 Mixed forest,27.06,57.71,true,0.4406,0.7319,0.6208,0.0725
+tartumaa_arable,Tartumaa Arable Belt,cropland,211 Non-irrigated arable land,26.64,58.29,true,0.4328,0.6273,0.6494,0.1544
+amari_airbase,Ämari Airfield,industrial,124 Airports,24.208,59.26,true,0.4291,0.5766,0.66,0.0416
+tootsi_peat_wind,Tootsi Peat & Wind Park,mining,131/412 Peat extraction,24.82,58.59,true,0.4233,0.6443,0.7264,0.1298
+harku_limestone,Harku Limestone Quarry,mining,131 Mineral extraction sites,24.588,59.393,true,0.4143,0.7144,0.6726,0.0797
+naissaar_island_forest,Naissaar Island Forest,coniferous_forest,312 Coniferous forest,24.515,59.563,true,0.4084,0.6249,0.6323,0.0851
+lavassaare_peat,Lavassaare Peat Field,mining,131/412 Peat extraction,24.365,58.525,true,0.4082,0.5813,0.8832,0.0569
+saaremaa_deciduous,Saaremaa Broad-Leaved Woods,mixed_forest,311 Broad-leaved forest,22.66,58.46,true,0.4064,0.6599,0.6459,0.0749
+soomaa_kuresoo,Soomaa Kuresoo Bog,raised_bog,412 Peat bogs,25.12,58.47,true,0.4057,0.5305,1.0,0.0967
+pandivere_cropland,Pandivere Karst Cropland,cropland,211 Non-irrigated arable land,26.25,59.13,true,0.3957,0.7725,0.6029,0.0477
+paldiski_port,Paldiski South Harbour,industrial,123/121 Port & industrial,24.098,59.338,true,0.3924,0.6877,0.5864,0.0552
+emajoe_suursoo,Emajõe-Suursoo Delta Marsh,coastal_wetland,411 Inland marshes,27.2,58.39,true,0.3877,0.5352,0.8888,0.1303
+narva_quarry,Narva Oil Shale Quarry,mining,131 Mineral extraction sites,27.42,59.26,true,0.3779,0.6286,0.6314,0.0958
+laanemaa_suursoo,Läänemaa Suursoo Bog,raised_bog,412 Peat bogs,23.86,59.13,true,0.3756,0.6116,0.7329,0.2338
+sangla_peat,Sangla Peat Field,mining,131/412 Peat extraction,26.25,58.315,true,0.3733,0.5645,0.6603,0.1046
+otepaa_mosaic,Otepää Hilly Mosaic,grassland_alvar,243 Agriculture with natural veg,26.46,58.06,true,0.3637,0.6347,0.6379,0.0688
+kohtla_jarve_chem,Kohtla-Järve Industrial,industrial,121 Industrial units,27.255,59.403,true,0.3587,0.6653,0.5996,0.0434
+puhatu_bog,Puhatu Mire Complex,raised_bog,412 Peat bogs,27.64,59.165,true,0.3473,0.6344,0.6127,0.0621
+kasari_floodplain,Kasari Floodplain Meadow,coastal_wetland,411 Inland marshes,23.85,58.73,true,0.3356,0.5585,0.6328,0.1079
+viljandimaa_fields,Viljandimaa Rolling Fields,cropland,211 Non-irrigated arable land,25.52,58.23,true,0.334,0.6077,0.6373,0.1292
+saaremaa_alvar,Saaremaa Limestone Alvar,grassland_alvar,321/322 Natural grassland & heath,22.15,58.37,true,0.3129,0.596,0.6686,0.0803
+aidu_quarry,Aidu Reclaimed Quarry,mining,131 Mineral extraction sites,27.055,59.322,true,0.3017,0.6364,0.662,0.1312
+alutaguse_forest,Alutaguse Boreal Forest,coniferous_forest,312 Coniferous forest,27.32,59.14,true,0.2987,0.5798,0.5876,0.0777
+jarvamaa_farmland,Järvamaa Grain Plain,cropland,211 Non-irrigated arable land,25.68,58.95,true,0.2875,0.4963,0.6187,0.243

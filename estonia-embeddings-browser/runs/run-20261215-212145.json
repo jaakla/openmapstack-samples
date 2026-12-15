@@ -1,10 +1,10 @@
 {
-  "run_id": "run-20261215-190221",
-  "started_at": "2026-12-15T19:02:21.830226+00:00",
-  "completed_at": "2026-12-15T19:02:46.847207+00:00",
+  "run_id": "run-20261215-212145",
+  "started_at": "2026-12-15T21:21:45.081762+00:00",
+  "completed_at": "2026-12-15T21:22:22.602593+00:00",
   "status": "passed",
-  "inputs_hash": "sha256:938598162507391d4ce4f08f800462e5ef5d4f14a4c4d57833c6097f7a82576b",
-  "outputs_hash": "sha256:221ff9d67a25905997d2217dc7e46b87ee0c8b3d9d400ba109f6d1837e61e47d",
+  "inputs_hash": "sha256:08c4f786bd1ef22003ec208c0b3d0c21a16274b0ffcd470cf55eb7e29825f790",
+  "outputs_hash": "sha256:866d4fc67e08626263928938bea236fc59344721e2765a1842070743872c8fe4",
   "validation_report": "validation/latest-report.json",
   "environment": {
     "python": "3.13.15",
@@ -14,6 +14,14 @@
     "pyproj": "3.8.0"
   },
   "inputs": [
+    {
+      "path": "data/derived/estonia_tessera_2018.bin.gz",
+      "sha256": "sha256:5cac060c71537524e483be28d0aae5a6a1ca00441322ebd1e9a3348c7c169ad0"
+    },
+    {
+      "path": "data/derived/estonia_tessera_2021.bin.gz",
+      "sha256": "sha256:a9e50454dc4e09109ecf9c0bb2c0a514aab35460dc9413b31551297587ab0090"
+    },
     {
       "path": "data/derived/estonia_tessera_2025.bin.gz",
       "sha256": "sha256:0f7aec7f963a15fb6cf3005c9eaee8f8680ee3fb7dfa9167ec887ca3f8501dfa"
@@ -47,6 +55,14 @@
       "sha256": "sha256:844f36837c28feaa61f1cff23e26f52bcb6c5ad9ee31671b829343a734af8885"
     },
     {
+      "path": "data/source/tessera_estonia_2018_extract.json",
+      "sha256": "sha256:efc0811a19d48a9ec2b65b212e80f834ce721736d105f4170ac42a37cf88e1b3"
+    },
+    {
+      "path": "data/source/tessera_estonia_2021_extract.json",
+      "sha256": "sha256:55ded360e622bcefb378c2fb7db247eecfaf0d6e75f3698db8e0d7d4a0b18be9"
+    },
+    {
       "path": "data/source/tessera_estonia_2025_extract.json",
       "sha256": "sha256:7cc91b3ee70f1a5a6b47af28b11940e7eb1c1346e6af3012aadcec4dac23075d"
     },
@@ -56,7 +72,7 @@
     },
     {
       "path": "pipeline.py",
-      "sha256": "sha256:50c8fe21c00ca658989d766ce347fb85042173775d0880bddf8f422eb78bd8ac"
+      "sha256": "sha256:90faf7266a8af3c1ab2475a24adfafd6ad8de3cb9c42352397d0661d6ba734d7"
     },
     {
       "path": "web/app.js",
@@ -74,7 +90,7 @@
   "outputs": [
     {
       "path": "dashboard.html",
-      "sha256": "sha256:4d69c9bc22f71ce818668b521ea873323ccbe8815ca0ddc87d755ba23d656d8e"
+      "sha256": "sha256:3df0b86f780f486cc8d135965c6017496c1038bcb99179bb3cca20c855f4cf01"
     },
     {
       "path": "data/derived/estonia-aoi.geojson",
@@ -109,12 +125,28 @@
       "sha256": "sha256:ca1b3eb4303024136ecd1932a8986240ac49f2145674bc110023d7d5b824c071"
     },
     {
+      "path": "data/derived/estonia_tessera_2018.bin.gz",
+      "sha256": "sha256:5cac060c71537524e483be28d0aae5a6a1ca00441322ebd1e9a3348c7c169ad0"
+    },
+    {
+      "path": "data/derived/estonia_tessera_2018.json",
+      "sha256": "sha256:0f938d888cae45fafbc4e3c0190410c4d36c857ee10bb431221adbe0a9052f9e"
+    },
+    {
+      "path": "data/derived/estonia_tessera_2021.bin.gz",
+      "sha256": "sha256:a9e50454dc4e09109ecf9c0bb2c0a514aab35460dc9413b31551297587ab0090"
+    },
+    {
+      "path": "data/derived/estonia_tessera_2021.json",
+      "sha256": "sha256:f448562b54254148fcc6cd53be89a9f6dade2d78919a2a21b142445c3f7229dd"
+    },
+    {
       "path": "data/derived/estonia_tessera_2025.bin.gz",
       "sha256": "sha256:0f7aec7f963a15fb6cf3005c9eaee8f8680ee3fb7dfa9167ec887ca3f8501dfa"
     },
     {
       "path": "data/derived/estonia_tessera_2025.json",
-      "sha256": "sha256:9e221b6275dea6e3a4ebacac016b7c50fbc6e9a3ff521e6df4359cee28ae8826"
+      "sha256": "sha256:48fdde9bfad32e2ca0c8a9978a674a8fbca53a898f35970924b3ef55adc0b360"
     },
     {
       "path": "data/derived/estonia_tessera_2025_pca.png",
@@ -130,7 +162,7 @@
     },
     {
       "path": "data/derived/landmark-similarity-tessera.csv",
-      "sha256": "sha256:89f713a74f4cda1e2bcdae635caef9de10d7be37f74fe7d29c7a6e3b7951e146"
+      "sha256": "sha256:7449894c44efc22653bd86a9e86662401670b6560d447b9eab137e8c58078f95"
     },
     {
       "path": "data/derived/landmark-similarity.csv",
@@ -150,11 +182,11 @@
     },
     {
       "path": "delivery/dashboard-evidence.json",
-      "sha256": "sha256:30efe30e084c9e7b8f05b601ade8668a57ae3d8232400086015d66426faa3b01"
+      "sha256": "sha256:bd3fe7dcc7620c3c7b44b1b34d199fea04c03ff5f8c956dc042373ad65c46cf8"
     },
     {
       "path": "findings.md",
-      "sha256": "sha256:5184e2a87c8b4b807734656964f6f821e681c9430e7db29d624d236bb67694ae"
+      "sha256": "sha256:331c27d0dfc39047dc9011f79d67411360cc6928ba10c5868e5332f63476d5dc"
     }
   ]
 }

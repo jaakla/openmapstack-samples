@@ -1525,6 +1525,15 @@ def main() -> None:
             v = by_t.get(lid, {}).get(key)
             return "nodata" if v is None else f"{v:+.4f}"
 
+        changes = [r for r in tess_records if r["change_2018_2025"] is not None]
+        tess_change_txt = ""
+        if changes:
+            top_t = max(changes, key=lambda r: r["change_2018_2025"])
+            tess_change_txt = (
+                f" Between TESSERA 2018 and 2025 the cosine change distance at the {len(changes)} prototypes ranges from "
+                f"{min(r['change_2018_2025'] for r in changes):.4f} to {top_t['change_2018_2025']:.4f}, highest at "
+                f"{top_t['name']}."
+            )
         q_txt = "; ".join(
             f"{q['name']} ρ={q['spearman']:+.3f}, top-decile overlap {q['top_decile_overlap'] * 100:.1f}%"
             if q.get("tessera_valid")
@@ -1564,6 +1573,7 @@ def main() -> None:
                         f"Tallinn Center aligns with Tartu at {tval('tartu_center', 'sim_to_tallinn')} and Soomaa Kuresoo bog "
                         f"with Endla bog at {tval('endla_bog', 'sim_to_soomaa_bog')}. These cosines are TESSERA values and "
                         f"are not on the AlphaEarth scale."
+                        + tess_change_txt
                     ),
                     "evidence": ["landmark_similarity_tessera"],
                 },
