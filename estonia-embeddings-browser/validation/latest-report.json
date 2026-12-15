@@ -1,5 +1,5 @@
 {
-  "run_id": "run-20261209-064219",
+  "run_id": "run-20261215-212145",
   "status": "passed",
   "checks": [
     {
@@ -105,10 +105,85 @@
       "prototype_count": 64,
       "curated_mean_coverage": 0.9758,
       "curated_p01_coverage": 0.8878
+    },
+    {
+      "id": "tessera_cube_pinned",
+      "status": "passed",
+      "years": [
+        2018,
+        2021,
+        2025
+      ],
+      "cube_sha256": {
+        "2018": "sha256:5cac060c71537524e483be28d0aae5a6a1ca00441322ebd1e9a3348c7c169ad0",
+        "2021": "sha256:a9e50454dc4e09109ecf9c0bb2c0a514aab35460dc9413b31551297587ab0090",
+        "2025": "sha256:0f7aec7f963a15fb6cf3005c9eaee8f8680ee3fb7dfa9167ec887ca3f8501dfa"
+      },
+      "note": "Each committed cube matches the SHA-256 in its pinned extraction record (data/source)."
+    },
+    {
+      "id": "tessera_grid_alignment",
+      "status": "passed",
+      "aef_source_block_exact_matches": {
+        "2018": 549900,
+        "2021": 549900,
+        "2025": 549900
+      },
+      "cells": 549900
+    },
+    {
+      "id": "tessera_valid_coverage_pct",
+      "status": "passed",
+      "valid_coverage_by_year": {
+        "2018": 82.52,
+        "2021": 82.53,
+        "2025": 82.52
+      },
+      "note": "Cells without any valid TESSERA pixel (open sea outside the store's coverage) are nodata."
+    },
+    {
+      "id": "tessera_unit_norm_tolerance",
+      "status": "passed",
+      "min_norm": 0.9933,
+      "max_norm": 1.0046
+    },
+    {
+      "id": "tessera_nodata_rule_verified",
+      "status": "passed",
+      "checks_by_year": {
+        "2018": {
+          "chunks_checked": 120,
+          "chunks_with_nodata_pixels": 31,
+          "chunks_agreeing": 120,
+          "zero_vector_pixels": 636,
+          "nonfinite_scale_pixels": 636
+        },
+        "2021": {
+          "chunks_checked": 70,
+          "chunks_with_nodata_pixels": 7,
+          "chunks_agreeing": 70,
+          "zero_vector_pixels": 80,
+          "nonfinite_scale_pixels": 80
+        },
+        "2025": {
+          "chunks_checked": 60,
+          "chunks_with_nodata_pixels": 0,
+          "chunks_agreeing": 60,
+          "zero_vector_pixels": 0,
+          "nonfinite_scale_pixels": 0
+        }
+      }
+    },
+    {
+      "id": "tessera_prototype_classes_covered",
+      "status": "passed",
+      "tessera_prototypes": 64,
+      "missing_landmarks": [],
+      "classes_missing": []
     }
   ],
-  "started_at": "2026-12-09T06:42:19.888746+00:00",
-  "completed_at": "2026-12-09T06:42:30.145612+00:00",
-  "inputs_hash": "sha256:6d66d5f3f10f6164b17e366eee9406dbda598d92c9d88fbd9b852a1e6aa40a4b",
-  "outputs_hash": "sha256:cf48d4b49f4d1a73bde1a6144f0af5885f61110f41318fd2dc36789781c87bc4"
+  "started_at": "2026-12-15T21:21:45.081762+00:00",
+  "completed_at": "2026-12-15T21:22:22.602593+00:00",
+  "inputs_hash": "sha256:08c4f786bd1ef22003ec208c0b3d0c21a16274b0ffcd470cf55eb7e29825f790",
+  "outputs_hash": "sha256:866d4fc67e08626263928938bea236fc59344721e2765a1842070743872c8fe4"
 }

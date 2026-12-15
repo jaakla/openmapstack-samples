@@ -1,0 +1,1207 @@
+{
+  "schema": "openmapstack-samples/tessera-extract/v1",
+  "model": "TESSERA v1.1",
+  "year": 2025,
+  "retrieved_at": "2026-12-15T17:38:17+00:00",
+  "store": {
+    "store_url": "https://data.source.coop/tessera/tessera/zarr/v1.1-dclimate",
+    "root_zarr_json_etag": "356bce576060465dfed3105e809ce829",
+    "migration_id": "2251c6dd8c4e5c35998654cf8d2bbf8775f0444071db3ecf89c967f5605a090b",
+    "source_snapshot": "QR7F41A6WYZ03VC92T6G",
+    "source_store": "s3://tessera-embeddings/v1.1/dclimate.icechunk",
+    "checkpoint_id": "tessera_v1_1_aws_encoder.pt",
+    "model_uri": "https://geotessera.org/model/1.1",
+    "build_version": "0.10.3",
+    "quantization": {
+      "method": "per_pixel_scale",
+      "original_dtype": "float32",
+      "quantized_dtype": "int8",
+      "scale": {
+        "array_name": "scales",
+        "nodata": "NaN",
+        "type": "array"
+      }
+    }
+  },
+  "groups": {
+    "utm34": {
+      "zone": 34,
+      "crs": "EPSG:32634",
+      "transform": [
+        10,
+        0,
+        163840.0,
+        0,
+        -10,
+        9338880.0
+      ],
+      "shape": [
+        9,
+        128,
+        1826816,
+        69632
+      ],
+      "zarr_json_etag": "b1b3d7c86c0aba63e53e3434abb3b6b5",
+      "embeddings_zarr_json_etag": "e95831319b5f45bcaccb460763e19fce",
+      "time_axis": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "time_index": 8,
+      "codec": {
+        "typesize": 1,
+        "cname": "zstd",
+        "clevel": 3,
+        "shuffle": "bitshuffle",
+        "blocksize": 0
+      }
+    },
+    "utm35": {
+      "zone": 35,
+      "crs": "EPSG:32635",
+      "transform": [
+        10,
+        0,
+        163840.0,
+        0,
+        -10,
+        9338880.0
+      ],
+      "shape": [
+        9,
+        128,
+        1826816,
+        69632
+      ],
+      "zarr_json_etag": "64f286e49c594fc6f8c09e90e97ee118",
+      "embeddings_zarr_json_etag": "e95831319b5f45bcaccb460763e19fce",
+      "time_axis": [
+        2017,
+        2018,
+        2019,
+        2020,
+        2021,
+        2022,
+        2023,
+        2024,
+        2025
+      ],
+      "time_index": 8,
+      "codec": {
+        "typesize": 1,
+        "cname": "zstd",
+        "clevel": 3,
+        "shuffle": "bitshuffle",
+        "blocksize": 0
+      }
+    }
+  },
+  "shards": [
+    {
+      "group": "utm34",
+      "shard": [
+        65,
+        10
+      ],
+      "missing": false,
+      "etag": "52c10974554081f8bedbd06ace0e2a2c-32",
+      "size_bytes": 1641419717,
+      "index_crc32c": "071db999"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        65,
+        11
+      ],
+      "missing": false,
+      "etag": "9c0cb4ef5a8f553b1462ed408f602d72-34",
+      "size_bytes": 1744396695,
+      "index_crc32c": "d79145f3"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        65,
+        12
+      ],
+      "missing": false,
+      "etag": "0416bc57730556d555ea2db667b15cfc-15",
+      "size_bytes": 779847086,
+      "index_crc32c": "c3845ae8"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        66,
+        8
+      ],
+      "missing": true
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        66,
+        9
+      ],
+      "missing": true
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        66,
+        10
+      ],
+      "missing": false,
+      "etag": "e3802843bb48dac9caf904e00c97e34a-13",
+      "size_bytes": 631953821,
+      "index_crc32c": "2916fd43"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        66,
+        11
+      ],
+      "missing": false,
+      "etag": "214be59d9ce8c13755bae3bdd21fcd29-6",
+      "size_bytes": 311298998,
+      "index_crc32c": "9b2c5aa1"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        66,
+        12
+      ],
+      "missing": true
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        67,
+        8
+      ],
+      "missing": true
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        67,
+        9
+      ],
+      "missing": true
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        67,
+        10
+      ],
+      "missing": true
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        67,
+        11
+      ],
+      "missing": false,
+      "etag": "d1c31deb6dcfc7074bec0725c60e296b-19",
+      "size_bytes": 952179116,
+      "index_crc32c": "5278810d"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        67,
+        12
+      ],
+      "missing": false,
+      "etag": "9cccf7a64d522b59aba61cf9408ab1cb-15",
+      "size_bytes": 759905304,
+      "index_crc32c": "665f1e87"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        68,
+        8
+      ],
+      "missing": true
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        68,
+        9
+      ],
+      "missing": false,
+      "etag": "1a9d2a3d22bb38d33cafc447a7f80d26-12",
+      "size_bytes": 624746453,
+      "index_crc32c": "ae85b26c"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        68,
+        10
+      ],
+      "missing": false,
+      "etag": "927ff8840912c911cb8a8908396344f5-30",
+      "size_bytes": 1547814441,
+      "index_crc32c": "61869046"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        68,
+        11
+      ],
+      "missing": false,
+      "etag": "acfe36e5adcfb3cf65a1a1c259702118-28",
+      "size_bytes": 1438550767,
+      "index_crc32c": "c0ac9d37"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        68,
+        12
+      ],
+      "missing": false,
+      "etag": "462df192509c5c3dce1b1d86e8629b41-17",
+      "size_bytes": 864962728,
+      "index_crc32c": "6f3d66c2"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        69,
+        8
+      ],
+      "missing": true
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        69,
+        9
+      ],
+      "missing": false,
+      "etag": "40face6052cb5de48397d8aa6a763a71-25",
+      "size_bytes": 1307353217,
+      "index_crc32c": "358e0cb5"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        69,
+        10
+      ],
+      "missing": false,
+      "etag": "4feef95f018d02f012059f1f2cdc89ee-31",
+      "size_bytes": 1599057862,
+      "index_crc32c": "638562b9"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        69,
+        11
+      ],
+      "missing": false,
+      "etag": "18f7af2e5bdaf3fddf67910e952c41a8-29",
+      "size_bytes": 1473632045,
+      "index_crc32c": "09b9d536"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        69,
+        12
+      ],
+      "missing": false,
+      "etag": "7e884a27230c52fbde10ecf868336a15-17",
+      "size_bytes": 862807212,
+      "index_crc32c": "73d63c47"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        70,
+        8
+      ],
+      "missing": true
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        70,
+        9
+      ],
+      "missing": false,
+      "etag": "6b986dc65d58a1ab78fe9e442d979d68-22",
+      "size_bytes": 1118762092,
+      "index_crc32c": "977275c1"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        70,
+        10
+      ],
+      "missing": false,
+      "etag": "7ea5227200068c4a0d431433a8bc1425-22",
+      "size_bytes": 1137874368,
+      "index_crc32c": "d94b6ac2"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        70,
+        11
+      ],
+      "missing": false,
+      "etag": "4813660e1ad49a9981edabf9a0ec5b0c-6",
+      "size_bytes": 302503825,
+      "index_crc32c": "35b8a017"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        70,
+        12
+      ],
+      "missing": false,
+      "etag": "992dd036948c0ae12d5080a1176357b4-25",
+      "size_bytes": 1280114475,
+      "index_crc32c": "65a5d801"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        71,
+        8
+      ],
+      "missing": true
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        71,
+        9
+      ],
+      "missing": false,
+      "etag": "1e984258bd23e37b67d51f2f59026d6a-13",
+      "size_bytes": 652336363,
+      "index_crc32c": "6227f9d8"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        71,
+        10
+      ],
+      "missing": false,
+      "etag": "d5cff4f960d173a17eda8a74c1179c76-19",
+      "size_bytes": 957388999,
+      "index_crc32c": "0b034986"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        71,
+        11
+      ],
+      "missing": false,
+      "etag": "8109b45a76eae4f332929a684fe9fd28-24",
+      "size_bytes": 1218575493,
+      "index_crc32c": "465795c7"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        71,
+        12
+      ],
+      "missing": true
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        72,
+        8
+      ],
+      "missing": false,
+      "etag": "b0ee291704a404721964f71170c7c081-12",
+      "size_bytes": 628994647,
+      "index_crc32c": "6d6e8b91"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        72,
+        9
+      ],
+      "missing": false,
+      "etag": "b7980309cba94cd20f00b0f03ecf1e2d-33",
+      "size_bytes": 1706881893,
+      "index_crc32c": "540406b0"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        72,
+        10
+      ],
+      "missing": false,
+      "etag": "d1bfab54c8ceb242b42f7dd946c74182-34",
+      "size_bytes": 1739325495,
+      "index_crc32c": "df2fc4c4"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        72,
+        11
+      ],
+      "missing": false,
+      "etag": "c00b31874ca264874b5b56ba26fce16e-20",
+      "size_bytes": 1000940838,
+      "index_crc32c": "67f3afd8"
+    },
+    {
+      "group": "utm34",
+      "shard": [
+        72,
+        12
+      ],
+      "missing": true
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        65,
+        4
+      ],
+      "missing": false,
+      "etag": "fe261325b3ab8fa8864a2733edf2adb2-30",
+      "size_bytes": 1521569340,
+      "index_crc32c": "08daef9b"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        65,
+        5
+      ],
+      "missing": false,
+      "etag": "239a8f0eedd33d4c131c46e72b984e41-20",
+      "size_bytes": 1004033415,
+      "index_crc32c": "57d45387"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        65,
+        6
+      ],
+      "missing": false,
+      "etag": "75c57e025825d2d05b0ea9035d04a3e8-12",
+      "size_bytes": 622483696,
+      "index_crc32c": "c0d33db9"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        66,
+        4
+      ],
+      "missing": false,
+      "etag": "16fa3af16af61f23cf56cb83a6738b9b-18",
+      "size_bytes": 913113512,
+      "index_crc32c": "41a7dcba"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        66,
+        5
+      ],
+      "missing": false,
+      "etag": "39e7607489d655f1c3ee7ff2eed20839-13",
+      "size_bytes": 681512229,
+      "index_crc32c": "755cff3b"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        66,
+        6
+      ],
+      "missing": false,
+      "etag": "99e5754a7db4d22777da613838e82d28-27",
+      "size_bytes": 1379964419,
+      "index_crc32c": "c0b1d0ff"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        66,
+        7
+      ],
+      "missing": false,
+      "etag": "a60681ef8f28315a366e33bedfdc3448-14",
+      "size_bytes": 701816614,
+      "index_crc32c": "a600901d"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        66,
+        8
+      ],
+      "missing": false,
+      "etag": "f959491ed7f25b5ebe726bb04d9f81b6-12",
+      "size_bytes": 601140967,
+      "index_crc32c": "bad47c86"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        66,
+        9
+      ],
+      "missing": false,
+      "etag": "07882413d5bd3071b3fd85459c8c551f-27",
+      "size_bytes": 1400030099,
+      "index_crc32c": "f091fe06"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        66,
+        10
+      ],
+      "missing": false,
+      "etag": "3c3f2e4c3f49f5cb3404369a1aba0783-33",
+      "size_bytes": 1709981661,
+      "index_crc32c": "8e02a652"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        67,
+        4
+      ],
+      "missing": false,
+      "etag": "38b3888854e065bc8136dc0fa4743055-33",
+      "size_bytes": 1720140853,
+      "index_crc32c": "34a8f782"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        67,
+        5
+      ],
+      "missing": false,
+      "etag": "4c8a1c42bec6e4592d3b9907b58f18d4-35",
+      "size_bytes": 1806718728,
+      "index_crc32c": "d4eef80f"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        67,
+        6
+      ],
+      "missing": false,
+      "etag": "0c061c4fa16f9e0627320704b039ba3f-34",
+      "size_bytes": 1777173793,
+      "index_crc32c": "bb4dcbac"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        67,
+        7
+      ],
+      "missing": false,
+      "etag": "e475e4177dd645a45409d5e6a3a4939a-34",
+      "size_bytes": 1744150181,
+      "index_crc32c": "06cb9e94"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        67,
+        8
+      ],
+      "missing": false,
+      "etag": "685a3199e6caf684020eed05d3be303d-33",
+      "size_bytes": 1709840087,
+      "index_crc32c": "47ce75c8"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        67,
+        9
+      ],
+      "missing": false,
+      "etag": "254abd71310bb958fa83e871ca356572-33",
+      "size_bytes": 1693670364,
+      "index_crc32c": "8fc7159f"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        67,
+        10
+      ],
+      "missing": false,
+      "etag": "6fea9b63cdaa9832907a3ff52adc48e1-34",
+      "size_bytes": 1770638249,
+      "index_crc32c": "0bbb07bd"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        68,
+        3
+      ],
+      "missing": false,
+      "etag": "be450fdb5135f5aa418392f9960a372b-17",
+      "size_bytes": 860506672,
+      "index_crc32c": "c4a93993"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        68,
+        4
+      ],
+      "missing": false,
+      "etag": "c2d6e3dd60f3e62beb86a9e9e3d03a07-34",
+      "size_bytes": 1778314422,
+      "index_crc32c": "967d3e8a"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        68,
+        5
+      ],
+      "missing": false,
+      "etag": "b2095fccee091a1b65ad7ff95ab6661a-35",
+      "size_bytes": 1803852092,
+      "index_crc32c": "f05b14d3"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        68,
+        6
+      ],
+      "missing": false,
+      "etag": "337ef6f005eae084c82d31bd12c7c16d-34",
+      "size_bytes": 1749301026,
+      "index_crc32c": "6112e5cb"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        68,
+        7
+      ],
+      "missing": false,
+      "etag": "b586eb3bf4d857bd263f76a3d30e5a09-34",
+      "size_bytes": 1773249072,
+      "index_crc32c": "450f08d6"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        68,
+        8
+      ],
+      "missing": false,
+      "etag": "5645a5b49d1fbe5f6a9eb90fae6c11aa-30",
+      "size_bytes": 1561244991,
+      "index_crc32c": "65d05a7a"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        68,
+        9
+      ],
+      "missing": false,
+      "etag": "ec0df49d7c04291ef4ed66ffccb38182-33",
+      "size_bytes": 1710506829,
+      "index_crc32c": "e720279c"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        68,
+        10
+      ],
+      "missing": false,
+      "etag": "e13dbd99ec13da9e077b1d8940994682-35",
+      "size_bytes": 1794324374,
+      "index_crc32c": "92fed36a"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        69,
+        3
+      ],
+      "missing": false,
+      "etag": "17dc5e4030c41cf357d4671f452a9a1a-17",
+      "size_bytes": 864802941,
+      "index_crc32c": "b942c473"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        69,
+        4
+      ],
+      "missing": false,
+      "etag": "97a6a3c2e0fec189d708611f86e68b45-33",
+      "size_bytes": 1715731560,
+      "index_crc32c": "f09e5271"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        69,
+        5
+      ],
+      "missing": false,
+      "etag": "7e2a9e65124751098b045bf0670e0d56-35",
+      "size_bytes": 1795345770,
+      "index_crc32c": "9141cbce"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        69,
+        6
+      ],
+      "missing": false,
+      "etag": "41b78aed558f86100d4ac356f716c3fe-34",
+      "size_bytes": 1764305880,
+      "index_crc32c": "d277db93"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        69,
+        7
+      ],
+      "missing": false,
+      "etag": "f8bcd5f2bf4df0dfb5f39a8eba085cf1-34",
+      "size_bytes": 1779556541,
+      "index_crc32c": "dd9d7ac3"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        69,
+        8
+      ],
+      "missing": false,
+      "etag": "facca101450ca6bc517d55e52b61b60a-30",
+      "size_bytes": 1557368753,
+      "index_crc32c": "4f623fc3"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        69,
+        9
+      ],
+      "missing": false,
+      "etag": "9c4d29a2efcd1e9ef5794f02e687e552-32",
+      "size_bytes": 1640187833,
+      "index_crc32c": "c73a0d3b"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        69,
+        10
+      ],
+      "missing": false,
+      "etag": "1c4e54e74f9f44efe797cc0798c4d919-36",
+      "size_bytes": 1843926042,
+      "index_crc32c": "0c0cb70c"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        70,
+        3
+      ],
+      "missing": false,
+      "etag": "95531bf45d89e76b166e90ebc690fba5-12",
+      "size_bytes": 625168857,
+      "index_crc32c": "6f0d8430"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        70,
+        4
+      ],
+      "missing": false,
+      "etag": "4361b4f1a5852057725a71341efe2cf8-29",
+      "size_bytes": 1505415800,
+      "index_crc32c": "5a33e62b"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        70,
+        5
+      ],
+      "missing": false,
+      "etag": "fa57a5e7d7f42a714fa7682c2feb0358-35",
+      "size_bytes": 1810157453,
+      "index_crc32c": "951b7ab6"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        70,
+        6
+      ],
+      "missing": false,
+      "etag": "bc76cf8195a4af701c300b8e265ca695-34",
+      "size_bytes": 1740210573,
+      "index_crc32c": "601c5ac1"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        70,
+        7
+      ],
+      "missing": false,
+      "etag": "b93dc0405ad7cf531538e455c88b2461-35",
+      "size_bytes": 1806329322,
+      "index_crc32c": "da1dd57a"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        70,
+        8
+      ],
+      "missing": false,
+      "etag": "aa1e10a908353f2ba05041f206c5a007-34",
+      "size_bytes": 1762037100,
+      "index_crc32c": "ea3c6859"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        70,
+        9
+      ],
+      "missing": false,
+      "etag": "6c234dcfdd815c7ac48c18b90a7379d0-31",
+      "size_bytes": 1599215278,
+      "index_crc32c": "1f03f480"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        70,
+        10
+      ],
+      "missing": false,
+      "etag": "ae7bee9bc6e6a24508990bfe591c1deb-36",
+      "size_bytes": 1842678561,
+      "index_crc32c": "37884c25"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        71,
+        3
+      ],
+      "missing": true
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        71,
+        4
+      ],
+      "missing": false,
+      "etag": "9b204e301c60929c33de05a161131e79-31",
+      "size_bytes": 1573968839,
+      "index_crc32c": "b867442f"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        71,
+        5
+      ],
+      "missing": false,
+      "etag": "37d94d1a8098428d087984fecae483ad-35",
+      "size_bytes": 1784404288,
+      "index_crc32c": "943e08fb"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        71,
+        6
+      ],
+      "missing": false,
+      "etag": "e6b30142bb0c3b59460e9dd71f015ab1-35",
+      "size_bytes": 1824153461,
+      "index_crc32c": "03cf7001"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        71,
+        7
+      ],
+      "missing": false,
+      "etag": "396993b6f25d15894c51d8da3a0c9454-35",
+      "size_bytes": 1822772470,
+      "index_crc32c": "9a89dd4c"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        71,
+        8
+      ],
+      "missing": false,
+      "etag": "c1c4dd9b27033dd52e1a342a579b8545-36",
+      "size_bytes": 1854442909,
+      "index_crc32c": "bf709b80"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        71,
+        9
+      ],
+      "missing": false,
+      "etag": "4d4ea4db32c0f25e6b1c454b9dc0a4ff-33",
+      "size_bytes": 1708938515,
+      "index_crc32c": "5fb9eeb8"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        71,
+        10
+      ],
+      "missing": false,
+      "etag": "8ac3c7b2b50ce170cff01be2a4e991ee-35",
+      "size_bytes": 1791411498,
+      "index_crc32c": "849d2c50"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        72,
+        3
+      ],
+      "missing": true
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        72,
+        4
+      ],
+      "missing": false,
+      "etag": "ef55e9e5f66c884a71d90d23d73de858-30",
+      "size_bytes": 1571727313,
+      "index_crc32c": "94bd79e9"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        72,
+        5
+      ],
+      "missing": false,
+      "etag": "8abc40bd928a24b1abb8b92b13ad3067-35",
+      "size_bytes": 1812009781,
+      "index_crc32c": "5a033ae7"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        72,
+        6
+      ],
+      "missing": false,
+      "etag": "dac2f7b6914fa24bc9ba332bdf0f7634-35",
+      "size_bytes": 1813879817,
+      "index_crc32c": "732a78d2"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        72,
+        7
+      ],
+      "missing": false,
+      "etag": "1c57e2b0109676ffff9a9a9c5f933ade-36",
+      "size_bytes": 1835871245,
+      "index_crc32c": "3880a0bb"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        72,
+        8
+      ],
+      "missing": false,
+      "etag": "52b47335c7d51c42d0287bf680fb8f00-36",
+      "size_bytes": 1853170669,
+      "index_crc32c": "ec84c414"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        72,
+        9
+      ],
+      "missing": false,
+      "etag": "1761a1764401396f6368c509942c34d0-35",
+      "size_bytes": 1795878983,
+      "index_crc32c": "6a64451b"
+    },
+    {
+      "group": "utm35",
+      "shard": [
+        72,
+        10
+      ],
+      "missing": false,
+      "etag": "eef40cc03d6b7d7f3c88648643c37687-34",
+      "size_bytes": 1750399697,
+      "index_crc32c": "d393b154"
+    }
+  ],
+  "grid": {
+    "source": "data/derived/estonia_aef_2025.json",
+    "crs": "EPSG:3857",
+    "width": 900,
+    "height": 611,
+    "bbox_3857": [
+      2393369.0520553817,
+      7852517.248408072,
+      3150341.589449642,
+      8366417.493239064
+    ],
+    "aoi": "data/derived/estonia-aoi.geojson"
+  },
+  "sampling": {
+    "cell_definition": "Unit-normalised mean of the unit-normalised TESSERA 10 m pixel vectors inside the AlphaEarth 320 m x 320 m overview block (32 x 32 native pixels, same UTM zone) whose value the AlphaEarth cube holds for that EPSG:3857 cell; all-zero int8 pixel vectors are nodata.",
+    "aef_block_grid_offset_m": {
+      "x": 160.0,
+      "y": 0.0,
+      "block_m": 320.0
+    },
+    "aef_source_block_check": {
+      "cells": 549900,
+      "cells_with_aef_source_block": 549900,
+      "exact_match_by_mosaic_rule": 528259,
+      "exact_match_after_neighbour_search": 21641,
+      "exact_match_total": 549900,
+      "unmatched": 0,
+      "cells_in_utm34": 202082,
+      "cells_in_utm35": 347818
+    },
+    "quantization": "int8 = clip(round(127 * u), -127, 127); u = unit vector; nodata = -128 in all bands",
+    "scales_used": false,
+    "scales_note": "Directions are fully given by the int8 values; per-pixel scales cancel after unit normalisation."
+  },
+  "nodata_rule_check": {
+    "chunks_checked": 60,
+    "chunks_with_nodata_pixels": 0,
+    "chunks_agreeing": 60,
+    "zero_vector_pixels": 0,
+    "nonfinite_scale_pixels": 0
+  },
+  "plan": {
+    "chunks_needed": 630675,
+    "chunks_empty": 133205,
+    "bytes_needed": 62157452755,
+    "requests": 215605,
+    "bytes_requested": 62157452755,
+    "max_gap": 0,
+    "max_range": 8388608,
+    "plan_sha256": "sha256:3f49f22180780847f74cb47301e29a37ba62c5c6473a1556e1df40dea5ecd8d4"
+  },
+  "download": {
+    "requests": 215605,
+    "bytes": 62157452755,
+    "shard_index_bytes": 21233988,
+    "elapsed_s": 4401.3,
+    "total_elapsed_s": 4544.6,
+    "concurrency": 16
+  },
+  "stats": {
+    "cells": 549900,
+    "valid_cells": 453790,
+    "valid_coverage_pct": 82.52,
+    "valid_pixels_used": 464167424,
+    "nodata_pixels_in_footprints": 0,
+    "cells_with_partial_nodata": 0,
+    "mean_resultant_length_p05_p50_p95": [
+      0.8487,
+      0.927,
+      0.9984
+    ]
+  },
+  "output": {
+    "path": "data/derived/estonia_tessera_2025.bin.gz",
+    "size_bytes": 29978049,
+    "sha256": "sha256:0f7aec7f963a15fb6cf3005c9eaee8f8680ee3fb7dfa9167ec887ca3f8501dfa",
+    "raw_sha256": "sha256:896cc4ba49e4cea45ddf7e2ec4aae54b5b6c18dcd2e70291f1bbf770e1bd0a42",
+    "raw_size_bytes": 70387200,
+    "layout": "CHW",
+    "dtype": "int8",
+    "bands": 128,
+    "width": 900,
+    "height": 611,
+    "nodata": -128,
+    "compression": "gzip"
+  },
+  "license": "CC0-1.0",
+  "citation": "Feng, Z. et al. (2025). TESSERA: Temporal Embeddings of Surface Spectra for Earth Representation and Analysis. arXiv:2506.20380",
+  "library": "https://github.com/ucam-eo/geotessera",
+  "environment": {
+    "python": "3.13.15",
+    "numpy": "2.5.5",
+    "numcodecs": "0.16.1",
+    "pyproj": "3.8.0",
+    "requests": "2.32.5"
+  }
+}

@@ -4,6 +4,7 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>{{PROJECT_TITLE}}</title>
+  <link rel="icon" href="data:," />
   <link rel="stylesheet" href="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.css" />
   <script src="https://unpkg.com/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
   <link rel="stylesheet" href="web/style.css" />
@@ -15,7 +16,7 @@
         <div class="title-row">
           <div>
             <h1>Satellite Embeddings</h1>
-            <p class="subtitle">Estonia PoC &middot; AlphaEarth V1 (2018&ndash;2025) &middot; n={{LANDMARK_COUNT}}</p>
+            <p class="subtitle">Estonia PoC &middot; AlphaEarth V1 &amp; TESSERA v1.1 &middot; n={{LANDMARK_COUNT}} &middot; <span id="subtitle-model">AlphaEarth 64-D</span></p>
           </div>
           <button id="btn-theme" class="icon-btn" title="Toggle light / dark basemap" aria-label="Toggle basemap theme" type="button">
             <span id="theme-icon">&#9788;</span>
@@ -42,7 +43,31 @@
         <!-- TAB 1: ANALYSIS -->
         <div id="panel-analysis" class="tab-panel" role="tabpanel" aria-labelledby="tab-analysis">
           <details class="collapsible" open>
-            <summary class="section-label">Operation &amp; Years</summary>
+            <summary class="section-label">Model, Operation &amp; Years</summary>
+            <div class="control-row">
+              <label id="model-switch-label">Embedding model (drives every operation)</label>
+              <div class="segmented seg-2" id="model-switch" role="group" aria-labelledby="model-switch-label" data-testid="model-switch">
+                <button class="seg-btn active" data-model="aef" aria-pressed="true" type="button">AlphaEarth &middot; 64-D</button>
+                <button class="seg-btn" data-model="tessera" aria-pressed="false" type="button">TESSERA &middot; 128-D</button>
+              </div>
+              <p class="help-text model-note" id="model-note" role="status">AlphaEarth Foundations V1 &middot; 64-D.</p>
+            </div>
+            <div class="control-row inline-check">
+              <label class="checkbox-label">
+                <input type="checkbox" id="chk-compare" data-testid="compare-toggle" />
+                <span>Compare both models side by side (one click &rarr; two heatmaps)</span>
+              </label>
+            </div>
+            <div id="compare-controls" class="subpanel hidden">
+              <div class="control-row">
+                <label for="compare-view">Second pane shows</label>
+                <select id="compare-view">
+                  <option value="heatmap" selected>Other model&rsquo;s heatmap (rank-matched cutoff)</option>
+                  <option value="agreement">Rank agreement (percentile difference)</option>
+                </select>
+              </div>
+              <p class="help-text">The two models live in different embedding spaces, so their raw scores are not comparable and their vectors are never mixed. Each pane computes the similarity to the clicked cell in its own space; among the cells valid in both models, the second pane shows the same share of cells as the first, and the agreement view compares percentile ranks only.</p>
+            </div>
             <div class="control-row">
               <label for="op-select">Operation</label>
               <select id="op-select">
@@ -372,6 +397,7 @@
               <div class="download-links">
                 <a href="data/derived/landmark-similarity.csv" download>CSV</a>
                 <a href="data/derived/landmark-similarity.xlsx" download>XLSX</a>
+                <a href="data/derived/landmark-similarity-tessera.csv" download title="Same prototypes in TESSERA space">TESSERA CSV</a>
               </div>
             </div>
             <div class="table-scroll">
@@ -457,7 +483,8 @@
           <details class="collapsible" open>
             <summary class="section-label">On-Demand High-Res (Up to Native 10 m)</summary>
             <p class="help-text">
-              Estonia-wide cubes (~20 MB gzip each, lazy per year) run at ~438 m for instant country-wide compute. Zoom into a local area (zoom &ge; 9.5) to stream sharper COGs directly in your browser via HTTP Range from Source Cooperative &mdash; at <strong>zoom &ge; 12.5</strong> it streams full <strong>native 10 m</strong> pixels with zero backend server!
+              Estonia-wide cubes (lazy per model and year) run at ~438 m for instant country-wide compute. <strong>AlphaEarth:</strong> zoom into a local area (zoom &ge; 9.5) to stream sharper COGs directly in your browser via HTTP Range from Source Cooperative &mdash; at <strong>zoom &ge; 12.5</strong> it streams full <strong>native 10 m</strong> pixels with zero backend server.
+              <strong>TESSERA:</strong> the store has no overview levels, so mid zooms stay on the ~438 m cube; at zoom &ge; 11.5 the button reads a capped native 10 m window (about 4&nbsp;&times;&nbsp;4 km, ~20 MB) around the map centre straight from the Zarr shards.
             </p>
             <div class="hires-actions">
               <button id="btn-hires" class="primary-btn" disabled type="button">Fetch High-Res Viewport</button>
@@ -479,11 +506,22 @@
           <div class="meta-line" id="meta-grid-info">
             <strong>Grid:</strong> Loading&hellip;
           </div>
+          <div class="meta-line" data-testid="embedding-attribution">
+            <strong>Embeddings:</strong>
+            The AlphaEarth Foundations Satellite Embedding dataset is produced by Google and Google DeepMind
+            (<a href="https://creativecommons.org/licenses/by/4.0/" target="_blank" rel="noopener">CC-BY 4.0</a>).
+            TESSERA v1.1 embeddings (<a href="https://creativecommons.org/publicdomain/zero/1.0/" target="_blank" rel="noopener">CC0</a>):
+            Feng et al., &ldquo;TESSERA: Temporal Embeddings of Surface Spectra for Earth Representation and Analysis&rdquo;,
+            <a href="https://arxiv.org/abs/2506.20380" target="_blank" rel="noopener">arXiv:2506.20380</a> (2025) &middot;
+            <a href="https://geotessera.org/about" target="_blank" rel="noopener">geotessera.org</a> &middot;
+            <a href="https://github.com/ucam-eo/geotessera" target="_blank" rel="noopener">geotessera library</a>.
+          </div>
           <div class="meta-line">
             <strong>Artifacts:</strong>
             <a href="findings.md">findings.md</a> &middot;
             <a href="project.yaml">project.yaml</a> &middot;
-            <a href="validation/latest-report.json">validation report</a>
+            <a href="validation/latest-report.json">validation report</a> &middot;
+            <a href="data/derived/landmark-similarity-tessera.csv">TESSERA prototype table (CSV)</a>
           </div>
           {{OPENMAPSTACK_ASSUMPTIONS}}
         </div>
@@ -491,7 +529,9 @@
     </aside>
 
     <main id="map-wrap">
-      <div id="map"></div>
+      <div id="map-main-pane" class="map-pane">
+        <div id="map"></div>
+        <div id="main-pane-title" class="pane-title hidden" aria-live="polite">AlphaEarth 64-D</div>
 
       <div id="hover-hud" class="map-hud hidden">
         <span id="hover-sim" class="hud-sim">—</span>
@@ -538,6 +578,21 @@
           <span id="legend-min">0.60</span>
           <span id="legend-mid">0.80</span>
           <span id="legend-max">1.00</span>
+        </div>
+      </div>
+      </div>
+
+      <div id="compare-pane" class="map-pane hidden" data-testid="compare-pane" aria-label="Second embedding model">
+        <div id="map-compare"></div>
+        <div id="compare-pane-title" class="pane-title" aria-live="polite">TESSERA 128-D</div>
+        <div id="compare-legend" class="legend-card compare-legend">
+          <div class="legend-title"><span id="compare-legend-heading">Click the map: both models compute a heatmap</span></div>
+          <div class="legend-bar" id="compare-legend-bar"></div>
+          <div class="legend-ticks">
+            <span id="compare-legend-min"></span>
+            <span id="compare-legend-mid"></span>
+            <span id="compare-legend-max"></span>
+          </div>
         </div>
       </div>
 
