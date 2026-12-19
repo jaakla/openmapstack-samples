@@ -1,0 +1,215 @@
+{
+  "run_id": "run-20261219-225613",
+  "started_at": "2026-12-19T22:56:13.483925+00:00",
+  "completed_at": "2026-12-19T22:57:23.795065+00:00",
+  "status": "warning",
+  "inputs_hash": "sha256:51a82ad71b0d8771fda10bbbdbbf9b9fa2e2498802107484f98b8955e699fa48",
+  "outputs_hash": "sha256:1519ab719821a69be1ef52ec66dc22dff090471387c7088e8040a7a1e1c222c5",
+  "validation_report": "validation/latest-report.json",
+  "environment": {
+    "python": "3.13.15",
+    "duckdb": "2.0.1",
+    "numpy": "2.5.5",
+    "rasterio": "1.5.2"
+  },
+  "inputs": [
+    {
+      "path": "data/overrides/dp-18-017-noise-measurements.geojson",
+      "sha256": "sha256:525d06f572020e9531ea558e889c7502b1e7b1f3f40b764f1f6111913d1860be"
+    },
+    {
+      "path": "data/overrides/dp-18-017-noise-sources.geojson",
+      "sha256": "sha256:2846916e477089c497cb1766e458d6dca54c2b4018d23f573bc9756b15d6099a"
+    },
+    {
+      "path": "data/overrides/dp-18-017-silos.geojson",
+      "sha256": "sha256:ad1241ee6752e8d2b8bea09b037e6e4a317ff2ee2ce5368c3eb53d1152d27566"
+    },
+    {
+      "path": "data/overrides/dp-18-017-volumes.geojson",
+      "sha256": "sha256:3f1ddb0b558b57958f715733c5b3e16ae5905356fa3e5996bd07f1118fe7f0cc"
+    },
+    {
+      "path": "data/overrides/existing-structures.geojson",
+      "sha256": "sha256:0c8c55ae42bcaeff20026fd93f0f7185c7b072f7e88857efc1ee76a2fe7db898"
+    },
+    {
+      "path": "data/overrides/planned-buildings.geojson",
+      "sha256": "sha256:aee497804a5315e09fb9c4cf28c85685292ccd6edc82bd0f820080e6a3b1432d"
+    },
+    {
+      "path": "data/source/cadastre.geojson",
+      "sha256": "sha256:a1ce916965d70e80f8a1160941785e62677b2d47be8d86ad35d400b932dcbe3d"
+    },
+    {
+      "path": "data/source/dp-18-017/ksh-aruanne-lk38.pdf",
+      "sha256": "sha256:e49d39d950e90a2828c3055b552491b415de0f5d4883a6b08c0715edd4829ec7"
+    },
+    {
+      "path": "data/source/dp-18-017/murahinnang-201123-1-A-lk14-19.pdf",
+      "sha256": "sha256:15b36cb5abdbfa08bc8eb695a92bb4a1d2a179fa0f2c0045cdcb54dd27d8be09"
+    },
+    {
+      "path": "data/source/dp-18-017/murahinnang-201123-1-taiendus-lk2.pdf",
+      "sha256": "sha256:27c61543fb4a722497a767b9d26e0c0270f5f96c5b433a542a7d99658194d94d"
+    },
+    {
+      "path": "data/source/dtm_1m.tif",
+      "sha256": "sha256:8e438dfe24eaf5e56e5a6e5e06bb48f591afda6826d3f4b60079f7f38c635394"
+    },
+    {
+      "path": "data/source/etak_buildings.geojson",
+      "sha256": "sha256:f62fbfcdea2017ba08ea583898f4e1f3d0f49d9a4e79563cb23c6d68a812d930"
+    },
+    {
+      "path": "data/source/etak_rail.geojson",
+      "sha256": "sha256:cb384acf41f25fbcddedf416433df537cf18da970d79ce02e4f1d9e952f8f19c"
+    },
+    {
+      "path": "data/source/etak_roads_area.geojson",
+      "sha256": "sha256:fc06ad2636750bcefcced21cc077146730a2f6bfb9cdf655dbb0e2d6e9badbdf"
+    },
+    {
+      "path": "data/source/etak_roads_line.geojson",
+      "sha256": "sha256:4ce99b0437c7a7b5354fbaf11c66af9b56c166305a9804a97a4cb9932e63bf27"
+    },
+    {
+      "path": "data/source/etak_structures.geojson",
+      "sha256": "sha256:137950635849a55099d95ccbf70ff6e0907dbe8e0a543713c20c6279ee61b813"
+    },
+    {
+      "path": "data/source/laser_2024_mill.tif",
+      "sha256": "sha256:006b7550c39d486b10e678b4e257fb79ef71a8bd680b692c9f170b69b11c593a"
+    },
+    {
+      "path": "data/source/lod2_buildings.geojson",
+      "sha256": "sha256:57cd3bbf8f44a84bba00d3918305d3d44dc2c8a79ce38eb6f11dc0164f229b97"
+    },
+    {
+      "path": "data/source/plan_area.esri.json",
+      "sha256": "sha256:5dec0536163b3d903659f0a254ce29f5b3b0ec7577cab16c13ec8fa3e4242527"
+    },
+    {
+      "path": "noise.py",
+      "sha256": "sha256:6e555be454bbf4a10b15325a181b10c736e9cf092e7c9ce970dd0d0256ca5d10"
+    },
+    {
+      "path": "pipeline.py",
+      "sha256": "sha256:ba8d1bd95b7d46453bd12d1d73eff2d0507b3a542412c6ebd1640eb0db23be14"
+    },
+    {
+      "path": "solar.py",
+      "sha256": "sha256:150922030c63607d927d4764312743ee9afec6dee082830a03b497a0e5da9506"
+    },
+    {
+      "path": "web/app.js",
+      "sha256": "sha256:4ea875ceda8fb1ea534a22458d58393f343268544f7fbed27a9c0a7a770a6758"
+    },
+    {
+      "path": "web/dashboard-template.html",
+      "sha256": "sha256:419a133fb46a594ef5ba993631de7af98d63cbf469402af33fac288f8d7696b9"
+    },
+    {
+      "path": "web/engine.js",
+      "sha256": "sha256:a05e75873924239ad2b01b766f98d20849451ca93904318d11d7870ff4c7d912"
+    },
+    {
+      "path": "web/noise.js",
+      "sha256": "sha256:985a1cfe91967ce9f1789967c4fe4344dfd8e9a4fc4259a23e757e953edc52a7"
+    },
+    {
+      "path": "web/vendor/three-0.187.0.iife.min.js",
+      "sha256": "sha256:5231c63879f7df9a62b204e6b795a698cfe58718c2df5a1621507f882e347f04"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "dashboard.html",
+      "sha256": "sha256:12d8a982097e1e43ab11e2c59ca470e67a689a84a3d383ace657c5bc9b684184"
+    },
+    {
+      "path": "data/derived/background_effect.csv",
+      "sha256": "sha256:32ba7a74dde24fc719c2479a60dc19d8b7470c74c58cc4b1aabca36f50fa918f"
+    },
+    {
+      "path": "data/derived/background_effect.xlsx",
+      "sha256": "sha256:9320c1f4db2b770da6f41301ac2e36d6ba151998a5dd0053c63eb3c32aa6e155"
+    },
+    {
+      "path": "data/derived/buildable_zone.parquet",
+      "sha256": "sha256:126c30ce2c7334b7c322c1e872276194797e7d566148178684cc2ca1796afb9b"
+    },
+    {
+      "path": "data/derived/neighbour_by_date.csv",
+      "sha256": "sha256:21105e9dd77f06edd734bdf7da8ee1ae1d4b493e4dacbeb948cfc6b541c491dd"
+    },
+    {
+      "path": "data/derived/neighbour_by_date.xlsx",
+      "sha256": "sha256:e8250bc88e84648f2b5d986605617c5a1e17ac64a14616073162a3f1ef7b247d"
+    },
+    {
+      "path": "data/derived/neighbours.parquet",
+      "sha256": "sha256:bdb18025259eb13049a77eb47961fb5912182f0eea0f7788e08f051d7991a475"
+    },
+    {
+      "path": "data/derived/noise_check.csv",
+      "sha256": "sha256:8005399256c84d2674203b709e18f8a4cf0440fb6b6ca4055a22589efc0360e6"
+    },
+    {
+      "path": "data/derived/noise_check.xlsx",
+      "sha256": "sha256:f4b1633ea82c5677577b28f45c54d1721af0358b0628647623cc385d0dd58c8a"
+    },
+    {
+      "path": "data/derived/noise_levels.csv",
+      "sha256": "sha256:f3389bea24504f5a49cc81f99a5f31454d8e5a329f3b4f1202a06944bb0a1aa0"
+    },
+    {
+      "path": "data/derived/noise_levels.xlsx",
+      "sha256": "sha256:1f7f047b07579197a162ed081d36ebb58ea073823762332cfbeb442f2ac9f1e7"
+    },
+    {
+      "path": "data/derived/noise_maps.parquet",
+      "sha256": "sha256:7fa3145aa60ce74420fb2ab3968605758ca2141928b5301677593ecb1fa2068e"
+    },
+    {
+      "path": "data/derived/noise_measurements.csv",
+      "sha256": "sha256:1a70be288c488ec9041e83e8a1f2e7d6ced913c80aca7b5ec7af4d64b9e6bdbe"
+    },
+    {
+      "path": "data/derived/noise_measurements.xlsx",
+      "sha256": "sha256:bb988f8dd1949ae78bdc20ce842548a5e76ac49d3175bed2188138d6e50b8643"
+    },
+    {
+      "path": "data/derived/noise_sources.parquet",
+      "sha256": "sha256:915219b19b908370a6cc18a83f00816e2772116d73996f998503407e932d011a"
+    },
+    {
+      "path": "data/derived/planned_buildings.parquet",
+      "sha256": "sha256:b97e5045979316607cc4ddd94fc404bc37a7ee73f03c21d07622297f7feca909"
+    },
+    {
+      "path": "data/derived/streets.parquet",
+      "sha256": "sha256:5e573a3ddbfd124d53689a5f86f3e7a9b0b41417f4c21e11b2a519850a1dca5e"
+    },
+    {
+      "path": "data/derived/structures.parquet",
+      "sha256": "sha256:599d4d01f35827eb9cd3ef984f8782ba226b60d4a052456ddf13bb8c27d01244"
+    },
+    {
+      "path": "data/derived/worst_positions.csv",
+      "sha256": "sha256:90aa4833eca4db9e355fc646c7cc80fe9b5e6780077ec8de9c074373e59671a0"
+    },
+    {
+      "path": "data/derived/worst_positions.xlsx",
+      "sha256": "sha256:17ec4e6df46957e9aab499fea1e0f03257d149cc774d77de9f976882eb56409f"
+    },
+    {
+      "path": "delivery/dashboard-evidence.json",
+      "sha256": "sha256:045472bd056c76481caf28f81107e7aa205f11b6fda2d1ebb0335c0e6daed4b2"
+    },
+    {
+      "path": "findings.md",
+      "sha256": "sha256:930e4764a72e7dc613e4ce467d35e5f575d87a302203697b6a34b48fa40e5836"
+    }
+  ]
+}

@@ -1,0 +1,243 @@
+<!doctype html>
+<html lang="et" data-oms-state="canonical">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>__TITLE__</title>
+<meta name="claude:search" content="Interaktiivne 3D vaade detailplaneeringu võimalikust hoonestusest ja selle varjudest naabermajadele. Kasutaja valib kuupäeva ja kellaaja, lohistab ja pöörab kavandatavaid hooneid, muudab korruselisust ning näeb iga naabri päikesetundide kaotust ja halvimat hoone asukohta. Insolatsiooni analüüs, varjude simulatsioon, shadow study.">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap">
+<style>
+/* openmapstack-views/0.1 · workspace */
+:root{color-scheme:light dark;
+  --oms-bg:light-dark(#ffffff,#101418);--oms-surface:light-dark(#ffffff,#14191e);--oms-surface-2:light-dark(#f3f3f0,#1d242b);--oms-border:light-dark(#dcdcd6,#323b44);
+  --oms-text:light-dark(#101418,#eef0f2);--oms-text-muted:light-dark(#545d66,#a5afb9);--oms-accent:light-dark(#101418,#ffd84a);--on-accent:light-dark(#ffffff,#101418);
+  --oms-ok:light-dark(#1b7f4b,#34d399);--oms-warn:light-dark(#8a5200,#fbbf24);--oms-error:light-dark(#b42318,#ff8f85);--oms-exploratory:#6a4ce2;
+  --sun:#ffd84a;--sun-ink:#101418;--plan:light-dark(#6a4ce2,#a594ff);
+  --l0:light-dark(#e6e1d6,#59606a);--l1:#fbd3a4;--l2:#f5a04f;--l3:#e2661b;--l4:#b03a0a;--l5:#701c04;
+  --oms-font-body:Manrope,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--oms-radius:8px}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{margin:0;height:100%;background:var(--oms-bg);color:var(--oms-text);font:15px/1.5 var(--oms-font-body);overflow:hidden}
+h1,h2,h3,p{margin:0}
+h1{font-size:19px;line-height:1.2;font-weight:800;letter-spacing:-.01em;text-wrap:balance}
+h2{font-size:17px;line-height:1.25;font-weight:800}
+h3{font-size:14px;font-weight:700;margin-top:18px}
+button,input,select{font:inherit;color:inherit}
+button{cursor:pointer}
+:focus-visible{outline:3px solid #257de0;outline-offset:2px}
+.num{font-variant-numeric:tabular-nums}
+.muted{color:var(--oms-text-muted);font-size:13px}
+.app{display:grid;grid-template-columns:minmax(330px,410px) minmax(0,1fr);height:100%}
+.side{display:flex;flex-direction:column;min-height:0;border-right:1px solid var(--oms-border);background:var(--oms-surface)}
+.head{padding:14px 18px 12px}
+.bar{background:var(--oms-exploratory);color:#fff;padding:8px 18px;display:flex;gap:10px;align-items:center;justify-content:space-between;font-size:13px;line-height:1.35}
+.bar[hidden]{display:none}
+.bar button{border:0;border-radius:6px;background:#fff;color:#2b1a86;font-weight:700;padding:7px 12px;white-space:nowrap;flex:none}
+.tabs{display:flex;padding:0 10px;border-bottom:1px solid var(--oms-border);overflow-x:auto;flex:none}
+.tabs button{flex:1 0 auto;border:0;background:none;padding:11px 6px;font-weight:600;font-size:14px;color:var(--oms-text-muted);border-bottom:3px solid transparent}
+.tabs button[aria-selected=true]{color:var(--oms-text);border-color:var(--sun)}
+.panels{flex:1;min-height:0;overflow-y:auto;overscroll-behavior:contain;position:relative}
+.tabpanel{padding:14px 18px 24px}.tabpanel[hidden]{display:none}
+.lead{background:var(--sun);color:var(--sun-ink);border-radius:var(--oms-radius);padding:14px 16px;margin-bottom:14px}
+.lead p{font-size:14px;line-height:1.45}
+.lead strong{display:block;font-size:20px;line-height:1.2;font-weight:800;margin-bottom:4px;text-wrap:balance}
+.lead small{display:block;font-size:13px;margin-top:6px}
+.btn{border:1px solid var(--oms-border);background:var(--oms-surface);border-radius:8px;padding:8px 12px;font-size:14px;font-weight:600;min-height:40px}
+.btn:hover{border-color:var(--oms-text-muted)}
+.btn.main{background:var(--oms-accent);color:var(--on-accent);border-color:var(--oms-accent)}
+.btn[aria-pressed=true]{background:var(--sun);color:var(--sun-ink);border-color:var(--sun)}
+.btn:disabled{opacity:.5;cursor:default}
+.btns{display:flex;flex-wrap:wrap;gap:8px;margin-top:10px}
+.chips{display:flex;gap:6px;flex-wrap:wrap}
+.chips button{border:1px solid var(--oms-border);background:var(--oms-surface);border-radius:999px;padding:5px 12px;font-size:13px;font-weight:600;min-height:34px;white-space:nowrap}
+.chips button[aria-pressed=true]{background:var(--oms-accent);color:var(--on-accent);border-color:var(--oms-accent)}
+.field{display:flex;align-items:center;justify-content:space-between;gap:12px;margin:10px 0;font-size:14px}
+.field>span:first-child,.field>label:first-child{flex:1}
+select,input[type=search]{border:1px solid var(--oms-border);background:var(--oms-surface);border-radius:8px;padding:7px 10px;min-height:40px;width:100%}
+input[type=range]{width:100%;accent-color:var(--oms-accent);margin:0;height:28px}
+.tools{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin:12px 0 4px}
+.list{list-style:none;margin:8px 0 0;padding:0}
+.list button{display:grid;grid-template-columns:12px minmax(0,1fr) auto;gap:2px 10px;align-items:center;width:100%;text-align:left;border:0;border-top:1px solid var(--oms-border);background:none;padding:9px 2px}
+.list button:hover{background:var(--oms-surface-2)}
+.sw{width:12px;height:12px;border-radius:3px;background:var(--c);display:inline-block;box-shadow:inset 0 0 0 1px rgb(0 0 0/.15)}
+.list b{font-weight:700;font-size:14px;overflow-wrap:anywhere}.list .v{font-weight:800;font-size:15px;text-align:right}
+.list .x{grid-column:2/-1!important;color:var(--oms-error)!important;font-weight:600}.list .s{grid-column:2;color:var(--oms-text-muted);font-size:13px;line-height:1.35}.list .w{color:var(--oms-text-muted);font-size:13px;text-align:right}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);gap:1px;background:var(--oms-border);border:1px solid var(--oms-border);border-radius:var(--oms-radius);overflow:hidden;margin:12px 0}
+.kpis div{background:var(--oms-surface);padding:9px 10px;font-size:13px;color:var(--oms-text-muted);line-height:1.3}
+.kpis b{display:block;font-size:22px;line-height:1.2;font-weight:800;color:var(--oms-text)}
+.note{border-left:0;background:var(--oms-surface-2);border-radius:var(--oms-radius);padding:10px 12px;font-size:13.5px;margin:10px 0}
+.lv{display:grid;grid-template-columns:72px minmax(0,1fr) 92px;gap:8px;align-items:center;font-size:13px;margin-top:5px}
+.lv i{display:flex;height:14px;gap:2px}.lv i span{border-radius:0 4px 4px 0;background:var(--l3)}.lv i span:first-child{background:var(--sun);border-radius:0}
+.lv em{font-style:normal;text-align:right}
+#cal{display:block;width:100%;height:250px;touch-action:pan-y;cursor:crosshair}
+.key{display:flex;flex-wrap:wrap;gap:4px 14px;font-size:13px;color:var(--oms-text-muted);margin-top:6px;align-items:center}
+.key span{display:inline-flex;gap:6px;align-items:center}
+.bl{display:grid;grid-template-columns:44px minmax(0,1fr) auto;gap:8px;align-items:center;border-top:1px solid var(--oms-border);padding:6px 0}
+.bl .id{border:0;background:none;text-align:left;font-weight:800;padding:8px 0}
+.bl[data-on=true]{background:var(--oms-surface-2);box-shadow:-8px 0 0 var(--oms-surface-2),8px 0 0 var(--oms-surface-2)}
+.bl .bad{color:var(--oms-error);font-weight:600}
+.step{display:inline-flex;align-items:center;border:1px solid var(--oms-border);border-radius:8px;background:var(--oms-surface)}
+.step button{border:0;background:none;width:38px;height:36px;font-size:18px;font-weight:700;line-height:1}
+.step output{min-width:30px;text-align:center;font-weight:800}
+.flab{font-weight:700;font-size:14px;margin:12px 0 6px}
+.nt{width:100%;border-collapse:collapse;font-size:13.5px;margin-top:6px}.nt th{text-align:left;font-size:12.5px;font-weight:600;color:var(--oms-text-muted);padding:4px 6px 4px 0;vertical-align:bottom}.nt td{border-top:1px solid var(--oms-border);padding:6px 6px 6px 0;vertical-align:top}.nt td:last-child{white-space:nowrap}.nt .bad{color:var(--oms-error);font-weight:700}
+.lnk{border:0;background:none;padding:0;text-align:left;text-decoration:underline;text-underline-offset:2px}
+.chips button:disabled{opacity:.45;cursor:default}
+.warn-item{margin:8px 0;font-size:13.5px}
+.md h1{font-size:17px;margin:4px 0 8px}.md h2{font-size:15px;margin:16px 0 4px}.md p,.md ul{margin:0 0 8px;font-size:14px}.md ul{padding-left:18px}.md code{font-size:12px;overflow-wrap:anywhere}.md a{color:inherit}
+details{margin-top:12px;font-size:13.5px}summary{cursor:pointer;font-weight:700}
+.src{font-size:13.5px;margin:10px 0}.src a{color:inherit}
+.foot{border-top:1px solid var(--oms-border);padding:7px 18px 9px;font-size:12px;line-height:1.4;color:var(--oms-text-muted);background:var(--oms-surface-2);overflow-wrap:anywhere;flex:none}
+.foot p{margin:0 .5em 0 0;display:inline}.foot section{display:inline}.foot a{color:inherit}
+.stage{position:relative;min-height:0;background:light-dark(#dfe7ec,#1a2128);overflow:hidden}
+#map{position:absolute;inset:0}#map canvas{display:block;touch-action:none}
+.over{position:absolute;pointer-events:none;inset:0;overflow:hidden}
+.tag{position:absolute;left:0;top:0;transform-origin:50% 100%;background:#fff;color:#101418;border-radius:5px;padding:1px 6px;font-size:12px;font-weight:800;white-space:nowrap;box-shadow:0 1px 3px rgb(0 0 0/.35)}
+.tag.plan{background:#6a4ce2;color:#fff}.tag.silo{background:#1f5668;color:#fff}.tag.noise{background:#ffd84a;color:#101418}.tag.sel{background:#101418;color:#fff;font-size:13px;padding:3px 8px}.tag.worst{background:#c4124a;color:#fff}
+.tb{position:absolute;left:0;top:0;display:flex;align-items:center;background:#101418;color:#fff;border-radius:10px;pointer-events:auto;box-shadow:0 2px 8px rgb(0 0 0/.35);font-size:13px;font-weight:700}
+.tb button{border:0;background:none;color:#fff;width:38px;height:38px;font-size:17px;font-weight:700}.tb span{padding:0 2px;white-space:nowrap}
+.views{position:absolute;right:12px;top:12px;display:flex;flex-direction:column;gap:6px;align-items:flex-end}
+.views .btn{box-shadow:0 1px 4px rgb(0 0 0/.18)}
+#north{width:46px;height:46px;border-radius:50%;background:var(--oms-surface);border:1px solid var(--oms-border);padding:0}
+.hint{position:absolute;left:12px;top:12px;background:rgb(16 20 24/.8);color:#fff;border-radius:8px;padding:7px 11px;font-size:13px;max-width:min(430px,calc(100% - 180px));line-height:1.4}
+.hint[hidden]{display:none}
+.time{position:absolute;left:12px;right:12px;bottom:12px;background:var(--oms-surface);border:1px solid var(--oms-border);border-radius:12px;padding:10px 14px 8px;box-shadow:0 3px 14px rgb(0 0 0/.18);display:grid;grid-template-columns:auto 168px minmax(0,1fr);gap:4px 14px;align-items:center}
+.time .clock{font-size:30px;line-height:1;font-weight:800;letter-spacing:-.02em}
+.time .sunpos{font-size:13px;color:var(--oms-text-muted);line-height:1.35}
+.track{position:relative;height:40px}
+.track canvas{position:absolute;inset:11px 0 auto;width:100%;height:18px;border-radius:9px}
+.track input{position:absolute;inset:0;width:100%;height:40px;background:none;appearance:none;-webkit-appearance:none}
+.track input::-webkit-slider-runnable-track{background:none;height:40px}
+.track input::-moz-range-track{background:none;height:40px}
+.track input::-webkit-slider-thumb{-webkit-appearance:none;width:14px;height:34px;margin-top:3px;border-radius:7px;background:#101418;border:2px solid #fff;box-shadow:0 1px 4px rgb(0 0 0/.5)}
+.track input::-moz-range-thumb{width:10px;height:30px;border-radius:7px;background:#101418;border:2px solid #fff}
+#play{width:44px;height:44px;border-radius:50%;border:0;background:var(--sun);color:var(--sun-ink);font-size:16px;line-height:1}
+.dates{grid-column:1/-1;display:flex;gap:12px;align-items:center;border-top:1px solid var(--oms-border);padding-top:7px}
+.dates .chips{flex-wrap:nowrap;overflow-x:auto;flex:0 1 auto}.dates .chips button{flex:none}
+.dates label{font-size:13px;font-weight:700;white-space:nowrap;min-width:104px}
+.dates input{flex:1 1 160px}
+.credit{position:absolute;right:14px;bottom:calc(100% + 4px);font-size:12px;color:#101418;background:rgb(255 255 255/.75);padding:1px 6px;border-radius:4px}
+.load{position:absolute;inset:0;display:grid;place-items:center;font-weight:700;background:inherit}
+.load[hidden]{display:none}
+[hidden]{display:none!important}
+@media (max-width:1150px) and (min-width:761px){.app{grid-template-columns:330px minmax(0,1fr)}.time{grid-template-columns:auto 1fr}.track{grid-column:1/-1}.dates{flex-wrap:wrap}.dates .chips{flex-basis:100%}}
+@media (max-width:760px){
+  html,body{overflow:auto;height:auto}
+  .app{display:flex;flex-direction:column;height:auto}
+  .stage{order:1;height:78vh;height:78svh;min-height:480px;flex:none}.side{order:2;border:0}
+  .panels{overflow:visible}.tabs{position:sticky;top:0;background:var(--oms-surface);z-index:2}
+  .time{left:8px;right:8px;bottom:8px;grid-template-columns:auto 1fr;padding:8px 10px;gap:2px 10px}.track{grid-column:1/-1}
+  .time .clock{font-size:24px;display:inline-block;margin-right:8px}.time .sunpos{display:inline}
+  .dates{flex-wrap:wrap;gap:4px 10px}.dates .chips{flex-basis:100%;order:3}
+  .views .btn{font-size:13px;padding:6px 10px}.hint{max-width:calc(100% - 150px);font-size:12.5px}
+}
+@media (prefers-reduced-motion:no-preference){.btn,.chips button{transition:background .12s}}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside class="side">
+    <header class="head"><h1 id="project-title">__TITLE__</h1><p class="muted">Detailplaneering DP-25-003, Tartu</p></header>
+    <div class="bar" data-oms-exploratory role="status" hidden><span id="why">Uuritav variant</span><button type="button" data-oms-reset>Taasta algseis</button></div>
+    <div class="tabs" role="tablist" aria-label="Vaate osad">
+      <button role="tab" id="tab-n" aria-selected="true" aria-controls="panel-n" type="button">Naabrid</button>
+      <button role="tab" id="tab-b" aria-selected="false" aria-controls="panel-b" type="button">Hooned</button>
+      <button role="tab" id="tab-m" aria-selected="false" aria-controls="panel-m" type="button">Müra</button>
+      <button role="tab" id="tab-l" aria-selected="false" aria-controls="panel-l" type="button">Kihid</button>
+      <button role="tab" id="tab-f" aria-selected="false" aria-controls="panel-f" type="button">Järeldused</button>
+      <button role="tab" id="tab-p" aria-selected="false" aria-controls="panel-p" type="button">Allikad</button>
+    </div>
+    <div class="panels">
+      <section class="tabpanel" role="tabpanel" id="panel-n" aria-labelledby="tab-n">
+        <div class="lead" id="leadbox"><p id="lead" aria-live="polite">Arvutan …</p></div>
+        <p class="muted" id="caveats" style="margin-bottom:12px"></p>
+        <div class="field" style="display:block" id="wfbox"><p style="font-weight:600;font-size:13.5px;margin-bottom:6px">Halvima asukoha otsing: 42 × 16 m proovihoone korruseid</p><div class="chips" role="group" aria-label="Proovihoone korruseid" data-oms-control="worst_floors" id="wf"></div></div>
+        <div id="detail" hidden></div>
+        <div id="listbox">
+          <div class="tools"><input type="search" id="q" placeholder="Otsi aadressi" aria-label="Otsi aadressi"><select id="sort" aria-label="Järjesta"><option value="loss">Suurim kaotus enne</option><option value="worst">Halvim proovihoone enne</option><option value="limit">Piiri ületamise oht enne</option><option value="name">Aadressi järgi</option><option value="dist">Lähimad enne</option></select></div>
+          <p class="muted">Tunnid on fassaadide keskmine otsene päike päevas. Vali naaber, et näha, millal ja kust vari tuleb.</p>
+          <ul class="list" id="list"></ul>
+        </div>
+      </section>
+      <section class="tabpanel" role="tabpanel" id="panel-b" aria-labelledby="tab-b" hidden>
+        <div class="field"><label for="planned_on"><b>Kavandatavad hooned</b><br><span class="muted">Välja lülitatult näed olukorda ilma selle plaanita.</span></label><input type="checkbox" id="planned_on" data-oms-control="planned_on" checked style="width:22px;height:22px"></div>
+        <div class="field"><label for="silos_on"><b>Väike kaar 33 uued viljamahutid</b><br><span class="muted">Neli 35 m mahutit planeeringust DP-18-017. Sisse lülitatult on need juba valmis ja vari on arvestatud ka „ilma plaanita” ajas.</span></label><input type="checkbox" id="silos_on" data-oms-control="silos_on" checked style="width:22px;height:22px;flex:none"></div>
+        <div class="field"><label for="volumes_on"><b>Väike kaar 33 uued hooned</b><br><span class="muted">Laohoone kuni 14 m ja veski laiendus kuni 35 m suurimas lubatud mahus, vanad laod lammutatud. Tegelikud hooned võivad tulla väiksemad.</span></label><input type="checkbox" id="volumes_on" data-oms-control="volumes_on" checked style="width:22px;height:22px;flex:none"></div>
+        <div class="field"><label for="clamp">Hoia hooned lubatud alas<br><span class="muted">Hoonestusala piir ja 8 m vahe teiste hoonetega</span></label><input type="checkbox" id="clamp" checked style="width:22px;height:22px"></div>
+        <div class="field"><label for="keep">Jäta plaanialal olevad vanad hooned alles</label><input type="checkbox" id="keep" style="width:22px;height:22px"></div>
+        <div class="field" style="display:block"><label for="fh">Korruse kõrgus <b class="num" id="fhv"></b></label><input type="range" id="fh" min="2.8" max="4.2" step="0.1"></div>
+        <p style="font-weight:700;font-size:14px;margin:12px 0 6px">Sea kõigile korruseid</p><div class="chips" id="allf"></div>
+        <div id="blist" style="margin-top:14px"></div>
+        <div class="note" id="sum"></div>
+        <div id="bedit"></div>
+        <div class="btns"><button class="btn" id="undo" type="button" disabled>Võta tagasi</button><button class="btn" id="add" type="button">Lisa hoone</button><button class="btn" id="copy" type="button">Kopeeri paigutus (GeoJSON)</button></div>
+        <p class="muted" id="copied" role="status"></p>
+      </section>
+      <section class="tabpanel" role="tabpanel" id="panel-m" aria-labelledby="tab-m" hidden>
+        <div class="field" style="margin-top:0"><label for="noise_on"><b>Tartu Milli müra</b><br><span class="muted">Väike kaar 33 planeeringu (DP-18-017) mürahinnangu kaardid ja nende sõltumatu kontroll. Raudtee ja liiklus on eraldi pildina.</span></label><input type="checkbox" id="noise_on" data-oms-control="noise_on" style="width:22px;height:22px;flex:none"></div>
+        <div id="nbody" hidden>
+          <p class="flab">Mida näidata</p><div class="chips" id="nview" role="group" aria-label="Mürakihi vaade" data-oms-control="noise_view"></div>
+          <p class="flab">Aeg</p><div class="chips" id="ntime" role="group" aria-label="Öö või päev" data-oms-control="noise_time"></div>
+          <div id="nstatebox"><p class="flab">Viljakuivati (töötab 1–3 kuud aastas)</p><div class="chips" id="nstate" role="group" aria-label="Viljakuivati olek" data-oms-control="noise_state"></div></div>
+          <div id="ncatbox"><p class="flab">Piirväärtuse joon</p><div class="chips" id="ncat" role="group" aria-label="Piirväärtus"></div></div>
+          <div class="note" id="ntext" aria-live="polite"></div>
+          <div class="key" id="nkey"></div>
+          <div id="ncalc" hidden>
+            <div class="field" style="display:block"><label for="nh">Kaardi kõrgus maapinnast <b class="num" id="nhv"></b></label><input type="range" id="nh" min="2" max="32" step="1" value="2"></div>
+            <p class="flab">Piirväärtuse kest ruumis</p><div class="chips" id="nshell" role="group" aria-label="Kest ruumis"></div><p class="muted" id="nshellnote" style="margin-top:6px"></p>
+            <p class="muted num" id="nstat" role="status"></p>
+          </div>
+          <div id="nlevels" hidden><h3>Kavandatavad hooned</h3>
+            <p class="note"><b>Suurusjärk, mitte normi tõend.</b> Raudtee pool on arvutus aruande öökaartidest kuivatiga u 6 dB valjem ja ilma kuivatita u 9 dB vaiksem. Raudteemüra siin sees ei ole.</p>
+            <div id="nown"></div>
+            <h3>Naabrid, valjeim fassaad</h3><div id="nnb"></div><p class="muted num" id="npar" style="margin-top:8px"></p></div>
+          <h3>Allikad mürahinnangus</h3><table class="nt num"><thead><tr><th>Seade</th><th>Helivõimsus</th></tr></thead><tbody id="nsrc"></tbody></table>
+          <h3>Mõõdetud tase, L<sub>Aeq</sub> dB</h3><table class="nt num"><thead><tr><th>Koht</th><th>27.08.2020</th><th>26.07.2023</th><th>Arvutus kuivatiga / ilma</th></tr></thead><tbody id="nmeas"></tbody></table>
+          <p class="muted" style="margin-top:6px">Mõõtmistes on sees ka liiklus. Aruanne ei ütle, kas kuivati 2023. aasta mõõtmise ajal töötas.</p>
+        </div>
+      </section>
+      <section class="tabpanel" role="tabpanel" id="panel-l" aria-labelledby="tab-l" hidden data-testid="legend">
+        <h2>Kihid ja värvid</h2>
+        <div id="layers"></div>
+        <h3>Aluskaart</h3><div class="chips" id="base"></div>
+        <h3>Päikesetunnid maapinnal, valitud päev</h3><div class="chips" id="heat"></div><div class="key" id="heatkey"></div>
+        <h3>Naabrite värv: keskmine kaotus päevas</h3><div class="key" id="losskey"></div>
+        <h3>Vaatluspunktid valitud naabri fassaadil</h3><div class="key"><span><i class="sw" style="--c:#ffd84a"></i>päike paistab</span><span><i class="sw" style="--c:#6a4ce2"></i>plaan varjab</span><span><i class="sw" style="--c:#4d5761"></i>varjus ka ilma plaanita</span></div>
+      </section>
+      <section class="tabpanel" role="tabpanel" id="panel-f" aria-labelledby="tab-f" data-testid="findings" hidden>
+        <article class="md" id="md"></article>
+        <div data-testid="warnings"><h2 style="margin-top:18px">Hoiatused</h2><div id="warns"></div></div>
+      </section>
+      <section class="tabpanel" role="tabpanel" id="panel-p" aria-labelledby="tab-p" data-testid="provenance" hidden>
+        <h2>Allikad ja meetod</h2><p class="muted" id="parity" style="margin-top:6px"></p>
+        <div id="srcs"></div>
+        <h3>Tabelid</h3><p id="dl" class="src"><a href="data/derived/neighbour_by_date.csv">Naabrid kuupäevade kaupa, CSV</a> · <a href="data/derived/neighbour_by_date.xlsx">XLSX</a><br><a href="data/derived/worst_positions.csv">Halvimad asukohad, CSV</a> · <a href="data/derived/worst_positions.xlsx">XLSX</a><br><a href="data/derived/noise_levels.csv">Müratasemed fassaadidel, CSV</a> · <a href="data/derived/noise_levels.xlsx">XLSX</a><br><a href="data/derived/noise_check.csv">Müra kontrollarvutuse võrdlus, CSV</a> · <a href="data/derived/noise_check.xlsx">XLSX</a></p>
+        <h3>Eeldused</h3><div id="assume"></div>
+      </section>
+    </div>
+    <footer class="foot" data-openmapstack-provenance>__CREDITS_HTML__<p>Andmed: Maa- ja Ruumiamet, Tartu Linnavalitsus, Casa Planeeringud OÜ, Akukon Eesti OÜ, LEMMA OÜ. <span id="pv"></span></p></footer>
+  </aside>
+  <main class="stage" id="stage">
+    <div id="map" data-testid="map" role="application" aria-label="3D kaart: lohista liikumiseks, parema nupuga pööra, rulliga suumi"></div>
+    <div class="over" id="over"></div>
+    <p class="hint" id="hint">Lohista violetset hoonet, et seda nihutada. Klõpsa naabermajal, et näha selle päikest.</p>
+    <div class="views"><button id="north" type="button" aria-label="Pööra põhi üles"><svg viewBox="0 0 46 46" width="44" height="44" aria-hidden="true"><g id="needle"><path d="M23 7l6 16H17z" fill="#c4124a"/><path d="M23 39l6-16H17z" fill="currentColor" opacity=".35"/><text x="23" y="6.5" font-size="0"></text></g></svg></button><button class="btn" type="button" data-view="sw">Edelast</button><button class="btn" type="button" data-view="top">Ülalt</button><button class="btn" type="button" data-view="sun">Päikese poolt</button></div>
+    <div class="time">
+      <button id="play" type="button" aria-label="Mängi päev läbi">▶</button>
+      <div><div class="clock num" id="clock">12:00</div><div class="sunpos num" id="sunpos"></div></div>
+      <div class="track"><canvas id="tk"></canvas><input type="range" id="minute" min="240" max="1380" step="5" value="720" aria-label="Kellaaeg"></div>
+      <div class="dates"><label for="day" id="dayl"></label><input type="range" id="day" min="0" max="364" step="1" aria-label="Kuupäev"><div class="chips" role="group" aria-label="Arvestuspäev" data-oms-control="reference_date" id="rd"></div></div>
+      <span class="credit" id="credit"></span>
+    </div>
+    <div class="load" id="load">Laen mudelit …</div>
+  </main>
+</div>
+<script id="openmapstack-view" type="application/json">__VIEW_METADATA__</script>
+<script id="openmapstack-app-data" type="application/json">__APP_DATA_JSON__</script>
+<script>__THREE_JS__</script>
+<script>__ENGINE_JS__</script>
+<script>__NOISE_JS__</script>
+<script>__APP_JS__</script>
+</body>
+</html>

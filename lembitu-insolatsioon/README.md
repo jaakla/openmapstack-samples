@@ -1,0 +1,75 @@
+# Lembitu tn 1b ja Väike kaar 41: hoonestus ja insolatsioon
+
+Tartu detailplaneeringu DP-25-003 võimaliku hoonestusmahu 3D vaade ja naabrite otsese päikese arvutus.
+Ava `dashboard.html` brauseris. Aluskaart ja kirjatüüp laaditakse võrgust, kõik muu on failis kaasas.
+
+**Hoonestus on hüpoteetiline näidis.** Planeeringulahendust veel ei ole; tulemus ei asenda insolatsioonianalüüsi.
+
+> **In English.** Interactive 3D screening of how the housing allowed by Tartu detailed plan DP-25-003 could shade its
+> neighbours, with movable hypothetical buildings, the adjacent mill's planned silos (DP-18-017), and that plan's noise
+> maps next to an independent ISO 9613-2 calculation. The building layout is invented, windows and flat use are unknown,
+> and one noise map misses the agreement criterion (reported as a warning). Not a sunlight or noise assessment.
+
+## Mida vaates teha saab
+
+- Kuupäeva ja kellaaja liugur, kuus arvestuspäeva, päeva läbimängimine.
+- Violetse hoone lohistamine, pööramine, korruste muutmine (3–8), mõõdud, lisamine, eemaldamine, tagasivõtt.
+- Naabri valimine: tunnid enne ja pärast, korruste kaupa, aasta päikesekalender, halvim hoone asukoht, kõigi hoonete halvim paigutus (ligikaudne).
+- „Hooned” → „Väike kaar 33 uued viljamahutid”: lülita planeeringu DP-18-017 neli 35 m mahutit sisse või välja. Vaikimisi on need juba ehitatud ja vari on võrdluse mõlemal poolel.
+- „Hooned” → „Väike kaar 33 uued hooned”: laohoone ja veski laiendus suurimas lubatud mahus. Välja lülitades tulevad tagasi kaks vana ladu ja hoonestusala on lao ümber väiksem.
+- „Müra”: Tartu Milli müra planeeringu DP-18-017 mürahinnangust. Aruande kaardid, sõltumatu 3D kontrollarvutus (kaart valitud kõrgusel, tase seintel korruste kaupa, piirväärtuse kest ruumis), nende erinevus ning raudtee- ja liiklusmüra väljavõte. Arvutus reageerib hoonete nihutamisele.
+- „Kihid”: päikesetunnid maapinnal, ortofoto, kihtide lülitid.
+
+## Uuesti arvutamine
+
+Vaja on Python 3.13. Projekt on tehtud OpenMapStacki versiooniga 0.7.0, mida PyPI-s veel ei ole; `requirements.txt` viitab täpsele versioonile.
+
+```bash
+python3.13 -m venv .venv && . .venv/bin/activate
+pip install -r requirements.txt
+python -m playwright install chromium
+openmapstack run project.yaml
+openmapstack verify project.yaml --rerun
+```
+
+Oma paigutuse avaldamiseks: vaates „Hooned” → „Kopeeri paigutus (GeoJSON)”, salvesta faili
+`data/overrides/planned-buildings.geojson` ja käivita arvutus uuesti.
+
+## Failid
+
+| Fail | Sisu |
+|---|---|
+| `project.yaml` | allikad koos räsidega, eeldused, sammud, kontrollid |
+| `pipeline.py`, `solar.py`, `noise.py` | arvutuskäik, insolatsiooni reeglid, mürakaartide lugemine ja ISO 9613-2 kontrollarvutus |
+| `web/` | 3D vaate mall, brauseri arvutustuumad (`engine.js`, `noise.js`), three.js 0.187.0 (MIT) |
+| `data/source/` | muutmata väljavõtted Maa- ja Ruumiameti ning Tartu linna andmetest |
+| `data/source/dp-18-017/` | ainult need mürahinnangu ja KSH aruande leheküljed, millelt arvutus kaarte loeb (metaandmed eemaldatud). Terved failid, põhijoonis ja seletuskiri repos ei ole, sest neis on kontaktisikute andmed; nende SHA-256 räsid on failis `project.yaml` |
+| `data/overrides/planned-buildings.geojson` | hüpoteetilised hooned |
+| `data/overrides/existing-structures.geojson` | Tartu Milli elevaator, neli 18 m mahutit, katusealune ja vastuvõtuhoone (ETAK-i kontuur, kõrgus 2024. aasta laserpunktidest) |
+| `data/overrides/dp-18-017-silos.geojson` | neli uut viljamahutit põhijooniselt: läbimõõt 18 m, tipp abs 98,0 m |
+| `data/overrides/dp-18-017-volumes.geojson` | laohoone, veski laienduse ja vastuvõtuhoone suurimad lubatud mahud samalt jooniselt; `replaces` loetleb lammutatavad laod |
+| `data/overrides/dp-18-017-noise-sources.geojson`, `…-noise-measurements.geojson` | müraallikad mürahinnangu tabelist 8 ja mõõtepunktid |
+| `data/derived/noise_*.csv`, `noise_*.parquet` | müratasemed fassaadidel, võrdlus aruandega, aruande müratsoonid ja allikad |
+| `data/derived/background_effect.csv` | sama näidispaigutuse mõju kolmel taustal: täna, koos mahutitega, koos kogu Väike kaar 33 planeeringuga |
+| `data/derived/`, `findings.md`, `validation/`, `runs/` | tulemused ja kontrollid |
+
+three.js fail on kokku pandud käsuga `esbuild three-entry.js --bundle --minify --format=iife --global-name=THREE`
+(three 0.187.0, esbuild 0.25.10).
+
+## Meetod ja piirid
+
+Reeglid pärinevad juhendist „Ruumi otsese päikesevalguse (insolatsiooni) kestuse arvutamise juhend” (2020): päike loeb alates
+6° kõrguselt ja vähemalt 10° nurga all fassaadiga; piisav on 2,5 h katkematult või 3 h kokku; olemasolevas eluruumis ei tohi
+kestus väheneda üle 50%. Akende ja tubade asukoht ega korterite kasutus ei ole teada, seega loetakse punkte fassaadil iga u 6 m järel.
+Väike kaar 33 uued hooned on suurimas lubatud mahus, tegelikud võivad tulla väiksemad. Büroohooned on praegusel kujul (lubatud on kuni 12 m) ja transportööre mudelis ei ole.
+Kõrgusväli loeb hoone enda varikatuse kinniseks, seetõttu võib varikatuse all oleva fassaadipunkti tulemus erineda (nt Lembitu tn 6a).
+Täielik eelduste loend on failis `project.yaml` ja vaate osas „Allikad”.
+
+### Müra
+
+Aruande kaardid on loetud otse PDF-i vektoritest ja seotud ETAK-i hoonetega (viga alla 0,3 m). Kontrollarvutus järgib standardit
+ISO 9613-2 500 Hz juures, sest aruanne avaldab ainult A-korrigeeritud helivõimsuse. Arvestatud on hajumine, õhk, maapind, tõkked üle
+katuste ja esimest järku peegeldused. Kontroll `noise_model_matches_report` on hoiatusega: joonis 7 (öö, kuivatita) ei täida seatud
+85% tingimust ja raudtee pool erineb arvutus aruandest (kuivatiga u 6 dB valjem, kuivatita u 9 dB vaiksem). Proovitud on ka külgmise
+difraktsiooniga varianti: joonis 7 paraneb 88%-ni, kuid teised kolm on siis aruandest keskmiselt 2–3 dB valjemad, seega jäi lihtsam variant.
+Tulemus on suurusjärk, mitte normi täitmise tõend, ja raudteemüra selles ei ole.

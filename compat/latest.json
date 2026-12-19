@@ -1,7 +1,7 @@
 {
   "schema": "openmapstack-samples-compat/v1",
-  "generated_at": "2026-12-09T13:25:40Z",
-  "git_sha": "ebd2ead",
+  "generated_at": "2026-12-19T23:13:19Z",
+  "git_sha": "9895646",
   "cli_version": "0.6.0",
   "cli_ref": "openmapstack==0.6.0",
   "layers_executed": [
@@ -12,12 +12,14 @@
   "doctor": {
     "status": "degraded",
     "package_version": "0.6.0",
-    "checked_at": "2026-12-09T13:23:41Z",
-    "duration_s": 0.38,
+    "checked_at": "2026-12-19T23:13:15Z",
+    "duration_s": 0.31,
     "returncode": 0,
-    "tools_available": [],
+    "tools_available": [
+      "gdal"
+    ],
     "tools_total": 7,
-    "summary": "0/7 optional GIS tools available (degraded)"
+    "summary": "1/7 optional GIS tools available (degraded)"
   },
   "samples": {
     "tallinn-transit": {
@@ -224,6 +226,63 @@
               "message": "dist/index.html: declared dashboard file does not exist (generate it via pipeline.py)"
             }
           ]
+        },
+        "verify_rerun": {
+          "status": "not_run",
+          "cli_version": "0.6.0",
+          "summary": "layer not run in this invocation"
+        }
+      }
+    },
+    "lembitu-insolatsioon": {
+      "id": "lembitu-insolatsioon",
+      "title": "Lembitu 1b ja Väike kaar 41 insolatsioon",
+      "kind": "local",
+      "tier": "canary",
+      "app_type": "builtin-dashboard",
+      "skills": {
+        "created_with": "0.7.0-dev@167be1a4",
+        "created_at": "2026-12-19",
+        "upgraded_to": null,
+        "upgraded_at": null,
+        "pinned_cli": "openmapstack[geo,visual] @ git+https://github.com/jaakla/openmapstack-skills.git@167be1a4026eeb62a3bd9ee9bc5a42214d551e4f"
+      },
+      "baseline_mode": "committed_artifacts",
+      "note": "Built with the unreleased OpenMapStack 0.7.0 (git pin); passes 0.6.0 validate and verify --fast with zero failures. verify --rerun was run locally with the pinned 0.7.0 only, because the pipeline needs the packages in requirements.txt. The run status is warning: noise figure 7 misses the 85 % agreement criterion.",
+      "layers": {
+        "doctor": {
+          "status": "degraded",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-19T23:13:15Z",
+          "summary": "1/7 optional GIS tools available (degraded)"
+        },
+        "validate": {
+          "status": "warning",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-19T23:13:15Z",
+          "duration_s": 0.87,
+          "returncode": 0,
+          "counts": {
+            "passed": 92,
+            "warning": 1,
+            "not_testable": 0,
+            "failed": 0
+          },
+          "summary": "92 passed, 1 warning, 0 not_testable, 0 failed"
+        },
+        "verify_fast": {
+          "status": "warning",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-19T23:13:16Z",
+          "duration_s": 2.37,
+          "returncode": 0,
+          "counts": {
+            "passed": 57,
+            "warning": 0,
+            "not_testable": 30,
+            "failed": 0
+          },
+          "summary": "57 passed, 0 warning, 30 not_testable, 0 failed"
         },
         "verify_rerun": {
           "status": "not_run",

@@ -1,0 +1,194 @@
+{
+  "run_id": "run-20261219-225613",
+  "status": "warning",
+  "checks": [
+    {
+      "id": "geometry_valid",
+      "status": "passed",
+      "detail": "{'neighbours': (123, 0, 657814.831, 6473803.19), 'planned_buildings': (10, 0, 658047.0128789227, 6473514.225257106), 'buildable_zone': (1, 0, 658022.8068716369, 6473528.889564576), 'streets': (519, 0, 657586.43, 6474153.832), 'structures': (20, 0, 658161.69, 6473390.04), 'noise_maps': (62, 0, 658140.7648101993, 6473279.943136025), 'noise_sources': (7, 0, 658275.8, 6473173.1)}"
+    },
+    {
+      "id": "crs_known",
+      "status": "passed",
+      "detail": "EPSG:3301, koordinaadid Tartu piirkonnas"
+    },
+    {
+      "id": "row_count_gt_zero",
+      "status": "passed",
+      "detail": "naabreid 123"
+    },
+    {
+      "id": "no_duplicate_etak_id",
+      "status": "passed"
+    },
+    {
+      "id": "no_null_etak_id",
+      "status": "passed"
+    },
+    {
+      "id": "source_semantics_verified",
+      "status": "passed",
+      "detail": "ETAK tyyp 10 = Elu- või ühiskondlik hoone"
+    },
+    {
+      "id": "source_result_complete",
+      "status": "passed",
+      "detail": "{'cadastre.geojson': (81, 81), 'etak_buildings.geojson': (938, 938), 'etak_roads_line.geojson': (519, 519), 'etak_roads_area.geojson': (54, 54), 'etak_rail.geojson': (125, 125), 'etak_structures.geojson': (97, 97)}"
+    },
+    {
+      "id": "source_pins_match",
+      "status": "passed",
+      "detail": "13 allikafaili, 2 viidet ilma failita"
+    },
+    {
+      "id": "overrides_applied",
+      "status": "passed",
+      "detail": "{'OVERRIDE-001': 'applied', 'OVERRIDE-002': 'applied', 'OVERRIDE-003': 'applied', 'OVERRIDE-004': 'applied', 'OVERRIDE-005': 'applied', 'OVERRIDE-006': 'applied', 'OVERRIDE-007': 'applied', 'OVERRIDE-008': 'applied', 'OVERRIDE-009': 'applied', 'OVERRIDE-010': 'applied', 'OVERRIDE-011': 'applied', 'OVERRIDE-012': 'applied', 'OVERRIDE-013': 'applied'}"
+    },
+    {
+      "id": "manifest_graph_resolves",
+      "status": "passed"
+    },
+    {
+      "id": "view_controls_match_pipeline",
+      "status": "passed"
+    },
+    {
+      "id": "manifest_report_parity",
+      "status": "passed",
+      "detail": "ID-d ja räsid kirjutab finalize()"
+    },
+    {
+      "id": "sun_position_matches_astral",
+      "status": "passed",
+      "max_error_deg": 0.0061
+    },
+    {
+      "id": "planned_inside_zone",
+      "status": "passed",
+      "min_gap_m": 11.6
+    },
+    {
+      "id": "floors_within_order",
+      "status": "passed",
+      "share_over_6_floors": 0.084
+    },
+    {
+      "id": "structures_match_laser",
+      "status": "passed",
+      "detail": "{'elevaator': {'cells': 3670, 'median_abs_m': 0.03, 'share_bridge': 0.018, 'share_within_0_3_m': 0.976}, 'mahutid': {'cells': 758, 'median_abs_m': 0.11, 'share_bridge': 0.243, 'share_within_0_3_m': 0.988}}"
+    },
+    {
+      "id": "dp33_volumes_applied",
+      "status": "passed",
+      "area_m2": 9425,
+      "permitted_m2": 11000
+    },
+    {
+      "id": "zone_matches_background",
+      "status": "passed",
+      "area_built_m2": 34824,
+      "area_today_m2": 33689
+    },
+    {
+      "id": "silos_clear_of_zone",
+      "status": "passed",
+      "min_gap_m": 7.96
+    },
+    {
+      "id": "worst_within_envelope",
+      "status": "passed",
+      "tolerance_h": 0.17
+    },
+    {
+      "id": "worst_monotonic_in_floors",
+      "status": "passed"
+    },
+    {
+      "id": "over_points_consistent",
+      "status": "passed"
+    },
+    {
+      "id": "noise_maps_georeferenced",
+      "status": "passed",
+      "detail": "{'J4': (109, 0.26), 'J5': (107, 0.26), 'J6': (110, 0.26), 'J7': (110, 0.25), 'J8': (110, 0.27), 'J9': (109, 0.28), 'T1': (73, 0.27), 'T2': (73, 0.27)}"
+    },
+    {
+      "id": "noise_sources_match_map",
+      "status": "passed",
+      "max_offset_m": 0.11
+    },
+    {
+      "id": "noise_model_matches_report",
+      "status": "warning",
+      "detail": "täitmata: J7; {'J4': (0.975, 1.83, 2.42, 4.2), 'J5': (0.901, 1.7, 4.02, 6.4), 'J6': (0.99, 1.45, 1.96, 1.0), 'J7': (0.819, -1.03, 4.81, -9.0)}"
+    },
+    {
+      "id": "noise_levels_consistent",
+      "status": "passed",
+      "rows": 198
+    },
+    {
+      "id": "hours_in_range",
+      "status": "passed"
+    }
+  ],
+  "overrides": [
+    {
+      "id": "OVERRIDE-001",
+      "status": "applied"
+    },
+    {
+      "id": "OVERRIDE-002",
+      "status": "applied"
+    },
+    {
+      "id": "OVERRIDE-003",
+      "status": "applied"
+    },
+    {
+      "id": "OVERRIDE-004",
+      "status": "applied"
+    },
+    {
+      "id": "OVERRIDE-005",
+      "status": "applied"
+    },
+    {
+      "id": "OVERRIDE-006",
+      "status": "applied"
+    },
+    {
+      "id": "OVERRIDE-007",
+      "status": "applied"
+    },
+    {
+      "id": "OVERRIDE-008",
+      "status": "applied"
+    },
+    {
+      "id": "OVERRIDE-009",
+      "status": "applied"
+    },
+    {
+      "id": "OVERRIDE-010",
+      "status": "applied"
+    },
+    {
+      "id": "OVERRIDE-011",
+      "status": "applied"
+    },
+    {
+      "id": "OVERRIDE-012",
+      "status": "applied"
+    },
+    {
+      "id": "OVERRIDE-013",
+      "status": "applied"
+    }
+  ],
+  "started_at": "2026-12-19T22:56:13.483925+00:00",
+  "completed_at": "2026-12-19T22:57:23.795065+00:00",
+  "inputs_hash": "sha256:51a82ad71b0d8771fda10bbbdbbf9b9fa2e2498802107484f98b8955e699fa48",
+  "outputs_hash": "sha256:1519ab719821a69be1ef52ec66dc22dff090471387c7088e8040a7a1e1c222c5"
+}

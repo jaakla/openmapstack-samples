@@ -65,6 +65,15 @@ Explore the Idaringtee 21 detailed plan in Tartu in 3D, with 32 proposed main-bu
 
 - [Run the atlas, sources and reproducible pipeline](detailplaneering/README.md)
 
+## Lembitu 1b and Väike kaar 41 · sunlight and noise
+
+How could the housing allowed by Tartu detailed plan DP-25-003 shade its neighbours? No design exists yet, so the 3D view starts from ten hypothetical buildings within the city's order (3–8 storeys) that can be moved, turned and resized. It shows shadows by date and time, direct-sun hours for 123 neighbours before and after, and the worst position of a single building for each neighbour. The adjacent Tartu Mill elevator and the silos and halls planned in DP-18-017 are part of the scene. A separate theme shows the mill's noise maps from that plan next to an independent 3D calculation; one of the four compared maps misses the agreement criterion and is reported as a warning. The interface is in Estonian. It is a screening view, not a sunlight or noise assessment.
+
+[![3D view of the Lembitu 1b and Väike kaar 41 area with ten hypothetical buildings, planned silos and neighbour sunlight results](gallery/lembitu-insolatsioon-preview.png)](https://jaakla.github.io/openmapstack-samples/lembitu-insolatsioon/)
+
+- [Open the dashboard](https://jaakla.github.io/openmapstack-samples/lembitu-insolatsioon/)
+- [Method, limits, sources and reproducible pipeline](lembitu-insolatsioon/README.md)
+
 ## Tallinn new tram line options
 
 Which of the tram lines Tallinn has been discussing would serve the most people, and how do they stand in the city's plans? Twenty-eight alignments, from the funded Pelguranna branch and the abandoned Liivalaia line to the corridors of the 2019 feasibility study, are drawn along the real street network or the city's published corridor drawings and measured by residents, workplace floor area, public services and development within a walk of modelled stops. Walking distance and the weighting of the criteria are live controls; each line shows the documents behind its strategy fit and the benefit-cost ratio the 2019 study gave its corridor. The lines are hypothetical readings of public descriptions, not designed alignments.

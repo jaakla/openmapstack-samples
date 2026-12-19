@@ -1,0 +1,1741 @@
+schema: openmapstack-project/v1
+delivery:
+  schema: openmapstack-delivery/v1
+  targets:
+  - id: dashboard
+    kind: dashboard
+    mode: local
+    output: dashboard
+    inputs:
+    - neighbours
+    - planned_buildings
+    - buildable_zone
+    - streets
+    - structures
+    - neighbour_by_date
+    - worst_positions
+    - noise_maps
+    - noise_sources
+    - noise_levels
+    - noise_check
+    evidence: dashboard_evidence
+project:
+  id: lembitu-insolatsioon
+  title: 'Lembitu 1b ja Väike kaar 41: hoonestus ja insolatsioon'
+  question: Kuidas varjutab detailplaneeringu DP-25-003 võimalik hoonestusmaht naabreid kuupäevade ja kellaaegade
+    kaupa ning milline hoone asukoht oleks iga naabri jaoks halvim?
+  created_at: '2026-12-19T21:45:00+02:00'
+  updated_at: '2026-12-19T21:45:00+02:00'
+  status: warning
+  aoi:
+    bbox: &id001
+    - 657700
+    - 6472850
+    - 658850
+    - 6473950
+    crs: EPSG:3301
+  author:
+    name: Jaak Laineste
+    email: jaak@goplex.ee
+  generated_with:
+    tool: OpenMapStack
+    url: https://jaakla.github.io/openmapstack-skills/
+interpretation:
+  objective: Interaktiivne 3D vaade olemasolevate hoonete, tänavate ja hüpoteetilise hoonestusega; naabrite otsese
+    päikese kestus enne ja pärast; halvim lubatud asukoht iga naabri jaoks.
+  assumptions:
+  - id: A1
+    statement: Kavandatavate hoonete arv (10), mõõdud, asukohad ja korruselisus on hüpoteetilised.
+    rationale: Korraldus nr 805 nimetab u 10 hoonet ja 3–6 korrust (kuni 10% ehitisealusest pinnast kuni 8), kuid
+      planeeringulahendust veel ei ole.
+  - id: A2
+    statement: Korruse kõrgus on 3,5 m ja parapet 0,5 m.
+    rationale: Lähteseisukohad annavad ainult korruste arvu. 3,5 m on elamu (u 3 m) ja büroo (u 3,6–4 m) vahepealne
+      väärtus; vaates saab seda muuta.
+  - id: A3
+    statement: Hoonestusala on planeeringuala ilma raudteeäärse 16 m tänavakoridorita, 4 m servaribata ja 8 m puhvrita
+      säilivate hoonete ning Väike kaar 33 uute mahutite ja hoonete ümber. Kui Väike kaar 33 uued hooned välja lülitada,
+      jääb vana lao ümber puhver alles ja ala on väiksem.
+    rationale: 16 m tuleneb korralduse punktist 5.7.4. Servariba ja 8 m hoonetevaheline kuja on tuleohutuse tavapärane
+      lähtekoht; ametlikku hoonestusala ei ole veel määratud.
+  - id: A4
+    statement: Planeeringuala seitse olemasolevat hoonet lammutatakse; naaberhooned säilivad, välja arvatud kaks
+      vana ladu Väike kaar 33 krundil.
+    rationale: Üldplaneeringu eesmärk on tööstuse väljaviimine ja ala uushoonestamine. Lammutamist ei ole otsustatud.
+  - id: A5
+    statement: 'Insolatsiooni loetakse juhendi järgi: päike vähemalt 6° kõrgusel ja vähemalt 10° nurga all fassaadiga,
+      ajasamm 5 minutit. Piisav on 2,5 h katkematult või 3 h kokku, täpsusvaru 5 minutit; üle piiri läheb punkt,
+      mis langeb alla selle või kaotab üle poole päikesest.'
+    rationale: Ruumi otsese päikesevalguse (insolatsiooni) kestuse arvutamise juhend, veebruar 2020, https://arhliit.ee/wp-content/uploads/2025/10/insolatsiooni_kestuse_arvutamise_juhend_16-04-2020.pdf
+  - id: A6
+    statement: Vaatluspunktid asuvad naaberhoonete fassaadidel iga u 6 m järel, esimesel korrusel 1,5 m kõrgusel
+      maapinnast ja edasi iga 3 m järel.
+    rationale: Akende ja tubade tegelik paigutus ei ole avaandmetes; 1,5 m vastab 0,6 m kõrgusele põrandale ja juhendi
+      0,9 m vaatluskõrgusele.
+  - id: A7
+    statement: Naaber on ETAK-i klassi „Elu- või ühiskondlik hoone” kuuluv hoone kuni 200 m kaugusel planeeringualast.
+    rationale: ETAK ei erista elamut ühiskondlikust hoonest. Juhend on kohustuslik ainult eluruumidele jm nimetatud
+      ruumidele, seega võib nimekirjas olla hooneid, millele nõue ei kehti.
+  - id: A8
+    statement: Haljastust ja raudteerajatisi varju allikana ei arvestata; maapinna reljeef ja hoonete katusekujud
+      on arvestatud.
+    rationale: Juhend välistab haljastuse ja nõuab reljeefi arvestamist.
+  - id: A9
+    statement: 'Väike kaar 33 planeeringu DP-18-017 neli uut viljamahutit on juba ehitatud: läbimõõt 18 m, tipp
+      35 m (abs 98,0 m), koonuskatus sama kaldega kui olemasolevatel mahutitel (u 28°).'
+    rationale: Kasutaja eeldus, et see planeering viiakse ellu enne DP-25-003 hoonestust. Asukoht ja suurim kõrgus
+      on põhijooniselt; katusekalle on mõõdetud olemasolevatelt mahutitelt, sest planeering annab ainult koonilise
+      kuju. Transportööre ei ole mudelis.
+  - id: A10
+    statement: Tartu Milli elevaatori silotrumlid, neli 18 m mahutit, katusealune ja vastuvõtuhoone on lisatud ETAK-i
+      kontuuriga ja 2024. aasta laserpunktidest mõõdetud kõrgusega.
+    rationale: LOD2 mudelites ja ETAK-i hoonekihis neid ei ole või puudub kõrgus. Planeeringu abs 100,2 m on ainult
+      elevaatori kõrgeim harjapunkt; enamik katusest on 91–95 m. Mahuteid ületavat u 1,5 m laiust transportöörisilda
+      mudelis ei ole.
+  - id: A11
+    statement: 'Väike kaar 33 planeeringu uued hooned on ehitatud suurimas lubatud mahus: laohoone 14 m (abs 77),
+      veski laiendus 18, 20 ja 35 m (abs 81, 83 ja 98) ning vastuvõtuhoone 13 m (abs 76). Kaks vana ladu krundi
+      loodeosas on lammutatud ja elevaator jääb alles.'
+    rationale: Kontuur on põhijoonise planeeritud hoonealune pind, kõrgus kõrgusala ülempiir. Elevaatori kontuur
+      on mahust välja lõigatud, sest seletuskiri näeb ette selle säilitamise. Kus praegune hoone on lubatud mahust
+      kõrgem, kehtib praegune. Büroohooned (ala A, kuni 12 m) on jäetud praegusel kujul. Tegelikud hooned võivad
+      tulla väiksemad, seetõttu saab mahud vaates välja lülitada.
+  - id: A12
+    statement: 'Müra kontrollarvutus järgib ISO 9613-2: punktallikad, hajumine, õhu neeldumine, pehme maapind alternatiivse
+      meetodiga, tõkked üle katuste ja esimest järku peegeldused, kõik 500 Hz juures A-korrigeeritud helivõimsusega.'
+    rationale: Mürahinnang kasutas sama standardit, kuid avaldab ainult ühe arvu allika kohta. Standard lubab siis
+      arvutada 500 Hz järgi. Hoonete külgedelt mööda kanduvat heli, ilmastikuparandust ja allikate suunatust ei
+      arvestata.
+  - id: A13
+    statement: 'Hinnatud tase arvutatakse nagu mürahinnangus: päev 07–23, õhtul 19–23 lisandub 5 dB, elevaatoril
+      tonaalsuse tõttu veel 5 dB. Elevaatori summuti öösel ei tööta, kopp-elevaator töötab päeval 14 h ja öösel
+      5,6 h.'
+    rationale: Mürahinnangu 201123-1-A tabel 8 ja peatükk 4.
+  - id: A14
+    statement: Leevendusmeetmed vähendavad kuivati väljapuhke ja kopp-elevaatori müra 18 dB.
+    rationale: 'Täiendus annab summuti ja tsementplaadi sumbuvuse sagedusribade kaupa (500 Hz juures 34 ja 29 dB,
+      125 Hz juures 6 ja 20 dB), aga mitte allikate müraspektrit, seega ei saa koguvähenemist otse arvutada. Väärtus
+      on tuletatud täienduse jooniselt 1: 18 dB juures on arvutuse ja kaardi vahe kuivati ümber sama suur kui ilma
+      meetmeteta kaardil.'
+  - id: A15
+    statement: Kui Väike kaar 33 uued hooned on ehitatud, on katusel olevad allikad tõstetud 35 m veskimahu uuele
+      katusele sama kõrgele katusepinnast, koos ekraaniga ja sama helivõimsusega.
+    rationale: Maht katab praeguse katuse, planeering ega mürahinnang seadmete uut kohta ei anna.
+  - id: A16
+    statement: Naabritele kehtib tööstusmüra II kategooria piirväärtus (päeval 60, öösel 45 dB) ja DP-25-003 alale
+      III kategooria oma (65 ja 50 dB).
+    rationale: Mürahinnangu tabel 1 (määrus nr 71); korraldus nr 805 käsitleb ala III kategooriana ja lähtub piirväärtustest.
+sources:
+  plan_area:
+    role: authoritative_input
+    provider: Tartu Linnavalitsus
+    dataset: PL_detailplaneeringud_avalik, kiht 4 Planeeringuala
+    source_url: https://gis.tartulv.ee/arcgis/rest/services/Planeeringud/PL_detailplaneeringud_avalik/FeatureServer/4
+    access:
+      method: ArcGIS REST
+      retrieved_at: '2026-12-19T21:18:50+02:00'
+    version:
+      identifier: OBJECTID 3013, DP-25-003
+    pin:
+      class: local_snapshot
+      path: data/source/plan_area.esri.json
+      sha256: sha256:5dec0536163b3d903659f0a254ce29f5b3b0ec7577cab16c13ec8fa3e4242527
+      captured_at: '2026-12-19T21:18:50+02:00'
+    selection:
+      bbox: *id001
+      crs: EPSG:3301
+      filter: OBJECTID=3013
+      completeness:
+        matched: 1
+        returned: 1
+        page_size: 1
+        pages: 1
+    license:
+      name: 'CC BY 4.0 (viidata: Tartu Linnavalitsus)'
+      url: https://creativecommons.org/licenses/by/4.0/
+    schema:
+      crs: EPSG:3301
+      key: OBJECTID
+      columns:
+      - OBJECTID
+      - Plan_nr
+      - geometry
+    rationale: Planeeringuala ametlik piir linna kaarditeenusest; silma järgi vastab korralduse nr 805 lisa skeemile.
+  cadastre:
+    role: authoritative_input
+    provider: Maa- ja Ruumiamet
+    dataset: Katastriüksuste piirid (kataster:ky_kehtiv)
+    source_url: https://gsavalik.envir.ee/geoserver/kataster/wfs
+    access:
+      method: WFS
+      retrieved_at: '2026-12-19T21:20:46+02:00'
+    version:
+      identifier: WFS väljavõte 2026-12-19
+    pin:
+      class: local_snapshot
+      path: data/source/cadastre.geojson
+      sha256: sha256:a1ce916965d70e80f8a1160941785e62677b2d47be8d86ad35d400b932dcbe3d
+      captured_at: '2026-12-19T21:20:46+02:00'
+    selection:
+      bbox: *id001
+      crs: EPSG:3301
+      completeness:
+        matched: 81
+        returned: 81
+        page_size: 81
+        pages: 1
+    license: &id002
+      name: Maa- ja Ruumiameti avaandmete litsents
+      url: https://geoportaal.maaruum.ee/avaandmete-litsents
+    schema:
+      crs: EPSG:3301
+      key: tunnus
+      columns:
+      - tunnus
+      - l_aadress
+      - siht1
+      - geometry
+    rationale: Krundipiirid ja raudteemaa serv tänavakoridori määramiseks.
+  lod2_buildings:
+    role: authoritative_input
+    provider: Maa- ja Ruumiamet
+    dataset: Hooned LOD2, Tartu linn (3D multipatch)
+    source_url: https://geoportaal.maaruum.ee/est/ruumiandmed/geo3d/laadi-3d-andmed-alla-p833.html
+    access:
+      method: https allalaadimine
+      retrieved_at: '2026-12-19T21:36:27+02:00'
+      request_spec: ogr2ogr -f GeoJSON -spat 657700 6472850 658850 6473950 lod2_buildings.geojson hooned_lod2-Tartu_linn.gdb
+        hooned_lod2 -lco RFC7946=NO -dim XYZ
+    version:
+      identifier: hooned_lod2-Tartu_linn-gdb.zip, 2026-11-14, sha256:5c05e2e8c3c95559e06a1c1a0d3ecae0399f0dbdc7fd7442a7b8f741846fd402
+    pin:
+      class: local_snapshot
+      path: data/source/lod2_buildings.geojson
+      sha256: sha256:57cd3bbf8f44a84bba00d3918305d3d44dc2c8a79ce38eb6f11dc0164f229b97
+      captured_at: '2026-12-19T21:36:27+02:00'
+    selection:
+      bbox: *id001
+      crs: EPSG:3301
+    license: *id002
+    schema:
+      crs: EPSG:3301
+      key: etak_id
+      columns:
+      - etak_id
+      - ads_lahiaadress
+      - z_min
+      - z_max
+      - geometry
+    rationale: Ainus avalik allikas päris katusekujudega; katusekuju mõjutab varju pikkust.
+  etak_buildings:
+    role: authoritative_input
+    provider: Maa- ja Ruumiamet
+    dataset: ETAK hooned (etak:e_401_hoone_ka)
+    source_url: https://gsavalik.envir.ee/geoserver/etak/wfs
+    access:
+      method: WFS
+      retrieved_at: '2026-12-19T21:34:05+02:00'
+    version:
+      identifier: WFS väljavõte 2026-12-19
+    pin:
+      class: local_snapshot
+      path: data/source/etak_buildings.geojson
+      sha256: sha256:f62fbfcdea2017ba08ea583898f4e1f3d0f49d9a4e79563cb23c6d68a812d930
+      captured_at: '2026-12-19T21:34:05+02:00'
+    selection:
+      bbox: *id001
+      crs: EPSG:3301
+      completeness:
+        matched: 938
+        returned: 938
+        page_size: 938
+        pages: 1
+      semantic_predicates:
+      - field: tyyp
+        domain_value: 10 = Elu- või ühiskondlik hoone
+    license: *id002
+    schema:
+      crs: EPSG:3301
+      key: etak_id
+      columns:
+      - etak_id
+      - tyyp
+      - tyyp_tekst
+      - korgus_m
+      - ads_lahiaadress
+      - geometry
+    rationale: Hoonete põhiplaanid, liik ja aadress; kõrgus hoonetele, millel LOD2 mudel puudub.
+  etak_roads_line:
+    role: context
+    provider: Maa- ja Ruumiamet
+    dataset: ETAK teed, teljed (etak:e_501_tee_j)
+    source_url: https://gsavalik.envir.ee/geoserver/etak/wfs
+    access:
+      method: WFS
+      retrieved_at: '2026-12-19T21:34:17+02:00'
+    version:
+      identifier: WFS väljavõte 2026-12-19
+    pin:
+      class: local_snapshot
+      path: data/source/etak_roads_line.geojson
+      sha256: sha256:4ce99b0437c7a7b5354fbaf11c66af9b56c166305a9804a97a4cb9932e63bf27
+      captured_at: '2026-12-19T21:34:17+02:00'
+    selection:
+      bbox: *id001
+      crs: EPSG:3301
+      completeness:
+        matched: 519
+        returned: 519
+        page_size: 519
+        pages: 1
+    license: *id002
+    schema:
+      crs: EPSG:3301
+      key: etak_id
+      columns:
+      - etak_id
+      - tyyp
+      - laius
+      - nimetus
+      - geometry
+    rationale: Tänavate teljed, laiused ja nimed.
+  etak_roads_area:
+    role: context
+    provider: Maa- ja Ruumiamet
+    dataset: ETAK teed, pinnad (etak:e_501_tee_a)
+    source_url: https://gsavalik.envir.ee/geoserver/etak/wfs
+    access:
+      method: WFS
+      retrieved_at: '2026-12-19T21:34:17+02:00'
+    version:
+      identifier: WFS väljavõte 2026-12-19
+    pin:
+      class: local_snapshot
+      path: data/source/etak_roads_area.geojson
+      sha256: sha256:fc06ad2636750bcefcced21cc077146730a2f6bfb9cdf655dbb0e2d6e9badbdf
+      captured_at: '2026-12-19T21:34:17+02:00'
+    selection:
+      bbox: *id001
+      crs: EPSG:3301
+      completeness:
+        matched: 54
+        returned: 54
+        page_size: 54
+        pages: 1
+    license: *id002
+    schema:
+      crs: EPSG:3301
+      key: etak_id
+      columns:
+      - etak_id
+      - tyyp
+      - geometry
+    rationale: Tänavate ja parklate pinnad.
+  etak_rail:
+    role: context
+    provider: Maa- ja Ruumiamet
+    dataset: ETAK rööbasteed (etak:e_502_roobastee_j)
+    source_url: https://gsavalik.envir.ee/geoserver/etak/wfs
+    access:
+      method: WFS
+      retrieved_at: '2026-12-19T21:34:18+02:00'
+    version:
+      identifier: WFS väljavõte 2026-12-19
+    pin:
+      class: local_snapshot
+      path: data/source/etak_rail.geojson
+      sha256: sha256:cb384acf41f25fbcddedf416433df537cf18da970d79ce02e4f1d9e952f8f19c
+      captured_at: '2026-12-19T21:34:18+02:00'
+    selection:
+      bbox: *id001
+      crs: EPSG:3301
+      completeness:
+        matched: 125
+        returned: 125
+        page_size: 125
+        pages: 1
+    license: *id002
+    schema:
+      crs: EPSG:3301
+      key: etak_id
+      columns:
+      - etak_id
+      - tyyp
+      - geometry
+    rationale: Raudtee asend taustana.
+  dtm_1m:
+    role: authoritative_input
+    provider: Maa- ja Ruumiamet
+    dataset: Maapinna kõrgusmudel DTM 1 m, kaardileht 54752
+    source_url: https://geoportaal.maaruum.ee/est/ruumiandmed/korgusandmed/laadi-korgusandmed-alla-p614.html
+    access:
+      method: https allalaadimine
+      retrieved_at: '2026-12-19T21:36:43+02:00'
+      request_spec: gdal_translate -projwin 657700 6473950 658850 6472850 54752_dtm_1m.tif dtm_1m.tif
+    version:
+      identifier: 54752_dtm_1m.tif, sha256:945ebf1924fa848eeae52ee18d1f73aad5755e974a472d0bb70426055367fa3b
+    pin:
+      class: local_snapshot
+      path: data/source/dtm_1m.tif
+      sha256: sha256:8e438dfe24eaf5e56e5a6e5e06bb48f591afda6826d3f4b60079f7f38c635394
+      captured_at: '2026-12-19T21:36:43+02:00'
+    selection:
+      bbox: *id001
+      crs: EPSG:3301
+    license: *id002
+    schema:
+      crs: EPSG:3301
+      key: piksel
+      columns:
+      - 'band 1: kõrgus m (EH2000)'
+    rationale: Maapinna reljeef; juhend nõuab selle arvestamist.
+  etak_structures:
+    role: authoritative_input
+    provider: Maa- ja Ruumiamet
+    dataset: ETAK muud rajatised (etak:e_403_muu_rajatis_ka)
+    source_url: https://gsavalik.envir.ee/geoserver/etak/wfs
+    access:
+      method: WFS
+      retrieved_at: '2026-12-19T21:34:18+02:00'
+    version:
+      identifier: WFS väljavõte 2026-12-19
+    pin:
+      class: local_snapshot
+      path: data/source/etak_structures.geojson
+      sha256: sha256:137950635849a55099d95ccbf70ff6e0907dbe8e0a543713c20c6279ee61b813
+      captured_at: '2026-12-19T21:34:18+02:00'
+    selection:
+      bbox: *id001
+      crs: EPSG:3301
+      completeness:
+        matched: 97
+        returned: 97
+        page_size: 97
+        pages: 1
+    license: *id002
+    schema:
+      crs: EPSG:3301
+      key: etak_id
+      columns:
+      - etak_id
+      - tyyp_tekst
+      - markused
+      - geometry
+    rationale: Elevaatori silotrumlite ja viljamahutite kontuurid; hoonekihis neid ei ole.
+  laser_2024_mill:
+    role: authoritative_input
+    provider: Maa- ja Ruumiamet
+    dataset: Aerolaserskaneerimise kõrguspunktid 2024 (madallend), kaardileht 473658
+    source_url: https://geoportaal.maaruum.ee/est/ruumiandmed/korgusandmed/laadi-korgusandmed-alla-p614.html
+    access:
+      method: https allalaadimine
+      retrieved_at: '2026-12-19T22:32:00+02:00'
+      request_spec: klassid 1, 5 ja 6, z > 65 m; 0,5 m lahtri mediaan alal 658290 6473080 658385 6473180
+    version:
+      identifier: 473658_2024_madal.laz, sha256:b03345fc1bdb177d01568557a6f7f7cf1f96a967eff8f95fc52b782182ba54bc
+    pin:
+      class: local_snapshot
+      path: data/source/laser_2024_mill.tif
+      sha256: sha256:006b7550c39d486b10e678b4e257fb79ef71a8bd680b692c9f170b69b11c593a
+      captured_at: '2026-12-19T22:32:00+02:00'
+    selection:
+      bbox: *id001
+      crs: EPSG:3301
+    license: *id002
+    schema:
+      crs: EPSG:3301
+      key: piksel
+      columns:
+      - 'band 1: mediaankõrgus m (EH2000)'
+    rationale: Rajatiste katuste tegelik kõrgus ja kuju; kasutatakse mudeli kontrollimiseks.
+  dp_18_017_drawing:
+    role: context
+    provider: Casa Planeeringud OÜ
+    dataset: DP-18-017 põhijoonis (Väike kaar 33)
+    source_url: https://planeeringud.tartu.ee/
+    access:
+      method: viide; faili repos ei ole
+      retrieved_at: '2026-12-19T22:28:00+02:00'
+    version:
+      identifier: joonis nr 3, 07.05.2024; sha256:64fe619a1a14e050b90c6c12501a3e18670521cc432f6319e1da5f23c11ab07a
+    selection:
+      bbox: *id001
+      crs: EPSG:3301
+    license: &id003
+      name: Avalik planeeringudokument (Tartu linn); joonise autor Casa Planeeringud OÜ
+      url: https://planeeringud.tartu.ee/
+    schema:
+      crs: EPSG:3301
+      key: joonis
+      columns:
+      - joonise elemendid
+    rationale: 'Uute viljamahutite asukoht, läbimõõt ja suurim kõrgus. Sidumine L-EST97 ruudustiku ristide järgi;
+      olemasolevad mahutid langevad ETAK-iga kokku 0,3 m täpsusega. Arvutus faili ei loe: sellest võetud mõõdud
+      on failides data/overrides/dp-18-017-*.geojson.'
+  dp_18_017_text:
+    role: context
+    provider: Casa Planeeringud OÜ
+    dataset: DP-18-017 seletuskiri (Väike kaar 33)
+    source_url: https://planeeringud.tartu.ee/
+    access:
+      method: viide; faili repos ei ole
+      retrieved_at: '2026-12-19T22:28:00+02:00'
+    version:
+      identifier: PlanID 84392; sha256:31662f262bc1b38360c9d39d441599b5d75b241f280ea3ef1dd024fa09350eb3
+    selection:
+      bbox: *id001
+      crs: EPSG:3301
+    license: *id003
+    schema:
+      crs: EPSG:3301
+      key: lehekülg
+      columns:
+      - tekst
+    rationale: 'Mahutite kuju (kooniline tipp) ja elevaatori säilitamine. Arvutus faili ei loe: sellest võetud mõõdud
+      on failides data/overrides/dp-18-017-*.geojson.'
+  dp_18_017_noise_a:
+    role: authoritative_input
+    provider: Akukon Eesti OÜ
+    dataset: Tartu Mill AS müramõõtmised ja hinnang, 201123-1-A (DP-18-017 KSH lisa 2)
+    source_url: https://planeeringud.tartu.ee/
+    access:
+      method: 'väljavõte planeeringu dokumendist: lk 14, 15, 16, 18 ja 19; metaandmed eemaldatud'
+      retrieved_at: '2026-12-19T23:39:00+02:00'
+    version:
+      identifier: 201123-1-A, 08.02.2022; terve fail sha256:57e01c48c8bab7537baf6a7836549a37686070d87c0a4112f76d74b5d2c82c9b
+    pin:
+      class: local_snapshot
+      path: data/source/dp-18-017/murahinnang-201123-1-A-lk14-19.pdf
+      sha256: sha256:15b36cb5abdbfa08bc8eb695a92bb4a1d2a179fa0f2c0045cdcb54dd27d8be09
+      captured_at: '2026-12-19T23:39:00+02:00'
+    selection:
+      bbox: *id001
+      crs: EPSG:3301
+    license: &id004
+      name: Avalik planeeringudokument (Tartu linn); koostaja Akukon Eesti OÜ
+      url: https://planeeringud.tartu.ee/
+    schema:
+      crs: EPSG:3301
+      key: joonis
+      columns:
+      - joonised 4–9 (vektorid)
+      - tabelid 1, 6, 7, 8 (ainult terves failis; väärtused on failides data/overrides/dp-18-017-noise-*.geojson)
+    rationale: Müraallikad, helivõimsused, mõõtmised ja modelleeritud müratsoonid 5 dB kaupa.
+  dp_18_017_noise_b:
+    role: authoritative_input
+    provider: Akukon Eesti OÜ
+    dataset: Müraolukord leevendusmeetmete rakendamisel, 201123-1 täiendus (DP-18-017 KSH lisa 2b)
+    source_url: https://planeeringud.tartu.ee/
+    access:
+      method: 'väljavõte planeeringu dokumendist: lk 2; metaandmed eemaldatud'
+      retrieved_at: '2026-12-19T23:39:00+02:00'
+    version:
+      identifier: 201123-1-Täiendus, 16.06.2021; terve fail sha256:33b66e60d1a39ff78b7d36dde3a56f541dd498369de53b3271c240634c5271e0
+    pin:
+      class: local_snapshot
+      path: data/source/dp-18-017/murahinnang-201123-1-taiendus-lk2.pdf
+      sha256: sha256:27c61543fb4a722497a767b9d26e0c0270f5f96c5b433a542a7d99658194d94d
+      captured_at: '2026-12-19T23:39:00+02:00'
+    selection:
+      bbox: *id001
+      crs: EPSG:3301
+    license: *id004
+    schema:
+      crs: EPSG:3301
+      key: joonis
+      columns:
+      - joonised 1–2 (vektorid)
+    rationale: Müratsoonid kuivati väljapuhke ja kopp-elevaatori leevendusmeetmetega.
+  dp_18_017_ksh:
+    role: context
+    provider: LEMMA OÜ
+    dataset: Väike kaar 33 detailplaneeringu KSH aruanne
+    source_url: https://planeeringud.tartu.ee/
+    access:
+      method: 'väljavõte planeeringu dokumendist: lk 38; metaandmed eemaldatud'
+      retrieved_at: '2026-12-19T23:39:00+02:00'
+    version:
+      identifier: 13.10.2023; terve fail sha256:a34c57df5a7ef862fa13ebbb25e16f1962b705ef909f87eb16bbbd737bac358b
+    pin:
+      class: local_snapshot
+      path: data/source/dp-18-017/ksh-aruanne-lk38.pdf
+      sha256: sha256:e49d39d950e90a2828c3055b552491b415de0f5d4883a6b08c0715edd4829ec7
+      captured_at: '2026-12-19T23:39:00+02:00'
+    selection:
+      bbox: *id001
+      crs: EPSG:3301
+    license:
+      name: Avalik planeeringudokument (Tartu linn); joonised 17–18 on väljavõte linna strateegilisest mürakaardist
+      url: https://planeeringud.tartu.ee/
+    schema:
+      crs: EPSG:3301
+      key: joonis
+      columns:
+      - joonised 17, 18
+      - tabel 3 ja joonis 9 (ainult terves failis; väärtused failis data/overrides/dp-18-017-noise-measurements.geojson)
+    rationale: Mõõtmised 26.07.2023 ning raudtee- ja liiklusmüra väljavõtted.
+overrides:
+- id: OVERRIDE-001
+  action: add_scenario
+  layer: planned_buildings
+  properties:
+    status: hypothetical
+  geometry_file:
+    path: data/overrides/planned-buildings.geojson
+  geometry_origin: scenario
+  rationale: Hüpoteetiline näidispaigutus, et hinnata võimaliku mahu varje. Ei ole planeeringulahendus.
+  evidence:
+  - type: planning_document
+    title: Tartu Linnavalitsuse 03.11.2026 korraldus nr 805 (DP-25-003 algatamine ja lähteseisukohad)
+    page: 3
+  created_at: '2026-12-19T21:45:00+02:00'
+  created_by: scenario
+- id: OVERRIDE-002
+  action: hide_source_feature
+  target:
+    source: etak_buildings
+    feature_id: '714507'
+    feature_name: Väike kaar 41
+  rationale: 'Hüpoteetiline lammutamine: uushoonestus eeldab ala vabastamist. Olemasolev olukord arvutatakse koos
+    selle hoonega.'
+  evidence:
+  - type: planning_document
+    title: Tartu Linnavalitsuse 03.11.2026 korraldus nr 805 (DP-25-003 algatamine ja lähteseisukohad)
+    page: 1
+  created_at: '2026-12-19T21:45:00+02:00'
+  created_by: scenario
+- id: OVERRIDE-003
+  action: hide_source_feature
+  target:
+    source: etak_buildings
+    feature_id: '715303'
+    feature_name: Väike kaar 41
+  rationale: 'Hüpoteetiline lammutamine: uushoonestus eeldab ala vabastamist. Olemasolev olukord arvutatakse koos
+    selle hoonega.'
+  evidence:
+  - type: planning_document
+    title: Tartu Linnavalitsuse 03.11.2026 korraldus nr 805 (DP-25-003 algatamine ja lähteseisukohad)
+    page: 1
+  created_at: '2026-12-19T21:45:00+02:00'
+  created_by: scenario
+- id: OVERRIDE-004
+  action: hide_source_feature
+  target:
+    source: etak_buildings
+    feature_id: '716180'
+    feature_name: Väike kaar 41
+  rationale: 'Hüpoteetiline lammutamine: uushoonestus eeldab ala vabastamist. Olemasolev olukord arvutatakse koos
+    selle hoonega.'
+  evidence:
+  - type: planning_document
+    title: Tartu Linnavalitsuse 03.11.2026 korraldus nr 805 (DP-25-003 algatamine ja lähteseisukohad)
+    page: 1
+  created_at: '2026-12-19T21:45:00+02:00'
+  created_by: scenario
+- id: OVERRIDE-005
+  action: hide_source_feature
+  target:
+    source: etak_buildings
+    feature_id: '716181'
+    feature_name: Väike kaar 41
+  rationale: 'Hüpoteetiline lammutamine: uushoonestus eeldab ala vabastamist. Olemasolev olukord arvutatakse koos
+    selle hoonega.'
+  evidence:
+  - type: planning_document
+    title: Tartu Linnavalitsuse 03.11.2026 korraldus nr 805 (DP-25-003 algatamine ja lähteseisukohad)
+    page: 1
+  created_at: '2026-12-19T21:45:00+02:00'
+  created_by: scenario
+- id: OVERRIDE-006
+  action: hide_source_feature
+  target:
+    source: etak_buildings
+    feature_id: '714798'
+    feature_name: Väike kaar 41b
+  rationale: 'Hüpoteetiline lammutamine: uushoonestus eeldab ala vabastamist. Olemasolev olukord arvutatakse koos
+    selle hoonega.'
+  evidence:
+  - type: planning_document
+    title: Tartu Linnavalitsuse 03.11.2026 korraldus nr 805 (DP-25-003 algatamine ja lähteseisukohad)
+    page: 1
+  created_at: '2026-12-19T21:45:00+02:00'
+  created_by: scenario
+- id: OVERRIDE-007
+  action: hide_source_feature
+  target:
+    source: etak_buildings
+    feature_id: '726592'
+    feature_name: Väike kaar 41b
+  rationale: 'Hüpoteetiline lammutamine: uushoonestus eeldab ala vabastamist. Olemasolev olukord arvutatakse koos
+    selle hoonega.'
+  evidence:
+  - type: planning_document
+    title: Tartu Linnavalitsuse 03.11.2026 korraldus nr 805 (DP-25-003 algatamine ja lähteseisukohad)
+    page: 1
+  created_at: '2026-12-19T21:45:00+02:00'
+  created_by: scenario
+- id: OVERRIDE-008
+  action: hide_source_feature
+  target:
+    source: etak_buildings
+    feature_id: '728760'
+    feature_name: Lembitu tn 1b
+  rationale: 'Hüpoteetiline lammutamine: uushoonestus eeldab ala vabastamist. Olemasolev olukord arvutatakse koos
+    selle hoonega.'
+  evidence:
+  - type: planning_document
+    title: Tartu Linnavalitsuse 03.11.2026 korraldus nr 805 (DP-25-003 algatamine ja lähteseisukohad)
+    page: 1
+  created_at: '2026-12-19T21:45:00+02:00'
+  created_by: scenario
+- id: OVERRIDE-009
+  action: add_feature
+  layer: existing_structures
+  properties:
+    status: existing
+  geometry_file:
+    path: data/overrides/existing-structures.geojson
+  geometry_origin: copied
+  rationale: Elevaatori silotrumlid, viljamahutid, katusealune ja vastuvõtuhoone puuduvad LOD2 mudelist või on ETAK-is
+    kõrguseta. Kontuur on ETAK-ist, kõrgused ja katuse osad laserpunktidest.
+  evidence:
+  - type: dataset
+    source: laser_2024_mill
+    title: Aerolaserskaneerimine 2024, 473658_2024_madal.laz
+  - type: dataset
+    source: etak_structures
+    title: ETAK muud rajatised
+  created_at: '2026-12-19T22:40:00+02:00'
+  created_by: agent
+- id: OVERRIDE-010
+  action: add_feature
+  layer: dp33_silos
+  properties:
+    status: planned
+  geometry_file:
+    path: data/overrides/dp-18-017-silos.geojson
+  geometry_origin: copied
+  rationale: Neli uut kuni 35 m viljamahutit; kasutaja eeldab, et need on valmis enne DP-25-003 hoonestust.
+  evidence:
+  - type: planning_document
+    title: Väike kaar 33 krundi detailplaneering DP-18-017 (PlanID 84392), Casa Planeeringud OÜ, põhijoonis nr 3,
+      07.05.2024
+    page: 1
+  - type: planning_document
+    title: Väike kaar 33 krundi detailplaneering DP-18-017 (PlanID 84392), seletuskiri
+    page: 7
+  created_at: '2026-12-19T22:40:00+02:00'
+  created_by: user
+- id: OVERRIDE-011
+  action: add_feature
+  layer: dp33_volumes
+  properties:
+    status: planned
+  geometry_file:
+    path: data/overrides/dp-18-017-volumes.geojson
+  geometry_origin: copied
+  rationale: Laohoone ja veski laienduse suurimad lubatud mahud kasutaja soovil. Omadus „replaces” loetleb ETAK-i
+    hooned (717185 kaarhall ja 715279 ladu nr 1), mis on põhijoonisel märgitud likvideeritavaks.
+  evidence:
+  - type: planning_document
+    title: Väike kaar 33 krundi detailplaneering DP-18-017 (PlanID 84392), Casa Planeeringud OÜ, põhijoonis nr 3,
+      07.05.2024
+    page: 1
+  - type: planning_document
+    title: Väike kaar 33 krundi detailplaneering DP-18-017 (PlanID 84392), seletuskiri
+    page: 7
+  created_at: '2026-12-19T23:20:00+02:00'
+  created_by: user
+- id: OVERRIDE-012
+  action: add_feature
+  layer: noise_sources
+  properties:
+    status: existing
+  geometry_file:
+    path: data/overrides/dp-18-017-noise-sources.geojson
+  geometry_origin: copied
+  rationale: Seitse müraallikat mürahinnangu tabelist 8; asukohad on jooniste 4–9 allikaristidelt. Kolme katuseallika
+    järjekord ristide vahel on oletus, sest joonis neid eraldi ei nimeta.
+  evidence:
+  - type: planning_document
+    title: Mürahinnang 201123-1-A, tabel 8 ja joonis 4
+    page: 13
+  created_at: '2026-12-19T23:45:00+02:00'
+  created_by: agent
+- id: OVERRIDE-013
+  action: add_feature
+  layer: noise_measurements
+  properties:
+    status: existing
+  geometry_file:
+    path: data/overrides/dp-18-017-noise-measurements.geojson
+  geometry_origin: copied
+  rationale: Neli müra mõõtepunkti elamute juures, KSH jooniselt 9 u 2 m täpsusega. 2020. aasta mõõtmised tehti
+    fotode järgi samade majade ees.
+  evidence:
+  - type: planning_document
+    title: KSH aruanne, tabel 3 ja joonis 9
+    page: 30
+  - type: planning_document
+    title: Mürahinnang 201123-1-A, tabel 6
+    page: 12
+  created_at: '2026-12-19T23:45:00+02:00'
+  created_by: agent
+processing:
+  analysis_crs: EPSG:3301
+  storage_crs: EPSG:3301
+  steps:
+  - id: apply_overrides
+    operation: apply_overrides
+    inputs:
+    - etak_buildings
+    - plan_area
+    override: OVERRIDE-002
+    output: effective_buildings
+    crs: EPSG:3301
+  - id: add_structures
+    operation: apply_overrides
+    inputs:
+    - etak_structures
+    - etak_buildings
+    - laser_2024_mill
+    - cadastre
+    override: OVERRIDE-009
+    output: existing_structures
+    crs: EPSG:3301
+  - id: add_dp33_silos
+    operation: apply_overrides
+    inputs:
+    - dp_18_017_drawing
+    - dp_18_017_text
+    - cadastre
+    - plan_area
+    - existing_structures
+    override: OVERRIDE-010
+    output: dp33_silos
+    crs: EPSG:3301
+  - id: add_dp33_volumes
+    operation: apply_overrides
+    inputs:
+    - dp_18_017_drawing
+    - dp_18_017_text
+    - cadastre
+    - plan_area
+    - etak_buildings
+    - etak_structures
+    - existing_structures
+    - dp33_silos
+    override: OVERRIDE-011
+    output:
+    - dp33_volumes
+    - structures
+    crs: EPSG:3301
+  - id: derive_buildable_zone
+    operation: difference
+    inputs:
+    - plan_area
+    - cadastre
+    - effective_buildings
+    - dp33_silos
+    - dp33_volumes
+    output: buildable_zone
+    crs: EPSG:3301
+    parameters:
+      railway_parcel: 79504:004:0023
+      street_width_m: 16
+      setback_m: 4
+      fire_gap_m: 8
+  - id: height_fields
+    operation: rasterize
+    inputs:
+    - dtm_1m
+    - lod2_buildings
+    - etak_buildings
+    - effective_buildings
+    - existing_structures
+    - dp33_silos
+    - dp33_volumes
+    output: height_fields
+    crs: EPSG:3301
+    parameters:
+      cell_m: 0.5
+  - id: observation_points
+    operation: facade_sampling
+    inputs:
+    - etak_buildings
+    - plan_area
+    - height_fields
+    output: observation_points
+    crs: EPSG:3301
+    parameters:
+      etak_tyyp: 10
+      max_distance_m: 200
+      spacing_m: 6
+      min_wall_m: 2.5
+      first_level_m: 1.5
+      storey_m: 3.0
+  - id: evaluate_layout
+    operation: direct_sun_hours
+    inputs:
+    - observation_points
+    - height_fields
+    override: OVERRIDE-001
+    output:
+    - neighbours
+    - planned_buildings
+    - neighbour_by_date
+    - background_effect
+    crs: EPSG:3301
+    parameters:
+      canonical_date: '2027-04-22'
+      dates: &id005
+      - '2027-03-21'
+      - '2027-04-22'
+      - '2027-06-21'
+      - '2027-08-22'
+      - '2027-09-23'
+      - '2027-12-21'
+      floor_height_m: 3.5
+      parapet_m: 0.5
+      time_step_min: 5
+      min_sun_elevation_deg: 6
+      min_facade_angle_deg: 10
+  - id: worst_position_search
+    operation: grid_search
+    inputs:
+    - observation_points
+    - height_fields
+    - buildable_zone
+    output: worst_positions
+    crs: EPSG:3301
+    parameters:
+      probe_length_m: 42
+      probe_width_m: 16
+      floors: &id006
+      - 3
+      - 4
+      - 5
+      - 6
+      - 8
+      parapet_m: 0.5
+      grid_m: 8
+      rotation_step_deg: 15
+      fire_gap_m: 8
+  - id: derive_streets
+    operation: select
+    inputs:
+    - etak_roads_line
+    output: streets
+    crs: EPSG:3301
+  - id: add_noise_sources
+    operation: apply_overrides
+    inputs:
+    - dp_18_017_noise_a
+    - cadastre
+    override: OVERRIDE-012
+    output: noise_sources
+    crs: EPSG:3301
+  - id: add_noise_measurements
+    operation: apply_overrides
+    inputs:
+    - dp_18_017_noise_a
+    - dp_18_017_ksh
+    - cadastre
+    override: OVERRIDE-013
+    output: noise_points
+    crs: EPSG:3301
+  - id: read_noise_maps
+    operation: extract_vector_figures
+    inputs:
+    - dp_18_017_noise_a
+    - dp_18_017_noise_b
+    - dp_18_017_ksh
+    - etak_buildings
+    - etak_structures
+    output: noise_maps
+    crs: EPSG:3301
+    parameters:
+      maps:
+      - id: J4
+        source: A
+        document: 201123-1-A
+        figure: '4'
+        page: 1
+        report_page: 14
+        page_y:
+        - 231
+        - 571
+        scenario: day_dryer
+        extension: false
+      - id: J5
+        source: A
+        document: 201123-1-A
+        figure: '5'
+        page: 2
+        report_page: 15
+        page_y:
+        - 84
+        - 415
+        scenario: night_dryer
+        extension: false
+      - id: J6
+        source: A
+        document: 201123-1-A
+        figure: '6'
+        page: 3
+        report_page: 16
+        page_y:
+        - 84
+        - 395
+        scenario: day_base
+        extension: false
+      - id: J7
+        source: A
+        document: 201123-1-A
+        figure: '7'
+        page: 3
+        report_page: 16
+        page_y:
+        - 420
+        - 730
+        scenario: night_base
+        extension: false
+      - id: J8
+        source: A
+        document: 201123-1-A
+        figure: '8'
+        page: 4
+        report_page: 18
+        page_y:
+        - 380
+        - 690
+        scenario: day_dryer
+        extension: true
+      - id: J9
+        source: A
+        document: 201123-1-A
+        figure: '9'
+        page: 5
+        report_page: 19
+        page_y:
+        - 84
+        - 410
+        scenario: night_dryer
+        extension: true
+      - id: T1
+        source: B
+        document: 201123-1-Täiendus
+        figure: '1'
+        page: 1
+        report_page: 2
+        page_y:
+        - 84
+        - 408
+        scenario: day_mitigated
+        extension: false
+      - id: T2
+        source: B
+        document: 201123-1-Täiendus
+        figure: '2'
+        page: 1
+        report_page: 2
+        page_y:
+        - 418
+        - 742
+        scenario: night_mitigated
+        extension: false
+      traffic:
+        page: 1
+        report_page: 38
+        m_per_px: 0.4745
+        mask_px:
+        - - 0
+          - 0
+          - 160
+          - 9999
+        - - 0
+          - 0
+          - 9999
+          - 48
+        - - 0
+          - 760
+          - 190
+          - 9999
+        maps:
+        - id: day
+          west: 657983.1
+          north: 6473392.97
+        - id: night
+          west: 657984.01
+          north: 6473400.52
+  - id: noise_model
+    operation: iso_9613_2
+    inputs:
+    - noise_sources
+    - noise_points
+    - noise_maps
+    - height_fields
+    - observation_points
+    - planned_buildings
+    - etak_buildings
+    - existing_structures
+    - dp33_silos
+    - dp33_volumes
+    output:
+    - noise_levels
+    - noise_check
+    - noise_measurements
+    crs: EPSG:3301
+    parameters:
+      domain:
+      - 658000
+      - 6473660
+      - 560
+      - 700
+      map_height_m: 2
+      check_extent:
+      - 658141
+      - 6472995
+      - 658515
+      - 6473280
+      check_grid_m: 3
+      west_side:
+      - 658190
+      - 6473040
+      - 658290
+      - 6473150
+      rail_side:
+      - 7131550
+      - 6473130
+      - 658300
+      mitigation_db: 18
+      facade_reach_m: 330
+      frequency_hz: 500
+      reflections: 1
+  - id: render_delivery
+    operation: render
+    inputs:
+    - neighbours
+    - planned_buildings
+    - buildable_zone
+    - neighbour_by_date
+    - worst_positions
+    - background_effect
+    - streets
+    - structures
+    - etak_roads_area
+    - etak_rail
+    - noise_maps
+    - noise_sources
+    - noise_levels
+    - noise_check
+    - noise_measurements
+    output: delivery_views
+findings:
+  schema: openmapstack-findings/v1
+  output: findings
+outputs:
+  neighbours:
+    path: data/derived/neighbours.parquet
+    format: GeoParquet (EPSG:3301)
+    kind: geodata
+    generated_by: evaluate_layout
+  planned_buildings:
+    path: data/derived/planned_buildings.parquet
+    format: GeoParquet (EPSG:3301)
+    kind: geodata
+    generated_by: evaluate_layout
+  buildable_zone:
+    path: data/derived/buildable_zone.parquet
+    format: GeoParquet (EPSG:3301)
+    kind: geodata
+    generated_by: derive_buildable_zone
+  structures:
+    path: data/derived/structures.parquet
+    format: GeoParquet (EPSG:3301)
+    kind: geodata
+    generated_by: add_dp33_volumes
+  streets:
+    path: data/derived/streets.parquet
+    format: GeoParquet (EPSG:3301)
+    kind: geodata
+    generated_by: derive_streets
+  neighbour_by_date:
+    path: data/derived/neighbour_by_date.csv
+    format: CSV
+    kind: table
+    generated_by: evaluate_layout
+    downloads:
+    - csv
+    - xlsx
+    table:
+      key:
+      - etak_id
+      - date
+      columns:
+      - name: etak_id
+        type: integer
+      - name: address
+        type: string
+      - name: date
+        type: date
+      - name: points
+        type: integer
+      - name: before_mean_h
+        type: number
+        unit: h
+      - name: after_mean_h
+        type: number
+        unit: h
+      - name: loss_mean_h
+        type: number
+        unit: h
+      - name: loss_max_h
+        type: number
+        unit: h
+      - name: points_over_limit
+        type: integer
+      - name: points_insufficient_reduced
+        type: integer
+      - name: dp33_loss_mean_h
+        type: number
+        unit: h
+      - name: dp33_silos_loss_mean_h
+        type: number
+        unit: h
+  background_effect:
+    path: data/derived/background_effect.csv
+    format: CSV
+    kind: table
+    generated_by: evaluate_layout
+    downloads:
+    - csv
+    - xlsx
+    table:
+      key:
+      - background
+      columns:
+      - name: background
+        type: string
+      - name: neighbours_affected
+        type: integer
+      - name: neighbours_over_limit
+        type: integer
+      - name: points_over_limit
+        type: integer
+      - name: largest_loss_address
+        type: string
+      - name: largest_loss_mean_h
+        type: number
+        unit: h
+  worst_positions:
+    path: data/derived/worst_positions.csv
+    format: CSV
+    kind: table
+    generated_by: worst_position_search
+    downloads:
+    - csv
+    - xlsx
+    table:
+      key:
+      - etak_id
+      - floors
+      columns:
+      - name: etak_id
+        type: integer
+      - name: address
+        type: string
+      - name: floors
+        type: integer
+      - name: x
+        type: number
+        unit: m (L-EST97 ida)
+      - name: y
+        type: number
+        unit: m (L-EST97 põhi)
+      - name: rotation_deg
+        type: number
+        unit: °
+      - name: loss_mean_h
+        type: number
+        unit: h
+      - name: loss_max_h
+        type: number
+        unit: h
+      - name: points
+        type: integer
+      - name: points_over_limit
+        type: integer
+      - name: over_points
+        type: integer
+      - name: over_x
+        type: number
+        unit: m (L-EST97 ida)
+      - name: over_y
+        type: number
+        unit: m (L-EST97 põhi)
+      - name: over_rotation_deg
+        type: number
+        unit: °
+  noise_maps:
+    path: data/derived/noise_maps.parquet
+    format: GeoParquet (EPSG:3301)
+    kind: geodata
+    generated_by: read_noise_maps
+  noise_sources:
+    path: data/derived/noise_sources.parquet
+    format: GeoParquet (EPSG:3301)
+    kind: geodata
+    generated_by: add_noise_sources
+  noise_levels:
+    path: data/derived/noise_levels.csv
+    format: CSV
+    kind: table
+    generated_by: noise_model
+    downloads:
+    - csv
+    - xlsx
+    table:
+      key:
+      - kind
+      - object_id
+      - floor
+      columns:
+      - name: kind
+        type: string
+      - name: object_id
+        type: string
+      - name: name
+        type: string
+      - name: floor
+        type: integer
+      - name: category
+        type: string
+      - name: night_dryer
+        type: number
+        unit: dB
+      - name: night_base
+        type: number
+        unit: dB
+      - name: night_mitigated
+        type: number
+        unit: dB
+      - name: day_dryer
+        type: number
+        unit: dB
+      - name: day_base
+        type: number
+        unit: dB
+      - name: day_mitigated
+        type: number
+        unit: dB
+      - name: today_night_dryer
+        type: number
+        unit: dB
+      - name: today_night_base
+        type: number
+        unit: dB
+      - name: today_night_mitigated
+        type: number
+        unit: dB
+      - name: today_day_dryer
+        type: number
+        unit: dB
+      - name: today_day_base
+        type: number
+        unit: dB
+      - name: today_day_mitigated
+        type: number
+        unit: dB
+  noise_check:
+    path: data/derived/noise_check.csv
+    format: CSV
+    kind: table
+    generated_by: noise_model
+    downloads:
+    - csv
+    - xlsx
+    table:
+      key:
+      - map_id
+      columns:
+      - name: map_id
+        type: string
+      - name: figure
+        type: string
+      - name: scenario
+        type: string
+      - name: grid_cells
+        type: integer
+      - name: grid_same_class
+        type: number
+      - name: grid_within_one_class
+        type: number
+      - name: grid_mean_difference_db
+        type: number
+        unit: dB
+      - name: facade_points
+        type: integer
+      - name: facade_mean_difference_db
+        type: number
+        unit: dB
+      - name: facade_mean_abs_difference_db
+        type: number
+        unit: dB
+      - name: facade_within_5_db
+        type: number
+      - name: rail_side_difference_db
+        type: number
+        unit: dB
+  noise_measurements:
+    path: data/derived/noise_measurements.csv
+    format: CSV
+    kind: table
+    generated_by: noise_model
+    downloads:
+    - csv
+    - xlsx
+    table:
+      key:
+      - id
+      columns:
+      - name: id
+        type: string
+      - name: name
+        type: string
+      - name: laeq_2020_08_27
+        type: number
+        unit: dB
+      - name: laeq_2023_07_26
+        type: number
+        unit: dB
+      - name: calc_with_dryer
+        type: number
+        unit: dB
+      - name: calc_without_dryer
+        type: number
+        unit: dB
+  findings:
+    path: findings.md
+    kind: document
+    format: Markdown
+    generated_by: render_delivery
+  dashboard:
+    path: dashboard.html
+    format: HTML
+    kind: document
+    generated_by: render_delivery
+  dashboard_evidence:
+    path: delivery/dashboard-evidence.json
+    format: JSON
+    kind: document
+    generated_by: render_delivery
+validation:
+  required:
+  - geometry_valid
+  - crs_known
+  - row_count_gt_zero
+  - no_duplicate_etak_id
+  - no_null_etak_id
+  - source_semantics_verified
+  - source_result_complete
+  - source_pins_match
+  - overrides_applied
+  - manifest_graph_resolves
+  - view_controls_match_pipeline
+  - manifest_report_parity
+  domain_checks:
+  - name: sun_position_matches_astral
+    expression: abs(el - astral) < 0.05 AND abs(az - astral) < 0.05 (kraadi)
+  - name: planned_inside_zone
+    expression: planned within buildable_zone AND min_gap >= 8
+  - name: floors_within_order
+    expression: floors BETWEEN 3 AND 8 AND share_over_6 <= 0.10
+  - name: worst_within_envelope
+    expression: worst.loss_max_h <= envelope_loss_max_h + 0.17
+  - name: worst_monotonic_in_floors
+    expression: loss_mean_h(floors) is non-decreasing
+  - name: over_points_consistent
+    expression: points_over_limit <= over_points <= points
+  - name: structures_match_laser
+    expression: median(abs(model - laser)) <= 0.15 m AND share(abs <= 0.3 m) >= 0.9 outside the conveyor bridge
+  - name: silos_clear_of_zone
+    expression: 4 silos on parcel 79504:004:0020, distance to buildable_zone >= 8 m
+  - name: dp33_volumes_applied
+    expression: 6 volumes at permitted height, two old halls removed, footprint <= 11000 m2
+  - name: zone_matches_background
+    expression: zone_today within buildable_zone AND distance to volumes >= 8 m
+  - name: noise_maps_georeferenced
+    expression: 8 maps, rms < 0.5 m on >= 60 buildings each
+  - name: noise_sources_match_map
+    expression: distance to source marks on figure 4 < 1 m
+  - name: noise_model_matches_report
+    expression: warning unless share within one 5 dB class >= 0.85 AND abs(mean difference) <= 2 dB on every map;
+      failed if share < 0.75 OR abs(mean difference) > 4 dB
+  - name: noise_levels_consistent
+    expression: night_dryer >= night_mitigated >= night_base AND day_dryer >= night_dryer
+  - name: hours_in_range
+    expression: 0 <= hours <= 17
+  expectations: []
+presentation:
+  design_language: openmapstack-views/0.1
+  intent: analytical_workspace
+  primary_view: map
+  layout:
+    type: map_with_sidebar
+    sidebar:
+      position: left
+      width: medium
+      organization: tabs
+      section_state: collapsible
+      tabs:
+      - id: neighbours
+        title: Naabrid
+        sections:
+        - summary
+        - table
+      - id: buildings
+        title: Hooned
+        sections:
+        - scenario_controls
+      - id: findings
+        title: Järeldused
+        sections:
+        - findings_narrative
+        - warnings
+      - id: noise
+        title: Müra
+        sections:
+        - layer_controls
+        - legend
+        - table
+      - id: layers
+        title: Kihid
+        sections:
+        - layer_controls
+        - legend
+      - id: provenance
+        title: Allikad
+        sections:
+        - provenance
+        - assumptions
+  controls:
+    reconfigurable: true
+    canonical_reset: true
+    off_canonical_labelling: required
+    filters: []
+    scenarios:
+    - id: planned_on
+      label: Kavandatavad hooned
+      override: OVERRIDE-001
+      canonical: true
+      baseline_fields:
+      - before_mean_h
+    - id: silos_on
+      label: Väike kaar 33 uued viljamahutid
+      override: OVERRIDE-010
+      canonical: true
+      baseline_fields:
+      - dp33_silos_loss_mean_h
+    - id: volumes_on
+      label: Väike kaar 33 uued hooned
+      override: OVERRIDE-011
+      canonical: true
+      baseline_fields:
+      - dp33_loss_mean_h
+    variants:
+    - id: reference_date
+      label: Arvestuspäev
+      options: *id005
+      canonical: '2027-04-22'
+      effect: published
+      output: neighbour_by_date
+    - id: worst_floors
+      label: Proovihoone korruseid
+      options: *id006
+      canonical: 6
+      effect: published
+      output: worst_positions
+  tables:
+  - output: neighbour_by_date
+    title: Naabrite otsene päike kuupäevade kaupa
+    downloads:
+    - csv
+    - xlsx
+    default_sort: loss_mean_h
+  - output: worst_positions
+    title: Halvim asukoht naabri ja korruselisuse kaupa
+    downloads:
+    - csv
+    - xlsx
+    default_sort: loss_mean_h
+  - output: noise_levels
+    title: Müratase fassaadidel korruste kaupa
+    downloads:
+    - csv
+    - xlsx
+    default_sort: night_dryer
+  - output: noise_check
+    title: Kontrollarvutuse võrdlus mürahinnanguga
+    downloads:
+    - csv
+    - xlsx
+    default_sort: map_id
+  map:
+    engine: 'three.js 0.187.0 (kasutaja soov: 3D vaade koos varjudega)'
+    interaction:
+      feature_select: true
+      hover_tooltip: false
+      zoom_to_selection: true
+    basemap:
+      id: maaruum-hallkaart
+      kind: raster-xyz
+      tiles:
+      - https://tiles.maaamet.ee/tm/tms/1.0.0/hallkaart@LEST/{z}/{x}/{y}.png
+      attribution: 'Aluskaart: Maa- ja Ruumiamet'
+      default_visible: true
+      note: Taust; ei ole arvutuse sisend.
+    layer_groups:
+    - id: planned
+      title: Kavandatavad hooned
+      default_open: true
+    - id: existing
+      title: Olemasolevad hooned
+      default_open: true
+    - id: dp33
+      title: Väike kaar 33 uued viljamahutid
+      default_open: true
+    - id: dp33v
+      title: Väike kaar 33 uued hooned
+      default_open: true
+    - id: zone
+      title: Planeeringuala ja hoonestusala
+      default_open: true
+    - id: streets
+      title: Tänavad ja raudtee
+      default_open: true
+    - id: noise
+      title: Tartu Milli müra
+      default_open: false
+    layers:
+    - source: noise_maps
+      group: noise
+      semantic_role: context
+      geometry: polygon
+    - source: noise_sources
+      group: noise
+      semantic_role: context
+      geometry: point
+    - source: streets
+      group: streets
+      semantic_role: context
+      geometry: line
+    - source: buildable_zone
+      group: zone
+      semantic_role: constraint
+      geometry: polygon
+    - source: neighbours
+      group: existing
+      semantic_role: primary_result
+      geometry: polygon
+    - source: structures
+      group: dp33
+      semantic_role: user_override
+      geometry: polygon
+    - source: planned_buildings
+      group: planned
+      semantic_role: hypothetical
+      geometry: polygon
+  legend:
+    visible: true
+    mode: semantic
+  provenance_ui:
+    feature_source_on_click: true
+    show_source_timestamp: true
+    show_assumptions: true
+    credits:
+      generated_with: true
+      analysis_timestamp: runs.latest.completed_at
+      author: true
+warnings:
+- id: W1
+  severity: high
+  layer: planned_buildings
+  issue: hypothetical
+  statement: Kavandatavad hooned on näidispaigutus, mitte planeeringulahendus.
+  mitigation: Asenda asukohad võistlustöö või eskiisi järgi.
+- id: W2
+  severity: high
+  layer: neighbours
+  issue: windows_unknown
+  statement: Akende ja tubade asukoht ei ole teada, seega ei asenda tulemus juhendikohast insolatsioonianalüüsi.
+  mitigation: Mõõda kriitiliste hoonete aknad ja kontrolli kasutusotstarve ehitisregistrist.
+- id: W3
+  severity: medium
+  layer: neighbours
+  issue: building_model_age
+  statement: Naabermajade mudelid on enamasti 2021. aastast, uuemad ümberehitused võivad puududa.
+  mitigation: Kontrolli naabrite mudeleid enne otsustamist.
+- id: W4
+  severity: medium
+  layer: planned_buildings
+  issue: new_flats_not_assessed
+  statement: Uute hoonete enda korterite päikest ei hinnata.
+  mitigation: Hinda uusi kortereid siis, kui eskiis on olemas. Uued mahutid on lähimast hoonestusala servast umbes
+    8 m kaugusel.
+- id: W5
+  severity: medium
+  layer: structures
+  issue: dp33_maximum
+  statement: Väike kaar 33 uued hooned on suurimas lubatud mahus, tegelikud võivad tulla väiksemad.
+  mitigation: Lülita need vahelehel „Hooned” välja või asenda mahud projektiga, kui see on olemas.
+- id: W6
+  severity: high
+  layer: noise_maps
+  issue: not_an_assessment
+  statement: Mürakiht näitab ainult Tartu Milli seadmeid. Raudtee, liikluse ja raudtee laadimise müra ei ole arvutuses.
+  mitigation: DP-25-003 vajab eraldi mürahinnangut, mis liidab kõik allikad ja hindab ka kõrgemaid korruseid (korraldus
+    nr 805, p 5.10).
+- id: W7
+  severity: medium
+  layer: noise_levels
+  issue: model_disagreement
+  statement: 'Raudtee pool, kus asub DP-25-003 ala, erineb kontrollarvutus mürahinnangu öökaartidest: kuivatiga
+    on see u 6 dB valjem ja ilma kuivatita u 9 dB vaiksem. Joonis 7 ei täida seatud võrdlustingimust.'
+  mitigation: Kasuta DP-25-003 hoonete tasemeid suurusjärguna, mitte normi täitmise tõendina. Küsi mürahinnangu
+    koostajalt mudeli hoonete kõrgused.
+runtime:
+  implementation:
+    preferred_engine: duckdb-spatial
+    pipeline: pipeline.py
+    dependencies:
+    - solar.py
+    - noise.py
+    - web/noise.js
+    - web/dashboard-template.html
+    - web/engine.js
+    - web/app.js
+    - web/vendor/three-0.187.0.iife.min.js
+  environment:
+    python: '3.13'
+    duckdb: 2.0.1
+    packages:
+    - numpy==2.5.5
+    - rasterio==1.5.2
+    - shapely==2.2.0
+    - pyproj==3.8.0
+    - pymupdf==2.3
+    - pillow==13.0.0
+    - astral==3.2
+runs:
+  latest:
+    id: run-20261219-225613
+    started_at: '2026-12-19T22:56:13.483925+00:00'
+    completed_at: '2026-12-19T22:57:23.795065+00:00'
+    status: warning
+    inputs_hash: sha256:51a82ad71b0d8771fda10bbbdbbf9b9fa2e2498802107484f98b8955e699fa48
+    outputs_hash: sha256:1519ab719821a69be1ef52ec66dc22dff090471387c7088e8040a7a1e1c222c5
+    record:
+      path: runs/run-20261219-225613.json
+    validation_report:
+      path: validation/latest-report.json

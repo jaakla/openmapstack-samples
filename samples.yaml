@@ -77,6 +77,48 @@ samples:
         - id: existing_buildings
           description: ~1,115 existing ETAK building footprints within 1,000 m buffer in EPSG:3301.
 
+  - id: lembitu-insolatsioon
+    title: Lembitu 1b ja Väike kaar 41 insolatsioon
+    kind: local
+    path: lembitu-insolatsioon
+    project_file: lembitu-insolatsioon/project.yaml
+    live_url: https://jaakla.github.io/openmapstack-samples/lembitu-insolatsioon/
+    app_type: builtin-dashboard
+    tier: canary
+    skills:
+      created_with: "0.7.0-dev@167be1a4"
+      created_at: "2026-12-19"
+      upgraded_to: null
+      upgraded_at: null
+      pinned_cli: "openmapstack[geo,visual] @ git+https://github.com/jaakla/openmapstack-skills.git@167be1a4026eeb62a3bd9ee9bc5a42214d551e4f"
+      requirements_file: lembitu-insolatsioon/requirements.txt
+    compat:
+      baseline_mode: committed_artifacts
+      rerun_eligible_ci: false
+      note: >-
+        Built with the unreleased OpenMapStack 0.7.0 (git pin); passes 0.6.0
+        validate and verify --fast with zero failures. verify --rerun was run
+        locally with the pinned 0.7.0 only, because the pipeline needs the
+        packages in requirements.txt. The run status is warning: noise figure 7
+        misses the 85 % agreement criterion.
+    reanalyze:
+      prompt: >-
+        Build an Estonian-language interactive 3D view of the building volumes
+        that Tartu detailed plan DP-25-003 (Lembitu tn 1b, Väike kaar 41 and 41b)
+        could allow, with date and time controlled shadows, direct-sun hours for
+        every neighbour before and after, movable buildings with 3-8 storeys, the
+        worst building position for each neighbour, and the industrial noise maps
+        of the adjacent plan DP-18-017 checked with an independent 3D calculation.
+      pinned_sources_dir: lembitu-insolatsioon/data/source
+      expected_crs: EPSG:3301
+      invariants:
+        - id: neighbour_count
+          description: 123 residential or public buildings within 200 m of the plan area, sampled at 4,270 facade points in EPSG:3301.
+        - id: example_layout_effect
+          description: On 22 April the hypothetical ten-building layout reduces sun for 7 neighbours, at most 0.4 h on average (Väike kaar 82), and no point exceeds the guideline limit.
+        - id: noise_check_honest
+          description: The independent noise calculation matches report figures 4, 5, 6 and 7 within one 5 dB class on 98, 90, 99 and 82 % of the area; figure 7 stays a validation warning because the criterion is 85 %.
+
   - id: pv-location
     title: Solar Atlas
     kind: local
