@@ -334,14 +334,14 @@ def worst_positions(project, zone, ground, points, ids, sun, lit_before, lit_b, 
 
         def over_limit(mask):
             """Punktid, mis enne said piisavalt päikest ja lähevad nüüd üle juhendi piiri."""
-            after = free - np.bincount(i[mask], minlength=len(mine)) * solar.STEP_MIN
-            loss = before - after
-            bad = (loss > 0.5 * before) | (after < solar.ENOUGH_RUN)
-            for r in np.flatnonzero(~bad & (after < solar.ENOUGH_TOTAL) & enough & (loss > solar.STEP_MIN)):
+            hidden = np.bincount(i[mask], minlength=len(mine))
+            after = free - hidden * solar.STEP_MIN
+            bad = (before - after > 0.5 * before) | (after < solar.ENOUGH_RUN)
+            for r in np.flatnonzero(~bad & (after < solar.ENOUGH_TOTAL) & enough & (hidden > 0)):
                 lit = lit_b[mine[r]].copy()
                 lit[k[mask & (i == r)]] = False
                 bad[r] = solar.longest_run(lit[None, :])[0] * solar.STEP_MIN < solar.ENOUGH_RUN
-            return int((bad & enough & (loss > solar.STEP_MIN)).sum())
+            return int((bad & enough).sum())
 
         if len(i):
             def consider(cand):
@@ -351,7 +351,7 @@ def worst_positions(project, zone, ground, points, ids, sun, lit_before, lit_b, 
                     n = int(mask.sum())
                     if n > best[q][0]:
                         best[q] = (n, cand, mask)
-                    if n > 1:
+                    if n:
                         m = over_limit(mask)
                         if m and (m, n) > most[q][:2]:
                             most[q] = (m, n, cand)

@@ -30,7 +30,10 @@ pip install -r requirements.txt
 python -m playwright install chromium
 openmapstack run project.yaml
 openmapstack verify project.yaml --rerun
+python -m unittest discover -s tests
 ```
+
+Testid võrdlevad Pythoni ja brauseri arvutustuumi juhtudel, mille vastust saab käsitsi kontrollida (osa neist vajab Node.js-i).
 
 Oma paigutuse avaldamiseks: vaates „Hooned” → „Kopeeri paigutus (GeoJSON)”, salvesta faili
 `data/overrides/planned-buildings.geojson` ja käivita arvutus uuesti.
@@ -42,6 +45,7 @@ Oma paigutuse avaldamiseks: vaates „Hooned” → „Kopeeri paigutus (GeoJSON
 | `project.yaml` | allikad koos räsidega, eeldused, sammud, kontrollid |
 | `pipeline.py`, `solar.py`, `noise.py` | arvutuskäik, insolatsiooni reeglid, mürakaartide lugemine ja ISO 9613-2 kontrollarvutus |
 | `web/` | 3D vaate mall, brauseri arvutustuumad (`engine.js`, `noise.js`), three.js 0.187.0 (MIT) |
+| `tests/` | päikesereeglite ja müratõkete testid mõlema arvutustuuma jaoks |
 | `data/source/` | muutmata väljavõtted Maa- ja Ruumiameti ning Tartu linna andmetest |
 | `data/source/dp-18-017/` | ainult need mürahinnangu ja KSH aruande leheküljed, millelt arvutus kaarte loeb (metaandmed eemaldatud). Terved failid, põhijoonis ja seletuskiri repos ei ole, sest neis on kontaktisikute andmed; nende SHA-256 räsid on failis `project.yaml` |
 | `data/overrides/planned-buildings.geojson` | hüpoteetilised hooned |

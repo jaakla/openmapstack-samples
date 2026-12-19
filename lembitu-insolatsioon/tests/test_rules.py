@@ -1,0 +1,127 @@
+"""Reeglite ja kahe arvutustuuma (Python, JavaScript) võrdlus juhtudel, mille vastus on käsitsi kontrollitav.
+
+Käivita projekti kaustas: python -m unittest discover -s tests
+"""
+import json
+import math
+import shutil
+import subprocess
+import sys
+import unittest
+from pathlib import Path
+
+import numpy as np
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT))
+import noise  # noqa: E402
+import solar  # noqa: E402
+
+
+def lit(*runs, n=60):
+    """Ajarida: runs = (algus, pikkus) sammudes."""
+    a = np.zeros((1, n), bool)
+    for start, length in runs:
+        a[0, start:start + length] = True
+    return a
+
+
+class SunRules(unittest.TestCase):
+    def code(self, before, after):
+        return int(solar.classify(before, after)[2][0])
+
+    def test_short_shadow_that_breaks_the_only_long_run_is_over_limit(self):
+        self.assertEqual(self.code(lit((0, 30)), lit((0, 15), (16, 14))), 3)     # 150 min järjest -> 75 + 70 min
+
+    def test_short_loss_at_the_edge_stays_sufficient(self):
+        self.assertEqual(self.code(lit((0, 30)), lit((1, 29))), 0)                # 145 min järjest on juhendi täpsuse piires
+
+    def test_short_shadow_is_harmless_when_the_total_is_enough(self):
+        self.assertEqual(self.code(lit((0, 40)), lit((0, 20), (21, 19))), 0)      # kokku 195 min
+
+    def test_reduction_classes(self):
+        self.assertEqual(self.code(lit((0, 50)), lit((0, 40))), 1)
+        self.assertEqual(self.code(lit((0, 20)), lit((0, 10))), 2)
+        self.assertEqual(self.code(lit((0, 60)), lit((0, 29))), 3)                # üle poole kadunud
+
+
+    @unittest.skipUnless(shutil.which("node"), "node puudub")
+    def test_browser_engine_uses_the_same_classes(self):
+        cases = [(lit((0, 30)), lit((0, 15), (16, 14))), (lit((0, 30)), lit((1, 29))), (lit((0, 40)), lit((0, 20), (21, 19))), (lit((0, 50)), lit((0, 40))),
+                 (lit((0, 20)), lit((0, 10))), (lit((0, 60)), lit((0, 29))), (lit((0, 30)), lit((0, 30))), (lit((0, 30)), lit((0, 20), (35, 20)))]
+        rng = np.random.default_rng(1)
+        for _ in range(400):                                                     # juhuslikud ajaread piisavuse lävede ümber
+            b = rng.random((1, 60)) < rng.choice([.5, .8, .97])
+            cases.append((b, b & (rng.random((1, 60)) < rng.choice([.5, .9, .98]))))
+        before, after = np.concatenate([c[0] for c in cases]), np.concatenate([c[1] for c in cases])
+        script = """
+          require(process.argv[1]); const E = globalThis.Insolation.Engine, q = JSON.parse(require("fs").readFileSync(0, "utf8")), e = Object.create(E.prototype);
+          const sun = Array.from({ length: 60 }, (_, k) => ({ minute: 5 * k }));
+          Object.assign(e, { n: q.n, data: { rules: q.rules, params: { parapet: 0.5 } }, xyz: new Float32Array(3 * q.n), byOwner: [[0]], lit: () => ({ sun, K: 60, a: q.a, b: q.b }) });
+          console.log(JSON.stringify([...e.evaluate("", [], 3.5, false).code]));"""
+        rules = {"step_min": solar.STEP_MIN, "run": solar.ENOUGH_RUN, "total": solar.ENOUGH_TOTAL}
+        data = {"n": len(cases), "a": before.astype(int).ravel().tolist(), "b": after.astype(int).ravel().tolist(), "rules": rules}
+        run = subprocess.run(["node", "-e", script, str(ROOT / "web/engine.js")], input=json.dumps(data), capture_output=True, text=True, check=True)
+        self.assertEqual(json.loads(run.stdout), solar.classify(before, after)[2].tolist())
+        self.assertEqual(set(json.loads(run.stdout)), {0, 1, 2, 3})
+
+
+def upper_hull(points):
+    out = []
+    for t, z in points:
+        while len(out) > 1 and (out[-1][1] - out[-2][1]) * (t - out[-1][0]) <= (z - out[-1][1]) * (out[-1][0] - out[-2][0]):
+            out.pop()
+        out.append((t, z))
+    return out
+
+
+class NoiseModel(unittest.TestCase):
+    @classmethod
+    def setUpClass(cls):
+        """Neli profiili: sile küngas (palju murdepunkte), üks sein, kaks maja ja lage maa."""
+        cls.nx, cls.ny = 620, 4
+        x = np.arange(cls.nx) + 0.5
+        hump = np.where((x > 10) & (x < 610), 2 + 8 * np.sin(np.pi * np.clip((x - 10) / 600, 0, 1)), 0)
+        wall, houses = np.zeros(cls.nx), np.zeros(cls.nx)
+        wall[300:302] = 12
+        houses[100:112], houses[400:415] = 9, 14
+        cls.z = np.stack([hump, wall, houses, np.zeros(cls.nx)])
+        cls.field = noise.Field(cls.z, 0.0, float(cls.ny), lambda a, b: np.zeros(np.shape(a)))
+        cls.lwa = 100.0
+
+    def python_loss(self):
+        out = []
+        for row in range(self.ny):
+            y = self.ny - row - 0.5
+            src = {"x": 10.0, "y": y, "z": 2.0, "lwa": self.lwa}
+            e = noise.energy(src, np.array([610.0]), np.array([y]), np.array([2.0]), self.field, [])
+            out.append(self.lwa - 10 * math.log10(e[0]))
+        return out
+
+    def test_hull_matches_an_exact_scan(self):
+        t = np.arange(1.5, 598.5) * np.ones((self.ny, 1))
+        z = np.stack([self.z[r, 11:608] for r in range(self.ny)])
+        d, two = np.full(self.ny, 600.0), np.full(self.ny, 2.0)
+        got = [[] for _ in range(self.ny)]
+        for rows, tm, zm in noise._hull(t, z, np.ones(t.shape, bool), two, two, d):
+            for r, a, b in zip(rows, tm, zm):
+                got[r].append((a, b))
+        for r in range(self.ny):
+            exact = upper_hull([(0.0, 2.0), *((a, b) for a, b in zip(t[r], z[r]) if b > 2 + 1e-6), (600.0, 2.0)])[1:-1]
+            self.assertEqual(got[r], exact)
+        self.assertGreater(len(got[0]), 100)
+
+    @unittest.skipUnless(shutil.which("node"), "node puudub")
+    def test_browser_engine_gives_the_same_loss(self):
+        script = """
+          require(process.argv[1]); const N = globalThis.NoiseModel.Noise, q = JSON.parse(require("fs").readFileSync(0, "utf8")), n = new N();
+          Object.assign(n, { x0: 0, y1: q.ny, nx: q.nx, ny: q.ny, z: Float32Array.from(q.z.flat()), T: new Float64Array(2000), H: new Float64Array(2000), M: q.model });
+          console.log(JSON.stringify(q.z.map((_, r) => n.loss({ x: 10, y: q.ny - r - 0.5, z: 2, hs: 2 }, 10, q.ny - r - 0.5, 600, 610, q.ny - r - 0.5, 2, 2, null))));"""
+        model = {"lambda": noise.LAMBDA, "alpha": noise.ALPHA, "c2": noise.C2}
+        run = subprocess.run(["node", "-e", script, str(ROOT / "web/noise.js")], input=json.dumps({"nx": self.nx, "ny": self.ny, "z": self.z.tolist(), "model": model}), capture_output=True, text=True, check=True)
+        for a, b in zip(self.python_loss(), json.loads(run.stdout)):
+            self.assertAlmostEqual(a, b, places=3)
+
+
+if __name__ == "__main__":
+    unittest.main()

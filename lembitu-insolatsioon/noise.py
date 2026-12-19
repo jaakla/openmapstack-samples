@@ -203,23 +203,27 @@ def box_walls(b, top):
     return [(*p, *q, top, top - b["base"], 9) for p, q in zip(c, c[1:] + c[:1])]
 
 
-def _hull(t, z, use, sz, rz, d, depth=4):
-    """Kiire kumer ümbris: tagastab murdepunktid, mis jäävad allika ja vastuvõtja sirgest kõrgemale."""
-    n, rows, found = len(d), np.arange(len(d)), []
-
-    def split(t0, z0, t1, z1, live, left):
-        if not left or not live.any():
-            return
-        line = z0[:, None] + (z1 - z0)[:, None] * (t - t0[:, None]) / np.maximum(t1 - t0, 1e-6)[:, None]
-        h = np.where(use & live[:, None] & (t > t0[:, None] + 1e-6) & (t < t1[:, None] - 1e-6), z - line, -1e9)
+def _hull(t, z, use, sz, rz, d):
+    """Kiire ülemine kumer ümbris allikast vastuvõtjani: murdepunktid kauguse järjekorras kujul (read, kaugus, kõrgus)."""
+    z = np.where(use, z, -np.inf)
+    n, found = len(d), []
+    todo = [(np.arange(n), np.zeros(n), sz, d, rz)]
+    while todo:
+        item = todo.pop()
+        if len(item) == 3:
+            found.append(item)
+            continue
+        rows, t0, z0, t1, z1 = item
+        tr, at = t[rows], np.arange(len(rows))
+        line = z0[:, None] + (z1 - z0)[:, None] * (tr - t0[:, None]) / np.maximum(t1 - t0, 1e-6)[:, None]
+        h = np.where((tr > t0[:, None] + 1e-6) & (tr < t1[:, None] - 1e-6), z[rows] - line, -np.inf)
         k = h.argmax(1)
-        hit = h[rows, k] > 1e-6
-        tm, zm = np.where(hit, t[rows, k], t0), np.where(hit, z[rows, k], z0)
-        split(t0, z0, tm, zm, hit, left - 1)
-        found.append((np.where(hit, tm, np.nan), zm))
-        split(tm, zm, t1, z1, hit, left - 1)
-
-    split(np.zeros(n), sz, d, rz, np.ones(n, bool), depth)
+        hit = h[at, k] > 1e-6
+        if not hit.any():
+            continue
+        rows, k = rows[hit], k[hit]
+        tm, zm = t[rows, k], z[rows, k]
+        todo += [(rows, tm, zm, t1[hit], z1[hit]), (rows, tm, zm), (rows, t0[hit], z0[hit], tm, zm)]      # vasak pool võetakse esimesena
     return found
 
 
@@ -231,14 +235,12 @@ def _loss(sz, rz, hs, hr, dh, t, z, use):
     n = len(dh)
     length, e, first = np.zeros(n), np.zeros(n), np.full(n, np.nan)
     lt, lz = np.zeros(n), sz.copy()
-    for tm, zm in _hull(t, z, use, sz, rz, dh):
-        hit = ~np.isnan(tm)
-        s = np.hypot(np.where(hit, tm, 0) - lt, zm - lz)
-        new = hit & np.isnan(first)
-        e[hit & ~new] += s[hit & ~new]
-        first[new] = s[new]
-        length[hit] += s[hit]
-        lt[hit], lz[hit] = tm[hit], zm[hit]
+    for r, tm, zm in _hull(t, z, use, sz, rz, dh):
+        s, new = np.hypot(tm - lt[r], zm - lz[r]), np.isnan(first[r])
+        first[r[new]] = s[new]
+        e[r[~new]] += s[~new]
+        length[r] += s
+        lt[r], lz[r] = tm, zm
     blocked = ~np.isnan(first)
     last = np.hypot(dh - lt, rz - lz)
     detour = np.maximum(length + last - d, 1e-6)

@@ -141,12 +141,16 @@ def sufficient(total_min, run_min):
 
 
 def classify(before, after):
-    """Punkti hinnang: 0 muutus kuni 5 min, 1 väheneb lubatud piires, 2 juba ebapiisav ja väheneb, 3 üle piiri."""
+    """Punkti hinnang: 0 muutus kuni 5 min, 1 väheneb lubatud piires, 2 juba ebapiisav ja väheneb, 3 üle piiri.
+
+    Juhendi täpsus (5 min) on juba piisava kestuse lävedes sees, seega loeb piisavuse kadumine ka siis, kui kokku kaob
+    ainult üks ajasamm: lühike vari võib pika katkematu päikese pooleks teha.
+    """
     tb, ta = before.sum(1) * STEP_MIN, after.sum(1) * STEP_MIN
     sb, sa = sufficient(tb, longest_run(before) * STEP_MIN), sufficient(ta, longest_run(after) * STEP_MIN)
     loss = tb - ta
     code = np.zeros(len(tb), int)
     code[loss > STEP_MIN] = 1
     code[(loss > STEP_MIN) & ~sb] = 2
-    code[(loss > STEP_MIN) & sb & (~sa | (loss > 0.5 * tb))] = 3
+    code[sb & (~sa | (loss > 0.5 * tb))] = 3
     return tb, ta, code

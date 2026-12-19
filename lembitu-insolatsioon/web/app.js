@@ -269,7 +269,8 @@
     const q = $("q").value.trim().toLowerCase(), k = $("sort").value;
     const rows = N.map((n, i) => ({ n, i, r: R.rows[i], w: pubWorst(i) })).filter((r) => !q || r.n.address.toLowerCase().includes(q));
     rows.sort({ loss: (a, b) => b.r.loss - a.r.loss || b.w.loss_mean_h - a.w.loss_mean_h, worst: (a, b) => b.w.loss_mean_h - a.w.loss_mean_h, limit: (a, b) => b.w.over_points - a.w.over_points || b.w.loss_mean_h - a.w.loss_mean_h, name: (a, b) => a.n.address.localeCompare(b.n.address, "et", { numeric: true }), dist: (a, b) => a.n.distance_m - b.n.distance_m }[k]);
-    $("list").innerHTML = rows.map(({ n, i, r, w }) => `<li><button type="button" data-n="${i}"><i class="sw" style="--c:var(${lossVar(r.loss)})"></i><b>${esc(n.address)}</b><span class="v num">${lossTxt(r.loss)}</span><span class="s num">${et(r.before)} → ${et(r.after)} h, ${STATUS[r.status]}</span><span class="w num">halvim ${lossTxt(w.loss_mean_h)}</span>${w.over_points ? `<span class="s x">Halvas kohas läheks ${w.over_points} punkti ${n.points}-st üle juhendi piiri</span>` : ""}</button></li>`).join("") || `<li class="muted">Sellist aadressi naabrite seas ei ole.</li>`;
+    const canon_ = published(); $("wnote").hidden = canon_;
+    $("list").innerHTML = rows.map(({ n, i, r, w }) => `<li><button type="button" data-n="${i}"><i class="sw" style="--c:var(${lossVar(r.loss)})"></i><b>${esc(n.address)}</b><span class="v num">${lossTxt(r.loss)}</span><span class="s num">${et(r.before)} → ${et(r.after)} h, ${STATUS[r.status]}</span><span class="w num">${canon_ ? "" : "avaldatud "}halvim ${lossTxt(w.loss_mean_h)}</span>${w.over_points ? `<span class="s x">${canon_ ? "Halvas" : "Avaldatud olukorras läheks halvas"} kohas ${canon_ ? "läheks " : ""}${w.over_points} punkti ${n.points}-st üle juhendi piiri</span>` : ""}</button></li>`).join("") || `<li class="muted">Sellist aadressi naabrite seas ei ole.</li>`;
   }
 
   const CAL = { from: 270, to: 1350, step: 20 }, calDates = [];
@@ -530,16 +531,16 @@
   }
   const DIFF = [["#1d5fa8", "arvutus vähemalt 2 klassi vaiksem"], ["#9cc3e8", "1 klass vaiksem"], ["#dcdcd8", "sama 5 dB klass"], ["#f3b58a", "1 klass valjem"], ["#b8480f", "arvutus vähemalt 2 klassi valjem"], ["#8f8a5a", "hoonestus on muutunud, ei võrdle"]];
   const diffMap = () => ND.maps.find((m) => m.scenario === scen() && ND.check.grids[m.id]);
-  const trafficImg = {};
+  const trafficImg = {}; let nDraw = 0;
 
-  async function drawNoise() {
-    const calc = M.on && M.view === "calc";
+  async function drawNoise() {              // pildi lahtipakkimise ajal võib vaade vahetuda: siis joonistab uuem kutse
+    const my = ++nDraw, old = () => my !== nDraw, calc = M.on && M.view === "calc"; nFresh();
     nMesh.visible = M.on && (M.view !== "calc" || !!nCache.map); nMesh.position.y = calc ? M.h - 2 + 0.2 : 0.15;
     shell.visible = calc && M.shell && !!nCache.vol; wallGrp.visible = calc && S.planned && layers.planned; spotGrp.visible = M.on && M.view === "report"; srcGrp.visible = M.on && M.view !== "traffic";
     noisePanel();
     if (!M.on) { M.nb = M.own = null; paintNeighbours(); return redraw(); }
     if (M.view === "report") {
-      const m = nMap(), z = await grid8(m.id, m.z), lim = limit(M.cat);
+      const m = nMap(), z = await grid8(m.id, m.z), lim = limit(M.cat); if (old()) return;
       paintNoise(ND.extent[0], ND.extent[3], 1, m.w, m.h, (i) => z[i] ? noiseColor(z[i]) : null, (i) => z[i] ? z[i] >= lim : null);
       clean(spotGrp);
       const mesh = new T.InstancedMesh(new T.SphereGeometry(1.1, 10, 8), new T.MeshBasicMaterial(), Math.max(1, m.spots.length)), o = new T.Object3D(), c = new T.Color(); mesh.count = m.spots.length;
@@ -548,14 +549,14 @@
     } else if (M.view === "diff") {
       const m = diffMap();
       if (m) {
-        const g = ND.check.grids[m.id], a = await grid8("g" + m.id, g.z), z = await grid8(m.id, m.z), cell = ND.check.cell;
+        const g = ND.check.grids[m.id], a = await grid8("g" + m.id, g.z), z = await grid8(m.id, m.z), cell = ND.check.cell; if (old()) return;
         const col = new Array(a.length).fill(null);
         for (let j = 0, i = 0; j < g.h; j++) for (let k = 0; k < g.w; k++, i++) { const r = z[Math.floor((j + 0.5) * cell) * m.w + Math.floor((k + 0.5) * cell)]; if (!a[i] || !r) continue; if (a[i] === 255) { col[i] = DIFF[5][0]; continue; } const d = Math.floor(a[i] / 5) - r / 5; col[i] = DIFF[Math.max(-2, Math.min(2, d)) + 2][0]; }
         paintNoise(ND.extent[0], ND.extent[3], cell, g.w, g.h, (i) => col[i]);
       } else { nCan.getContext("2d").clearRect(0, 0, nCan.width, nCan.height); nTex.needsUpdate = true; }
       M.nb = null;
     } else if (M.view === "traffic") {
-      const t = ND.traffic.find((q) => q.id === M.time), img = trafficImg[t.id] ||= Object.assign(new Image(), { src: t.img }); await img.decode();
+      const t = ND.traffic.find((q) => q.id === M.time), img = trafficImg[t.id] ||= Object.assign(new Image(), { src: t.img }); await img.decode(); if (old()) return;
       const g = nCan.getContext("2d"), [a, b, c, d] = t.extent; g.clearRect(0, 0, nCan.width, nCan.height); g.drawImage(img, (a - X0) * NPX, (Y1 - d) * NPX, (c - a) * NPX, (d - b) * NPX); nTex.needsUpdate = true; M.nb = null;
     } else drawCalc();
     drawSources(); paintNeighbours(); redraw();
@@ -581,10 +582,11 @@
   }
 
   /* Arvutus taustal: enne fassaadid, siis kaart ja lõpuks ruumivõrk. Uus muudatus katkestab poolelioleva. */
+  const nKey = () => JSON.stringify([active(), S.fh, S.silos, S.vol, keepOld()]);      // olukord, mille kohta vahemälu kehtib
   async function runNoise() {
     nJob.dead = true; const job = nJob = { dead: false };
     if (!M.on || M.view !== "calc") return;
-    const key = JSON.stringify([active(), S.fh, S.silos, S.vol, keepOld()]);
+    const key = nKey();
     if (nCache.key !== key) { nCache = { key }; nz.scene({ silos: S.silos, volumes: S.vol, keep: keepOld(), boxes: active(), floorHeight: S.fh, parapet: P.parapet }); }
     const c = nCache, say = (t) => (p) => { nStatus = `${t} ${Math.round(p * 100)}%`; $("nstat").textContent = nStatus; }, opt = (t, o = {}) => ({ token: job, progress: say(t), ...o });
     const [dx, dy, dw, dh] = ND.domain;
@@ -614,7 +616,8 @@
     }
     nStatus = ""; drawNoise();
   }
-  function noiseStale() { nJob.dead = true; wallGrp.visible = false; if (M.view === "calc") { M.nb = null; shell.visible = false; } }
+  function nFresh() { if (nCache.key !== nKey()) { nCache = {}; M.nb = M.own = null; } }      // vana paigutuse tasemeid ei näita
+  function noiseStale() { nJob.dead = true; nFresh(); wallGrp.visible = false; if (M.view === "calc") shell.visible = false; }
   function noiseSoon() { clearTimeout(nTimer); if (M.on) nTimer = setTimeout(() => { drawNoise(); runNoise(); }, 60); }
   function noiseParity() {              // brauseri ja arvutuskäigu võrdlus avaldatud olukorras
     if (!published() || !sameBoxes() || !S.planned || nParity !== null) return;

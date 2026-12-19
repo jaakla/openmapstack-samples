@@ -140,7 +140,7 @@
         }
         nb *= step; na *= step; tb[p] = nb; ta[p] = na;
         const loss = nb - na, sb = mb * step >= RU.run || nb >= RU.total, sa = ma * step >= RU.run || na >= RU.total;
-        code[p] = loss <= step ? 0 : !sb ? 2 : !sa || loss > 0.5 * nb ? 3 : 1;
+        code[p] = sb && (!sa || loss > 0.5 * nb) ? 3 : loss <= step ? 0 : sb ? 1 : 2;     // täpsus 5 min on juba lävedes sees
       }
       const rows = this.byOwner.map((pts) => {
         let s0 = 0, s1 = 0, mx = -1e9, n2 = 0, n3 = 0, st = 0;
@@ -285,8 +285,7 @@
             const q = pairs[i]; if (entry(q.x, q.y, q.z, q.s.sx, q.s.sy, q.s.tan, b) < b.top) continue;
             left++; run = q.s.minute - last === st ? run + 1 : 1; last = q.s.minute; if (run > best) best = run;
           }
-          const loss = o.before - left;
-          if (loss > 1 && (loss > 0.5 * o.before || !(best * st >= RU.run || left * st >= RU.total))) over++;
+          if (o.before - left > 0.5 * o.before || !(best * st >= RU.run || left * st >= RU.total)) over++;
         }
         return over;
       };

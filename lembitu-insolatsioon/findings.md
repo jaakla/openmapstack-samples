@@ -4,7 +4,7 @@ project_id: lembitu-insolatsioon
 question: Kuidas varjutab detailplaneeringu DP-25-003 võimalik hoonestusmaht naabreid
   kuupäevade ja kellaaegade kaupa ning milline hoone asukoht oleks iga naabri jaoks
   halvim?
-run_id: run-20261219-225613
+run_id: run-20261219-234305
 scope: 123 elu- või ühiskondlikku hoonet kuni 200 m kaugusel planeeringualast
 validation:
   status: warning
@@ -452,9 +452,9 @@ evidence:
           unit: h
     files:
     - path: data/derived/neighbour_by_date.csv
-      sha256: sha256:21105e9dd77f06edd734bdf7da8ee1ae1d4b493e4dacbeb948cfc6b541c491dd
+      sha256: sha256:efede8d18bd7f7ba85f29576259b402fed44f349970dd9caecc60ff9c3b9eb52
     - path: data/derived/neighbour_by_date.xlsx
-      sha256: sha256:e8250bc88e84648f2b5d986605617c5a1e17ac64a14616073162a3f1ef7b247d
+      sha256: sha256:f59876b361d9ace822f6c3413cea8176ab3bbd296c0ff53f98df97c7652bef4b
   worst_positions:
     definition:
       path: data/derived/worst_positions.csv
@@ -711,15 +711,15 @@ evidence:
           unit: dB
     files:
     - path: data/derived/noise_levels.csv
-      sha256: sha256:f3389bea24504f5a49cc81f99a5f31454d8e5a329f3b4f1202a06944bb0a1aa0
+      sha256: sha256:39d813162905246574791e60e482147f7e46e654a7c2590fa8179db8bbab5737
     - path: data/derived/noise_levels.xlsx
-      sha256: sha256:1f7f047b07579197a162ed081d36ebb58ea073823762332cfbeb442f2ac9f1e7
+      sha256: sha256:cacb39f737da8fe8d3acff422abc4e6d7f92ae72cfd27a0339638f98cc892ec2
 ---
 # Findings
 
 Kuidas varjutab detailplaneeringu DP-25-003 võimalik hoonestusmaht naabreid kuupäevade ja kellaaegade kaupa ning milline hoone asukoht oleks iga naabri jaoks halvim?
 
-Scope: 123 elu- või ühiskondlikku hoonet kuni 200 m kaugusel planeeringualast. Run: `run-20261219-225613`. Validation: **warning**.
+Scope: 123 elu- või ühiskondlikku hoonet kuni 200 m kaugusel planeeringualast. Run: `run-20261219-234305`. Validation: **warning**.
 
 ## naidispaigutuse-moju
 

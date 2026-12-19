@@ -1,10 +1,10 @@
 {
-  "run_id": "run-20261219-225613",
-  "started_at": "2026-12-19T22:56:13.483925+00:00",
-  "completed_at": "2026-12-19T22:57:23.795065+00:00",
+  "run_id": "run-20261219-234305",
+  "started_at": "2026-12-19T23:43:05.767234+00:00",
+  "completed_at": "2026-12-19T23:44:16.880524+00:00",
   "status": "warning",
-  "inputs_hash": "sha256:51a82ad71b0d8771fda10bbbdbbf9b9fa2e2498802107484f98b8955e699fa48",
-  "outputs_hash": "sha256:1519ab719821a69be1ef52ec66dc22dff090471387c7088e8040a7a1e1c222c5",
+  "inputs_hash": "sha256:6ad47d2c8fa27533a71849e76301d264fb066ff55a770b585bc389c25f490c19",
+  "outputs_hash": "sha256:749a019c4fb901aa856ea32e7395b678fd3dbac9f2114696d036ae3a2d8d0f9d",
   "validation_report": "validation/latest-report.json",
   "environment": {
     "python": "3.13.15",
@@ -91,27 +91,27 @@
     },
     {
       "path": "noise.py",
-      "sha256": "sha256:6e555be454bbf4a10b15325a181b10c736e9cf092e7c9ce970dd0d0256ca5d10"
+      "sha256": "sha256:4b20a690789d1afc3689cca65a6570dac489c93b18312b53a2d7119a355562d6"
     },
     {
       "path": "pipeline.py",
-      "sha256": "sha256:ba8d1bd95b7d46453bd12d1d73eff2d0507b3a542412c6ebd1640eb0db23be14"
+      "sha256": "sha256:c7760f003952c9ce4d192c99f38487e100cb30b1f055b1e4b2cad5d00bffa398"
     },
     {
       "path": "solar.py",
-      "sha256": "sha256:150922030c63607d927d4764312743ee9afec6dee082830a03b497a0e5da9506"
+      "sha256": "sha256:82b2f8dd0ee08210c55573915afef99f15ae0d3fa8623f67b541a531293e45e8"
     },
     {
       "path": "web/app.js",
-      "sha256": "sha256:4ea875ceda8fb1ea534a22458d58393f343268544f7fbed27a9c0a7a770a6758"
+      "sha256": "sha256:59b886af488685bab22d2285b919d0c46bec9d20160cb2dfc94efaa5144b2086"
     },
     {
       "path": "web/dashboard-template.html",
-      "sha256": "sha256:419a133fb46a594ef5ba993631de7af98d63cbf469402af33fac288f8d7696b9"
+      "sha256": "sha256:2e9865addbec53b0f77617bcbfc6f382cf36480f1c2e7021d557c504c9f7dd62"
     },
     {
       "path": "web/engine.js",
-      "sha256": "sha256:a05e75873924239ad2b01b766f98d20849451ca93904318d11d7870ff4c7d912"
+      "sha256": "sha256:d6e274b6c1bd1865f9dc42a243af1bc15bd45a52f4204dc5d801a85756121fe9"
     },
     {
       "path": "web/noise.js",
@@ -125,7 +125,7 @@
   "outputs": [
     {
       "path": "dashboard.html",
-      "sha256": "sha256:12d8a982097e1e43ab11e2c59ca470e67a689a84a3d383ace657c5bc9b684184"
+      "sha256": "sha256:cfc5fb3363c0bb2c4c33d7fdd63b19e16a977e569c405431dd27a8df744a6582"
     },
     {
       "path": "data/derived/background_effect.csv",
@@ -141,11 +141,11 @@
     },
     {
       "path": "data/derived/neighbour_by_date.csv",
-      "sha256": "sha256:21105e9dd77f06edd734bdf7da8ee1ae1d4b493e4dacbeb948cfc6b541c491dd"
+      "sha256": "sha256:efede8d18bd7f7ba85f29576259b402fed44f349970dd9caecc60ff9c3b9eb52"
     },
     {
       "path": "data/derived/neighbour_by_date.xlsx",
-      "sha256": "sha256:e8250bc88e84648f2b5d986605617c5a1e17ac64a14616073162a3f1ef7b247d"
+      "sha256": "sha256:f59876b361d9ace822f6c3413cea8176ab3bbd296c0ff53f98df97c7652bef4b"
     },
     {
       "path": "data/derived/neighbours.parquet",
@@ -161,11 +161,11 @@
     },
     {
       "path": "data/derived/noise_levels.csv",
-      "sha256": "sha256:f3389bea24504f5a49cc81f99a5f31454d8e5a329f3b4f1202a06944bb0a1aa0"
+      "sha256": "sha256:39d813162905246574791e60e482147f7e46e654a7c2590fa8179db8bbab5737"
     },
     {
       "path": "data/derived/noise_levels.xlsx",
-      "sha256": "sha256:1f7f047b07579197a162ed081d36ebb58ea073823762332cfbeb442f2ac9f1e7"
+      "sha256": "sha256:cacb39f737da8fe8d3acff422abc4e6d7f92ae72cfd27a0339638f98cc892ec2"
     },
     {
       "path": "data/derived/noise_maps.parquet",
@@ -205,11 +205,11 @@
     },
     {
       "path": "delivery/dashboard-evidence.json",
-      "sha256": "sha256:045472bd056c76481caf28f81107e7aa205f11b6fda2d1ebb0335c0e6daed4b2"
+      "sha256": "sha256:a55c7a3dc4840128d5977825b7a0d678b53f3cf8e778a95b6c6c255fae9f0b9e"
     },
     {
       "path": "findings.md",
-      "sha256": "sha256:930e4764a72e7dc613e4ce467d35e5f575d87a302203697b6a34b48fa40e5836"
+      "sha256": "sha256:7a7658b858b5f079ac4d730f008998784f52cf88bd0530a7b7fe64e22d3a439b"
     }
   ]
 }
