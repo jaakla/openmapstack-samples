@@ -908,8 +908,8 @@ def make_findings(neighbours, by_date, w, planned, date, fh, n_points, effect, v
     winter = {r["etak_id"]: r for r in by_date if r["date"].endswith("12-21")}
     area = sum(b["length_m"] * b["width_m"] for b in planned)
     gfa = sum(b["length_m"] * b["width_m"] * b["floors"] for b in planned)
-    dp = sorted((n for n in neighbours if n["dp33_loss_mean_h"] > 0.04), key=lambda n: -n["dp33_loss_mean_h"])
-    gain = sorted((n for n in neighbours if n["dp33_loss_mean_h"] < -0.04), key=lambda n: n["dp33_loss_mean_h"])
+    dp = sorted((n for n in neighbours if n["dp33_loss_mean_h"] > 2 / 60), key=lambda n: -n["dp33_loss_mean_h"])
+    gain = sorted((n for n in neighbours if n["dp33_loss_mean_h"] < -2 / 60), key=lambda n: n["dp33_loss_mean_h"])
     dp_over = sorted((n for n in neighbours if n["dp33_points_over_limit"]), key=lambda n: -n["dp33_points_over_limit"])
     silo_over = [n for n in neighbours if n["dp33_silos_points_over_limit"]]
     bg = {r["background"]: r for r in effect}
@@ -935,7 +935,7 @@ def make_findings(neighbours, by_date, w, planned, date, fh, n_points, effect, v
          "limitations": ["Otsing käib 8 m ja 15° sammuga ning täpsustub 1 m ja 2,5° sammuni; tegelik maksimum võib olla veidi suurem."]},
         {"id": "vaike-kaar-33-moju", "statement": "Väike kaar 33 planeering (DP-18-017) on arvestatud juba ellu viiduna: neli 35 m viljamahutit, vanade ladude asemel kuni 14 m laohoone ning veski laiendus kuni 18, 20 ja 35 m. Selle vari on võrdluse mõlemal poolel. "
          + f"22. aprillil vähendab see ise fassaadide keskmist päikest üle 2 minuti {len(dp)} naabril, enim: {lst(dp[:6], 'dp33_loss_mean_h')}. "
-         + (f"Vanade ladude lammutamine annab päikest juurde {len(gain)} naabrile: " + "; ".join(f"{n['address']} {et(-n['dp33_loss_mean_h'])} h" for n in gain[:4]) + ". " if gain else "")
+         + (f"Vanade ladude lammutamine annab päikest üle 2 minuti juurde {len(gain)} naabrile: " + "; ".join(f"{n['address']} {et(-n['dp33_loss_mean_h'])} h" for n in gain[:4]) + ". " if gain else "")
          + (f"Üle juhendi piiri viib see üksi punkte {len(dp_over)} naabril: " + ", ".join(f"{n['address']} ({n['dp33_points_over_limit']}/{n['points']})" for n in dp_over) + "." if dp_over else "Üle juhendi piiri see üksi ühtegi punkti ei vii.")
          + (" Ainult mahutite tõttu läheks üle piiri: " + ", ".join(f"{n['address']} ({n['dp33_silos_points_over_limit']}/{n['points']})" for n in silo_over) + "." if silo_over else " Ainult mahutid ei vii üle piiri ühtegi punkti.")
          + (" Väike kaar 33 ja näidispaigutus koos viiksid tänasega võrreldes üle piiri: " + ", ".join(f"{n['address']} ({n['both_points_over_limit']}/{n['points']})" for n in both) + "." if both else "")

@@ -1450,7 +1450,7 @@ validation:
   - name: sun_position_matches_astral
     expression: abs(el - astral) < 0.05 AND abs(az - astral) < 0.05 (kraadi)
   - name: planned_inside_zone
-    expression: planned within buildable_zone AND min_gap >= 8
+    expression: planned within buildable_zone (tolerance 0.1 m) AND min_gap >= 8 m
   - name: floors_within_order
     expression: floors BETWEEN 3 AND 8 AND share_over_6 <= 0.10
   - name: worst_within_envelope
@@ -1461,21 +1461,26 @@ validation:
     expression: points_over_limit <= over_points <= points
   - name: structures_match_laser
     expression: median(abs(model - laser)) <= 0.15 m AND share(abs <= 0.3 m) >= 0.9 outside the conveyor bridge
+      AND share of bridge cells (laser > model + 0.5 m) <= 0.25 AND cells > 300
   - name: silos_clear_of_zone
-    expression: 4 silos on parcel 79504:004:0020, distance to buildable_zone >= 8 m
+    expression: 4 silos on parcel 79504:004:0020, distance to buildable_zone >= 8 m (tolerance 0.15 m)
   - name: dp33_volumes_applied
-    expression: 6 volumes at permitted height, two old halls removed, footprint <= 11000 m2
+    expression: 6 volumes at permitted height (tolerance 0.02 m), two old halls removed (under 0.01 m left, mean
+      height over 3 m before), footprint <= 11000 m2
   - name: zone_matches_background
-    expression: zone_today within buildable_zone AND distance to volumes >= 8 m
+    expression: zone_today within buildable_zone (tolerance 0.01 m) AND distance to volumes >= 8 m (tolerance 0.05
+      m)
   - name: noise_maps_georeferenced
     expression: 8 maps, rms < 0.5 m on >= 60 buildings each
   - name: noise_sources_match_map
     expression: distance to source marks on figure 4 < 1 m
   - name: noise_model_matches_report
-    expression: warning unless share within one 5 dB class >= 0.85 AND abs(mean difference) <= 2 dB on every map;
-      failed if share < 0.75 OR abs(mean difference) > 4 dB
+    expression: warning unless share within one 5 dB class >= 0.85 AND abs(mean difference) <= 2 dB AND abs(facade
+      mean difference) <= 2 dB AND facade mean absolute difference <= 5 dB on every map; failed if share < 0.75
+      OR abs(mean difference) > 4 dB
   - name: noise_levels_consistent
-    expression: night_dryer >= night_mitigated >= night_base AND day_dryer >= night_dryer
+    expression: night_dryer >= night_mitigated >= night_base AND day_dryer >= night_dryer AND 0 < every level <
+      85 dB
   - name: hours_in_range
     expression: 0 <= hours <= 17
   expectations: []
@@ -1731,13 +1736,13 @@ runtime:
     - astral==3.2
 runs:
   latest:
-    id: run-20261220-001238
-    started_at: '2026-12-20T00:12:38.161980+00:00'
-    completed_at: '2026-12-20T00:13:48.194959+00:00'
+    id: run-20261220-002814
+    started_at: '2026-12-20T00:28:14.548824+00:00'
+    completed_at: '2026-12-20T00:29:20.491054+00:00'
     status: warning
-    inputs_hash: sha256:713ea00c6213f53a383d7adde59c3556703c0415e20d6e91dc2ea727a1df424e
-    outputs_hash: sha256:8b3b2f796ac0cb2e6c78da7953a36abd4f86509e0410f2f8518720fb47f80752
+    inputs_hash: sha256:c9cac705dee9fb5f8b4f69e401bc928687cc0c5dd60c727fe8bd54b01a11bda9
+    outputs_hash: sha256:868cdc421b93f90b0a5ceecfaa958f79af155b2d30b03509ba83051d60a21864
     record:
-      path: runs/run-20261220-001238.json
+      path: runs/run-20261220-002814.json
     validation_report:
       path: validation/latest-report.json

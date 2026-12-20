@@ -4,7 +4,7 @@ project_id: lembitu-insolatsioon
 question: Kuidas varjutab detailplaneeringu DP-25-003 võimalik hoonestusmaht naabreid
   kuupäevade ja kellaaegade kaupa ning milline hoone asukoht oleks iga naabri jaoks
   halvim?
-run_id: run-20261220-001238
+run_id: run-20261220-002814
 scope: 123 elu- või ühiskondlikku hoonet kuni 200 m kaugusel planeeringualast
 validation:
   status: warning
@@ -722,7 +722,7 @@ evidence:
 
 Kuidas varjutab detailplaneeringu DP-25-003 võimalik hoonestusmaht naabreid kuupäevade ja kellaaegade kaupa ning milline hoone asukoht oleks iga naabri jaoks halvim?
 
-Scope: 123 elu- või ühiskondlikku hoonet kuni 200 m kaugusel planeeringualast. Run: `run-20261220-001238`. Validation: **warning**.
+Scope: 123 elu- või ühiskondlikku hoonet kuni 200 m kaugusel planeeringualast. Run: `run-20261220-002814`. Validation: **warning**.
 
 ## naidispaigutuse-moju
 
