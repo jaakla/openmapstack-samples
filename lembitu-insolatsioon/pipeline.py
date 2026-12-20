@@ -12,6 +12,7 @@ import logging
 import math
 import platform
 import shlex
+from collections import Counter
 from pathlib import Path
 
 import duckdb
@@ -987,6 +988,12 @@ def noise_findings(sound):
     ]
 
 
+def undeclared(declared, reported):
+    """Kontrollid, mis on project.yaml-is ja aruandes erineva arvu kordi: {nimi: (nimetatud, tehtud)}."""
+    want, got = Counter([*declared["required"], *(c["name"] for c in declared["domain_checks"])]), Counter(reported)
+    return {k: (want[k], got[k]) for k in sorted(want | got) if want[k] != 1 or got[k] != 1}
+
+
 def validate(project, con, plan, zone, planned, etak, ids, neighbours, by_date, worst, override_status, lat, lon, env_loss, tb, ta, structures, silos, volumes, dsm_a, dsm_a1, ground, zone_now, sound):
     checks = []
     add = lambda cid, ok, **detail: checks.append({"id": cid, "status": "passed" if ok else "failed", **detail})
@@ -1016,7 +1023,6 @@ def validate(project, con, plan, zone, planned, etak, ids, neighbours, by_date, 
     ev, wp = step(project, "evaluate_layout")["parameters"], step(project, "worst_position_search")["parameters"]
     add("view_controls_match_pipeline", variants["reference_date"]["options"] == ev["dates"] and variants["reference_date"]["canonical"] == ev["canonical_date"]
         and variants["worst_floors"]["options"] == wp["floors"] and variants["worst_floors"]["canonical"] == 6)
-    add("manifest_report_parity", True, detail="ID-d ja räsid kirjutab finalize()")
     # sõltumatu päikese asendi kontroll (astral)
     err = 0.0
     for stamp in ("2027-04-22T04:30", "2027-04-22T10:00", "2027-06-21T18:00", "2027-09-23T06:00", "2027-12-21T10:00"):
@@ -1069,6 +1075,8 @@ def validate(project, con, plan, zone, planned, etak, ids, neighbours, by_date, 
                    "detail": "täitmata: " + (", ".join(k for k, v in good.items() if not v) or "-") + "; " + str({r["map_id"]: (r["grid_within_one_class"], r["grid_mean_difference_db"], r["facade_mean_abs_difference_db"], r["rail_side_difference_db"]) for r in sound["check"]})})
     add("noise_levels_consistent", all(0 < r[s] < 85 for r in sound["levels"] for s in SCENARIOS) and all(r["night_dryer"] >= r["night_mitigated"] >= r["night_base"] and r["day_dryer"] >= r["night_dryer"] for r in sound["levels"]), rows=len(sound["levels"]))
     add("hours_in_range", all(0 <= r["after_mean_h"] <= 17 and 0 <= r["before_mean_h"] <= 17 for r in by_date))
+    problems = undeclared(project["validation"], [c["id"] for c in checks] + ["manifest_report_parity"])
+    add("manifest_report_parity", not problems, detail=str(problems) if problems else f"project.yaml nimetab {len(checks) + 1} kontrolli ja kõik on tehtud üks kord")
     return checks
 
 

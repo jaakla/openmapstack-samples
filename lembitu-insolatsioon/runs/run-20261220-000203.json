@@ -1,10 +1,10 @@
 {
-  "run_id": "run-20261219-234305",
-  "started_at": "2026-12-19T23:43:05.767234+00:00",
-  "completed_at": "2026-12-19T23:44:16.880524+00:00",
+  "run_id": "run-20261220-000203",
+  "started_at": "2026-12-20T00:02:03.606768+00:00",
+  "completed_at": "2026-12-20T00:03:15.702112+00:00",
   "status": "warning",
-  "inputs_hash": "sha256:6ad47d2c8fa27533a71849e76301d264fb066ff55a770b585bc389c25f490c19",
-  "outputs_hash": "sha256:749a019c4fb901aa856ea32e7395b678fd3dbac9f2114696d036ae3a2d8d0f9d",
+  "inputs_hash": "sha256:cd533bcf201df633e11e531599e30d72715faa7062b45c6401280fb2e15b0910",
+  "outputs_hash": "sha256:4180863c66e1493a9c092910ededd4a0af41995ed1028ccc70eb1eff4778dd12",
   "validation_report": "validation/latest-report.json",
   "environment": {
     "python": "3.13.15",
@@ -91,11 +91,11 @@
     },
     {
       "path": "noise.py",
-      "sha256": "sha256:4b20a690789d1afc3689cca65a6570dac489c93b18312b53a2d7119a355562d6"
+      "sha256": "sha256:c4d61de943ff66e81ecfb4f76273d29817cb5630316562327efac098c25dbb9f"
     },
     {
       "path": "pipeline.py",
-      "sha256": "sha256:c7760f003952c9ce4d192c99f38487e100cb30b1f055b1e4b2cad5d00bffa398"
+      "sha256": "sha256:a0b42b16696273ed36438c5131e81df929b87b36eafc588a7d8190e541a2cbde"
     },
     {
       "path": "solar.py",
@@ -103,7 +103,7 @@
     },
     {
       "path": "web/app.js",
-      "sha256": "sha256:59b886af488685bab22d2285b919d0c46bec9d20160cb2dfc94efaa5144b2086"
+      "sha256": "sha256:915628c4f8698695aa67f178feea57a04feb816ef00f186b77c54414af4ab4bf"
     },
     {
       "path": "web/dashboard-template.html",
@@ -115,7 +115,7 @@
     },
     {
       "path": "web/noise.js",
-      "sha256": "sha256:985a1cfe91967ce9f1789967c4fe4344dfd8e9a4fc4259a23e757e953edc52a7"
+      "sha256": "sha256:3c3a9a079d0c9e8ca90c30db598da9e8c5fbe43a991dce9f9018234ffe1715e3"
     },
     {
       "path": "web/vendor/three-0.187.0.iife.min.js",
@@ -125,7 +125,7 @@
   "outputs": [
     {
       "path": "dashboard.html",
-      "sha256": "sha256:cfc5fb3363c0bb2c4c33d7fdd63b19e16a977e569c405431dd27a8df744a6582"
+      "sha256": "sha256:811db4ed19edb438d38c54ed99a8cea417e3211dd1b7cd45c3eca5ae1741bf9d"
     },
     {
       "path": "data/derived/background_effect.csv",
@@ -205,11 +205,11 @@
     },
     {
       "path": "delivery/dashboard-evidence.json",
-      "sha256": "sha256:a55c7a3dc4840128d5977825b7a0d678b53f3cf8e778a95b6c6c255fae9f0b9e"
+      "sha256": "sha256:48e7d4e3aec2d1d5669d0a12c68aa43dd1afc741dc95c5d8a51ca0c8a06a172a"
     },
     {
       "path": "findings.md",
-      "sha256": "sha256:7a7658b858b5f079ac4d730f008998784f52cf88bd0530a7b7fe64e22d3a439b"
+      "sha256": "sha256:c57a1a79601d368f10880f687d24b75bc0ddfd750238804eba8d4cddfbac6975"
     }
   ]
 }

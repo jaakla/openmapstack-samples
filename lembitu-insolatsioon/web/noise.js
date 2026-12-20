@@ -89,9 +89,9 @@
       if (n < 3) return spread + soft;
       const first = Math.hypot(T[1], H[1] - H[0]), last = Math.hypot(T[n - 1] - T[n - 2], H[n - 1] - H[n - 2]);
       let e = 0; for (let i = 2; i < n - 1; i++) e += Math.hypot(T[i] - T[i - 1], H[i] - H[i - 1]);
-      const detour = Math.max(first + e + last - d, 1e-6), r = (5 * M.lambda / e) ** 2, c3 = e > 0.5 ? (1 + r) / (1 / 3 + r) : 1;
+      const detour = Math.max(first + e + last - d, 1e-6), double = e > 0, r = (5 * M.lambda / e) ** 2, c3 = double ? (1 + r) / (1 / 3 + r) : 1;     // double = kaks või enam murdeserva, ükskõik kui lähestikku
       const met = Math.exp(-Math.sqrt(first * last * d / (2 * detour)) / 2000);
-      return spread + Math.max(soft, Math.min(10 * Math.log10(3 + M.c2 / M.lambda * c3 * detour * met), e > 0.5 ? 25 : 20));
+      return spread + Math.max(soft, Math.min(10 * Math.log10(3 + M.c2 / M.lambda * c3 * detour * met), double ? 25 : 20));
     }
 
     /* Energiad allikarühmade kaupa. rows = {nx, ny, x0, y1, step}, kui punktid on korrapärases võrgus (read põhjast lõunasse). mask[i] = 0 jätab punkti vahele. */

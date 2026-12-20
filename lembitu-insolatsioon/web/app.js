@@ -535,7 +535,7 @@
 
   async function drawNoise() {              // pildi lahtipakkimise ajal võib vaade vahetuda: siis joonistab uuem kutse
     const my = ++nDraw, old = () => my !== nDraw, calc = M.on && M.view === "calc"; nFresh();
-    nMesh.visible = M.on && (M.view !== "calc" || !!nCache.map); nMesh.position.y = calc ? M.h - 2 + 0.2 : 0.15;
+    nMesh.visible = M.on && (M.view !== "calc" || nMapReady()); nMesh.position.y = calc ? M.h - 2 + 0.2 : 0.15;
     shell.visible = calc && M.shell && !!nCache.vol; wallGrp.visible = calc && S.planned && layers.planned; spotGrp.visible = M.on && M.view === "report"; srcGrp.visible = M.on && M.view !== "traffic";
     noisePanel();
     if (!M.on) { M.nb = M.own = null; paintNeighbours(); return redraw(); }
@@ -564,7 +564,7 @@
 
   function drawCalc() {
     const sc = scen(), lim = limit(M.cat), c = nCache;
-    if (c.map) { const { E, w, h, step, x0, y1, mask } = c.map, L = nz.level(E, sc); paintNoise(x0 - step / 2, y1 + step / 2, step, w, h, (i) => mask[i] && L[i] >= 30 ? noiseColor(L[i]) : null, (i) => mask[i] ? L[i] >= lim : null); }
+    if (nMapReady()) { const { E, w, h, step, x0, y1, mask } = c.map, L = nz.level(E, sc); paintNoise(x0 - step / 2, y1 + step / 2, step, w, h, (i) => mask[i] && L[i] >= 30 ? noiseColor(L[i]) : null, (i) => mask[i] ? L[i] >= lim : null); }
     if (c.nb) { const L = nz.level(c.nb.E, sc); M.nb = []; c.nb.owner.forEach((o, i) => { if (!(M.nb[o] >= L[i])) M.nb[o] = L[i]; }); }
     clean(wallGrp); M.own = null;
     if (c.own && c.own.F.length) {
@@ -582,6 +582,7 @@
   }
 
   /* Arvutus taustal: enne fassaadid, siis kaart ja lõpuks ruumivõrk. Uus muudatus katkestab poolelioleva. */
+  const nMapReady = () => !!nCache.map && nCache.map.hgt === M.h;                     // kaart on arvutatud just valitud kõrgusel
   const nKey = () => JSON.stringify([active(), S.fh, S.silos, S.vol, keepOld()]);      // olukord, mille kohta vahemälu kehtib
   async function runNoise() {
     nJob.dead = true; const job = nJob = { dead: false };
@@ -599,7 +600,7 @@
       const E = await nz.run(X, Y, Z, opt("Arvutan naabermaju")); if (!E) return; c.nb = { E, owner, level };
     }
     drawNoise(); noiseParity();
-    if (!c.map || c.map.hgt !== M.h) {
+    if (!nMapReady()) {
       const step = 4, w = dw / step, h = dh / step, x0 = dx + step / 2, y1 = dy - step / 2, X = new Float32Array(w * h), Y = new Float32Array(w * h), Z = new Float32Array(w * h), mask = new Uint8Array(w * h), hgt = M.h;
       for (let j = 0, i = 0; j < h; j++) for (let k = 0; k < w; k++, i++) { X[i] = x0 + k * step; Y[i] = y1 - j * step; const g = eng.ground5(X[i], Y[i]); Z[i] = g + hgt; mask[i] = nz.height(X[i], Y[i]) < Z[i] - 0.3 ? 1 : 0; }
       const E = await nz.run(X, Y, Z, opt("Arvutan kaarti", { rows: { nx: w, ny: h, x0, y1, step }, mask })); if (!E) return; c.map = { E, w, h, step, x0, y1, mask, hgt }; drawNoise();
@@ -679,7 +680,7 @@
   chips("nstate", [["dryer", "Töötab"], ["base", "Ei tööta"], ["mitigated", "Leevendusmeetmetega"]], M.state, (v) => nSet({ state: v }));
   chips("ncat", [["II", "Elamud"], ["III", "Plaaniala"]], M.cat, (v) => nSet({ cat: v }));
   chips("nshell", [["true", "Näita"], ["false", "Peida"]], "true", (v) => nSet({ shell: v === "true" }));
-  let nhT = 0; $("nh").oninput = (e) => { M.h = +e.target.value; $("nhv").textContent = `${M.h} m`; clearTimeout(nhT); nhT = setTimeout(runNoise, 160); };
+  let nhT = 0; $("nh").oninput = (e) => { M.h = +e.target.value; $("nhv").textContent = `${M.h} m`; if (M.view === "calc") { nMesh.visible = nMapReady(); redraw(); } clearTimeout(nhT); nhT = setTimeout(runNoise, 160); };
   $("nnb").onclick = (e) => { const b = e.target.closest("[data-nn]"); if (b) focus(+b.dataset.nn); };
   $("nsrc").innerHTML = ND.sources.map((s) => `<tr><td><b>${esc(s.name)}</b><br><span class="muted">${esc(s.note)}</span></td><td>${s.lwa} dB</td></tr>`).join("");
   $("nmeas").innerHTML = ND.measured.map((m) => `<tr><td>${esc(m.name)}</td><td>${m.laeq_2020_08_27}</td><td>${m.laeq_2023_07_26}</td><td>${et(m.calc_with_dryer, 0)} / ${et(m.calc_without_dryer, 0)}</td></tr>`).join("");

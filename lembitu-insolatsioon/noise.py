@@ -244,9 +244,11 @@ def _loss(sz, rz, hs, hr, dh, t, z, use):
     blocked = ~np.isnan(first)
     last = np.hypot(dh - lt, rz - lz)
     detour = np.maximum(length + last - d, 1e-6)
-    c3 = np.where(e > 0.5, (1 + (5 * LAMBDA / np.maximum(e, .5)) ** 2) / (1 / 3 + (5 * LAMBDA / np.maximum(e, .5)) ** 2), 1)
+    double = e > 0                                                      # kaks või enam murdeserva, ükskõik kui lähestikku
+    r = (5 * LAMBDA / np.where(double, e, 1)) ** 2
+    c3 = np.where(double, (1 + r) / (1 / 3 + r), 1)
     met = np.exp(-np.sqrt(np.where(blocked, first, 0) * last * d / (2 * detour)) / 2000)
-    screen = np.where(blocked, np.minimum(10 * np.log10(3 + C2 / LAMBDA * c3 * detour * met), np.where(e > 0.5, 25, 20)), 0)
+    screen = np.where(blocked, np.minimum(10 * np.log10(3 + C2 / LAMBDA * c3 * detour * met), np.where(double, 25, 20)), 0)
     return 20 * np.log10(d) + 11 + ALPHA * d / 1000 - omega + np.maximum(ground, screen)
 
 

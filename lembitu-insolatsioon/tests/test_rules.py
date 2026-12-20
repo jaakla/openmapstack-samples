@@ -78,14 +78,16 @@ def upper_hull(points):
 class NoiseModel(unittest.TestCase):
     @classmethod
     def setUpClass(cls):
-        """Neli profiili: sile küngas (palju murdepunkte), üks sein, kaks maja ja lage maa."""
-        cls.nx, cls.ny = 620, 4
+        """Profiilid: sile küngas (palju murdepunkte), üks sein, kaks maja, lage maa ja üheainsa servaga tõke."""
+        cls.nx, cls.ny = 620, 5
         x = np.arange(cls.nx) + 0.5
         hump = np.where((x > 10) & (x < 610), 2 + 8 * np.sin(np.pi * np.clip((x - 10) / 600, 0, 1)), 0)
         wall, houses = np.zeros(cls.nx), np.zeros(cls.nx)
         wall[300:302] = 12
         houses[100:112], houses[400:415] = 9, 14
-        cls.z = np.stack([hump, wall, houses, np.zeros(cls.nx)])
+        near = np.zeros(cls.nx)
+        near[40] = 50
+        cls.z = np.stack([hump, wall, houses, np.zeros(cls.nx), near])
         cls.field = noise.Field(cls.z, 0.0, float(cls.ny), lambda a, b: np.zeros(np.shape(a)))
         cls.lwa = 100.0
 
@@ -111,6 +113,14 @@ class NoiseModel(unittest.TestCase):
             self.assertEqual(got[r], exact)
         self.assertGreater(len(got[0]), 100)
 
+    def test_attenuation_cap_depends_on_the_number_of_edges(self):
+        """ISO 9613-2 p 7.4: üks serv kuni 20 dB, kaks serva kuni 25 dB, ka siis, kui servad on lähestikku."""
+        def loss(*at):
+            t = np.array([[*at]])
+            return float(noise._loss(np.array([2.0]), np.array([2.0]), 2.0, np.array([2.0]), np.array([100.0]), t, np.full(t.shape, 50.0), np.ones(t.shape, bool))[0])
+        self.assertAlmostEqual(loss(49.0, 49.5), loss(48.999, 49.5), places=2)
+        self.assertAlmostEqual(loss(49.0, 49.5) - loss(49.0), 5, places=6)
+
     @unittest.skipUnless(shutil.which("node"), "node puudub")
     def test_browser_engine_gives_the_same_loss(self):
         script = """
@@ -121,6 +131,14 @@ class NoiseModel(unittest.TestCase):
         run = subprocess.run(["node", "-e", script, str(ROOT / "web/noise.js")], input=json.dumps({"nx": self.nx, "ny": self.ny, "z": self.z.tolist(), "model": model}), capture_output=True, text=True, check=True)
         for a, b in zip(self.python_loss(), json.loads(run.stdout)):
             self.assertAlmostEqual(a, b, places=3)
+
+
+class Validation(unittest.TestCase):
+    def test_every_declared_check_must_be_reported_once(self):
+        import pipeline
+        declared = {"required": ["a", "b"], "domain_checks": [{"name": "c"}]}
+        self.assertEqual(pipeline.undeclared(declared, ["a", "b", "c"]), {})
+        self.assertEqual(pipeline.undeclared(declared, ["a", "b", "b", "d"]), {"b": (1, 2), "c": (1, 0), "d": (0, 1)})
 
 
 if __name__ == "__main__":
