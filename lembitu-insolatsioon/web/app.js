@@ -257,8 +257,8 @@
   }
   function lead() {
     const hit = R.rows.map((r, i) => ({ ...r, i })).filter((r) => r.lossMax > 0.1).sort((a, b) => b.loss - a.loss), over = R.rows.filter((r) => r.status === 3).length;
-    $("lead").innerHTML = !hit.length ? `<strong>Praegune seis ei võta ühelgi naabril päikest</strong>${dateOn(S.date)}, ${N.length} hoonet kuni 200 m kaugusel.`
-      : `<strong>Enim kaotab ${esc(N[hit[0].i].address)}: ${et(hit[0].loss)} h päevas</strong>${dateOn(S.date)} saab vähem päikest ${hit.length} hoonet ${N.length}-st. ${over ? `Neist ${over} hoonel on vähemalt üks fassaadipunkt üle juhendi piiri.` : "Ükski punkt ei lähe üle juhendi piiri."}`;
+    $("lead").innerHTML = !hit.length ? `<strong>Praegune seis ei võta ühelgi naabril üle 5 minuti päikest</strong>${dateOn(S.date)}, ${N.length} hoonet kuni 200 m kaugusel.`
+      : `<strong>Enim kaotab ${esc(N[hit[0].i].address)}: ${et(hit[0].loss)} h päevas</strong>${dateOn(S.date)} saab üle 5 minuti vähem päikest ${hit.length} hoonet ${N.length}-st. ${over ? `Neist ${over} hoonel on vähemalt üks fassaadipunkt üle juhendi piiri.` : "Ükski punkt ei lähe üle juhendi piiri."}`;
     const risk = DATA.worst.filter((w) => w.floors === S.worst && w.over_points).length;
     if (published() && sameBoxes()) $("lead").innerHTML += ` Halvasti paigutatud üksik ${S.worst}-korruseline hoone viiks aga üle piiri ${risk} naabrit.`;
     const d = S.date.slice(5);
@@ -644,6 +644,7 @@
   }
 
   // paneel
+  const beyond = (v, lim) => Math.round(v * 10) / 10 > lim;      // sama täpsus mis avaldatud tabelis, lisavaru ei ole
   const VIEWS = [["report", "Aruande kaart"], ["calc", "3D kontrollarvutus"], ["diff", "Erinevus"], ["traffic", "Raudtee ja liiklus"]];
   function noisePanel() {
     $("noise_on").checked = $("lg-noise").checked = M.on; $("nbody").hidden = !M.on; if (!M.on) return;
@@ -664,9 +665,9 @@
     if (calc) {
       $("nstat").textContent = nStatus;
       const L3 = limit("III"), L2 = limit("II"), mx = (r) => Math.max(...r);
-      $("nown").innerHTML = M.own ? `<table class="nt num"><thead><tr><th>Hoone</th><th>1. korrus</th><th>Valjeim korrus</th></tr></thead><tbody>${M.own.map((r, k) => { const v = mx(r), over_ = v > L3 + 0.5; return `<tr><td><b>${esc(S.boxes[k].id)}</b></td><td>${et(r[0], 0)} dB</td><td><i class="sw" style="--c:${noiseColor(v)}"></i> ${et(v, 0)} dB, ${r.indexOf(v) + 1}. korrus${over_ ? ` <span class="bad">üle ${L3} dB</span>` : ""}</td></tr>`; }).join("")}</tbody></table>` : `<p class="muted">${S.planned ? "Arvutan …" : "Kavandatavad hooned on välja lülitatud."}</p>`;
-      const list_ = M.nb ? M.nb.map((v, i) => [v, i]).filter((r) => r && r[0]).sort((a, b) => b[0] - a[0]) : [], over2 = list_.filter((r) => r[0] > L2 + 0.5).length;
-      $("nnb").innerHTML = list_.length ? `<p class="muted">Üle ${L2} dB on ${over2} hoonet ${list_.length}-st.</p><table class="nt num"><tbody>${list_.slice(0, 8).map(([v, i]) => `<tr><td><button type="button" class="lnk" data-nn="${i}">${esc(N[i].address)}</button></td><td><i class="sw" style="--c:${noiseColor(v)}"></i> ${et(v, 0)} dB${v > L2 + 0.5 ? ` <span class="bad">üle ${L2} dB</span>` : ""}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">Arvutan …</p>`;
+      $("nown").innerHTML = M.own ? `<table class="nt num"><thead><tr><th>Hoone</th><th>1. korrus</th><th>Valjeim korrus</th></tr></thead><tbody>${M.own.map((r, k) => { const v = mx(r), over_ = beyond(v, L3); return `<tr><td><b>${esc(S.boxes[k].id)}</b></td><td>${et(r[0])} dB</td><td><i class="sw" style="--c:${noiseColor(v)}"></i> ${et(v)} dB, ${r.indexOf(v) + 1}. korrus${over_ ? ` <span class="bad">üle ${L3} dB</span>` : ""}</td></tr>`; }).join("")}</tbody></table>` : `<p class="muted">${S.planned ? "Arvutan …" : "Kavandatavad hooned on välja lülitatud."}</p>`;
+      const list_ = M.nb ? M.nb.map((v, i) => [v, i]).filter((r) => r && r[0]).sort((a, b) => b[0] - a[0]) : [], over2 = list_.filter((r) => beyond(r[0], L2)).length;
+      $("nnb").innerHTML = list_.length ? `<p class="muted">Üle ${L2} dB on ${over2} hoonet ${list_.length}-st.</p><table class="nt num"><tbody>${list_.slice(0, 8).map(([v, i]) => `<tr><td><button type="button" class="lnk" data-nn="${i}">${esc(N[i].address)}</button></td><td><i class="sw" style="--c:${noiseColor(v)}"></i> ${et(v)} dB${beyond(v, L2) ? ` <span class="bad">üle ${L2} dB</span>` : ""}</td></tr>`).join("")}</tbody></table>` : `<p class="muted">Arvutan …</p>`;
     }
     $("nlevels").hidden = !calc;
     $("npar").textContent = nParity ? (nParity.worst < 0.2 ? `Kontroll: brauseri ja arvutuskäigu tasemed klapivad ${nParity.n} võrdlusel, suurim vahe ${et(nParity.worst, 2)} dB.` : `Tähelepanu: brauseri arvutus erineb arvutuskäigust kuni ${et(nParity.worst, 1)} dB.`) : "";

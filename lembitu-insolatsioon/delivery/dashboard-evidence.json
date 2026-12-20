@@ -31,7 +31,7 @@
           },
           {
             "id": "A5",
-            "statement": "Insolatsiooni loetakse juhendi järgi: päike vähemalt 6° kõrgusel ja vähemalt 10° nurga all fassaadiga, ajasamm 5 minutit. Piisav on 2,5 h katkematult või 3 h kokku, täpsusvaru 5 minutit; üle piiri läheb punkt, mis langeb alla selle või kaotab üle poole päikesest.",
+            "statement": "Insolatsiooni loetakse juhendi järgi: päike vähemalt 6° kõrgusel ja vähemalt 10° nurga all fassaadiga, ajasamm 5 minutit. Piisav on 2,5 h katkematult või 3 h kokku, täpsusvaru 5 minutit; üle piiri läheb punkt, mis langeb alla selle või kaotab üle poole päikesest. Mõjutatud hooneks loetakse hoone, kus vähemalt üks punkt kaotab üle 5 minuti.",
             "rationale": "Ruumi otsese päikesevalguse (insolatsiooni) kestuse arvutamise juhend, veebruar 2020, https://arhliit.ee/wp-content/uploads/2025/10/insolatsiooni_kestuse_arvutamise_juhend_16-04-2020.pdf"
           },
           {
@@ -86,7 +86,7 @@
           },
           {
             "id": "A16",
-            "statement": "Naabritele kehtib tööstusmüra II kategooria piirväärtus (päeval 60, öösel 45 dB) ja DP-25-003 alale III kategooria oma (65 ja 50 dB).",
+            "statement": "Naabritele kehtib tööstusmüra II kategooria piirväärtus (päeval 60, öösel 45 dB) ja DP-25-003 alale III kategooria oma (65 ja 50 dB). Ületamine on iga arvutatud tase, mis 0,1 dB täpsusega on piirväärtusest suurem; arvutuse viga see ei arvesta.",
             "rationale": "Mürahinnangu tabel 1 (määrus nr 71); korraldus nr 805 käsitleb ala III kategooriana ja lähtub piirväärtustest."
           }
         ]
@@ -2231,5 +2231,5 @@
       "noise_check": "sha256:8005399256c84d2674203b709e18f8a4cf0440fb6b6ca4055a22589efc0360e6"
     }
   },
-  "view_sha256": "sha256:811db4ed19edb438d38c54ed99a8cea417e3211dd1b7cd45c3eca5ae1741bf9d"
+  "view_sha256": "sha256:49f776e11234395642f807a2616ca5db82c5c49e7c9861707b6ddfc5841c6a43"
 }

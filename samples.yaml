@@ -115,7 +115,7 @@ samples:
         - id: neighbour_count
           description: 123 residential or public buildings within 200 m of the plan area, sampled at 4,270 facade points in EPSG:3301.
         - id: example_layout_effect
-          description: On 22 April the hypothetical ten-building layout reduces sun for 7 neighbours, at most 0.4 h on average (Väike kaar 82), and no point exceeds the guideline limit.
+          description: On 22 April the hypothetical ten-building layout reduces sun by more than 5 minutes for 7 neighbours, at most 0.4 h on average (Väike kaar 82), and no point exceeds the guideline limit.
         - id: noise_check_honest
           description: The independent noise calculation matches report figures 4, 5, 6 and 7 within one 5 dB class on 98, 90, 99 and 82 % of the area; figure 7 stays a validation warning because the criterion is 85 %.
 

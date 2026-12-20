@@ -4,7 +4,7 @@ project_id: lembitu-insolatsioon
 question: Kuidas varjutab detailplaneeringu DP-25-003 võimalik hoonestusmaht naabreid
   kuupäevade ja kellaaegade kaupa ning milline hoone asukoht oleks iga naabri jaoks
   halvim?
-run_id: run-20261220-000203
+run_id: run-20261220-001238
 scope: 123 elu- või ühiskondlikku hoonet kuni 200 m kaugusel planeeringualast
 validation:
   status: warning
@@ -64,7 +64,7 @@ validation:
   - id: manifest_report_parity
     status: passed
 validation_report: validation/latest-report.json
-context_sha256: sha256:5435384bf3b181406f9e7a50073b1ffb6aef570677239632bc3e828c727bb024
+context_sha256: sha256:9743f85aa5e02dca46cc5bfc56f6b84199848981bffbf14aa9bf87fb418e1b8e
 assumptions:
 - id: A1
   statement: Kavandatavate hoonete arv (10), mõõdud, asukohad ja korruselisus on hüpoteetilised.
@@ -90,7 +90,8 @@ assumptions:
   statement: 'Insolatsiooni loetakse juhendi järgi: päike vähemalt 6° kõrgusel ja
     vähemalt 10° nurga all fassaadiga, ajasamm 5 minutit. Piisav on 2,5 h katkematult
     või 3 h kokku, täpsusvaru 5 minutit; üle piiri läheb punkt, mis langeb alla selle
-    või kaotab üle poole päikesest.'
+    või kaotab üle poole päikesest. Mõjutatud hooneks loetakse hoone, kus vähemalt
+    üks punkt kaotab üle 5 minuti.'
   rationale: Ruumi otsese päikesevalguse (insolatsiooni) kestuse arvutamise juhend,
     veebruar 2020, https://arhliit.ee/wp-content/uploads/2025/10/insolatsiooni_kestuse_arvutamise_juhend_16-04-2020.pdf
 - id: A6
@@ -161,7 +162,8 @@ assumptions:
     ei anna.
 - id: A16
   statement: Naabritele kehtib tööstusmüra II kategooria piirväärtus (päeval 60, öösel
-    45 dB) ja DP-25-003 alale III kategooria oma (65 ja 50 dB).
+    45 dB) ja DP-25-003 alale III kategooria oma (65 ja 50 dB). Ületamine on iga arvutatud
+    tase, mis 0,1 dB täpsusega on piirväärtusest suurem; arvutuse viga see ei arvesta.
   rationale: Mürahinnangu tabel 1 (määrus nr 71); korraldus nr 805 käsitleb ala III
     kategooriana ja lähtub piirväärtustest.
 warnings:
@@ -220,9 +222,10 @@ warnings:
 findings:
 - id: naidispaigutuse-moju
   statement: '22. aprillil vähendab näidispaigutus (10 hoonet, ehitisealune 6304 m²,
-    brutopind u 34200 m²) otsest päikest vähemalt ühes vaatluspunktis 7 naaberhoonel
-    123-st. Suurim fassaadide keskmine kaotus päevas: Väike kaar 82 0,4 h; Väike kaar
-    80 0,3 h; Väike kaar 35 0,2 h; Väike kaar 33a 0,1 h; Sakala tn 2 0,1 h.'
+    brutopind u 34200 m²) otsest päikest vähemalt ühes vaatluspunktis üle 5 minuti
+    7 naaberhoonel 123-st. Suurim fassaadide keskmine kaotus päevas: Väike kaar 82
+    0,4 h; Väike kaar 80 0,3 h; Väike kaar 35 0,2 h; Väike kaar 33a 0,1 h; Sakala
+    tn 2 0,1 h.'
   evidence:
   - neighbours
   - neighbour_by_date
@@ -287,12 +290,12 @@ findings:
     tuleb kontrollida ehitisregistrist ja kohapeal.'
 - id: taust-mojutab-tulemust
   statement: 'Sama näidispaigutuse mõju sõltub sellest, mis naaberkrundile juba ehitatud
-    on. 22. aprillil vähendab see päikest tänases olukorras 13 naabril (enim Väike
-    kaar 82 0,4 h, üle juhendi piiri ei lähe keegi), koos uute mahutitega 10 naabril
-    (enim Väike kaar 82 0,4 h, üle juhendi piiri ei lähe keegi) ja kogu Väike kaar
-    33 planeeringuga 7 naabril (enim Väike kaar 82 0,4 h, üle juhendi piiri ei lähe
-    keegi). Väiksem arv ei tähenda rohkem päikest: osa päikesest võtab siis juba Väike
-    kaar 33.'
+    on. 22. aprillil vähendab see päikest üle 5 minuti tänases olukorras 13 naabril
+    (enim Väike kaar 82 0,4 h, üle juhendi piiri ei lähe keegi), koos uute mahutitega
+    10 naabril (enim Väike kaar 82 0,4 h, üle juhendi piiri ei lähe keegi) ja kogu
+    Väike kaar 33 planeeringuga 7 naabril (enim Väike kaar 82 0,4 h, üle juhendi piiri
+    ei lähe keegi). Väiksem arv ei tähenda rohkem päikest: osa päikesest võtab siis
+    juba Väike kaar 33.'
   evidence:
   - background_effect
   limitations:
@@ -300,8 +303,8 @@ findings:
     tuleb kontrollida ehitisregistrist ja kohapeal.'
 - id: talvine-olukord
   statement: '21. detsembril tõuseb päike Tartus kuni 8,2° kõrgusele, mistõttu varjud
-    ulatuvad kaugele: näidispaigutus vähendab otsest päikest 3 hoonel. Juhendi nõue
-    kehtib ainult 22. aprillist 22. augustini.'
+    ulatuvad kaugele: näidispaigutus vähendab otsest päikest üle 5 minuti 3 hoonel.
+    Juhendi nõue kehtib ainult 22. aprillist 22. augustini.'
   evidence:
   - neighbour_by_date
 - id: mura-aruandes
@@ -366,12 +369,12 @@ findings:
 - id: mura-planeeringualal
   statement: 'DP-25-003 näidishoonetest saab öösel, kui kuivati töötab, kõige rohkem
     müra H9 54 dB (3. korrus), H10 53 dB (5. korrus), H7 50 dB (6. korrus), H5 37
-    dB (6. korrus). Arvutuse järgi ületab III kategooria öise piirväärtuse 50 dB 2
-    hoonet 10-st, kuid kindel see ei ole: ületamine on kuni 4 dB, aga samas suunas
-    on arvutus aruande kaardist keskmiselt 6,4 dB valjem. Kui kuivati ei tööta, on
-    valjeim H5 36 dB, leevendusmeetmetega H5 36 dB. Päeval on valjeim H9 57 dB (piirväärtus
-    65 dB). Kõrgemal on müra suurem: H5 valjeim korrus saab 6 dB rohkem kui esimene,
-    seega 2 m kõrgusel tehtud kaart alahindab kortereid.'
+    dB (6. korrus). Arvutuse järgi ületab III kategooria öise piirväärtuse 50 dB 3
+    hoonet 10-st, neist H7 ainult 0,3 dB võrra. Kindel see ei ole: ületamine on kuni
+    4 dB, aga samas suunas on arvutus aruande kaardist keskmiselt 6,4 dB valjem. Kui
+    kuivati ei tööta, on valjeim H5 36 dB, leevendusmeetmetega H5 36 dB. Päeval on
+    valjeim H9 57 dB (piirväärtus 65 dB). Kõrgemal on müra suurem: H5 valjeim korrus
+    saab 6 dB rohkem kui esimene, seega 2 m kõrgusel tehtud kaart alahindab kortereid.'
   evidence:
   - noise_levels
   limitations:
@@ -385,10 +388,10 @@ findings:
     sama helivõimsusega.
 - id: mura-naabritel
   statement: 'Tänases olukorras ületab öine müra kuivati töötades 45 dB arvutuse järgi
-    6 elu- või ühiskondlikul hoonel, enim: Lembitu tn 1e 62 dB, Lembitu tn 8 56 dB,
-    Lembitu tn 10 54 dB, Lembitu tn 12 52 dB, Lembitu tn 2 47 dB, Lembitu tn 12a 47
-    dB. Kuivatita ei ületa seda ükski, kuid Vambola tn 2b jääb piiri juurde (44,1
-    dB).'
+    7 elu- või ühiskondlikul hoonel, neist Lembitu tn 6a ainult 0,1 dB võrra. Valjeimad:
+    Lembitu tn 1e 62 dB, Lembitu tn 8 56 dB, Lembitu tn 10 54 dB, Lembitu tn 12 52
+    dB, Lembitu tn 2 47 dB, Lembitu tn 12a 47 dB. Kuivatita ei ületa seda ükski, kuid
+    Vambola tn 2b jääb piiri juurde (44,1 dB).'
   evidence:
   - noise_levels
   limitations:
@@ -719,11 +722,11 @@ evidence:
 
 Kuidas varjutab detailplaneeringu DP-25-003 võimalik hoonestusmaht naabreid kuupäevade ja kellaaegade kaupa ning milline hoone asukoht oleks iga naabri jaoks halvim?
 
-Scope: 123 elu- või ühiskondlikku hoonet kuni 200 m kaugusel planeeringualast. Run: `run-20261220-000203`. Validation: **warning**.
+Scope: 123 elu- või ühiskondlikku hoonet kuni 200 m kaugusel planeeringualast. Run: `run-20261220-001238`. Validation: **warning**.
 
 ## naidispaigutuse-moju
 
-22. aprillil vähendab näidispaigutus (10 hoonet, ehitisealune 6304 m², brutopind u 34200 m²) otsest päikest vähemalt ühes vaatluspunktis 7 naaberhoonel 123-st. Suurim fassaadide keskmine kaotus päevas: Väike kaar 82 0,4 h; Väike kaar 80 0,3 h; Väike kaar 35 0,2 h; Väike kaar 33a 0,1 h; Sakala tn 2 0,1 h.
+22. aprillil vähendab näidispaigutus (10 hoonet, ehitisealune 6304 m², brutopind u 34200 m²) otsest päikest vähemalt ühes vaatluspunktis üle 5 minuti 7 naaberhoonel 123-st. Suurim fassaadide keskmine kaotus päevas: Väike kaar 82 0,4 h; Väike kaar 80 0,3 h; Väike kaar 35 0,2 h; Väike kaar 33a 0,1 h; Sakala tn 2 0,1 h.
 
 Evidence:
 
@@ -787,7 +790,7 @@ Limitation: Vaatluspunkt ei ole tegelik aken: tubade ja akende paigutus ning hoo
 
 ## taust-mojutab-tulemust
 
-Sama näidispaigutuse mõju sõltub sellest, mis naaberkrundile juba ehitatud on. 22. aprillil vähendab see päikest tänases olukorras 13 naabril (enim Väike kaar 82 0,4 h, üle juhendi piiri ei lähe keegi), koos uute mahutitega 10 naabril (enim Väike kaar 82 0,4 h, üle juhendi piiri ei lähe keegi) ja kogu Väike kaar 33 planeeringuga 7 naabril (enim Väike kaar 82 0,4 h, üle juhendi piiri ei lähe keegi). Väiksem arv ei tähenda rohkem päikest: osa päikesest võtab siis juba Väike kaar 33.
+Sama näidispaigutuse mõju sõltub sellest, mis naaberkrundile juba ehitatud on. 22. aprillil vähendab see päikest üle 5 minuti tänases olukorras 13 naabril (enim Väike kaar 82 0,4 h, üle juhendi piiri ei lähe keegi), koos uute mahutitega 10 naabril (enim Väike kaar 82 0,4 h, üle juhendi piiri ei lähe keegi) ja kogu Väike kaar 33 planeeringuga 7 naabril (enim Väike kaar 82 0,4 h, üle juhendi piiri ei lähe keegi). Väiksem arv ei tähenda rohkem päikest: osa päikesest võtab siis juba Väike kaar 33.
 
 Evidence:
 
@@ -798,7 +801,7 @@ Limitation: Vaatluspunkt ei ole tegelik aken: tubade ja akende paigutus ning hoo
 
 ## talvine-olukord
 
-21. detsembril tõuseb päike Tartus kuni 8,2° kõrgusele, mistõttu varjud ulatuvad kaugele: näidispaigutus vähendab otsest päikest 3 hoonel. Juhendi nõue kehtib ainult 22. aprillist 22. augustini.
+21. detsembril tõuseb päike Tartus kuni 8,2° kõrgusele, mistõttu varjud ulatuvad kaugele: näidispaigutus vähendab otsest päikest üle 5 minuti 3 hoonel. Juhendi nõue kehtib ainult 22. aprillist 22. augustini.
 
 Evidence:
 
@@ -848,7 +851,7 @@ Limitation: Punkt 1 on järeldus kaartide võrdlusest, mitte aruande tekstist. K
 
 ## mura-planeeringualal
 
-DP-25-003 näidishoonetest saab öösel, kui kuivati töötab, kõige rohkem müra H9 54 dB (3. korrus), H10 53 dB (5. korrus), H7 50 dB (6. korrus), H5 37 dB (6. korrus). Arvutuse järgi ületab III kategooria öise piirväärtuse 50 dB 2 hoonet 10-st, kuid kindel see ei ole: ületamine on kuni 4 dB, aga samas suunas on arvutus aruande kaardist keskmiselt 6,4 dB valjem. Kui kuivati ei tööta, on valjeim H5 36 dB, leevendusmeetmetega H5 36 dB. Päeval on valjeim H9 57 dB (piirväärtus 65 dB). Kõrgemal on müra suurem: H5 valjeim korrus saab 6 dB rohkem kui esimene, seega 2 m kõrgusel tehtud kaart alahindab kortereid.
+DP-25-003 näidishoonetest saab öösel, kui kuivati töötab, kõige rohkem müra H9 54 dB (3. korrus), H10 53 dB (5. korrus), H7 50 dB (6. korrus), H5 37 dB (6. korrus). Arvutuse järgi ületab III kategooria öise piirväärtuse 50 dB 3 hoonet 10-st, neist H7 ainult 0,3 dB võrra. Kindel see ei ole: ületamine on kuni 4 dB, aga samas suunas on arvutus aruande kaardist keskmiselt 6,4 dB valjem. Kui kuivati ei tööta, on valjeim H5 36 dB, leevendusmeetmetega H5 36 dB. Päeval on valjeim H9 57 dB (piirväärtus 65 dB). Kõrgemal on müra suurem: H5 valjeim korrus saab 6 dB rohkem kui esimene, seega 2 m kõrgusel tehtud kaart alahindab kortereid.
 
 Evidence:
 
@@ -863,7 +866,7 @@ Limitation: Eeldatud on, et 35 m veskimahu ehitamisel tõstetakse katuseseadmed 
 
 ## mura-naabritel
 
-Tänases olukorras ületab öine müra kuivati töötades 45 dB arvutuse järgi 6 elu- või ühiskondlikul hoonel, enim: Lembitu tn 1e 62 dB, Lembitu tn 8 56 dB, Lembitu tn 10 54 dB, Lembitu tn 12 52 dB, Lembitu tn 2 47 dB, Lembitu tn 12a 47 dB. Kuivatita ei ületa seda ükski, kuid Vambola tn 2b jääb piiri juurde (44,1 dB).
+Tänases olukorras ületab öine müra kuivati töötades 45 dB arvutuse järgi 7 elu- või ühiskondlikul hoonel, neist Lembitu tn 6a ainult 0,1 dB võrra. Valjeimad: Lembitu tn 1e 62 dB, Lembitu tn 8 56 dB, Lembitu tn 10 54 dB, Lembitu tn 12 52 dB, Lembitu tn 2 47 dB, Lembitu tn 12a 47 dB. Kuivatita ei ületa seda ükski, kuid Vambola tn 2b jääb piiri juurde (44,1 dB).
 
 Evidence:
 
@@ -880,7 +883,7 @@ Limitation: Aruanne näitab samu hooneid 2 m kõrgusel, siin on arvestatud kõig
 - Korruse kõrgus on 3,5 m ja parapet 0,5 m. Lähteseisukohad annavad ainult korruste arvu. 3,5 m on elamu (u 3 m) ja büroo (u 3,6–4 m) vahepealne väärtus; vaates saab seda muuta.
 - Hoonestusala on planeeringuala ilma raudteeäärse 16 m tänavakoridorita, 4 m servaribata ja 8 m puhvrita säilivate hoonete ning Väike kaar 33 uute mahutite ja hoonete ümber. Kui Väike kaar 33 uued hooned välja lülitada, jääb vana lao ümber puhver alles ja ala on väiksem. 16 m tuleneb korralduse punktist 5.7.4. Servariba ja 8 m hoonetevaheline kuja on tuleohutuse tavapärane lähtekoht; ametlikku hoonestusala ei ole veel määratud.
 - Planeeringuala seitse olemasolevat hoonet lammutatakse; naaberhooned säilivad, välja arvatud kaks vana ladu Väike kaar 33 krundil. Üldplaneeringu eesmärk on tööstuse väljaviimine ja ala uushoonestamine. Lammutamist ei ole otsustatud.
-- Insolatsiooni loetakse juhendi järgi: päike vähemalt 6° kõrgusel ja vähemalt 10° nurga all fassaadiga, ajasamm 5 minutit. Piisav on 2,5 h katkematult või 3 h kokku, täpsusvaru 5 minutit; üle piiri läheb punkt, mis langeb alla selle või kaotab üle poole päikesest. Ruumi otsese päikesevalguse (insolatsiooni) kestuse arvutamise juhend, veebruar 2020, https://arhliit.ee/wp-content/uploads/2025/10/insolatsiooni_kestuse_arvutamise_juhend_16-04-2020.pdf
+- Insolatsiooni loetakse juhendi järgi: päike vähemalt 6° kõrgusel ja vähemalt 10° nurga all fassaadiga, ajasamm 5 minutit. Piisav on 2,5 h katkematult või 3 h kokku, täpsusvaru 5 minutit; üle piiri läheb punkt, mis langeb alla selle või kaotab üle poole päikesest. Mõjutatud hooneks loetakse hoone, kus vähemalt üks punkt kaotab üle 5 minuti. Ruumi otsese päikesevalguse (insolatsiooni) kestuse arvutamise juhend, veebruar 2020, https://arhliit.ee/wp-content/uploads/2025/10/insolatsiooni_kestuse_arvutamise_juhend_16-04-2020.pdf
 - Vaatluspunktid asuvad naaberhoonete fassaadidel iga u 6 m järel, esimesel korrusel 1,5 m kõrgusel maapinnast ja edasi iga 3 m järel. Akende ja tubade tegelik paigutus ei ole avaandmetes; 1,5 m vastab 0,6 m kõrgusele põrandale ja juhendi 0,9 m vaatluskõrgusele.
 - Naaber on ETAK-i klassi „Elu- või ühiskondlik hoone” kuuluv hoone kuni 200 m kaugusel planeeringualast. ETAK ei erista elamut ühiskondlikust hoonest. Juhend on kohustuslik ainult eluruumidele jm nimetatud ruumidele, seega võib nimekirjas olla hooneid, millele nõue ei kehti.
 - Haljastust ja raudteerajatisi varju allikana ei arvestata; maapinna reljeef ja hoonete katusekujud on arvestatud. Juhend välistab haljastuse ja nõuab reljeefi arvestamist.
@@ -891,7 +894,7 @@ Limitation: Aruanne näitab samu hooneid 2 m kõrgusel, siin on arvestatud kõig
 - Hinnatud tase arvutatakse nagu mürahinnangus: päev 07–23, õhtul 19–23 lisandub 5 dB, elevaatoril tonaalsuse tõttu veel 5 dB. Elevaatori summuti öösel ei tööta, kopp-elevaator töötab päeval 14 h ja öösel 5,6 h. Mürahinnangu 201123-1-A tabel 8 ja peatükk 4.
 - Leevendusmeetmed vähendavad kuivati väljapuhke ja kopp-elevaatori müra 18 dB. Täiendus annab summuti ja tsementplaadi sumbuvuse sagedusribade kaupa (500 Hz juures 34 ja 29 dB, 125 Hz juures 6 ja 20 dB), aga mitte allikate müraspektrit, seega ei saa koguvähenemist otse arvutada. Väärtus on tuletatud täienduse jooniselt 1: 18 dB juures on arvutuse ja kaardi vahe kuivati ümber sama suur kui ilma meetmeteta kaardil.
 - Kui Väike kaar 33 uued hooned on ehitatud, on katusel olevad allikad tõstetud 35 m veskimahu uuele katusele sama kõrgele katusepinnast, koos ekraaniga ja sama helivõimsusega. Maht katab praeguse katuse, planeering ega mürahinnang seadmete uut kohta ei anna.
-- Naabritele kehtib tööstusmüra II kategooria piirväärtus (päeval 60, öösel 45 dB) ja DP-25-003 alale III kategooria oma (65 ja 50 dB). Mürahinnangu tabel 1 (määrus nr 71); korraldus nr 805 käsitleb ala III kategooriana ja lähtub piirväärtustest.
+- Naabritele kehtib tööstusmüra II kategooria piirväärtus (päeval 60, öösel 45 dB) ja DP-25-003 alale III kategooria oma (65 ja 50 dB). Ületamine on iga arvutatud tase, mis 0,1 dB täpsusega on piirväärtusest suurem; arvutuse viga see ei arvesta. Mürahinnangu tabel 1 (määrus nr 71); korraldus nr 805 käsitleb ala III kategooriana ja lähtub piirväärtustest.
 - Kavandatavad hooned on näidispaigutus, mitte planeeringulahendus.
 - Akende ja tubade asukoht ei ole teada, seega ei asenda tulemus juhendikohast insolatsioonianalüüsi.
 - Naabermajade mudelid on enamasti 2021. aastast, uuemad ümberehitused võivad puududa.

@@ -65,7 +65,8 @@ interpretation:
   - id: A5
     statement: 'Insolatsiooni loetakse juhendi järgi: päike vähemalt 6° kõrgusel ja vähemalt 10° nurga all fassaadiga,
       ajasamm 5 minutit. Piisav on 2,5 h katkematult või 3 h kokku, täpsusvaru 5 minutit; üle piiri läheb punkt,
-      mis langeb alla selle või kaotab üle poole päikesest.'
+      mis langeb alla selle või kaotab üle poole päikesest. Mõjutatud hooneks loetakse hoone, kus vähemalt üks punkt
+      kaotab üle 5 minuti.'
     rationale: Ruumi otsese päikesevalguse (insolatsiooni) kestuse arvutamise juhend, veebruar 2020, https://arhliit.ee/wp-content/uploads/2025/10/insolatsiooni_kestuse_arvutamise_juhend_16-04-2020.pdf
   - id: A6
     statement: Vaatluspunktid asuvad naaberhoonete fassaadidel iga u 6 m järel, esimesel korrusel 1,5 m kõrgusel
@@ -123,7 +124,8 @@ interpretation:
     rationale: Maht katab praeguse katuse, planeering ega mürahinnang seadmete uut kohta ei anna.
   - id: A16
     statement: Naabritele kehtib tööstusmüra II kategooria piirväärtus (päeval 60, öösel 45 dB) ja DP-25-003 alale
-      III kategooria oma (65 ja 50 dB).
+      III kategooria oma (65 ja 50 dB). Ületamine on iga arvutatud tase, mis 0,1 dB täpsusega on piirväärtusest
+      suurem; arvutuse viga see ei arvesta.
     rationale: Mürahinnangu tabel 1 (määrus nr 71); korraldus nr 805 käsitleb ala III kategooriana ja lähtub piirväärtustest.
 sources:
   plan_area:
@@ -1729,13 +1731,13 @@ runtime:
     - astral==3.2
 runs:
   latest:
-    id: run-20261220-000203
-    started_at: '2026-12-20T00:02:03.606768+00:00'
-    completed_at: '2026-12-20T00:03:15.702112+00:00'
+    id: run-20261220-001238
+    started_at: '2026-12-20T00:12:38.161980+00:00'
+    completed_at: '2026-12-20T00:13:48.194959+00:00'
     status: warning
-    inputs_hash: sha256:cd533bcf201df633e11e531599e30d72715faa7062b45c6401280fb2e15b0910
-    outputs_hash: sha256:4180863c66e1493a9c092910ededd4a0af41995ed1028ccc70eb1eff4778dd12
+    inputs_hash: sha256:713ea00c6213f53a383d7adde59c3556703c0415e20d6e91dc2ea727a1df424e
+    outputs_hash: sha256:8b3b2f796ac0cb2e6c78da7953a36abd4f86509e0410f2f8518720fb47f80752
     record:
-      path: runs/run-20261220-000203.json
+      path: runs/run-20261220-001238.json
     validation_report:
       path: validation/latest-report.json
