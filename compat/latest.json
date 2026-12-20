@@ -1,7 +1,7 @@
 {
   "schema": "openmapstack-samples-compat/v1",
-  "generated_at": "2026-12-09T13:25:40Z",
-  "git_sha": "ebd2ead",
+  "generated_at": "2026-12-20T06:03:54Z",
+  "git_sha": "9895646",
   "cli_version": "0.6.0",
   "cli_ref": "openmapstack==0.6.0",
   "layers_executed": [
@@ -12,120 +12,16 @@
   "doctor": {
     "status": "degraded",
     "package_version": "0.6.0",
-    "checked_at": "2026-12-09T13:23:41Z",
-    "duration_s": 0.38,
+    "checked_at": "2026-12-20T06:03:54Z",
+    "duration_s": 0.23,
     "returncode": 0,
-    "tools_available": [],
+    "tools_available": [
+      "gdal"
+    ],
     "tools_total": 7,
-    "summary": "0/7 optional GIS tools available (degraded)"
+    "summary": "1/7 optional GIS tools available (degraded)"
   },
   "samples": {
-    "tallinn-transit": {
-      "id": "tallinn-transit",
-      "title": "Tallinn liigub",
-      "kind": "local",
-      "tier": "canary",
-      "app_type": "vite-app",
-      "skills": {
-        "created_with": "0.5.0",
-        "created_at": "2026-10-29",
-        "upgraded_to": null,
-        "upgraded_at": null,
-        "pinned_cli": "openmapstack==0.5.0"
-      },
-      "baseline_mode": "requires_build",
-      "note": "dist/ is gitignored and rebuilt in pages.yml; monitoring/betterstack.json was updated after the committed run record.",
-      "layers": {
-        "doctor": {
-          "status": "degraded",
-          "cli_version": "0.6.0",
-          "checked_at": "2026-12-09T13:23:41Z",
-          "summary": "0/7 optional GIS tools available (degraded)"
-        },
-        "validate": {
-          "status": "failed",
-          "cli_version": "0.6.0",
-          "checked_at": "2026-12-09T13:23:42Z",
-          "duration_s": 2.36,
-          "returncode": 1,
-          "counts": {
-            "passed": 35,
-            "warning": 1,
-            "not_testable": 0,
-            "failed": 4
-          },
-          "summary": "35 passed, 1 warning, 0 not_testable, 4 failed",
-          "sample_failures": [
-            {
-              "check": "delivery.dashboard.evidence",
-              "code": "",
-              "message": "missing target artifact/input: dashboard"
-            },
-            {
-              "check": "credits.rendered",
-              "code": "",
-              "message": "dist/index.html: delivery view is missing or unsafe"
-            },
-            {
-              "check": "outputs.files",
-              "code": "",
-              "message": "declared outputs do not exist: ['dist/index.html']"
-            },
-            {
-              "check": "runs.latest",
-              "code": "",
-              "message": "run input hash mismatch: monitoring/betterstack.json; run input hash mismatch: scripts/betterstack-monitoring.py; run output does not exist: dist/analytics.js; run output does not "
-            }
-          ]
-        },
-        "verify_fast": {
-          "status": "failed",
-          "cli_version": "0.6.0",
-          "checked_at": "2026-12-09T13:23:44Z",
-          "duration_s": 2.51,
-          "returncode": 1,
-          "counts": {
-            "passed": 26,
-            "warning": 0,
-            "not_testable": 11,
-            "failed": 5
-          },
-          "summary": "26 passed, 0 warning, 11 not_testable, 5 failed",
-          "sample_failures": [
-            {
-              "check": "project.declared_files_exist",
-              "code": "declared_files_missing",
-              "message": "missing declared files: ['dist/index.html']"
-            },
-            {
-              "check": "validation.run_record_matches",
-              "code": "hash_mismatch",
-              "message": "inventory hash mismatch: monitoring/betterstack.json"
-            },
-            {
-              "check": "credits.rendered_matches",
-              "code": "credits_rendered_mismatch",
-              "message": "dist/index.html: delivery view is missing or unsafe"
-            },
-            {
-              "check": "delivery.dashboard.evidence_matches",
-              "code": "delivery_artifact_missing",
-              "message": "missing target artifact/input: dashboard"
-            },
-            {
-              "check": "presentation.dashboard_hooks_static",
-              "code": "dashboard_hooks_missing",
-              "message": "dist/index.html: declared dashboard file does not exist (generate it via pipeline.py)"
-            }
-          ]
-        },
-        "verify_rerun": {
-          "status": "not_run",
-          "cli_version": "0.6.0",
-          "summary": "layer not run in this invocation"
-        }
-      }
-    },
     "detailplaneering": {
       "id": "detailplaneering",
       "title": "Idaringtee 21 detailplaneering",
@@ -720,6 +616,44 @@
           "status": "not_run",
           "cli_version": "0.6.0",
           "summary": "layer not run in this invocation"
+        }
+      }
+    },
+    "tallinn-transit": {
+      "id": "tallinn-transit",
+      "title": "Tallinn liigub",
+      "kind": "external",
+      "tier": "external",
+      "app_type": "external",
+      "skills": {
+        "created_with": "0.5.0",
+        "created_at": "2026-10-29",
+        "upgraded_to": null,
+        "upgraded_at": null,
+        "pinned_cli": null
+      },
+      "baseline_mode": "external",
+      "note": "Moved to https://github.com/jaakla/tallinn-transit on 2026-12-20; not checked in this repository.",
+      "layers": {
+        "doctor": {
+          "status": "external",
+          "cli_version": "0.6.0",
+          "summary": "Moved to https://github.com/jaakla/tallinn-transit on 2026-12-20; not checked in this repository."
+        },
+        "validate": {
+          "status": "external",
+          "cli_version": "0.6.0",
+          "summary": "Moved to https://github.com/jaakla/tallinn-transit on 2026-12-20; not checked in this repository."
+        },
+        "verify_fast": {
+          "status": "external",
+          "cli_version": "0.6.0",
+          "summary": "Moved to https://github.com/jaakla/tallinn-transit on 2026-12-20; not checked in this repository."
+        },
+        "verify_rerun": {
+          "status": "external",
+          "cli_version": "0.6.0",
+          "summary": "Moved to https://github.com/jaakla/tallinn-transit on 2026-12-20; not checked in this repository."
         }
       }
     },

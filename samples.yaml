@@ -6,41 +6,6 @@ repository: https://github.com/jaakla/openmapstack-samples
 skills_repository: https://github.com/jaakla/openmapstack-skills
 
 samples:
-  - id: tallinn-transit
-    title: Tallinn liigub
-    kind: local
-    path: tallinn-transit
-    project_file: tallinn-transit/project.yaml
-    live_url: https://jaakla.github.io/openmapstack-samples/tallinn-transit/
-    app_type: vite-app
-    tier: canary
-    skills:
-      created_with: "0.5.0"
-      created_at: "2026-10-29"
-      upgraded_to: null
-      upgraded_at: null
-      pinned_cli: "openmapstack==0.5.0"
-      requirements_file: tallinn-transit/requirements.lock
-    compat:
-      baseline_mode: requires_build
-      rerun_eligible_ci: true
-      note: >-
-        dist/ is gitignored and rebuilt in pages.yml; monitoring/betterstack.json
-        was updated after the committed run record.
-    reanalyze:
-      prompt: >-
-        Build an Estonian-language Tallinn public transit map and door-to-door
-        journey planner covering bus, tram, and Elron rail with stop/address
-        search, live vehicle GPS relay, scheduled departures, and offline-capable
-        GTFS + pedestrian routing.
-      pinned_sources_dir: tallinn-transit/data/source
-      expected_crs: EPSG:3301
-      invariants:
-        - id: offline_gtfs_routing
-          description: Door-to-door journey planner covers bus, tram, and Elron rail in Europe/Tallinn timezone without remote routing dependencies.
-        - id: metric_walk_crs
-          description: Pedestrian transfer and access distances computed in EPSG:3301.
-
   - id: detailplaneering
     title: Idaringtee 21 detailplaneering
     kind: local
@@ -328,6 +293,26 @@ samples:
           description: 100% valid overview coverage across 2018, 2021, and 2025 Estonia tiles (35 tiles per year) with unit L2 norm in [0.98, 1.02].
         - id: semantic_coherence
           description: Gulf of Finland to Gulf of Riga similarity >= 0.95, Tallinn to Tartu >= 0.75, and Soomaa to Endla raised bog >= 0.85 across 64 curated prototypes.
+
+  - id: tallinn-transit
+    title: Tallinn liigub
+    kind: external
+    path: null
+    project_file: null
+    live_url: https://jaakla.github.io/tallinn-transit/
+    app_type: external
+    tier: external
+    skills:
+      created_with: "0.5.0"
+      created_at: "2026-10-29"
+      upgraded_to: null
+      upgraded_at: null
+      pinned_cli: null
+      requirements_file: null
+    compat:
+      baseline_mode: external
+      rerun_eligible_ci: false
+      note: Moved to https://github.com/jaakla/tallinn-transit on 2026-12-20; not checked in this repository.
 
   - id: tartu-sillad
     title: Tartu bridge analysis

@@ -8,7 +8,7 @@ import { analyticsPlugin } from './vite-analytics.mjs';
 const source = readFileSync(new URL('./analytics.js', import.meta.url), 'utf8');
 test('shared source changes require updating each canonical build input pin', () => {
   const pin = createHash('sha256').update(source).update(readFileSync(new URL('./vite-analytics.mjs', import.meta.url))).digest('hex');
-  for (const site of ['tallinn-transit', 'pv-location', 'toompea-3d', 'battlefield-visibility']) {
+  for (const site of ['pv-location', 'toompea-3d', 'battlefield-visibility']) {
     const config = readFileSync(new URL(`../${site}/vite.config.js`, import.meta.url), 'utf8');
     assert(config.includes(`analyticsPlugin('${site}', '${pin}')`));
     assert.throws(() => analyticsPlugin(site, 'old-pin'), /analytics source pin/);

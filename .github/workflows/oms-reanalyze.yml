@@ -16,7 +16,6 @@ on:
           - tallinn-tram-options
           - nuclear-siting
           - pv-location
-          - tallinn-transit
           - detailplaneering
       mode:
         description: "Reanalysis mode: surgical upgrade, comparable (pinned sources), or full (open source discovery)"

@@ -31,7 +31,6 @@ jobs:
             toompea-3d/package-lock.json
             battlefield-visibility/package-lock.json
             pv-location/package-lock.json
-            tallinn-transit/package-lock.json
       - name: Install dependencies
         working-directory: toompea-3d
         run: npm ci
@@ -81,30 +80,6 @@ jobs:
           /tmp/pv-build-env/bin/python pipeline.py
       - name: Prepare verified Idaringtee 21 planning atlas
         run: node detailplaneering/scripts/prepare-pages.mjs _site/detailplaneering
-      - name: Set up Python for Tallinn transit
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version: '3.14'
-      - name: Install Tallinn transit dependencies
-        working-directory: tallinn-transit
-        run: |
-          npm ci
-          python3 -m venv /tmp/tallinn-build-env
-          /tmp/tallinn-build-env/bin/pip install -r requirements.lock
-      - name: Build Tallinn transit with provenance and offline package
-        working-directory: tallinn-transit
-        run: /tmp/tallinn-build-env/bin/python pipeline.py
-      - name: Test Tallinn transit routing and shared GPS cache
-        working-directory: tallinn-transit
-        run: |
-          npm test
-          PYTHONDONTWRITEBYTECODE=1 /tmp/tallinn-build-env/bin/python -m unittest discover -s tests -p 'test_*.py'
-      - name: Install Chromium for Tallinn transit interaction checks
-        working-directory: tallinn-transit
-        run: npx playwright install --with-deps chromium
-      - name: Test Tallinn transit online and offline workflows
-        working-directory: tallinn-transit
-        run: npm run test:browser
       - name: Verify the committed Tartu school walking coverage run
         run: |
           python3 -m venv /tmp/tartu-school-env
@@ -127,12 +102,11 @@ jobs:
           /tmp/estonia-embeddings-env/bin/openmapstack validate estonia-embeddings-browser/project.yaml --strict
       - name: Assemble the site
         run: |
-          mkdir -p _site/toompea-3d _site/battlefield-visibility _site/pv-location _site/tallinn-transit _site/gallery
+          mkdir -p _site/toompea-3d _site/battlefield-visibility _site/pv-location _site/gallery
           cp -a toompea-3d/dist/. _site/toompea-3d/
           cp -a battlefield-visibility/dist/. _site/battlefield-visibility/
           cp -a pv-location/dist/. _site/pv-location/
-          cp -a tallinn-transit/dist/. _site/tallinn-transit/
-          cp tallinn-transit/dist/recover.html _site/tallinn-transit-recover.html
+          cp -a moved/. _site/
           cp index.html _site/index.html
           mkdir -p _site/tartu-school-walk/data
           cp tartu-school-walk/dashboard.html _site/tartu-school-walk/index.html
