@@ -128,6 +128,63 @@
         }
       }
     },
+    "lembitu-insolatsioon": {
+      "id": "lembitu-insolatsioon",
+      "title": "Lembitu 1b ja Väike kaar 41 insolatsioon",
+      "kind": "local",
+      "tier": "canary",
+      "app_type": "builtin-dashboard",
+      "skills": {
+        "created_with": "0.7.0-dev@167be1a4",
+        "created_at": "2026-12-19",
+        "upgraded_to": null,
+        "upgraded_at": null,
+        "pinned_cli": "openmapstack[geo,visual] @ git+https://github.com/jaakla/openmapstack-skills.git@167be1a4026eeb62a3bd9ee9bc5a42214d551e4f"
+      },
+      "baseline_mode": "committed_artifacts",
+      "note": "Built with the unreleased OpenMapStack 0.7.0 (git pin); passes 0.6.0 validate and verify --fast with zero failures. verify --rerun was run locally with the pinned 0.7.0 only, because the pipeline needs the packages in requirements.txt. The run status is warning: noise figure 7 misses the 85 % agreement criterion.",
+      "layers": {
+        "doctor": {
+          "status": "degraded",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-19T23:13:15Z",
+          "summary": "1/7 optional GIS tools available (degraded)"
+        },
+        "validate": {
+          "status": "warning",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-21T10:59:41Z",
+          "duration_s": 0.94,
+          "returncode": 0,
+          "counts": {
+            "passed": 98,
+            "warning": 1,
+            "not_testable": 0,
+            "failed": 0
+          },
+          "summary": "98 passed, 1 warning, 0 not_testable, 0 failed"
+        },
+        "verify_fast": {
+          "status": "warning",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-21T10:59:42Z",
+          "duration_s": 3.25,
+          "returncode": 0,
+          "counts": {
+            "passed": 68,
+            "warning": 0,
+            "not_testable": 24,
+            "failed": 0
+          },
+          "summary": "68 passed, 0 warning, 24 not_testable, 0 failed"
+        },
+        "verify_rerun": {
+          "status": "not_run",
+          "cli_version": "0.6.0",
+          "summary": "layer not run in this invocation"
+        }
+      }
+    },
     "pv-location": {
       "id": "pv-location",
       "title": "Solar Atlas",

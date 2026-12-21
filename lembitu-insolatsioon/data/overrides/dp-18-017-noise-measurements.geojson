@@ -1,0 +1,96 @@
+{
+ "type": "FeatureCollection",
+ "name": "noise_measurements",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::3301"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "MP1",
+    "name": "Lembitu tn 10 ees",
+    "x": 658392.4,
+    "y": 6473099.6,
+    "laeq_2023_07_26": 44,
+    "lafmax_2023_07_26": 45,
+    "laeq_2020_08_27": 58,
+    "lafmax_2020_08_27": 61,
+    "evidence": "KSH aruanne tabel 3 ja joonis 9 (26.07.2023); mürahinnang tabel 6 (27.08.2020, 11-13)"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     658392.4,
+     6473099.6
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "MP2",
+    "name": "Lembitu tn ja Väike kaare nurk",
+    "x": 658310.8,
+    "y": 6473042.9,
+    "laeq_2023_07_26": 43,
+    "lafmax_2023_07_26": 46,
+    "laeq_2020_08_27": 54,
+    "lafmax_2020_08_27": 57,
+    "evidence": "KSH aruanne tabel 3 ja joonis 9 (26.07.2023); mürahinnang tabel 6 (27.08.2020, 11-13)"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     658310.8,
+     6473042.9
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "MP3",
+    "name": "Vambola tn 2a ees",
+    "x": 658245.2,
+    "y": 6473134.7,
+    "laeq_2023_07_26": 45,
+    "lafmax_2023_07_26": 48,
+    "laeq_2020_08_27": 51,
+    "lafmax_2020_08_27": 55,
+    "evidence": "KSH aruanne tabel 3 ja joonis 9 (26.07.2023); mürahinnang tabel 6 (27.08.2020, 11-13)"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     658245.2,
+     6473134.7
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "MP4",
+    "name": "Väike kaar 56 ees",
+    "x": 658213.6,
+    "y": 6473181.1,
+    "laeq_2023_07_26": 48,
+    "lafmax_2023_07_26": 51,
+    "laeq_2020_08_27": 49,
+    "lafmax_2020_08_27": 52,
+    "evidence": "KSH aruanne tabel 3 ja joonis 9 (26.07.2023); mürahinnang tabel 6 (27.08.2020, 11-13)"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     658213.6,
+     6473181.1
+    ]
+   }
+  }
+ ]
+}

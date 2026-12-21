@@ -1,0 +1,276 @@
+{
+ "type": "FeatureCollection",
+ "name": "noise_sources",
+ "crs": {
+  "type": "name",
+  "properties": {
+   "name": "urn:ogc:def:crs:EPSG::3301"
+  }
+ },
+ "features": [
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "A1",
+    "name": "Aspiratsiooniseade 1",
+    "group": "mill",
+    "x": 658283.4,
+    "y": 6473168.0,
+    "lwa_db": 90,
+    "height_from": "roof",
+    "height_m": 1.0,
+    "height_to_m": null,
+    "hours_total": 24,
+    "hours_night": 8.0,
+    "screen_ring": [
+     [
+      658284.5,
+      6473175.0
+     ],
+     [
+      658279.4,
+      6473171.0
+     ],
+     [
+      658283.4,
+      6473166.1
+     ],
+     [
+      658288.5,
+      6473170.2
+     ]
+    ],
+    "screen_top_m": 2.3,
+    "tonal_db": 0,
+    "note": "1 m katusepinnast, ööpäev läbi",
+    "evidence": "Mürahinnang 201123-1-A, tabel 8, lk 13-14"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     658283.4,
+     6473168.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "A2",
+    "name": "Aspiratsiooniseade 2",
+    "group": "mill",
+    "x": 658283.4,
+    "y": 6473173.1,
+    "lwa_db": 90,
+    "height_from": "roof",
+    "height_m": 1.0,
+    "height_to_m": null,
+    "hours_total": 24,
+    "hours_night": 8,
+    "screen_ring": [
+     [
+      658284.5,
+      6473175.0
+     ],
+     [
+      658279.4,
+      6473171.0
+     ],
+     [
+      658283.4,
+      6473166.1
+     ],
+     [
+      658288.5,
+      6473170.2
+     ]
+    ],
+    "screen_top_m": 2.3,
+    "tonal_db": 0,
+    "note": "1 m katusepinnast, ööpäev läbi",
+    "evidence": "Mürahinnang 201123-1-A, tabel 8, lk 13-14"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     658283.4,
+     6473173.1
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "N1",
+    "name": "Nisuveski ventilaator",
+    "group": "mill",
+    "x": 658281.8,
+    "y": 6473169.8,
+    "lwa_db": 88,
+    "height_from": "roof",
+    "height_m": 3.0,
+    "height_to_m": null,
+    "hours_total": 24,
+    "hours_night": 8,
+    "screen_ring": [
+     [
+      658284.5,
+      6473175.0
+     ],
+     [
+      658279.4,
+      6473171.0
+     ],
+     [
+      658283.4,
+      6473166.1
+     ],
+     [
+      658288.5,
+      6473170.2
+     ]
+    ],
+    "screen_top_m": 2.3,
+    "tonal_db": 0,
+    "note": "3 m katusepinnast, ööpäev läbi",
+    "evidence": "Mürahinnang 201123-1-A, tabel 8, lk 13-14"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     658281.8,
+     6473169.8
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "K1",
+    "name": "Kompressoriruumi õhuvõtt",
+    "group": "mill",
+    "x": 658275.8,
+    "y": 6473170.9,
+    "lwa_db": 65,
+    "height_from": "ground",
+    "height_m": 1.5,
+    "height_to_m": null,
+    "hours_total": 24,
+    "hours_night": 8,
+    "screen_ring": null,
+    "screen_top_m": null,
+    "tonal_db": 0,
+    "note": "1,5 m maapinnast, ööpäev läbi",
+    "evidence": "Mürahinnang 201123-1-A, tabel 8, lk 13-14"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     658275.8,
+     6473170.9
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "E1",
+    "name": "Elevaatori summuti",
+    "group": "elevator",
+    "x": 658325.4,
+    "y": 6473146.0,
+    "lwa_db": 104,
+    "height_from": "roof",
+    "height_m": 2.0,
+    "height_to_m": null,
+    "hours_total": 16,
+    "hours_night": 0,
+    "screen_ring": [
+     [
+      658325.52,
+      6473148.12
+     ],
+     [
+      658323.28,
+      6473146.12
+     ],
+     [
+      658325.28,
+      6473143.88
+     ],
+     [
+      658327.52,
+      6473145.88
+     ]
+    ],
+    "screen_top_m": 3.3,
+    "tonal_db": 5,
+    "note": "2 m katusepinnast, ainult päeval; 200 Hz tonaalsus",
+    "evidence": "Mürahinnang 201123-1-A, tabel 8, lk 13-14"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     658325.4,
+     6473146.0
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "D1",
+    "name": "Kuivati väljapuhe",
+    "group": "dryer",
+    "x": 658352.4,
+    "y": 6473121.8,
+    "lwa_db": 97,
+    "height_from": "ground",
+    "height_m": 21.0,
+    "height_to_m": null,
+    "hours_total": 24,
+    "hours_night": 8,
+    "screen_ring": null,
+    "screen_top_m": null,
+    "tonal_db": 0,
+    "note": "21 m maapinnast, ööpäev läbi; kuivati töötab 1-3 kuud aastas",
+    "evidence": "Mürahinnang 201123-1-A, tabel 8, lk 13-14"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     658352.4,
+     6473121.8
+    ]
+   }
+  },
+  {
+   "type": "Feature",
+   "properties": {
+    "id": "B1",
+    "name": "Kopp-elevaator",
+    "group": "bucket",
+    "x": 658365.2,
+    "y": 6473129.8,
+    "lwa_db": 95,
+    "height_from": "ground",
+    "height_m": 0.0,
+    "height_to_m": 23.0,
+    "hours_total": 20,
+    "hours_night": 5.6,
+    "screen_ring": null,
+    "screen_top_m": null,
+    "tonal_db": 0,
+    "note": "0-23 m maapinnast, päeval 14 h ja öösel 5,6 h; töötab koos kuivatiga",
+    "evidence": "Mürahinnang 201123-1-A, tabel 8, lk 13-14"
+   },
+   "geometry": {
+    "type": "Point",
+    "coordinates": [
+     658365.2,
+     6473129.8
+    ]
+   }
+  }
+ ]
+}

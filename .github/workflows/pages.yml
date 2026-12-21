@@ -100,6 +100,11 @@ jobs:
           python3 -m venv /tmp/estonia-embeddings-env
           /tmp/estonia-embeddings-env/bin/pip install 'openmapstack==0.6.0'
           /tmp/estonia-embeddings-env/bin/openmapstack validate estonia-embeddings-browser/project.yaml --strict
+      - name: Verify the committed Lembitu sunlight and noise run
+        run: |
+          python3 -m venv /tmp/lembitu-env
+          /tmp/lembitu-env/bin/pip install 'openmapstack==0.6.0'
+          /tmp/lembitu-env/bin/openmapstack validate lembitu-insolatsioon/project.yaml
       - name: Assemble the site
         run: |
           mkdir -p _site/toompea-3d _site/battlefield-visibility _site/pv-location _site/gallery
@@ -128,6 +133,11 @@ jobs:
           cp estonia-embeddings-browser/findings.md estonia-embeddings-browser/project.yaml _site/estonia-embeddings-browser/
           cp -a estonia-embeddings-browser/web estonia-embeddings-browser/runs estonia-embeddings-browser/validation estonia-embeddings-browser/delivery _site/estonia-embeddings-browser/
           cp -a estonia-embeddings-browser/data/derived _site/estonia-embeddings-browser/data/
+          mkdir -p _site/lembitu-insolatsioon/data
+          cp lembitu-insolatsioon/dashboard.html _site/lembitu-insolatsioon/index.html
+          cp lembitu-insolatsioon/findings.md lembitu-insolatsioon/project.yaml _site/lembitu-insolatsioon/
+          cp -a lembitu-insolatsioon/runs lembitu-insolatsioon/validation lembitu-insolatsioon/delivery _site/lembitu-insolatsioon/
+          cp -a lembitu-insolatsioon/data/derived lembitu-insolatsioon/data/overrides _site/lembitu-insolatsioon/data/
           mkdir -p _site/shared _site/compat
           cp shared/analytics.js _site/shared/analytics.js
           cp compat/latest.json _site/compat/latest.json
