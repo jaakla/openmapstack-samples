@@ -127,11 +127,11 @@
       return false;
     }
 
-    /* Kõigi naabrite enne/pärast. keep = olemasolevad hooned plaanialal jäävad alles. */
-    evaluate(date, list, fh, keep) {
+    /* Kõigi naabrite enne/pärast. keep = olemasolevad hooned plaanialal jäävad alles. only = ainult selle naabri punktid. */
+    evaluate(date, list, fh, keep, only) {
       const { sun, K, a, b } = this.lit(date), boxes = this.boxes(list, fh), RU = this.data.rules, step = RU.step_min, base = keep ? a : b;
       const tb = new Uint16Array(this.n), ta = new Uint16Array(this.n), code = new Uint8Array(this.n);
-      for (let p = 0; p < this.n; p++) {
+      const one = (p) => {
         const x = this.xyz[p * 3], y = this.xyz[p * 3 + 1], z = this.xyz[p * 3 + 2];
         let nb = 0, na = 0, rb = 0, ra = 0, mb = 0, ma = 0;
         for (let k = 0, q = p * K; k < K; k++, q++) {
@@ -141,8 +141,10 @@
         nb *= step; na *= step; tb[p] = nb; ta[p] = na;
         const loss = nb - na, sb = mb * step >= RU.run || nb >= RU.total, sa = ma * step >= RU.run || na >= RU.total;
         code[p] = sb && (!sa || loss > 0.5 * nb) ? 3 : loss <= step ? 0 : sb ? 1 : 2;     // täpsus 5 min on juba lävedes sees
-      }
-      const rows = this.byOwner.map((pts) => {
+      };
+      if (only === undefined) for (let p = 0; p < this.n; p++) one(p); else this.byOwner[only].forEach(one);
+      const rows = this.byOwner.map((pts, j) => {
+        if (only !== undefined && j !== only) return null;
         let s0 = 0, s1 = 0, mx = -1e9, n2 = 0, n3 = 0, st = 0;
         for (const p of pts) { s0 += tb[p]; s1 += ta[p]; mx = Math.max(mx, tb[p] - ta[p]); n2 += code[p] === 2; n3 += code[p] === 3; st = Math.max(st, code[p]); }
         const n = pts.length * 60;
@@ -197,9 +199,9 @@
     }
     baseOf(b) { const c = Engine.corners(b).concat([[b.cx, b.cy]]); return c.reduce((s, q) => s + this.ground5(q[0], q[1]), 0) / 5; }
 
-    inZone(b) {
+    inZone(b, zone = this.zone) {      // pipeline.py ViewZone kordab sama testi samade tehetega
       const c = Engine.corners(b);
-      return this.zone.some((ring) => {
+      return zone.some((ring) => {
         if (!c.every((q) => inside(q, ring))) return false;
         for (let i = 0; i + 1 < ring.length; i++) for (let k = 0; k < 4; k++) if (cross(ring[i], ring[i + 1], c[k], c[(k + 1) % 4])) return false;
         return true;
@@ -219,8 +221,8 @@
     candidates(length, width, grid, turn) {
       const key = [length, width, grid, turn].join();
       if (this.candCache.has(key)) return this.candCache.get(key);
-      const all = this.zone.flat(), xs = all.map((p) => p[0]), ys = all.map((p) => p[1]), out = [];
-      for (let y = Math.min(...ys); y < Math.max(...ys); y += grid) for (let x = Math.min(...xs); x < Math.max(...xs); x += grid) {
+      const all = this.zone.flat(), xs = all.map((p) => p[0]), ys = all.map((p) => p[1]), out = [];       // võrk täismeetritest, nagu ViewZone.candidates
+      for (let y = Math.floor(Math.min(...ys)); y < Math.max(...ys); y += grid) for (let x = Math.floor(Math.min(...xs)); x < Math.max(...xs); x += grid) {
         if (!this.zone.some((r) => inside([x, y], r))) continue;
         for (let rot = 0; rot < 180; rot += turn) { const b = { cx: x, cy: y, length, width, rot }; if (this.inZone(b)) { b.base = this.baseOf(b); out.push(b); } }
       }

@@ -1,5 +1,5 @@
 {
-  "run_id": "run-20261220-002814",
+  "run_id": "run-20261221-105141",
   "status": "warning",
   "checks": [
     {
@@ -38,7 +38,7 @@
     {
       "id": "source_pins_match",
       "status": "passed",
-      "detail": "13 allikafaili, 2 viidet ilma failita"
+      "detail": "13 allikafaili, 4 viidet ilma failita"
     },
     {
       "id": "overrides_applied",
@@ -104,6 +104,22 @@
       "status": "passed"
     },
     {
+      "id": "worst_inside_view_zone",
+      "status": "passed",
+      "positions": 130
+    },
+    {
+      "id": "guideline_period_covered",
+      "status": "passed",
+      "days": 123,
+      "step_days": 1,
+      "reference_dates": [
+        "2027-04-22",
+        "2027-06-21",
+        "2027-08-22"
+      ]
+    },
+    {
       "id": "noise_maps_georeferenced",
       "status": "passed",
       "detail": "{'J4': (109, 0.26), 'J5': (107, 0.26), 'J6': (110, 0.26), 'J7': (110, 0.25), 'J8': (110, 0.27), 'J9': (109, 0.28), 'T1': (73, 0.27), 'T2': (73, 0.27)}"
@@ -130,7 +146,7 @@
     {
       "id": "manifest_report_parity",
       "status": "passed",
-      "detail": "project.yaml nimetab 27 kontrolli ja kõik on tehtud üks kord"
+      "detail": "project.yaml nimetab 29 kontrolli ja kõik on tehtud üks kord"
     }
   ],
   "overrides": [
@@ -187,8 +203,8 @@
       "status": "applied"
     }
   ],
-  "started_at": "2026-12-20T00:28:14.548824+00:00",
-  "completed_at": "2026-12-20T00:29:20.491054+00:00",
-  "inputs_hash": "sha256:c9cac705dee9fb5f8b4f69e401bc928687cc0c5dd60c727fe8bd54b01a11bda9",
-  "outputs_hash": "sha256:868cdc421b93f90b0a5ceecfaa958f79af155b2d30b03509ba83051d60a21864"
+  "started_at": "2026-12-21T10:51:41.263258+00:00",
+  "completed_at": "2026-12-21T10:54:10.152479+00:00",
+  "inputs_hash": "sha256:17c86319b06d2ff91a914c37dfd2389f03dec5f227bae68b37688b01b727c7ff",
+  "outputs_hash": "sha256:87995798c06c51be1f422fe538f2ab128d92fa8e7bcfa189c1c12728b042dc62"
 }

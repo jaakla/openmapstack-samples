@@ -133,6 +133,52 @@ class NoiseModel(unittest.TestCase):
             self.assertAlmostEqual(a, b, places=3)
 
 
+class PublishedResults(unittest.TestCase):
+    """Avaldatud tulemused uuesti brauseri arvutustuumaga, vaate enda andmetest (dashboard.html)."""
+
+    @unittest.skipUnless(shutil.which("node"), "node puudub")
+    def test_browser_replays_worst_positions_and_guideline_period(self):
+        script = r"""
+          const fs = require("fs"); require(process.argv[1]);
+          const html = fs.readFileSync(process.argv[2], "utf8"), m = html.match(/<script id="openmapstack-app-data" type="application\/json">([\s\S]*?)<\/script>/);
+          const D = JSON.parse(m[1]), P = D.params, idx = new Map(D.neighbours.map((n, i) => [n.etak_id, i]));
+          globalThis.Insolation.Engine.create(D).then((e) => {
+            const worst = [], period = [];
+            for (const w of D.worst) {
+              const j = idx.get(w.etak_id);
+              for (const [x, y, rot, kind] of [[w.x, w.y, w.rotation_deg, "best"], [w.over_x, w.over_y, w.over_rotation_deg, "over"]]) {
+                if (x === null) continue;
+                const b = { cx: x, cy: y, length: P.probe[0], width: P.probe[1], rot, floors: w.floors }; b.base = e.baseOf(b);
+                const r = e.evaluate(P.canonical_date, [b], P.floor_height, false, j).rows[j];
+                worst.push({ etak_id: w.etak_id, floors: w.floors, kind, inside: e.inZone(b, e.zoneBuilt), loss: r.loss, lossMax: r.lossMax, over: r.over });
+              }
+            }
+            for (let t = Date.parse(D.period.from); t <= Date.parse(D.period.to); t += D.period.step_days * 864e5) {
+              const date = new Date(t).toISOString().slice(0, 10);
+              e.evaluate(date, D.planned, P.floor_height, false).code.forEach((c, p) => { if (c === 3) period.push([p, date]); });
+            }
+            console.log(JSON.stringify({ worst, period }));
+          });"""
+        run = subprocess.run(["node", "-e", script, str(ROOT / "web/engine.js"), str(ROOT / "dashboard.html")], capture_output=True, text=True, check=True)
+        got = json.loads(run.stdout)
+        import csv
+        rows = {(int(r["etak_id"]), int(r["floors"])): r for r in csv.DictReader((ROOT / "data/derived/worst_positions.csv").read_text(encoding="utf-8").splitlines())}
+        self.assertEqual(len(got["worst"]), sum((r["x"] != "") + (r["over_x"] != "") for r in rows.values()))
+        for g in got["worst"]:
+            r = rows[g["etak_id"], g["floors"]]
+            with self.subTest(etak_id=g["etak_id"], floors=g["floors"], kind=g["kind"]):
+                self.assertTrue(g["inside"])                                   # vaade loeb avaldatud koha lubatuks
+                if g["kind"] == "best":
+                    self.assertEqual(g["over"], int(r["points_over_limit"]))
+                    self.assertAlmostEqual(g["loss"], float(r["loss_mean_h"]), delta=0.0006)
+                    self.assertAlmostEqual(g["lossMax"], float(r["loss_max_h"]), delta=0.0006)
+                else:
+                    self.assertEqual(g["over"], int(r["over_points"]))
+        published = {(int(r["point_id"]), r["date"]) for r in csv.DictReader((ROOT / "data/derived/period_over_limit.csv").read_text(encoding="utf-8").splitlines())}
+        self.assertEqual({tuple(p) for p in got["period"]}, published)
+        self.assertIn((1402, "2027-05-28"), published)                     # Väike kaar 78, ülevaatuses leitud juhtum
+
+
 class Validation(unittest.TestCase):
     def test_every_declared_check_must_be_reported_once(self):
         import pipeline

@@ -157,7 +157,7 @@ details{margin-top:12px;font-size:13.5px}summary{cursor:pointer;font-weight:700}
         <div id="listbox">
           <div class="tools"><input type="search" id="q" placeholder="Otsi aadressi" aria-label="Otsi aadressi"><select id="sort" aria-label="Järjesta"><option value="loss">Suurim kaotus enne</option><option value="worst">Halvim proovihoone enne</option><option value="limit">Piiri ületamise oht enne</option><option value="name">Aadressi järgi</option><option value="dist">Lähimad enne</option></select></div>
           <p class="muted">Tunnid on fassaadide keskmine otsene päike päevas. Vali naaber, et näha, millal ja kust vari tuleb.</p>
-          <p class="muted" id="wnote" hidden>Halvima asukoha numbrid ja nende järgi järjestamine on avaldatud olukorra kohta (22. aprill, korrus 3,5 m, Väike kaar 33 uued hooned ja mahutid olemas). Naabrit avades arvutatakse halvim koht praeguse valiku järgi.</p>
+          <p class="muted" id="wnote">Halvima asukoha numbrid on 22. aprilli kohta: halvimat kohta on otsitud ainult selle päeva päikese järgi.</p>
           <ul class="list" id="list"></ul>
         </div>
       </section>
@@ -213,11 +213,11 @@ details{margin-top:12px;font-size:13.5px}summary{cursor:pointer;font-weight:700}
       <section class="tabpanel" role="tabpanel" id="panel-p" aria-labelledby="tab-p" data-testid="provenance" hidden>
         <h2>Allikad ja meetod</h2><p class="muted" id="parity" style="margin-top:6px"></p>
         <div id="srcs"></div>
-        <h3>Tabelid</h3><p id="dl" class="src"><a href="data/derived/neighbour_by_date.csv">Naabrid kuupäevade kaupa, CSV</a> · <a href="data/derived/neighbour_by_date.xlsx">XLSX</a><br><a href="data/derived/worst_positions.csv">Halvimad asukohad, CSV</a> · <a href="data/derived/worst_positions.xlsx">XLSX</a><br><a href="data/derived/noise_levels.csv">Müratasemed fassaadidel, CSV</a> · <a href="data/derived/noise_levels.xlsx">XLSX</a><br><a href="data/derived/noise_check.csv">Müra kontrollarvutuse võrdlus, CSV</a> · <a href="data/derived/noise_check.xlsx">XLSX</a></p>
+        <h3>Tabelid</h3><p id="dl" class="src"><a href="data/derived/neighbour_by_date.csv">Naabrid kuupäevade kaupa, CSV</a> · <a href="data/derived/neighbour_by_date.xlsx">XLSX</a><br><a href="data/derived/period_over_limit.csv">Juhendi periood, punktid üle piiri päevade kaupa, CSV</a> · <a href="data/derived/period_over_limit.xlsx">XLSX</a><br><a href="data/derived/worst_positions.csv">Halvimad asukohad, CSV</a> · <a href="data/derived/worst_positions.xlsx">XLSX</a><br><a href="data/derived/noise_levels.csv">Müratasemed fassaadidel, CSV</a> · <a href="data/derived/noise_levels.xlsx">XLSX</a><br><a href="data/derived/noise_check.csv">Müra kontrollarvutuse võrdlus, CSV</a> · <a href="data/derived/noise_check.xlsx">XLSX</a></p>
         <h3>Eeldused</h3><div id="assume"></div>
       </section>
     </div>
-    <footer class="foot" data-openmapstack-provenance>__CREDITS_HTML__<p>Andmed: Maa- ja Ruumiamet, Tartu Linnavalitsus, Casa Planeeringud OÜ, Akukon Eesti OÜ, LEMMA OÜ. <span id="pv"></span></p></footer>
+    <footer class="foot" data-openmapstack-provenance>__CREDITS_HTML__<p>Andmed: Maa- ja Ruumiamet, Tartu Linnavalitsus, Casa Planeeringud OÜ, Akukon Eesti OÜ, LEMMA OÜ. Insolatsioonijuhend: Eesti Arhitektide Liit. <span id="pv"></span></p></footer>
   </aside>
   <main class="stage" id="stage">
     <div id="map" data-testid="map" role="application" aria-label="3D kaart: lohista liikumiseks, parema nupuga pööra, rulliga suumi"></div>

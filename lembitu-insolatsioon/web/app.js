@@ -10,6 +10,9 @@
   const dateText = (d) => +d.slice(8) + ". " + MONTH[+d.slice(5, 7) - 1];
   const ON = ["jaanuaril", "veebruaril", "märtsil", "aprillil", "mail", "juunil", "juulil", "augustil", "septembril", "oktoobril", "novembril", "detsembril"];
   const dateOn = (d) => +d.slice(8) + ". " + ON[+d.slice(5, 7) - 1];
+  const OF = ["jaanuari", "veebruari", "märtsi", "aprilli", "mai", "juuni", "juuli", "augusti", "septembri", "oktoobri", "novembri", "detsembri"];
+  const dateOf = (d) => +d.slice(8) + ". " + OF[+d.slice(5, 7) - 1];                     // „22. aprilli kohta”
+  const span = (a, b) => `${+a.slice(8)}. ${OF[+a.slice(5, 7) - 1]}st ${+b.slice(8)}. ${OF[+b.slice(5, 7) - 1]}ni`;   // „28. maist 17. juulini”
   const MON3 = ["jaan", "veebr", "märts", "apr", "mai", "juuni", "juuli", "aug", "sept", "okt", "nov", "dets"];
   const css = (n) => { const p = document.createElement("i"); p.style.color = `var(${n})`; document.body.append(p); const c = getComputedStyle(p).color; p.remove(); return c; };
   const P = DATA.params, N = DATA.neighbours, [X0, Y1, EW, EH] = DATA.extent;
@@ -259,8 +262,11 @@
     const hit = R.rows.map((r, i) => ({ ...r, i })).filter((r) => r.lossMax > 0.1).sort((a, b) => b.loss - a.loss), over = R.rows.filter((r) => r.status === 3).length;
     $("lead").innerHTML = !hit.length ? `<strong>Praegune seis ei võta ühelgi naabril üle 5 minuti päikest</strong>${dateOn(S.date)}, ${N.length} hoonet kuni 200 m kaugusel.`
       : `<strong>Enim kaotab ${esc(N[hit[0].i].address)}: ${et(hit[0].loss)} h päevas</strong>${dateOn(S.date)} saab üle 5 minuti vähem päikest ${hit.length} hoonet ${N.length}-st. ${over ? `Neist ${over} hoonel on vähemalt üks fassaadipunkt üle juhendi piiri.` : "Ükski punkt ei lähe üle juhendi piiri."}`;
-    const risk = DATA.worst.filter((w) => w.floors === S.worst && w.over_points).length;
-    if (published() && sameBoxes()) $("lead").innerHTML += ` Halvasti paigutatud üksik ${S.worst}-korruseline hoone viiks aga üle piiri ${risk} naabrit.`;
+    const risk = DATA.worst.filter((w) => w.floors === S.worst && w.over_points).length, PD = DATA.period;
+    if (published() && sameBoxes()) {
+      $("lead").innerHTML += ` Juhendi kogu perioodil ${span(PD.from, PD.to)} (arvutatud ${PD.days} päeva) ${PD.points ? `läheb vähemalt ühel päeval üle piiri ${PD.points} punkti ${PD.buildings} hoonel.` : "ei lähe ühelgi päeval ükski punkt üle piiri."}`;
+      $("lead").innerHTML += ` ${dateOn(P.canonical_date)} viiks halvasti paigutatud üksik ${S.worst}-korruseline hoone üle piiri ${risk} naabrit (halvimat kohta on otsitud ainult selle päeva järgi).`;
+    }
     const d = S.date.slice(5);
     if (d < "04-22" || d > "08-22") $("lead").innerHTML += "<small>Juhendi nõue kehtib 22. aprillist 22. augustini, sellel päeval on võrdlus ainult teadmiseks.</small>";
   }
@@ -269,7 +275,9 @@
     const q = $("q").value.trim().toLowerCase(), k = $("sort").value;
     const rows = N.map((n, i) => ({ n, i, r: R.rows[i], w: pubWorst(i) })).filter((r) => !q || r.n.address.toLowerCase().includes(q));
     rows.sort({ loss: (a, b) => b.r.loss - a.r.loss || b.w.loss_mean_h - a.w.loss_mean_h, worst: (a, b) => b.w.loss_mean_h - a.w.loss_mean_h, limit: (a, b) => b.w.over_points - a.w.over_points || b.w.loss_mean_h - a.w.loss_mean_h, name: (a, b) => a.n.address.localeCompare(b.n.address, "et", { numeric: true }), dist: (a, b) => a.n.distance_m - b.n.distance_m }[k]);
-    const canon_ = published(); $("wnote").hidden = canon_;
+    const canon_ = published();
+    $("wnote").textContent = canon_ ? `Halvima asukoha numbrid on ${dateOf(P.canonical_date)} kohta: halvimat kohta on otsitud ainult selle päeva päikese järgi.`
+      : `Halvima asukoha numbrid ja nende järgi järjestamine on avaldatud olukorra kohta (${dateText(P.canonical_date)}, korrus ${et(P.floor_height)} m, Väike kaar 33 uued hooned ja mahutid olemas). Naabrit avades arvutatakse halvim koht praeguse valiku järgi.`;
     $("list").innerHTML = rows.map(({ n, i, r, w }) => `<li><button type="button" data-n="${i}"><i class="sw" style="--c:var(${lossVar(r.loss)})"></i><b>${esc(n.address)}</b><span class="v num">${lossTxt(r.loss)}</span><span class="s num">${et(r.before)} → ${et(r.after)} h, ${STATUS[r.status]}</span><span class="w num">${canon_ ? "" : "avaldatud "}halvim ${lossTxt(w.loss_mean_h)}</span>${w.over_points ? `<span class="s x">${canon_ ? "Halvas" : "Avaldatud olukorras läheks halvas"} kohas ${canon_ ? "läheks " : ""}${w.over_points} punkti ${n.points}-st üle juhendi piiri</span>` : ""}</button></li>`).join("") || `<li class="muted">Sellist aadressi naabrite seas ei ole.</li>`;
   }
 
@@ -284,18 +292,22 @@
     const n = N[i], r = R.rows[i], pts = eng.byOwner[i], lv = [];
     for (const p of pts) { const l = (lv[eng.level[p]] ||= { b: 0, a: 0, n: 0 }); l.b += R.tb[p] / 60; l.a += R.ta[p] / 60; l.n++; }
     const mx = Math.max(...lv.filter(Boolean).map((l) => l.b / l.n), 0.1);
-    const w = worstNow, sl = eng.backgroundLoss(i, S.date), txt = [`Kõik ${n.points} vaatluspunkti saavad sama palju päikest kui ilma plaanita.`, "Päikest jääb vähemaks, kuid ükski punkt ei lange alla piisava kestuse ega kaota üle poole.", `${r.low} punkti ${n.points}-st on ka ilma plaanita alla piisava kestuse ja kaotavad veel. Juhend ei luba sellisel eluruumil päikest vähendada.`, `${r.over} punkti ${n.points}-st langeb alla piisava kestuse või kaotab üle poole päikesest.` + (r.low ? ` Lisaks kaotab ${r.low} ka ilma plaanita napi päikesega punkti.` : "")][r.status];
+    const same = `Ükski vaatluspunkt ei kaota üle 5 minuti päikest${r.lossMax > 0 ? " (mõni kaotab kuni 5 minutit, see on juhendi täpsuse piires)" : ""}.` + (r.loss < -0.004 ? ` Plaaniala vanade hoonete lammutamise tõttu saab maja keskmiselt ${et(-r.loss, 2)} h päevas rohkem päikest.` : "");
+    const pub = published() && sameBoxes(), PD = DATA.period, per = !pub ? "" : n.period_points_over_limit
+      ? `<p class="note">Juhendi kogu perioodil ${span(PD.from, PD.to)} läheb ${n.period_points_over_limit} punkti ${n.points}-st vähemalt ühel päeval üle piiri: kokku ${n.period_days_over_limit} päeval ${span(n.period_first_date, n.period_last_date)}. Päevad on vahelehel „Allikad” tabelis „Juhendi periood”. Vali mõni neist kuupäeva liuguriga, et seda vaates näha.</p>`
+      : `<p class="muted">Juhendi kogu perioodil ${span(PD.from, PD.to)} (arvutatud ${PD.days} päeva) ei lähe ükski selle maja punkt ühelgi päeval üle piiri.</p>`;
+    const w = worstNow, sl = eng.backgroundLoss(i, S.date), txt = [same, "Päikest jääb vähemaks, kuid ükski punkt ei lange alla piisava kestuse ega kaota üle poole.", `${r.low} punkti ${n.points}-st on ka ilma plaanita alla piisava kestuse ja kaotavad veel. Juhend ei luba sellisel eluruumil päikest vähendada.`, `${r.over} punkti ${n.points}-st langeb alla piisava kestuse või kaotab üle poole päikesest.` + (r.low ? ` Lisaks kaotab ${r.low} ka ilma plaanita napi päikesega punkti.` : "")][r.status];
     el.innerHTML = `<button class="btn" type="button" id="back">← Kõik naabrid</button>
       <h2 style="margin-top:12px">${esc(n.address)}</h2><p class="muted">${esc(n.etak_class)}, ${et(n.height_m, 0)} m kõrge, plaanialast ${et(n.distance_m, 0)} m</p>
       <div class="kpis num"><div><b>${et(r.before)} h</b>ilma plaanita</div><div><b>${et(r.after)} h</b>plaaniga</div><div><b>${lossTxt(r.lossMax)}</b>halvim punkt</div></div>
-      <p class="note">${txt}</p>${Math.abs(sl) > 0.04 ? `<p class="muted">Väike kaar 33 planeering ${sl > 0 ? "võtab siin" : "annab siin vanade ladude lammutamisega"} ${dateOn(S.date)} ise ${et(Math.abs(sl))} h päevas${sl > 0 ? "" : " juurde"}. See on „ilma plaanita” ajas juba arvestatud.</p>` : ""}
+      <p class="note">${txt}</p>${per}${Math.abs(sl) > 0.04 ? `<p class="muted">Väike kaar 33 planeering ${sl > 0 ? "võtab siin" : "annab siin vanade ladude lammutamisega"} ${dateOn(S.date)} ise ${et(Math.abs(sl))} h päevas${sl > 0 ? "" : " juurde"}. See on „ilma plaanita” ajas juba arvestatud.</p>` : ""}
       <h3>Korruste kaupa, ${dateText(S.date)}</h3>${lv.map((l, k) => l ? `<div class="lv num"><span>${k + 1}. korrus</span><i><span style="width:${100 * l.a / l.n / mx}%"></span><span style="width:${100 * (l.b - l.a) / l.n / mx}%"></span></i><em>${et(l.a / l.n)} / ${et(l.b / l.n)} h</em></div>` : "").reverse().join("")}
       <div class="key"><span><i class="sw" style="--c:var(--sun)"></i>jääb alles</span><span><i class="sw" style="--c:var(--l3)"></i>kaob plaani tõttu</span></div>
       <h3>Millal päike kaob</h3><canvas id="cal" role="img" aria-label="Aasta kuud ja kellaajad: millal plaan varjab"></canvas>
       <div class="key"><span><i class="sw" style="--c:var(--sun)"></i>päike alles</span><span><i class="sw" style="--c:var(--l1)"></i>osaliselt varjus</span><span><i class="sw" style="--c:var(--l4)"></i>täielikult varjus</span></div>
       <p class="muted num" id="calt">Vali kalendris ruut, et minna sellesse hetke.</p>
       <h3>Halvim asukoht ühele hoonele</h3><div id="wfslot"></div><div class="chips" role="group" aria-label="Mida halvimaks lugeda"><button type="button" id="o0" aria-pressed="${!S.byLimit}">Enim kadunud tunde</button><button type="button" id="o1" aria-pressed="${S.byLimit}">Enim punkte üle piiri</button></div>
-      <p style="font-size:14px;margin-top:4px">${w && w.best ? `${S.worst}-korruseline 42 × 16 m hoone punase raami kohal võtaks ${dateOn(S.date)} keskmiselt <b>${et(w.row.loss)} h</b> ja halvimas punktis ${et(w.row.lossMax)} h päikest. Üle juhendi piiri läheks <b>${w.row.over} punkti ${n.points}-st</b>.` : S.byLimit ? `Ükski lubatud asukoht ei vii ${S.worst}-korruselise hoonega selle maja punkte üle juhendi piiri.` : "Ükski lubatud asukoht ei varjuta seda hoonet."}</p>
+      <p style="font-size:14px;margin-top:4px">${w && w.best ? `${S.worst}-korruseline 42 × 16 m hoone punase raami kohal võtaks ${dateOn(S.date)} keskmiselt <b>${et(w.row.loss)} h</b> ja halvimas punktis ${et(w.row.lossMax)} h päikest. Üle juhendi piiri läheks <b>${w.row.over} punkti ${n.points}-st</b>.` : S.byLimit ? `Otsing ei leidnud lubatud asukohta, kus ${S.worst}-korruseline hoone viiks selle maja punkte üle juhendi piiri.` : "Otsing ei leidnud lubatud asukohta, kus proovihoone seda maja varjaks."}${w && w.best ? "" : " Otsing käib 8 m ja 15° sammuga, seega võib mõni koht siiski veidi varjata."}${published() ? ` Halvimat kohta on otsitud ainult ${dateOf(P.canonical_date)} päikese järgi; teistel päevadel võib see olla mujal.` : ""}</p>
       ${published() ? `<p class="muted">Kui kogu hoonestusala oleks 8 korrust täis, oleks kaotus keskmiselt ${et(n.envelope_loss_mean_h)} h ja halvimas punktis ${et(n.envelope_loss_max_h)} h. Rohkem ei saa ükski paigutus võtta.</p>` : ""}
       <div class="btns"><button class="btn" type="button" id="wm" aria-pressed="${S.map}">Näita kõiki asukohti</button><button class="btn" type="button" id="wput" ${w && w.best ? "" : "disabled"}>Vii ${S.sel !== null && S.boxes[S.sel] ? S.boxes[S.sel].id : "lähim hoone"} sinna</button><button class="btn main" type="button" id="wall">Sea kõik hooned halvimalt</button></div>
       <p class="muted" id="wmsg" role="status">${S.map && w && w.cells ? `Ruudu värv näitab, ${S.byLimit ? "mitu punkti viiks samasse kohta pandud hoone üle piiri" : "kui palju päikest võtaks samasse kohta pandud hoone"}, tumedam on rohkem.` : ""}</p>`;
@@ -333,7 +345,7 @@
       worstNow = { best: x === null ? null : { cx: x, cy: y, rot, length: P.probe[0], width: P.probe[1], floors: S.worst } };
       if (S.map) worstNow.cells = eng.worstMap(S.nb, S.date, S.worst, S.fh, false, S.byLimit).cells;
     } else worstNow = eng.worstMap(S.nb, S.date, S.worst, S.fh, keepOld(), S.byLimit);
-    if (worstNow.best) { worstNow.best.base = eng.baseOf(worstNow.best); worstNow.row = eng.evaluate(S.date, [worstNow.best], S.fh, keepOld()).rows[S.nb]; }
+    if (worstNow.best) { worstNow.best.base = eng.baseOf(worstNow.best); worstNow.row = eng.evaluate(S.date, [worstNow.best], S.fh, keepOld(), S.nb).rows[S.nb]; }
   }
 
   /* Uuendused: live = lohistamise ajal (kerge), muidu täielik */
@@ -595,8 +607,8 @@
       const F = NOISE.facades(active(), S.fh), E = await nz.run(F.map((f) => f.x), F.map((f) => f.y), F.map((f) => f.z), opt("Arvutan fassaade")); if (!E) return; c.own = { F, E, fh: S.fh };
     }
     if (!c.nb) {
-      const X = [], Y = [], Z = [], owner = [], level = [], hub = ND.src0.reduce((s, q) => [s[0] + q.x / ND.src0.length, s[1] + q.y / ND.src0.length], [0, 0]);
-      N.forEach((_, i) => { for (const p of eng.byOwner[i]) { const a = eng.normal[p] * Math.PI / 180, x = eng.xyz[p * 3] + 0.7 * Math.sin(a), y = eng.xyz[p * 3 + 1] + 0.7 * Math.cos(a); if (Math.hypot(x - hub[0], y - hub[1]) < ND.model.reach + 20 && x > dx && x < dx + dw && y < dy && y > dy - dh) { X.push(x); Y.push(y); Z.push(eng.xyz[p * 3 + 2]); owner.push(i); level.push(eng.level[p]); } } });
+      const X = [], Y = [], Z = [], owner = [], level = [], hub = ND.model.hub;       // sama keskpunkt ja raadius mis arvutuskäigus (seitse tabeli allikat)
+      N.forEach((_, i) => { for (const p of eng.byOwner[i]) { const a = eng.normal[p] * Math.PI / 180, x = eng.xyz[p * 3] + 0.7 * Math.sin(a), y = eng.xyz[p * 3 + 1] + 0.7 * Math.cos(a); if (Math.hypot(x - hub[0], y - hub[1]) < ND.model.reach && x > dx && x < dx + dw && y < dy && y > dy - dh) { X.push(x); Y.push(y); Z.push(eng.xyz[p * 3 + 2]); owner.push(i); level.push(eng.level[p]); } } });
       const E = await nz.run(X, Y, Z, opt("Arvutan naabermaju")); if (!E) return; c.nb = { E, owner, level };
     }
     drawNoise(); noiseParity();
@@ -625,7 +637,9 @@
     const c = nCache, id = new Map(N.map((n, i) => [String(n.etak_id), i])), got = new Map(), put = (k, L, i) => { const a = got.get(k) || ND.scenarios.map(() => 0); L.forEach((l, s) => { a[s] = Math.max(a[s], l[i]); }); got.set(k, a); };
     const A = ND.scenarios.map((s) => nz.level(c.nb.E, s)), B = ND.scenarios.map((s) => nz.level(c.own.E, s));
     c.nb.owner.forEach((o, i) => put(`n${o}|${c.nb.level[i] + 1}`, A, i)); c.own.F.forEach((f, i) => put(`p${DATA.planned[f.k].id}|${f.f + 1}`, B, i));
-    let worst = 0, sum = 0, n = 0; for (const [kind, oid, fl, ...v] of ND.levels) { const g = got.get(kind === "planned" ? `p${oid}|${fl}` : `n${id.get(oid)}|${fl}`); if (!g) { worst = 99; continue; } v.forEach((q, s) => { const d = Math.abs(q - g[s]); worst = Math.max(worst, d); sum += d; n++; }); }
+    let worst = 0, sum = 0, n = 0; const seen = new Set();
+    for (const [kind, oid, fl, ...v] of ND.levels) { const k = kind === "planned" ? `p${oid}|${fl}` : `n${id.get(oid)}|${fl}`, g = got.get(k); seen.add(k); if (!g) { worst = 99; continue; } v.forEach((q, s) => { const d = Math.abs(q - g[s]); worst = Math.max(worst, d); sum += d; n++; }); }
+    if ([...got.keys()].some((k) => !seen.has(k))) worst = 99;          // brauser arvutas korruse, mida arvutuskäigu tabelis ei ole
     nParity = { worst, mean: sum / n, n }; document.documentElement.dataset.noiseParity = worst.toFixed(3); noisePanel();
   }
 
@@ -707,8 +721,23 @@
     const idx = new Map(N.map((n, i) => [n.etak_id, i])), by = {}; let worst = 0;
     for (const d of P.dates) by[d] = eng.evaluate(d, DATA.planned, P.floor_height, false).rows;
     for (const r of DATA.by_date) { const q = by[r.date][idx.get(r.etak_id)]; worst = Math.max(worst, Math.abs(q.before - r.before_mean_h), Math.abs(q.after - r.after_mean_h), Math.abs(q.lossMax - r.loss_max_h), Math.abs(q.over - r.points_over_limit)); }
-    $("parity").textContent = worst < 0.02 ? `Kontroll: brauseri arvutus klapib arvutuskäigu tulemusega kõigil ${DATA.by_date.length} võrdlusel (suurim erinevus ${et(worst, 3)} h).` : `Tähelepanu: brauseri arvutus erineb arvutuskäigu tulemusest kuni ${et(worst, 2)} h.`;
+    // avaldatud halvimad asukohad: sama koht, sama alus ja sama hoonestusala test peavad andma sama tulemuse
+    let wDiff = 0, wBad = 0, wN = 0;
+    for (const w of DATA.worst) {
+      const j = idx.get(w.etak_id);
+      for (const [x, y, rot, over] of [[w.x, w.y, w.rotation_deg, false], [w.over_x, w.over_y, w.over_rotation_deg, true]]) {
+        if (x === null) continue;
+        const b = { cx: x, cy: y, length: P.probe[0], width: P.probe[1], rot, floors: w.floors }; b.base = eng.baseOf(b); wN++;
+        const q = eng.evaluate(P.canonical_date, [b], P.floor_height, false, j).rows[j];
+        if (!eng.inZone(b, eng.zoneBuilt) || q.over !== (over ? w.over_points : w.points_over_limit)) wBad++;
+        if (!over) wDiff = Math.max(wDiff, Math.abs(q.loss - w.loss_mean_h), Math.abs(q.lossMax - w.loss_max_h));
+      }
+    }
+    const ok = worst < 0.02 && !wBad && wDiff < 0.02;
+    $("parity").textContent = ok ? `Kontroll: brauseri arvutus klapib arvutuskäigu tulemusega kõigil ${DATA.by_date.length} kuupäeva võrdlusel (suurim erinevus ${et(worst, 3)} h) ja kõigil ${wN} avaldatud halvimal asukohal (suurim erinevus ${et(wDiff, 3)} h).`
+      : `Tähelepanu: brauseri arvutus erineb arvutuskäigu tulemusest kuni ${et(Math.max(worst, wDiff), 2)} h${wBad ? `, ${wBad} avaldatud halvimat asukohta annab brauseris teise tulemuse` : ""}.`;
     document.documentElement.dataset.parity = worst.toFixed(4);
+    document.documentElement.dataset.worstParity = `${wBad}/${wN}/${wDiff.toFixed(4)}`;
   }, 600);
   window.__insolation = { S, M, noiseOn, nSet, get noise() { return { cache: nCache, parity: nParity, status: nStatus, busy: !nJob.dead && !!nStatus }; }, eng, update, view, setDate, setMinute, selectNb, selectB, get R() { return R; }, get worst() { return worstNow; }, cam, controls };
 })().catch((e) => { console.error(e); const l = document.getElementById("load"); l.hidden = false; l.textContent = "Vaate avamine ebaõnnestus: " + e.message; });

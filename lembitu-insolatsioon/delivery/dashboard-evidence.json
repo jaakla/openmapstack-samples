@@ -31,8 +31,8 @@
           },
           {
             "id": "A5",
-            "statement": "Insolatsiooni loetakse juhendi järgi: päike vähemalt 6° kõrgusel ja vähemalt 10° nurga all fassaadiga, ajasamm 5 minutit. Piisav on 2,5 h katkematult või 3 h kokku, täpsusvaru 5 minutit; üle piiri läheb punkt, mis langeb alla selle või kaotab üle poole päikesest. Mõjutatud hooneks loetakse hoone, kus vähemalt üks punkt kaotab üle 5 minuti.",
-            "rationale": "Ruumi otsese päikesevalguse (insolatsiooni) kestuse arvutamise juhend, veebruar 2020, https://arhliit.ee/wp-content/uploads/2025/10/insolatsiooni_kestuse_arvutamise_juhend_16-04-2020.pdf"
+            "statement": "Insolatsiooni loetakse juhendi järgi: päike vähemalt 6° kõrgusel ja vähemalt 10° nurga all fassaadiga, ajasamm 5 minutit. Piisav on 2,5 h katkematult või 3 h kokku, täpsusvaru 5 minutit; üle piiri läheb punkt, mis langeb alla selle või kaotab üle poole päikesest. Mõjutatud hooneks loetakse hoone, kus vähemalt üks punkt kaotab üle 5 minuti. Nõue kehtib 22. aprillist 22. augustini: näidispaigutus on arvutatud selle perioodi iga päeva kohta, halvima asukoha otsing ning Väike kaar 33 ja taustade piiriületused ainult 22. aprilli kohta.",
+            "rationale": "Ruumi otsese päikesevalguse (insolatsiooni) kestuse arvutamise juhend, veebruar 2020 (allikas insolation_guideline, SHA-256 failis project.yaml), https://arhliit.ee/wp-content/uploads/2025/10/insolatsiooni_kestuse_arvutamise_juhend_16-04-2020.pdf"
           },
           {
             "id": "A6",
@@ -98,7 +98,7 @@
           "dataset": "PL_detailplaneeringud_avalik, kiht 4 Planeeringuala",
           "source_url": "https://gis.tartulv.ee/arcgis/rest/services/Planeeringud/PL_detailplaneeringud_avalik/FeatureServer/4",
           "access": {
-            "method": "ArcGIS REST",
+            "method": "ArcGIS REST; väljavõttest on eemaldatud väli Korraldaja (ametniku nimi), muu vastus on muutmata",
             "retrieved_at": "2026-12-19T21:18:50+02:00"
           },
           "version": {
@@ -107,7 +107,7 @@
           "pin": {
             "class": "local_snapshot",
             "path": "data/source/plan_area.esri.json",
-            "sha256": "sha256:5dec0536163b3d903659f0a254ce29f5b3b0ec7577cab16c13ec8fa3e4242527",
+            "sha256": "sha256:a77efc5842f306413cfe3a0d1fbed14ab4af6ff91da800fd070f9acfa420ec25",
             "captured_at": "2026-12-19T21:18:50+02:00"
           },
           "selection": {
@@ -591,7 +591,7 @@
             "crs": "EPSG:3301"
           },
           "license": {
-            "name": "Avalik planeeringudokument (Tartu linn); joonise autor Casa Planeeringud OÜ",
+            "name": "Avalik planeeringudokument (Tartu linn), joonise autor Casa Planeeringud OÜ; taaskasutuse tingimusi ei ole kontrollitud",
             "url": "https://planeeringud.tartu.ee/"
           },
           "schema": {
@@ -625,7 +625,7 @@
             "crs": "EPSG:3301"
           },
           "license": {
-            "name": "Avalik planeeringudokument (Tartu linn); joonise autor Casa Planeeringud OÜ",
+            "name": "Avalik planeeringudokument (Tartu linn), joonise autor Casa Planeeringud OÜ; taaskasutuse tingimusi ei ole kontrollitud",
             "url": "https://planeeringud.tartu.ee/"
           },
           "schema": {
@@ -665,7 +665,7 @@
             "crs": "EPSG:3301"
           },
           "license": {
-            "name": "Avalik planeeringudokument (Tartu linn); koostaja Akukon Eesti OÜ",
+            "name": "Avalik planeeringudokument (Tartu linn), koostaja Akukon Eesti OÜ; taaskasutuse tingimusi ei ole kontrollitud, repos on ainult arvutuse jaoks vajalikud leheküljed",
             "url": "https://planeeringud.tartu.ee/"
           },
           "schema": {
@@ -706,7 +706,7 @@
             "crs": "EPSG:3301"
           },
           "license": {
-            "name": "Avalik planeeringudokument (Tartu linn); koostaja Akukon Eesti OÜ",
+            "name": "Avalik planeeringudokument (Tartu linn), koostaja Akukon Eesti OÜ; taaskasutuse tingimusi ei ole kontrollitud, repos on ainult arvutuse jaoks vajalikud leheküljed",
             "url": "https://planeeringud.tartu.ee/"
           },
           "schema": {
@@ -746,7 +746,7 @@
             "crs": "EPSG:3301"
           },
           "license": {
-            "name": "Avalik planeeringudokument (Tartu linn); joonised 17–18 on väljavõte linna strateegilisest mürakaardist",
+            "name": "Avalik planeeringudokument (Tartu linn), koostaja LEMMA OÜ; joonised 17–18 on väljavõte linna strateegilisest mürakaardist; taaskasutuse tingimusi ei ole kontrollitud, repos on ainult arvutuse jaoks vajalik lehekülg",
             "url": "https://planeeringud.tartu.ee/"
           },
           "schema": {
@@ -758,6 +758,74 @@
             ]
           },
           "rationale": "Mõõtmised 26.07.2023 ning raudtee- ja liiklusmüra väljavõtted."
+        },
+        "insolation_guideline": {
+          "role": "context",
+          "provider": "Eesti Arhitektide Liit",
+          "dataset": "Ruumi otsese päikesevalguse (insolatsiooni) kestuse arvutamise juhend, veebruar 2020",
+          "source_url": "https://arhliit.ee/wp-content/uploads/2025/10/insolatsiooni_kestuse_arvutamise_juhend_16-04-2020.pdf",
+          "access": {
+            "method": "viide; faili repos ei ole; koopia on Eesti Arhitektide Liidu veebilehel",
+            "retrieved_at": "2026-12-21T12:19:07+02:00"
+          },
+          "version": {
+            "identifier": "insolatsiooni_kestuse_arvutamise_juhend_16-04-2020.pdf, 2 lk, 84029 baiti; sha256:3872c53daaf73f874883301f3cc19d4d6b3df263c09938520f664af78c226e15"
+          },
+          "selection": {
+            "bbox": [
+              657700,
+              6472850,
+              658850,
+              6473950
+            ],
+            "crs": "EPSG:3301"
+          },
+          "license": {
+            "name": "Avaldatud juhend; taaskasutuse tingimusi ei ole kontrollitud",
+            "url": "https://arhliit.ee/wp-content/uploads/2025/10/insolatsiooni_kestuse_arvutamise_juhend_16-04-2020.pdf"
+          },
+          "schema": {
+            "crs": "EPSG:3301",
+            "key": "lõik",
+            "columns": [
+              "tekst"
+            ]
+          },
+          "rationale": "Päikese reeglid: tõusunurk vähemalt 6°, nurk fassaadiga vähemalt 10°, piisav 2,5 h katkematult või 3 h kokku (täpsus 5 min), vähenemine kuni 50%, periood 22. aprillist 22. augustini, arvestuse ühik päev. Arvutus faili ei loe: reeglid on failis solar.py ja sammu evaluate_layout parameetrites."
+        },
+        "dp_25_003_order": {
+          "role": "context",
+          "provider": "Tartu Linnavalitsus",
+          "dataset": "03.11.2026 korraldus nr 805 (DP-25-003 algatamine ja lähteseisukohad)",
+          "source_url": "https://info.raad.tartu.ee/dhs.nsf/web/viited/TLVK2026110300805",
+          "access": {
+            "method": "viide; faili repos ei ole",
+            "retrieved_at": "2026-12-21T12:19:53+02:00"
+          },
+          "version": {
+            "identifier": "LVK2026110300805.pdf, 9 lk, 416287 baiti; sha256:879bae1f2451c2a8516f3763954b86984ef6a46904fadddfabc7b261927b9194"
+          },
+          "selection": {
+            "bbox": [
+              657700,
+              6472850,
+              658850,
+              6473950
+            ],
+            "crs": "EPSG:3301"
+          },
+          "license": {
+            "name": "Avalik dokument (Tartu Linnavalitsus); taaskasutuse tingimusi ei ole kontrollitud",
+            "url": "https://info.raad.tartu.ee/dhs.nsf/web/viited/TLVK2026110300805"
+          },
+          "schema": {
+            "crs": "EPSG:3301",
+            "key": "punkt",
+            "columns": [
+              "tekst"
+            ]
+          },
+          "rationale": "Hoonete arv ja korruselisus (3–6 korrust, kuni 10% ehitisealusest pinnast kuni 8), tänavakoridor (p 5.7.4) ja mürahinnangu nõue (p 5.10). Arvutus faili ei loe: väärtused on sammude parameetrites ja eeldustes A1, A3 ja A16."
         }
       },
       "overrides": [
@@ -1117,7 +1185,8 @@
               "cadastre",
               "effective_buildings",
               "dp33_silos",
-              "dp33_volumes"
+              "dp33_volumes",
+              "dp_25_003_order"
             ],
             "output": "buildable_zone",
             "crs": "EPSG:3301",
@@ -1170,17 +1239,25 @@
             "operation": "direct_sun_hours",
             "inputs": [
               "observation_points",
-              "height_fields"
+              "height_fields",
+              "insolation_guideline",
+              "dp_25_003_order"
             ],
             "override": "OVERRIDE-001",
             "output": [
               "neighbours",
               "planned_buildings",
               "neighbour_by_date",
-              "background_effect"
+              "background_effect",
+              "period_over_limit"
             ],
             "crs": "EPSG:3301",
             "parameters": {
+              "guideline_period": [
+                "2027-04-22",
+                "2027-08-22"
+              ],
+              "period_step_days": 1,
               "canonical_date": "2027-04-22",
               "dates": [
                 "2027-03-21",
@@ -1482,6 +1559,7 @@
               "planned_buildings",
               "buildable_zone",
               "neighbour_by_date",
+              "period_over_limit",
               "worst_positions",
               "background_effect",
               "streets",
@@ -1579,8 +1657,17 @@
             "default_sort": "loss_mean_h"
           },
           {
+            "output": "period_over_limit",
+            "title": "Juhendi periood 22.04–22.08, vaatluspunktid üle piiri päevade kaupa",
+            "downloads": [
+              "csv",
+              "xlsx"
+            ],
+            "default_sort": "date"
+          },
+          {
             "output": "worst_positions",
-            "title": "Halvim asukoht naabri ja korruselisuse kaupa",
+            "title": "Halvim asukoht naabri ja korruselisuse kaupa (22. aprill)",
             "downloads": [
               "csv",
               "xlsx"
@@ -1804,6 +1891,74 @@
                 "name": "dp33_silos_loss_mean_h",
                 "type": "number",
                 "unit": "h"
+              }
+            ]
+          }
+        },
+        "period_over_limit": {
+          "path": "data/derived/period_over_limit.csv",
+          "format": "CSV",
+          "kind": "table",
+          "generated_by": "evaluate_layout",
+          "downloads": [
+            "csv",
+            "xlsx"
+          ],
+          "table": {
+            "key": [
+              "point_id",
+              "date"
+            ],
+            "columns": [
+              {
+                "name": "etak_id",
+                "type": "integer"
+              },
+              {
+                "name": "address",
+                "type": "string"
+              },
+              {
+                "name": "point_id",
+                "type": "integer"
+              },
+              {
+                "name": "floor",
+                "type": "integer"
+              },
+              {
+                "name": "x",
+                "type": "number",
+                "unit": "m (L-EST97 ida)"
+              },
+              {
+                "name": "y",
+                "type": "number",
+                "unit": "m (L-EST97 põhi)"
+              },
+              {
+                "name": "date",
+                "type": "date"
+              },
+              {
+                "name": "before_min",
+                "type": "integer",
+                "unit": "min"
+              },
+              {
+                "name": "after_min",
+                "type": "integer",
+                "unit": "min"
+              },
+              {
+                "name": "before_longest_min",
+                "type": "integer",
+                "unit": "min"
+              },
+              {
+                "name": "after_longest_min",
+                "type": "integer",
+                "unit": "min"
               }
             ]
           }
@@ -2218,18 +2373,19 @@
       ]
     },
     "analytical_outputs": {
-      "neighbours": "sha256:bdb18025259eb13049a77eb47961fb5912182f0eea0f7788e08f051d7991a475",
+      "neighbours": "sha256:8375701de2a0070ad41bdcb62ea3a8542d75ed3ce0e14db3a57ab6455ab00aa0",
       "planned_buildings": "sha256:b97e5045979316607cc4ddd94fc404bc37a7ee73f03c21d07622297f7feca909",
       "buildable_zone": "sha256:126c30ce2c7334b7c322c1e872276194797e7d566148178684cc2ca1796afb9b",
       "streets": "sha256:5e573a3ddbfd124d53689a5f86f3e7a9b0b41417f4c21e11b2a519850a1dca5e",
       "structures": "sha256:599d4d01f35827eb9cd3ef984f8782ba226b60d4a052456ddf13bb8c27d01244",
       "neighbour_by_date": "sha256:efede8d18bd7f7ba85f29576259b402fed44f349970dd9caecc60ff9c3b9eb52",
-      "worst_positions": "sha256:90aa4833eca4db9e355fc646c7cc80fe9b5e6780077ec8de9c074373e59671a0",
+      "period_over_limit": "sha256:6bbb30f7da47909d822c043975e3325ef0d77819501472b2b9bf8615e70d351f",
+      "worst_positions": "sha256:164e78357f5e70da22a9eb97f116eefa26dd97b0c19f685b553a3e76ff7ca593",
       "noise_maps": "sha256:7fa3145aa60ce74420fb2ab3968605758ca2141928b5301677593ecb1fa2068e",
       "noise_sources": "sha256:915219b19b908370a6cc18a83f00816e2772116d73996f998503407e932d011a",
       "noise_levels": "sha256:39d813162905246574791e60e482147f7e46e654a7c2590fa8179db8bbab5737",
       "noise_check": "sha256:8005399256c84d2674203b709e18f8a4cf0440fb6b6ca4055a22589efc0360e6"
     }
   },
-  "view_sha256": "sha256:b0659991eacd96191bfae652570fca2efa4184c075c84bd643a659e5018be7bd"
+  "view_sha256": "sha256:9406bdcc58ae4127a840c63e06cc36fb1f73cddac90cccd02a142a84d2cc7f84"
 }

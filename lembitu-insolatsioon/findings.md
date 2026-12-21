@@ -4,7 +4,7 @@ project_id: lembitu-insolatsioon
 question: Kuidas varjutab detailplaneeringu DP-25-003 võimalik hoonestusmaht naabreid
   kuupäevade ja kellaaegade kaupa ning milline hoone asukoht oleks iga naabri jaoks
   halvim?
-run_id: run-20261220-002814
+run_id: run-20261221-105141
 scope: 123 elu- või ühiskondlikku hoonet kuni 200 m kaugusel planeeringualast
 validation:
   status: warning
@@ -51,6 +51,10 @@ validation:
     status: passed
   - id: over_points_consistent
     status: passed
+  - id: worst_inside_view_zone
+    status: passed
+  - id: guideline_period_covered
+    status: passed
   - id: noise_maps_georeferenced
     status: passed
   - id: noise_sources_match_map
@@ -64,7 +68,7 @@ validation:
   - id: manifest_report_parity
     status: passed
 validation_report: validation/latest-report.json
-context_sha256: sha256:9743f85aa5e02dca46cc5bfc56f6b84199848981bffbf14aa9bf87fb418e1b8e
+context_sha256: sha256:7bd161282005f8b93bca9b1300d58fff3e4426a81b7c02baf25d8d77c02e13ab
 assumptions:
 - id: A1
   statement: Kavandatavate hoonete arv (10), mõõdud, asukohad ja korruselisus on hüpoteetilised.
@@ -91,9 +95,11 @@ assumptions:
     vähemalt 10° nurga all fassaadiga, ajasamm 5 minutit. Piisav on 2,5 h katkematult
     või 3 h kokku, täpsusvaru 5 minutit; üle piiri läheb punkt, mis langeb alla selle
     või kaotab üle poole päikesest. Mõjutatud hooneks loetakse hoone, kus vähemalt
-    üks punkt kaotab üle 5 minuti.'
+    üks punkt kaotab üle 5 minuti. Nõue kehtib 22. aprillist 22. augustini: näidispaigutus
+    on arvutatud selle perioodi iga päeva kohta, halvima asukoha otsing ning Väike
+    kaar 33 ja taustade piiriületused ainult 22. aprilli kohta.'
   rationale: Ruumi otsese päikesevalguse (insolatsiooni) kestuse arvutamise juhend,
-    veebruar 2020, https://arhliit.ee/wp-content/uploads/2025/10/insolatsiooni_kestuse_arvutamise_juhend_16-04-2020.pdf
+    veebruar 2020 (allikas insolation_guideline, SHA-256 failis project.yaml), https://arhliit.ee/wp-content/uploads/2025/10/insolatsiooni_kestuse_arvutamise_juhend_16-04-2020.pdf
 - id: A6
   statement: Vaatluspunktid asuvad naaberhoonete fassaadidel iga u 6 m järel, esimesel
     korrusel 1,5 m kõrgusel maapinnast ja edasi iga 3 m järel.
@@ -233,50 +239,63 @@ findings:
   - 'Vaatluspunkt ei ole tegelik aken: tubade ja akende paigutus ning hoone kasutusotstarve
     tuleb kontrollida ehitisregistrist ja kohapeal.'
 - id: juhendi-piiri-uletused
-  statement: Piisav on 2,5 h katkematut või 3 h katkestustega päikest (täpsus 5 minutit).
-    Ükski vaatluspunkt, mis ilma plaanita saab piisavalt päikest, ei lange näidispaigutuse
-    tõttu alla selle ega kaota üle poole.
+  statement: 'Piisav on 2,5 h katkematut või 3 h katkestustega päikest (täpsus 5 minutit).
+    22. aprillil ei lange ükski vaatluspunkt, mis ilma plaanita saab piisavalt päikest,
+    näidispaigutuse tõttu alla selle ega kaota üle poole. Juhendi kogu perioodil 22.
+    aprillist 22. augustini, arvutatuna iga päeva kohta (123 päeva), juhtub see vähemalt
+    ühel päeval 2 punktiga 2 hoonel: Väike kaar 33/1 (1/19 punkti 25 päeval 6. juunist
+    8. juulini), Väike kaar 78 (1/11 punkti 4 päeval 28. maist 17. juulini). Perioodi
+    jooksul väheneb vähemalt ühel päeval 3 hoonel päike veel punktides, kus seda on
+    ka ilma plaanita alla piisava. Kui seal on eluruum, siis juhend vähendamist ei
+    luba.'
   evidence:
   - neighbours
+  - period_over_limit
   limitations:
   - 'Vaatluspunkt ei ole tegelik aken: tubade ja akende paigutus ning hoone kasutusotstarve
     tuleb kontrollida ehitisregistrist ja kohapeal.'
 - id: asukoht-voib-viia-ule-piiri
-  statement: 'Üks 42 × 16 m suurune 6-korruseline hoone (21,5 m) viiks halvimas lubatud
-    kohas üle juhendi piiri vähemalt ühe fassaadipunkti 7 naabril: Lembitu tn 2 (10/52
-    punkti), Väike kaar 84 (5/35 punkti), Väike kaar 80 (4/15 punkti), Väike kaar
-    82 (3/10 punkti), Väike kaar 43 (3/101 punkti), Lembitu tn 1e (3/42 punkti), Väike
-    kaar 41a (2/57 punkti). 3-korruselise hoonega oleks selliseid naabreid 3, 4-korruselisega
-    3 ja 8-korruselisega 9.'
+  statement: '22. aprillil viiks üks 42 × 16 m suurune 6-korruseline hoone (21,5 m)
+    halvimas lubatud kohas üle juhendi piiri vähemalt ühe fassaadipunkti 7 naabril:
+    Lembitu tn 2 (10/52 punkti), Väike kaar 84 (5/35 punkti), Väike kaar 80 (4/15
+    punkti), Väike kaar 82 (3/10 punkti), Väike kaar 43 (3/101 punkti), Lembitu tn
+    1e (3/42 punkti), Väike kaar 41a (2/57 punkti). 3-korruselise hoonega oleks selliseid
+    naabreid 3, 4-korruselisega 3 ja 8-korruselisega 9.'
   evidence:
   - worst_positions
   limitations:
   - Iga naabri halvim koht on eri kohas ja arvutatud ühe hoonega korraga.
+  - Halvimat kohta on otsitud ainult 22. aprilli päikese järgi; teistel päevadel võib
+    halvim koht ja selle mõju olla teine.
   - 'Vaatluspunkt ei ole tegelik aken: tubade ja akende paigutus ning hoone kasutusotstarve
     tuleb kontrollida ehitisregistrist ja kohapeal.'
 - id: halvim-uksikhoone-asukoht
   statement: 'Kui 42 × 16 m suurune 6-korruseline hoone (21,5 m) viia iga naabri jaoks
-    halvimasse lubatud kohta, on suurim fassaadide keskmine kaotus: Väike kaar 82
-    1,1 h; Väike kaar 80 1,0 h; Väike kaar 84 0,6 h; Sakala tn 2 0,5 h; Väike kaar
-    78 0,4 h.'
+    22. aprilli järgi halvimasse lubatud kohta, on suurim fassaadide keskmine kaotus
+    sel päeval: Väike kaar 82 1,1 h; Väike kaar 80 1,0 h; Väike kaar 84 0,6 h; Sakala
+    tn 2 0,5 h; Väike kaar 78 0,4 h.'
   evidence:
   - worst_positions
   - neighbours
   limitations:
-  - Otsing käib 8 m ja 15° sammuga ning täpsustub 1 m ja 2,5° sammuni; tegelik maksimum
-    võib olla veidi suurem.
+  - Otsing käib 8 m ja 15° sammuga ning täpsustub 1 m ja 2,5° sammuni. Kiiruse pärast
+    loeb see ainult ajahetki, mida kogu hoonestusala täis ehitamine varjaks; leitud
+    kohtade tulemus on arvutatud uuesti kõigi ajahetkedega. Otsing võib parema koha
+    vahele jätta, seega võib tegelik maksimum olla suurem.
+  - Halvimat kohta on otsitud ainult 22. aprilli päikese järgi; teistel päevadel võib
+    halvim koht ja selle mõju olla teine.
 - id: vaike-kaar-33-moju
   statement: 'Väike kaar 33 planeering (DP-18-017) on arvestatud juba ellu viiduna:
     neli 35 m viljamahutit, vanade ladude asemel kuni 14 m laohoone ning veski laiendus
     kuni 18, 20 ja 35 m. Selle vari on võrdluse mõlemal poolel. 22. aprillil vähendab
     see ise fassaadide keskmist päikest üle 2 minuti 18 naabril, enim: Väike kaar
     33/1 0,7 h; Väike kaar 39 0,6 h; Väike kaar 58 0,5 h; Väike kaar 33 0,5 h; Väike
-    kaar 56 0,2 h; Väike kaar 33c 0,2 h. Üle juhendi piiri viib see üksi punkte 4
-    naabril: Väike kaar 56 (4/18), Väike kaar 33/1 (3/19), Väike kaar 58 (1/11), Lembitu
-    tn 2 (1/52). Ainult mahutite tõttu läheks üle piiri: Lembitu tn 2 (1/52). Väike
-    kaar 33 ja näidispaigutus koos viiksid tänasega võrreldes üle piiri: Väike kaar
-    56 (4/18), Väike kaar 33/1 (3/19), Väike kaar 58 (1/11), Lembitu tn 2 (1/52).
-    Väike kaar 33 ja 33/1 on veski enda büroohooned.'
+    kaar 56 0,2 h; Väike kaar 33c 0,2 h. Samal päeval viib see üksi üle juhendi piiri
+    punkte 4 naabril: Väike kaar 56 (4/18), Väike kaar 33/1 (3/19), Väike kaar 58
+    (1/11), Lembitu tn 2 (1/52). Ainult mahutite tõttu läheks samal päeval üle piiri:
+    Lembitu tn 2 (1/52). Väike kaar 33 ja näidispaigutus koos viiksid samal päeval
+    tänasega võrreldes üle piiri: Väike kaar 56 (4/18), Väike kaar 33/1 (3/19), Väike
+    kaar 58 (1/11), Lembitu tn 2 (1/52). Väike kaar 33 ja 33/1 on veski enda büroohooned.'
   evidence:
   - neighbours
   - neighbour_by_date
@@ -286,6 +305,8 @@ findings:
     m²), tegelikud hooned võivad tulla väiksemad. Elevaator jääb alles.
   - Büroohooned on jäetud praegusel kujul; planeering lubab nende kohale kuni 12 m
     hoone. Transportööre mudelis ei ole.
+  - Väike kaar 33 planeeringu üksi tekitatud piiriületusi on arvutatud ainult 22.
+    aprilli kohta, mitte juhendi kogu perioodi kohta.
   - 'Vaatluspunkt ei ole tegelik aken: tubade ja akende paigutus ning hoone kasutusotstarve
     tuleb kontrollida ehitisregistrist ja kohapeal.'
 - id: taust-mojutab-tulemust
@@ -311,11 +332,10 @@ findings:
   statement: Väike kaar 33 mürahinnangu järgi on elamute piirväärtus (II kategooria,
     päeval 60 ja öösel 45 dB) täidetud, kui viljakuivati ei tööta. Kuivati töötab
     1–3 kuud aastas ja siis ületab öine müra aruande enda kaardil piiri Lembitu tn
-    8, 10, 10a ja 12 juures kuni 10 dB. Kuivati kanalis on juba 8 summutuselementi.
-    Aruanne soovitab lisada veel kandilise mürasummuti ja ehitada kopp-elevaator kinni,
-    siis jääks Lembitu tn majade juures öösel 40–44 dB ja piir oleks täidetud. KSH
-    nõuab pärast planeeringu elluviimist müra mõõtmist lähimate elamute juures ajal,
-    kui kuivati töötab.
+    8, 10, 10a ja 12 juures kuni 10 dB. Aruanne soovitab lisada kandilise mürasummuti
+    ja ehitada kopp-elevaator kinni, siis jääks Lembitu tn majade juures öösel 40–44
+    dB ja piir oleks täidetud. KSH nõuab pärast planeeringu elluviimist müra mõõtmist
+    lähimate elamute juures ajal, kui kuivati töötab.
   evidence:
   - noise_maps
   - noise_sources
@@ -340,11 +360,10 @@ findings:
   - Kontrollarvutus kasutab ainult A-korrigeeritud helivõimsust 500 Hz juures, sest
     aruanne sagedusribasid ei avalda. Ühe punkti viga võib olla 5 dB ja varjus oleval
     fassaadil rohkem.
-  - 'Joonis 7 ei täida enne võrdlust seatud tingimust (vähemalt 85% pinnast samas
-    või naaberklassis). Proovitud on ka varianti, kus heli läheb takistustest külgedelt
-    mööda: joonis 7 paraneb 88%-ni, kuid ülejäänud kolm joonist on siis aruandest
-    keskmiselt 2–3 dB valjemad. Seepärast jäi alles lihtsam variant. Raudteepoolse
-    vahe põhjus jäi lahtiseks, sest aruanne ei avalda mudelis kasutatud hoonete kõrgusi.'
+  - Joonis 7 ei täida enne võrdlust seatud tingimust (vähemalt 85% pinnast samas või
+    naaberklassis). Heli, mis läheb takistustest külgedelt mööda, arvutus ei arvesta.
+    Raudteepoolse vahe põhjus jäi lahtiseks, sest aruanne ei avalda mudelis kasutatud
+    hoonete kõrgusi.
   - Mõõtmistes on sees ka liiklus. KSH ei ütle, kas kuivati 26.07.2023 töötas, seega
     ei tõenda see mõõtmine olukorda kuivatiga.
 - id: mura-aruande-ebakolad
@@ -352,13 +371,15 @@ findings:
     on Väike kaare pool 5,0 dB valjem kui ilma meetmeteta öökaart. Tõenäoline seletus
     on, et elevaatori summuti on seal ka öösel tööle jäetud (arvutus ilma 39,0 ja
     koos 41,6 dB), kuigi tabeli järgi töötab see ainult päeval. (2) Nisuveski ventilaator
-    on tabelis 3 m katusest, aga ekraani ülaserv on 2,3 m, seega ekraan seda ei varja.
-    (3) Laienduse kaartidel on neli mahutit ja osa laiendusest, kuid mitte kuni 35
-    m kõrgust veskimahtu. See maht katab katuse, kus praegu on 3 müraallikat, nii
-    et väide „allikate kõrgust ja asukohta ei muudeta” ei pea paika, kui maht välja
-    ehitatakse. (4) Kaartidel seisab Lembitu tn 1b krundil 3210 m² ladusid, mis varjavad
-    müra, aga 2026. aasta ETAK-is neid enam ei ole. (5) Uute mahutite transportööride
-    müra ei ole arvutatud, sest asukohad ei olnud teada.
+    on tabelis 3 m katusest, aga ekraani ülaserv on 2,3 m, seega on ekraan ventilaatorist
+    madalam ja varjab ainult allapoole suunduvat heli. Arvutuse järgi oleks ilma selle
+    ekraanita Väike kaar 56 ees kuivatita tase 46,3 dB, ekraaniga 44,9 dB. (3) Laienduse
+    kaartidel on neli mahutit ja osa laiendusest, kuid mitte kuni 35 m kõrgust veskimahtu.
+    See maht katab katuse, kus praegu on 3 müraallikat, nii et väide „allikate kõrgust
+    ja asukohta ei muudeta” ei pea paika, kui maht välja ehitatakse. (4) Kaartidel
+    seisab Lembitu tn 1b krundil 3210 m² ladusid, mis varjavad müra, aga 2026. aasta
+    ETAK-is neid enam ei ole. (5) Uute mahutite transportööride müra ei ole arvutatud,
+    sest asukohad ei olnud teada.
   evidence:
   - noise_maps
   - noise_check
@@ -408,7 +429,7 @@ evidence:
       generated_by: evaluate_layout
     files:
     - path: data/derived/neighbours.parquet
-      sha256: sha256:bdb18025259eb13049a77eb47961fb5912182f0eea0f7788e08f051d7991a475
+      sha256: sha256:8375701de2a0070ad41bdcb62ea3a8542d75ed3ce0e14db3a57ab6455ab00aa0
   neighbour_by_date:
     definition:
       path: data/derived/neighbour_by_date.csv
@@ -458,6 +479,53 @@ evidence:
       sha256: sha256:efede8d18bd7f7ba85f29576259b402fed44f349970dd9caecc60ff9c3b9eb52
     - path: data/derived/neighbour_by_date.xlsx
       sha256: sha256:f59876b361d9ace822f6c3413cea8176ab3bbd296c0ff53f98df97c7652bef4b
+  period_over_limit:
+    definition:
+      path: data/derived/period_over_limit.csv
+      format: CSV
+      kind: table
+      generated_by: evaluate_layout
+      downloads:
+      - csv
+      - xlsx
+      table:
+        key:
+        - point_id
+        - date
+        columns:
+        - name: etak_id
+          type: integer
+        - name: address
+          type: string
+        - name: point_id
+          type: integer
+        - name: floor
+          type: integer
+        - name: x
+          type: number
+          unit: m (L-EST97 ida)
+        - name: y
+          type: number
+          unit: m (L-EST97 põhi)
+        - name: date
+          type: date
+        - name: before_min
+          type: integer
+          unit: min
+        - name: after_min
+          type: integer
+          unit: min
+        - name: before_longest_min
+          type: integer
+          unit: min
+        - name: after_longest_min
+          type: integer
+          unit: min
+    files:
+    - path: data/derived/period_over_limit.csv
+      sha256: sha256:6bbb30f7da47909d822c043975e3325ef0d77819501472b2b9bf8615e70d351f
+    - path: data/derived/period_over_limit.xlsx
+      sha256: sha256:0114e35b5abe90fa0845eacce9d017fced973461ec08425f8fde05f11c432b81
   worst_positions:
     definition:
       path: data/derived/worst_positions.csv
@@ -510,9 +578,9 @@ evidence:
           unit: °
     files:
     - path: data/derived/worst_positions.csv
-      sha256: sha256:90aa4833eca4db9e355fc646c7cc80fe9b5e6780077ec8de9c074373e59671a0
+      sha256: sha256:164e78357f5e70da22a9eb97f116eefa26dd97b0c19f685b553a3e76ff7ca593
     - path: data/derived/worst_positions.xlsx
-      sha256: sha256:17ec4e6df46957e9aab499fea1e0f03257d149cc774d77de9f976882eb56409f
+      sha256: sha256:6b682bb9f4fbe6887965ddd6bf4264f4d02a57749620024c9c3d57f9597bc56b
   structures:
     definition:
       path: data/derived/structures.parquet
@@ -722,7 +790,7 @@ evidence:
 
 Kuidas varjutab detailplaneeringu DP-25-003 võimalik hoonestusmaht naabreid kuupäevade ja kellaaegade kaupa ning milline hoone asukoht oleks iga naabri jaoks halvim?
 
-Scope: 123 elu- või ühiskondlikku hoonet kuni 200 m kaugusel planeeringualast. Run: `run-20261220-002814`. Validation: **warning**.
+Scope: 123 elu- või ühiskondlikku hoonet kuni 200 m kaugusel planeeringualast. Run: `run-20261221-105141`. Validation: **warning**.
 
 ## naidispaigutuse-moju
 
@@ -738,17 +806,19 @@ Limitation: Vaatluspunkt ei ole tegelik aken: tubade ja akende paigutus ning hoo
 
 ## juhendi-piiri-uletused
 
-Piisav on 2,5 h katkematut või 3 h katkestustega päikest (täpsus 5 minutit). Ükski vaatluspunkt, mis ilma plaanita saab piisavalt päikest, ei lange näidispaigutuse tõttu alla selle ega kaota üle poole.
+Piisav on 2,5 h katkematut või 3 h katkestustega päikest (täpsus 5 minutit). 22. aprillil ei lange ükski vaatluspunkt, mis ilma plaanita saab piisavalt päikest, näidispaigutuse tõttu alla selle ega kaota üle poole. Juhendi kogu perioodil 22. aprillist 22. augustini, arvutatuna iga päeva kohta (123 päeva), juhtub see vähemalt ühel päeval 2 punktiga 2 hoonel: Väike kaar 33/1 (1/19 punkti 25 päeval 6. juunist 8. juulini), Väike kaar 78 (1/11 punkti 4 päeval 28. maist 17. juulini). Perioodi jooksul väheneb vähemalt ühel päeval 3 hoonel päike veel punktides, kus seda on ka ilma plaanita alla piisava. Kui seal on eluruum, siis juhend vähendamist ei luba.
 
 Evidence:
 
 - [neighbours](data/derived/neighbours.parquet)
+- [period_over_limit](data/derived/period_over_limit.csv)
+- [period_over_limit (xlsx)](data/derived/period_over_limit.xlsx)
 
 Limitation: Vaatluspunkt ei ole tegelik aken: tubade ja akende paigutus ning hoone kasutusotstarve tuleb kontrollida ehitisregistrist ja kohapeal.
 
 ## asukoht-voib-viia-ule-piiri
 
-Üks 42 × 16 m suurune 6-korruseline hoone (21,5 m) viiks halvimas lubatud kohas üle juhendi piiri vähemalt ühe fassaadipunkti 7 naabril: Lembitu tn 2 (10/52 punkti), Väike kaar 84 (5/35 punkti), Väike kaar 80 (4/15 punkti), Väike kaar 82 (3/10 punkti), Väike kaar 43 (3/101 punkti), Lembitu tn 1e (3/42 punkti), Väike kaar 41a (2/57 punkti). 3-korruselise hoonega oleks selliseid naabreid 3, 4-korruselisega 3 ja 8-korruselisega 9.
+22. aprillil viiks üks 42 × 16 m suurune 6-korruseline hoone (21,5 m) halvimas lubatud kohas üle juhendi piiri vähemalt ühe fassaadipunkti 7 naabril: Lembitu tn 2 (10/52 punkti), Väike kaar 84 (5/35 punkti), Väike kaar 80 (4/15 punkti), Väike kaar 82 (3/10 punkti), Väike kaar 43 (3/101 punkti), Lembitu tn 1e (3/42 punkti), Väike kaar 41a (2/57 punkti). 3-korruselise hoonega oleks selliseid naabreid 3, 4-korruselisega 3 ja 8-korruselisega 9.
 
 Evidence:
 
@@ -757,11 +827,13 @@ Evidence:
 
 Limitation: Iga naabri halvim koht on eri kohas ja arvutatud ühe hoonega korraga.
 
+Limitation: Halvimat kohta on otsitud ainult 22. aprilli päikese järgi; teistel päevadel võib halvim koht ja selle mõju olla teine.
+
 Limitation: Vaatluspunkt ei ole tegelik aken: tubade ja akende paigutus ning hoone kasutusotstarve tuleb kontrollida ehitisregistrist ja kohapeal.
 
 ## halvim-uksikhoone-asukoht
 
-Kui 42 × 16 m suurune 6-korruseline hoone (21,5 m) viia iga naabri jaoks halvimasse lubatud kohta, on suurim fassaadide keskmine kaotus: Väike kaar 82 1,1 h; Väike kaar 80 1,0 h; Väike kaar 84 0,6 h; Sakala tn 2 0,5 h; Väike kaar 78 0,4 h.
+Kui 42 × 16 m suurune 6-korruseline hoone (21,5 m) viia iga naabri jaoks 22. aprilli järgi halvimasse lubatud kohta, on suurim fassaadide keskmine kaotus sel päeval: Väike kaar 82 1,1 h; Väike kaar 80 1,0 h; Väike kaar 84 0,6 h; Sakala tn 2 0,5 h; Väike kaar 78 0,4 h.
 
 Evidence:
 
@@ -769,11 +841,13 @@ Evidence:
 - [worst_positions (xlsx)](data/derived/worst_positions.xlsx)
 - [neighbours](data/derived/neighbours.parquet)
 
-Limitation: Otsing käib 8 m ja 15° sammuga ning täpsustub 1 m ja 2,5° sammuni; tegelik maksimum võib olla veidi suurem.
+Limitation: Otsing käib 8 m ja 15° sammuga ning täpsustub 1 m ja 2,5° sammuni. Kiiruse pärast loeb see ainult ajahetki, mida kogu hoonestusala täis ehitamine varjaks; leitud kohtade tulemus on arvutatud uuesti kõigi ajahetkedega. Otsing võib parema koha vahele jätta, seega võib tegelik maksimum olla suurem.
+
+Limitation: Halvimat kohta on otsitud ainult 22. aprilli päikese järgi; teistel päevadel võib halvim koht ja selle mõju olla teine.
 
 ## vaike-kaar-33-moju
 
-Väike kaar 33 planeering (DP-18-017) on arvestatud juba ellu viiduna: neli 35 m viljamahutit, vanade ladude asemel kuni 14 m laohoone ning veski laiendus kuni 18, 20 ja 35 m. Selle vari on võrdluse mõlemal poolel. 22. aprillil vähendab see ise fassaadide keskmist päikest üle 2 minuti 18 naabril, enim: Väike kaar 33/1 0,7 h; Väike kaar 39 0,6 h; Väike kaar 58 0,5 h; Väike kaar 33 0,5 h; Väike kaar 56 0,2 h; Väike kaar 33c 0,2 h. Üle juhendi piiri viib see üksi punkte 4 naabril: Väike kaar 56 (4/18), Väike kaar 33/1 (3/19), Väike kaar 58 (1/11), Lembitu tn 2 (1/52). Ainult mahutite tõttu läheks üle piiri: Lembitu tn 2 (1/52). Väike kaar 33 ja näidispaigutus koos viiksid tänasega võrreldes üle piiri: Väike kaar 56 (4/18), Väike kaar 33/1 (3/19), Väike kaar 58 (1/11), Lembitu tn 2 (1/52). Väike kaar 33 ja 33/1 on veski enda büroohooned.
+Väike kaar 33 planeering (DP-18-017) on arvestatud juba ellu viiduna: neli 35 m viljamahutit, vanade ladude asemel kuni 14 m laohoone ning veski laiendus kuni 18, 20 ja 35 m. Selle vari on võrdluse mõlemal poolel. 22. aprillil vähendab see ise fassaadide keskmist päikest üle 2 minuti 18 naabril, enim: Väike kaar 33/1 0,7 h; Väike kaar 39 0,6 h; Väike kaar 58 0,5 h; Väike kaar 33 0,5 h; Väike kaar 56 0,2 h; Väike kaar 33c 0,2 h. Samal päeval viib see üksi üle juhendi piiri punkte 4 naabril: Väike kaar 56 (4/18), Väike kaar 33/1 (3/19), Väike kaar 58 (1/11), Lembitu tn 2 (1/52). Ainult mahutite tõttu läheks samal päeval üle piiri: Lembitu tn 2 (1/52). Väike kaar 33 ja näidispaigutus koos viiksid samal päeval tänasega võrreldes üle piiri: Väike kaar 56 (4/18), Väike kaar 33/1 (3/19), Väike kaar 58 (1/11), Lembitu tn 2 (1/52). Väike kaar 33 ja 33/1 on veski enda büroohooned.
 
 Evidence:
 
@@ -785,6 +859,8 @@ Evidence:
 Limitation: Hooned on suurimas lubatud kõrguses ja põhijoonise kogu hoonealuses mahus (9425 m²), tegelikud hooned võivad tulla väiksemad. Elevaator jääb alles.
 
 Limitation: Büroohooned on jäetud praegusel kujul; planeering lubab nende kohale kuni 12 m hoone. Transportööre mudelis ei ole.
+
+Limitation: Väike kaar 33 planeeringu üksi tekitatud piiriületusi on arvutatud ainult 22. aprilli kohta, mitte juhendi kogu perioodi kohta.
 
 Limitation: Vaatluspunkt ei ole tegelik aken: tubade ja akende paigutus ning hoone kasutusotstarve tuleb kontrollida ehitisregistrist ja kohapeal.
 
@@ -810,7 +886,7 @@ Evidence:
 
 ## mura-aruandes
 
-Väike kaar 33 mürahinnangu järgi on elamute piirväärtus (II kategooria, päeval 60 ja öösel 45 dB) täidetud, kui viljakuivati ei tööta. Kuivati töötab 1–3 kuud aastas ja siis ületab öine müra aruande enda kaardil piiri Lembitu tn 8, 10, 10a ja 12 juures kuni 10 dB. Kuivati kanalis on juba 8 summutuselementi. Aruanne soovitab lisada veel kandilise mürasummuti ja ehitada kopp-elevaator kinni, siis jääks Lembitu tn majade juures öösel 40–44 dB ja piir oleks täidetud. KSH nõuab pärast planeeringu elluviimist müra mõõtmist lähimate elamute juures ajal, kui kuivati töötab.
+Väike kaar 33 mürahinnangu järgi on elamute piirväärtus (II kategooria, päeval 60 ja öösel 45 dB) täidetud, kui viljakuivati ei tööta. Kuivati töötab 1–3 kuud aastas ja siis ületab öine müra aruande enda kaardil piiri Lembitu tn 8, 10, 10a ja 12 juures kuni 10 dB. Aruanne soovitab lisada kandilise mürasummuti ja ehitada kopp-elevaator kinni, siis jääks Lembitu tn majade juures öösel 40–44 dB ja piir oleks täidetud. KSH nõuab pärast planeeringu elluviimist müra mõõtmist lähimate elamute juures ajal, kui kuivati töötab.
 
 Evidence:
 
@@ -832,13 +908,13 @@ Evidence:
 
 Limitation: Kontrollarvutus kasutab ainult A-korrigeeritud helivõimsust 500 Hz juures, sest aruanne sagedusribasid ei avalda. Ühe punkti viga võib olla 5 dB ja varjus oleval fassaadil rohkem.
 
-Limitation: Joonis 7 ei täida enne võrdlust seatud tingimust (vähemalt 85% pinnast samas või naaberklassis). Proovitud on ka varianti, kus heli läheb takistustest külgedelt mööda: joonis 7 paraneb 88%-ni, kuid ülejäänud kolm joonist on siis aruandest keskmiselt 2–3 dB valjemad. Seepärast jäi alles lihtsam variant. Raudteepoolse vahe põhjus jäi lahtiseks, sest aruanne ei avalda mudelis kasutatud hoonete kõrgusi.
+Limitation: Joonis 7 ei täida enne võrdlust seatud tingimust (vähemalt 85% pinnast samas või naaberklassis). Heli, mis läheb takistustest külgedelt mööda, arvutus ei arvesta. Raudteepoolse vahe põhjus jäi lahtiseks, sest aruanne ei avalda mudelis kasutatud hoonete kõrgusi.
 
 Limitation: Mõõtmistes on sees ka liiklus. KSH ei ütle, kas kuivati 26.07.2023 töötas, seega ei tõenda see mõõtmine olukorda kuivatiga.
 
 ## mura-aruande-ebakolad
 
-Aruandes on viis kohta, mida tasub küsida. (1) Leevendusmeetmetega öökaart on Väike kaare pool 5,0 dB valjem kui ilma meetmeteta öökaart. Tõenäoline seletus on, et elevaatori summuti on seal ka öösel tööle jäetud (arvutus ilma 39,0 ja koos 41,6 dB), kuigi tabeli järgi töötab see ainult päeval. (2) Nisuveski ventilaator on tabelis 3 m katusest, aga ekraani ülaserv on 2,3 m, seega ekraan seda ei varja. (3) Laienduse kaartidel on neli mahutit ja osa laiendusest, kuid mitte kuni 35 m kõrgust veskimahtu. See maht katab katuse, kus praegu on 3 müraallikat, nii et väide „allikate kõrgust ja asukohta ei muudeta” ei pea paika, kui maht välja ehitatakse. (4) Kaartidel seisab Lembitu tn 1b krundil 3210 m² ladusid, mis varjavad müra, aga 2026. aasta ETAK-is neid enam ei ole. (5) Uute mahutite transportööride müra ei ole arvutatud, sest asukohad ei olnud teada.
+Aruandes on viis kohta, mida tasub küsida. (1) Leevendusmeetmetega öökaart on Väike kaare pool 5,0 dB valjem kui ilma meetmeteta öökaart. Tõenäoline seletus on, et elevaatori summuti on seal ka öösel tööle jäetud (arvutus ilma 39,0 ja koos 41,6 dB), kuigi tabeli järgi töötab see ainult päeval. (2) Nisuveski ventilaator on tabelis 3 m katusest, aga ekraani ülaserv on 2,3 m, seega on ekraan ventilaatorist madalam ja varjab ainult allapoole suunduvat heli. Arvutuse järgi oleks ilma selle ekraanita Väike kaar 56 ees kuivatita tase 46,3 dB, ekraaniga 44,9 dB. (3) Laienduse kaartidel on neli mahutit ja osa laiendusest, kuid mitte kuni 35 m kõrgust veskimahtu. See maht katab katuse, kus praegu on 3 müraallikat, nii et väide „allikate kõrgust ja asukohta ei muudeta” ei pea paika, kui maht välja ehitatakse. (4) Kaartidel seisab Lembitu tn 1b krundil 3210 m² ladusid, mis varjavad müra, aga 2026. aasta ETAK-is neid enam ei ole. (5) Uute mahutite transportööride müra ei ole arvutatud, sest asukohad ei olnud teada.
 
 Evidence:
 
@@ -883,7 +959,7 @@ Limitation: Aruanne näitab samu hooneid 2 m kõrgusel, siin on arvestatud kõig
 - Korruse kõrgus on 3,5 m ja parapet 0,5 m. Lähteseisukohad annavad ainult korruste arvu. 3,5 m on elamu (u 3 m) ja büroo (u 3,6–4 m) vahepealne väärtus; vaates saab seda muuta.
 - Hoonestusala on planeeringuala ilma raudteeäärse 16 m tänavakoridorita, 4 m servaribata ja 8 m puhvrita säilivate hoonete ning Väike kaar 33 uute mahutite ja hoonete ümber. Kui Väike kaar 33 uued hooned välja lülitada, jääb vana lao ümber puhver alles ja ala on väiksem. 16 m tuleneb korralduse punktist 5.7.4. Servariba ja 8 m hoonetevaheline kuja on tuleohutuse tavapärane lähtekoht; ametlikku hoonestusala ei ole veel määratud.
 - Planeeringuala seitse olemasolevat hoonet lammutatakse; naaberhooned säilivad, välja arvatud kaks vana ladu Väike kaar 33 krundil. Üldplaneeringu eesmärk on tööstuse väljaviimine ja ala uushoonestamine. Lammutamist ei ole otsustatud.
-- Insolatsiooni loetakse juhendi järgi: päike vähemalt 6° kõrgusel ja vähemalt 10° nurga all fassaadiga, ajasamm 5 minutit. Piisav on 2,5 h katkematult või 3 h kokku, täpsusvaru 5 minutit; üle piiri läheb punkt, mis langeb alla selle või kaotab üle poole päikesest. Mõjutatud hooneks loetakse hoone, kus vähemalt üks punkt kaotab üle 5 minuti. Ruumi otsese päikesevalguse (insolatsiooni) kestuse arvutamise juhend, veebruar 2020, https://arhliit.ee/wp-content/uploads/2025/10/insolatsiooni_kestuse_arvutamise_juhend_16-04-2020.pdf
+- Insolatsiooni loetakse juhendi järgi: päike vähemalt 6° kõrgusel ja vähemalt 10° nurga all fassaadiga, ajasamm 5 minutit. Piisav on 2,5 h katkematult või 3 h kokku, täpsusvaru 5 minutit; üle piiri läheb punkt, mis langeb alla selle või kaotab üle poole päikesest. Mõjutatud hooneks loetakse hoone, kus vähemalt üks punkt kaotab üle 5 minuti. Nõue kehtib 22. aprillist 22. augustini: näidispaigutus on arvutatud selle perioodi iga päeva kohta, halvima asukoha otsing ning Väike kaar 33 ja taustade piiriületused ainult 22. aprilli kohta. Ruumi otsese päikesevalguse (insolatsiooni) kestuse arvutamise juhend, veebruar 2020 (allikas insolation_guideline, SHA-256 failis project.yaml), https://arhliit.ee/wp-content/uploads/2025/10/insolatsiooni_kestuse_arvutamise_juhend_16-04-2020.pdf
 - Vaatluspunktid asuvad naaberhoonete fassaadidel iga u 6 m järel, esimesel korrusel 1,5 m kõrgusel maapinnast ja edasi iga 3 m järel. Akende ja tubade tegelik paigutus ei ole avaandmetes; 1,5 m vastab 0,6 m kõrgusele põrandale ja juhendi 0,9 m vaatluskõrgusele.
 - Naaber on ETAK-i klassi „Elu- või ühiskondlik hoone” kuuluv hoone kuni 200 m kaugusel planeeringualast. ETAK ei erista elamut ühiskondlikust hoonest. Juhend on kohustuslik ainult eluruumidele jm nimetatud ruumidele, seega võib nimekirjas olla hooneid, millele nõue ei kehti.
 - Haljastust ja raudteerajatisi varju allikana ei arvestata; maapinna reljeef ja hoonete katusekujud on arvestatud. Juhend välistab haljastuse ja nõuab reljeefi arvestamist.

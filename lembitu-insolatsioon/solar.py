@@ -141,7 +141,7 @@ def sufficient(total_min, run_min):
 
 
 def classify(before, after):
-    """Punkti hinnang: 0 muutus kuni 5 min, 1 väheneb lubatud piires, 2 juba ebapiisav ja väheneb, 3 üle piiri.
+    """Punkti hinnang: 0 kaotus kuni 5 min (või päikest tuleb juurde), 1 väheneb lubatud piires, 2 juba ebapiisav ja väheneb, 3 üle piiri.
 
     Juhendi täpsus (5 min) on juba piisava kestuse lävedes sees, seega loeb piisavuse kadumine ka siis, kui kokku kaob
     ainult üks ajasamm: lühike vari võib pika katkematu päikese pooleks teha.

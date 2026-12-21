@@ -1,10 +1,10 @@
 {
-  "run_id": "run-20261220-002814",
-  "started_at": "2026-12-20T00:28:14.548824+00:00",
-  "completed_at": "2026-12-20T00:29:20.491054+00:00",
+  "run_id": "run-20261221-105141",
+  "started_at": "2026-12-21T10:51:41.263258+00:00",
+  "completed_at": "2026-12-21T10:54:10.152479+00:00",
   "status": "warning",
-  "inputs_hash": "sha256:c9cac705dee9fb5f8b4f69e401bc928687cc0c5dd60c727fe8bd54b01a11bda9",
-  "outputs_hash": "sha256:868cdc421b93f90b0a5ceecfaa958f79af155b2d30b03509ba83051d60a21864",
+  "inputs_hash": "sha256:17c86319b06d2ff91a914c37dfd2389f03dec5f227bae68b37688b01b727c7ff",
+  "outputs_hash": "sha256:87995798c06c51be1f422fe538f2ab128d92fa8e7bcfa189c1c12728b042dc62",
   "validation_report": "validation/latest-report.json",
   "environment": {
     "python": "3.13.15",
@@ -87,7 +87,7 @@
     },
     {
       "path": "data/source/plan_area.esri.json",
-      "sha256": "sha256:5dec0536163b3d903659f0a254ce29f5b3b0ec7577cab16c13ec8fa3e4242527"
+      "sha256": "sha256:a77efc5842f306413cfe3a0d1fbed14ab4af6ff91da800fd070f9acfa420ec25"
     },
     {
       "path": "noise.py",
@@ -95,23 +95,23 @@
     },
     {
       "path": "pipeline.py",
-      "sha256": "sha256:c3efb7c70cd17a4a932401195a14be151ed309e29c6cf1af53aeaf09b183b27c"
+      "sha256": "sha256:c31b5eb9bc97b0d5a141411c2e184c0dab0dd6df2fec36deaf687625d17e166f"
     },
     {
       "path": "solar.py",
-      "sha256": "sha256:82b2f8dd0ee08210c55573915afef99f15ae0d3fa8623f67b541a531293e45e8"
+      "sha256": "sha256:4e017a452a0c689020312977ed969d8ce5b286c38b4cda02997c4ea2c1cb5137"
     },
     {
       "path": "web/app.js",
-      "sha256": "sha256:0e3f482e7ba2dc0cb5a9adc4922302b3c805cb3b61500ead35fc0b8be012715b"
+      "sha256": "sha256:71c852e5c877c89410d8d401dc670f7102194ed929696099866a8be722522b05"
     },
     {
       "path": "web/dashboard-template.html",
-      "sha256": "sha256:2e9865addbec53b0f77617bcbfc6f382cf36480f1c2e7021d557c504c9f7dd62"
+      "sha256": "sha256:87aedccaa820dc16476bf917c7a0fe66e6b4614927cbd3f1b7517297ea72001e"
     },
     {
       "path": "web/engine.js",
-      "sha256": "sha256:d6e274b6c1bd1865f9dc42a243af1bc15bd45a52f4204dc5d801a85756121fe9"
+      "sha256": "sha256:da3c4e997fef8cdd0dd9d0ee0d9888a589fcd6f5ddb190318146349f62378300"
     },
     {
       "path": "web/noise.js",
@@ -125,7 +125,7 @@
   "outputs": [
     {
       "path": "dashboard.html",
-      "sha256": "sha256:b0659991eacd96191bfae652570fca2efa4184c075c84bd643a659e5018be7bd"
+      "sha256": "sha256:9406bdcc58ae4127a840c63e06cc36fb1f73cddac90cccd02a142a84d2cc7f84"
     },
     {
       "path": "data/derived/background_effect.csv",
@@ -149,7 +149,7 @@
     },
     {
       "path": "data/derived/neighbours.parquet",
-      "sha256": "sha256:bdb18025259eb13049a77eb47961fb5912182f0eea0f7788e08f051d7991a475"
+      "sha256": "sha256:8375701de2a0070ad41bdcb62ea3a8542d75ed3ce0e14db3a57ab6455ab00aa0"
     },
     {
       "path": "data/derived/noise_check.csv",
@@ -184,6 +184,14 @@
       "sha256": "sha256:915219b19b908370a6cc18a83f00816e2772116d73996f998503407e932d011a"
     },
     {
+      "path": "data/derived/period_over_limit.csv",
+      "sha256": "sha256:6bbb30f7da47909d822c043975e3325ef0d77819501472b2b9bf8615e70d351f"
+    },
+    {
+      "path": "data/derived/period_over_limit.xlsx",
+      "sha256": "sha256:0114e35b5abe90fa0845eacce9d017fced973461ec08425f8fde05f11c432b81"
+    },
+    {
       "path": "data/derived/planned_buildings.parquet",
       "sha256": "sha256:b97e5045979316607cc4ddd94fc404bc37a7ee73f03c21d07622297f7feca909"
     },
@@ -197,19 +205,19 @@
     },
     {
       "path": "data/derived/worst_positions.csv",
-      "sha256": "sha256:90aa4833eca4db9e355fc646c7cc80fe9b5e6780077ec8de9c074373e59671a0"
+      "sha256": "sha256:164e78357f5e70da22a9eb97f116eefa26dd97b0c19f685b553a3e76ff7ca593"
     },
     {
       "path": "data/derived/worst_positions.xlsx",
-      "sha256": "sha256:17ec4e6df46957e9aab499fea1e0f03257d149cc774d77de9f976882eb56409f"
+      "sha256": "sha256:6b682bb9f4fbe6887965ddd6bf4264f4d02a57749620024c9c3d57f9597bc56b"
     },
     {
       "path": "delivery/dashboard-evidence.json",
-      "sha256": "sha256:bf8413b061e8aec6e05e9b2643be67211242b756f5c8de6a38714d14d69dcc4d"
+      "sha256": "sha256:16e6bd976b6a20237d23dae9ab4774e171b70813e2f45ea4345acf90e6acfe3a"
     },
     {
       "path": "findings.md",
-      "sha256": "sha256:2b8279fcd9aea390dd4ce2fb15801574d89be7b58b3236eac9ff2206fa06856b"
+      "sha256": "sha256:45462ad98831cf738fb8b3206fd11a8d30f72cc4b3571eb30c185a94c63996fc"
     }
   ]
 }
