@@ -49,31 +49,6 @@ payload filtering. Those checks also run in the Pages workflow. After assembly,
 `node shared/verify-analytics-builds.mjs _site` checks the final canonical/standalone
 pages, including inline script execution mode and site/release attribution.
 
-## Tallinn liigub
-
-Tallinn bus, tram and Elron train map with live vehicles and a door-to-door journey planner that also works offline. It depends on live external feeds, so it has its own repository, CI and monitoring since 20 December 2026.
-
-- [Source, tests and pipeline](https://github.com/jaakla/tallinn-transit)
-- [Open the public app](https://jaakla.github.io/tallinn-transit/)
-- The old address `openmapstack-samples/tallinn-transit/` redirects there. [`moved/`](moved/) holds the redirect and the service worker that retires the old one.
-
-## Detailplaneering · Idaringtee 21
-
-Explore the Idaringtee 21 detailed plan in Tartu in 3D, with 32 proposed main-building masses, official terrain, aerial imagery and 1,115 existing building footprints within 1 km. Compare the proposal with the existing situation and inspect the original georeferenced drawing. The interface is in Estonian, with light/dark OSM basemaps and switchable utility and functional-context layers.
-
-[![Idaringtee 21 detailed plan](gallery/detailplaneering-preview.png)](https://jaakla.github.io/openmapstack-samples/detailplaneering/)
-
-- [Run the atlas, sources and reproducible pipeline](detailplaneering/README.md)
-
-## Lembitu 1b and Väike kaar 41 · sunlight and noise
-
-How could the housing allowed by Tartu detailed plan DP-25-003 shade its neighbours? No design exists yet, so the 3D view starts from ten hypothetical buildings within the city's order (3–8 storeys) that can be moved, turned and resized. It shows shadows by date and time, direct-sun hours for 123 neighbours before and after, and, for each neighbour, the worst position of a single building that a search found. The adjacent Tartu Mill elevator and the silos and halls planned in DP-18-017 are part of the scene. A separate theme shows the mill's noise maps from that plan next to an independent 3D calculation; one of the four compared maps misses the agreement criterion and is reported as a warning. The interface is in Estonian. It is a screening view, not a sunlight or noise assessment.
-
-[![3D view of the Lembitu 1b and Väike kaar 41 area with ten hypothetical buildings, planned silos and neighbour sunlight results](gallery/lembitu-insolatsioon-preview.png)](https://jaakla.github.io/openmapstack-samples/lembitu-insolatsioon/)
-
-- [Open the dashboard](https://jaakla.github.io/openmapstack-samples/lembitu-insolatsioon/)
-- [Method, limits, sources and reproducible pipeline](lembitu-insolatsioon/README.md)
-
 ## Tallinn new tram line options
 
 Which of the tram lines Tallinn has been discussing would serve the most people, and how do they stand in the city's plans? Twenty-eight alignments, from the funded Pelguranna branch and the abandoned Liivalaia line to the corridors of the 2019 feasibility study, are drawn along the real street network or the city's published corridor drawings and measured by residents, workplace floor area, public services and development within a walk of modelled stops. Walking distance and the weighting of the criteria are live controls; each line shows the documents behind its strategy fit and the benefit-cost ratio the 2019 study gave its corridor. The lines are hypothetical readings of public descriptions, not designed alignments.
@@ -144,13 +119,38 @@ Explore simulated hostile UAVs over downtown Helsinki using 2021 city LiDAR, inc
 
 Compare proposed Emajõgi crossings and their impact on walking and cycling accessibility.
 
-[![Tartu bridge analysis with proposed crossings and accessibility gains](gallery/tartu-sillad-preview.png)](https://tartu-sillad.jaak-laineste.workers.dev/)
+[![Tartu bridge analysis with proposed crossings and accessibility gains](gallery/tartu-sillad-preview.png)](https://tartu-sillad.jaak-laineste.workers.dev/en/)
 
 ### Urban Heat Island
 
 Explore a kriged temperature surface, census block groups, model settings and heat-risk screening in Madison, Wisconsin.
 
 [![Urban Heat Island kriging dashboard with temperature surface and model controls](gallery/urban-heat-dashboard-preview.png)](https://urban-heat-dashboard.jaak-laineste.workers.dev/)
+
+## Tallinn liigub
+
+Tallinn bus, tram and Elron train map with live vehicles and a door-to-door journey planner that also works offline. It depends on live external feeds, so it has its own repository, CI and monitoring since 20 December 2026.
+
+- [Source, tests and pipeline](https://github.com/jaakla/tallinn-transit)
+- [Open the public app](https://jaakla.github.io/tallinn-transit/)
+- The old address `openmapstack-samples/tallinn-transit/` redirects there. [`moved/`](moved/) holds the redirect and the service worker that retires the old one.
+
+## Detailplaneering · Idaringtee 21
+
+Explore the Idaringtee 21 detailed plan in Tartu in 3D, with 32 proposed main-building masses, official terrain, aerial imagery and 1,115 existing building footprints within 1 km. Compare the proposal with the existing situation and inspect the original georeferenced drawing. The interface is in Estonian, with light/dark OSM basemaps and switchable utility and functional-context layers.
+
+[![Idaringtee 21 detailed plan](gallery/detailplaneering-preview.png)](https://jaakla.github.io/openmapstack-samples/detailplaneering/)
+
+- [Run the atlas, sources and reproducible pipeline](detailplaneering/README.md)
+
+## Lembitu 1b and Väike kaar 41 · sunlight and noise
+
+How could the housing allowed by Tartu detailed plan DP-25-003 shade its neighbours? No design exists yet, so the 3D view starts from ten hypothetical buildings within the city's order (3–8 storeys) that can be moved, turned and resized. It shows shadows by date and time, direct-sun hours for 123 neighbours before and after, and, for each neighbour, the worst position of a single building that a search found. The adjacent Tartu Mill elevator and the silos and halls planned in DP-18-017 are part of the scene. A separate theme shows the mill's noise maps from that plan next to an independent 3D calculation; one of the four compared maps misses the agreement criterion and is reported as a warning. The interface is in Estonian. It is a screening view, not a sunlight or noise assessment.
+
+[![3D view of the Lembitu 1b and Väike kaar 41 area with ten hypothetical buildings, planned silos and neighbour sunlight results](gallery/lembitu-insolatsioon-preview.png)](https://jaakla.github.io/openmapstack-samples/lembitu-insolatsioon/)
+
+- [Open the dashboard](https://jaakla.github.io/openmapstack-samples/lembitu-insolatsioon/)
+- [Method, limits, sources and reproducible pipeline](lembitu-insolatsioon/README.md)
 
 ## Publishing
 
