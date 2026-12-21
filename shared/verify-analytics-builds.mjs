@@ -4,7 +4,7 @@ import path from 'node:path';
 
 const root = path.resolve(process.argv[2] || '_site');
 const source = await readFile(new URL('./analytics.js', import.meta.url), 'utf8');
-for (const site of ['gallery', 'tallinn-transit', 'pv-location', 'toompea-3d', 'battlefield-visibility', 'detailplaneering']) {
+for (const site of ['gallery', 'pv-location', 'toompea-3d', 'battlefield-visibility', 'detailplaneering']) {
   const folder = site === 'gallery' ? root : path.join(root, site);
   const html = await readFile(path.join(folder, 'index.html'), 'utf8');
   const tags = [...html.matchAll(/<script\b([^>]*)>/g)].filter(tag => tag[1].includes(`data-site="${site}"`));
