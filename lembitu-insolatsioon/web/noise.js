@@ -9,7 +9,7 @@
   class Noise {
     static async create(D, ground) {
       const n = new Noise(), { unpack } = root.Insolation;
-      const [a, cut, vol, silo, w0, w1] = await Promise.all([unpack(D.a, Uint16Array), unpack(D.cut, Uint16Array), unpack(D.vol, Int16Array), unpack(D.silo, Uint16Array), unpack(D.walls0, Float32Array), unpack(D.walls1, Float32Array)]);
+      const [a, cut, vol, silo, w0, w1] = await Promise.all([unpack(D.a, Uint16Array), unpack(D.cut, Uint16Array), unpack(D.vol, Int16Array), unpack(D.silo, Uint16Array), unpack(D.walls0, Float64Array), unpack(D.walls1, Float64Array)]);
       [n.x0, n.y1, n.nx, n.ny] = D.domain;
       Object.assign(n, { D, M: D.model, ground, a, cut, vol, silo, w0, w1, z: new Float32Array(a.length), T: new Float64Array(2000), H: new Float64Array(2000) });
       return n;
@@ -66,7 +66,7 @@
           const t = (ax * ey - ay * ex) / det, q = (ax * sy - ay * sx) / det;
           if (t > 0 && q >= 0 && q <= 1 && t < ts) ts = t;
         }
-        if (ts >= dh || s.top <= s.z + slope * ts) ts = Infinity;
+        if (ts >= dh - 1e-6 || s.top <= s.z + slope * ts + 1e-6) ts = Infinity;     // sama 1e-6 varu mis noise.py _hull-is
       }
       const put = (t, h) => {            // ülemine kumer ümbris
         while (n > 1 && (H[n - 1] - H[n - 2]) * (t - T[n - 1]) <= (h - H[n - 1]) * (T[n - 1] - T[n - 2])) n--;

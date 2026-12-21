@@ -13,7 +13,8 @@ TZ = ZoneInfo("Europe/Tallinn")
 STEP_MIN = 5            # ajasamm minutites
 MIN_ELEV = 6.0          # juhend: päikese tõusunurk vähemalt 6 kraadi
 MIN_FACADE = 10.0       # juhend: päikese asimuudi ja fassaadi vaheline nurk vähemalt 10 kraadi
-ENOUGH_RUN, ENOUGH_TOTAL = 145, 175   # piisav 2,5 h katkematult või 3 h kokku, millest on lahutatud juhendi täpsus 5 min
+GUIDE_RUN, GUIDE_TOTAL = 150, 180     # juhendi sõnastus: 2,5 h katkematult või 3 h kokku
+ENOUGH_RUN, ENOUGH_TOTAL = GUIDE_RUN - STEP_MIN, GUIDE_TOTAL - STEP_MIN   # arvutuse läved: juhendi täpsus ±5 min on maha arvatud (145 ja 175)
 AZ0, AZ_N = 45, 270     # horisondiprofiili asimuudivahemik 45..314, samm 1 kraad
 
 
@@ -135,19 +136,19 @@ def longest_run(lit):
     return best
 
 
-def sufficient(total_min, run_min):
-    """Juhend: 2,5 h katkematut või 3 h katkestustega insolatsiooni, täpsus ±5 min."""
-    return (run_min >= ENOUGH_RUN) | (total_min >= ENOUGH_TOTAL)
+def sufficient(total_min, run_min, run=ENOUGH_RUN, total=ENOUGH_TOTAL):
+    """Juhend: 2,5 h katkematut või 3 h katkestustega insolatsiooni, täpsus ±5 min (vaikimisi 145 ja 175 min)."""
+    return (run_min >= run) | (total_min >= total)
 
 
-def classify(before, after):
+def classify(before, after, run=ENOUGH_RUN, total=ENOUGH_TOTAL):
     """Punkti hinnang: 0 kaotus kuni 5 min (või päikest tuleb juurde), 1 väheneb lubatud piires, 2 juba ebapiisav ja väheneb, 3 üle piiri.
 
     Juhendi täpsus (5 min) on juba piisava kestuse lävedes sees, seega loeb piisavuse kadumine ka siis, kui kokku kaob
     ainult üks ajasamm: lühike vari võib pika katkematu päikese pooleks teha.
     """
     tb, ta = before.sum(1) * STEP_MIN, after.sum(1) * STEP_MIN
-    sb, sa = sufficient(tb, longest_run(before) * STEP_MIN), sufficient(ta, longest_run(after) * STEP_MIN)
+    sb, sa = sufficient(tb, longest_run(before) * STEP_MIN, run, total), sufficient(ta, longest_run(after) * STEP_MIN, run, total)
     loss = tb - ta
     code = np.zeros(len(tb), int)
     code[loss > STEP_MIN] = 1

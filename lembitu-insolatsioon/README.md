@@ -10,13 +10,14 @@ Ava `dashboard.html` brauseris. Aluskaart ja kirjatüüp laaditakse võrgust, k�
 > maps next to an independent ISO 9613-2 calculation. The building layout is invented, windows and flat use are unknown,
 > and one noise map misses the agreement criterion (reported as a warning). The example layout is checked on every day of the
 > guideline period (22 April to 22 August): no point exceeds the limit on 22 April, but 2 points on 2 buildings do on at least one
-> day. Not a sunlight or noise assessment.
+> day (31 point-days; 34 with the literal 150 and 180 minute thresholds). The worst building positions are the worst a search
+> found, not proven maxima. Not a sunlight or noise assessment.
 
 ## Mida vaates teha saab
 
 - Kuupäeva ja kellaaja liugur, kuus arvestuspäeva, päeva läbimängimine.
 - Violetse hoone lohistamine, pööramine, korruste muutmine (3–8), mõõdud, lisamine, eemaldamine, tagasivõtt.
-- Naabri valimine: tunnid enne ja pärast, korruste kaupa, aasta päikesekalender, piiriületused juhendi kogu perioodil, halvim hoone asukoht (avaldatud 22. aprilli kohta, muul kuupäeval arvutab vaade ise), kõigi hoonete halvim paigutus (ligikaudne).
+- Naabri valimine: tunnid enne ja pärast, korruste kaupa, aasta päikesekalender, piiriületused juhendi kogu perioodil, otsingu leitud halvim hoone asukoht (avaldatud 22. aprilli kohta, muul kuupäeval arvutab vaade ise), kõigi hoonete halvim paigutus (ligikaudne).
 - „Hooned” → „Väike kaar 33 uued viljamahutid”: lülita planeeringu DP-18-017 neli 35 m mahutit sisse või välja. Vaikimisi on need juba ehitatud ja vari on võrdluse mõlemal poolel.
 - „Hooned” → „Väike kaar 33 uued hooned”: laohoone ja veski laiendus suurimas lubatud mahus. Välja lülitades tulevad tagasi kaks vana ladu ja hoonestusala on lao ümber väiksem.
 - „Müra”: Tartu Milli müra planeeringu DP-18-017 mürahinnangust. Aruande kaardid, sõltumatu 3D kontrollarvutus (kaart valitud kõrgusel, tase seintel korruste kaupa, piirväärtuse kest ruumis), nende erinevus ning raudtee- ja liiklusmüra väljavõte. Arvutus reageerib hoonete nihutamisele.
@@ -73,12 +74,16 @@ Juhendi ja Tartu Linnavalitsuse korralduse nr 805 faile repos ei ole; nende aadr
 
 Juhendi nõue kehtib 22. aprillist 22. augustini ja arvestuse ühik on päev. Näidispaigutus on arvutatud selle perioodi iga päeva kohta
 (123 päeva): 22. aprillil ei lähe ükski punkt üle piiri, kuid kogu perioodil läheb vähemalt ühel päeval üle piiri 2 punkti 2 hoonel
-(Väike kaar 78 neljal ja Väike kaar 33/1 25 päeval, vt `data/derived/period_over_limit.csv`). Vaate avaldatud kuupäev on 22. aprill.
+(Väike kaar 78 neljal ja Väike kaar 33/1 27 päeval, kokku 31 punkti-päeva, vt `data/derived/period_over_limit.csv`). Väike kaar 33/1 on
+DP-18-017 järgi veski büroohoone; arvutus loeb selle naabriks, sest ETAK-is on see elu- või ühiskondlik hoone. Arvutuse läved on 145 ja
+175 minutit (juhendi täpsus ±5 minutit on maha arvatud); täpselt 150 ja 180 minuti lävedega oleks samad 2 punkti üle piiri 34 punkti-päeval.
+Vaate avaldatud kuupäev on 22. aprill.
 Halvima asukoha otsing ning Väike kaar 33 ja taustade piiriületused on arvutatud ainult 22. aprilli kohta.
 
 Halvima asukoha otsing käib 8 m ja 15° võrgus, täpsustub 1 m ja 2,5° sammuni ning arvestab kiiruse pärast ainult ajahetki, mida kogu
-hoonestusala täis ehitamine varjaks; leitud kohtade tulemus arvutatakse lõpuks uuesti kõigi ajahetkedega. Otsing võib parema koha
-vahele jätta. Arvutuskäik ja vaade kasutavad sama hoonestusala testi, sama maapinna kõrgust ja sama otsinguvõrku; vaade arvutab
+hoonestusala täis ehitamine varjaks; leitud kohtade tulemus arvutatakse lõpuks uuesti kõigi ajahetkedega. Tulemus on halvim koht,
+mille otsing leidis: otsing võib halvema lubatud koha vahele jätta. Arvutuskäik ja vaade kasutavad sama hoonestusala testi, sama
+maapinna kõrgust (ka näidispaigutuse hoonetele, nii et nihutatud ja tagasi toodud hoone annab sama tulemuse) ja sama otsinguvõrku; vaade arvutab
 avamisel kõik avaldatud halvimad asukohad ise uuesti ja võrdleb neid tabeliga, test `tests/test_rules.py` teeb sama Node.js-is.
 Väike kaar 33 uued hooned on suurimas lubatud mahus, tegelikud võivad tulla väiksemad. Büroohooned on praegusel kujul (lubatud on kuni 12 m) ja transportööre mudelis ei ole.
 Kõrgusväli loeb hoone enda varikatuse kinniseks, seetõttu võib varikatuse all oleva fassaadipunkti tulemus erineda (nt Lembitu tn 6a).
@@ -91,4 +96,8 @@ ISO 9613-2 500 Hz juures, sest aruanne avaldab ainult A-korrigeeritud helivõims
 katuste ja esimest järku peegeldused. Kontroll `noise_model_matches_report` on hoiatusega: joonis 7 (öö, kuivatita) ei täida seatud
 85% tingimust ja raudtee pool erineb arvutus aruandest (kuivatiga u 6 dB valjem, kuivatita u 9 dB vaiksem). Heli, mis läheb
 takistustest külgedelt mööda, arvutus ei arvesta. Võrdlus ja vaate erinevuse kaart klassivad arvutatud taset samamoodi: ümardamata
-tase 5 dB klassi. Tulemus on suurusjärk, mitte normi täitmise tõend, ja raudteemüra selles ei ole.
+tase 5 dB klassi. Iga joonis võrdleb ainult lahtreid, kus aruanne klassi annab (joonis 7: 5 751 lahtrit 7 727-st), seega on osakaalud
+eri pindadelt; vaate paneel näitab iga joonise juures tingimust ja katvust. Leevendusmeetmete 18 dB on täienduse joonise 1 lugemine,
+mitte arvutuskäigu kalibreering. Brauseri ja Pythoni müraarvutus kasutavad samu allikaid, seinu ja kõrgusi täpsusega, mille juures
+kõik avaldatud 0,1 dB tasemed on mõlemas samad (test `tests/test_rules.py`). Tulemus on suurusjärk, mitte normi täitmise tõend, ja
+raudteemüra selles ei ole.

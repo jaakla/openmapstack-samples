@@ -143,7 +143,7 @@ class PublishedResults(unittest.TestCase):
           const html = fs.readFileSync(process.argv[2], "utf8"), m = html.match(/<script id="openmapstack-app-data" type="application\/json">([\s\S]*?)<\/script>/);
           const D = JSON.parse(m[1]), P = D.params, idx = new Map(D.neighbours.map((n, i) => [n.etak_id, i]));
           globalThis.Insolation.Engine.create(D).then((e) => {
-            const worst = [], period = [];
+            const worst = [], period = [], bases = D.planned.map((b) => [b.id, b.base, +e.baseOf(b).toFixed(2)]);     // nihutatud ja tagasi toodud hoone saab sama aluse
             for (const w of D.worst) {
               const j = idx.get(w.etak_id);
               for (const [x, y, rot, kind] of [[w.x, w.y, w.rotation_deg, "best"], [w.over_x, w.over_y, w.over_rotation_deg, "over"]]) {
@@ -157,7 +157,7 @@ class PublishedResults(unittest.TestCase):
               const date = new Date(t).toISOString().slice(0, 10);
               e.evaluate(date, D.planned, P.floor_height, false).code.forEach((c, p) => { if (c === 3) period.push([p, date]); });
             }
-            console.log(JSON.stringify({ worst, period }));
+            console.log(JSON.stringify({ worst, period, bases }));
           });"""
         run = subprocess.run(["node", "-e", script, str(ROOT / "web/engine.js"), str(ROOT / "dashboard.html")], capture_output=True, text=True, check=True)
         got = json.loads(run.stdout)
@@ -177,6 +177,39 @@ class PublishedResults(unittest.TestCase):
         published = {(int(r["point_id"]), r["date"]) for r in csv.DictReader((ROOT / "data/derived/period_over_limit.csv").read_text(encoding="utf-8").splitlines())}
         self.assertEqual({tuple(p) for p in got["period"]}, published)
         self.assertIn((1402, "2027-05-28"), published)                     # Väike kaar 78, ülevaatuses leitud juhtum
+        for bid, base, again in got["bases"]:
+            self.assertEqual(base, again, bid)
+
+
+    @unittest.skipUnless(shutil.which("node"), "node puudub")
+    def test_browser_noise_levels_round_the_same(self):
+        """Brauseri müraarvutus (web/noise.js) vaate andmetest annab tabeliga noise_levels.csv samad 0,1 dB tasemed."""
+        script = r"""
+          const fs = require("fs"); require(process.argv[1]); require(process.argv[2]);
+          const html = fs.readFileSync(process.argv[3], "utf8"), m = html.match(/<script id="openmapstack-app-data" type="application\/json">([\s\S]*?)<\/script>/);
+          const D = JSON.parse(m[1]), ND = D.noise, P = D.params;
+          (async () => {
+            const e = await globalThis.Insolation.Engine.create(D), nz = await globalThis.NoiseModel.Noise.create(ND, (x, y) => e.ground5(x, y)), out = {};
+            nz.scene({ silos: true, volumes: true, keep: false, boxes: D.planned, floorHeight: P.floor_height, parapet: P.parapet });
+            const X = [], Y = [], Z = [], key = [], hub = ND.model.hub, [dx, dy, dw, dh] = ND.domain;
+            D.neighbours.forEach((n, i) => { for (const p of e.byOwner[i]) { const a = e.normal[p] * Math.PI / 180, x = e.xyz[p * 3] + 0.7 * Math.sin(a), y = e.xyz[p * 3 + 1] + 0.7 * Math.cos(a);
+              if (Math.hypot(x - hub[0], y - hub[1]) < ND.model.reach && x > dx && x < dx + dw && y < dy && y > dy - dh) { X.push(x); Y.push(y); Z.push(e.xyz[p * 3 + 2]); key.push(`neighbour|${n.etak_id}|${e.level[p] + 1}`); } } });
+            const F = globalThis.NoiseModel.Noise.facades(D.planned, P.floor_height);
+            F.forEach((f) => { X.push(f.x); Y.push(f.y); Z.push(f.z); key.push(`planned|${D.planned[f.k].id}|${f.f + 1}`); });
+            const E = await nz.run(X, Y, Z);
+            for (const s of ND.scenarios) { const L = nz.level(E, s); key.forEach((k, i) => { const o = (out[k] ||= {}); o[s] = Math.max(o[s] ?? -1e9, L[i]); }); }
+            console.log(JSON.stringify(out));
+          })();"""
+        run = subprocess.run(["node", "-e", script, str(ROOT / "web/engine.js"), str(ROOT / "web/noise.js"), str(ROOT / "dashboard.html")], capture_output=True, text=True, check=True)
+        got = json.loads(run.stdout)
+        import csv
+        rows = list(csv.DictReader((ROOT / "data/derived/noise_levels.csv").read_text(encoding="utf-8").splitlines()))
+        self.assertEqual(set(got), {f"{r['kind']}|{r['object_id']}|{r['floor']}" for r in rows})
+        scenarios = ("night_dryer", "night_base", "night_mitigated", "day_dryer", "day_base", "day_mitigated")
+        for r in rows:
+            for s in scenarios:
+                with self.subTest(row=f"{r['name']} {r['floor']}", scenario=s):
+                    self.assertEqual(f"{got[f'{r['kind']}|{r['object_id']}|{r['floor']}'][s]:.1f}", f"{float(r[s]):.1f}")
 
 
 class Validation(unittest.TestCase):

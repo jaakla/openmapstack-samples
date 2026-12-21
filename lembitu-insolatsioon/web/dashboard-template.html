@@ -4,7 +4,7 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>__TITLE__</title>
-<meta name="claude:search" content="Interaktiivne 3D vaade detailplaneeringu võimalikust hoonestusest ja selle varjudest naabermajadele. Kasutaja valib kuupäeva ja kellaaja, lohistab ja pöörab kavandatavaid hooneid, muudab korruselisust ning näeb iga naabri päikesetundide kaotust ja halvimat hoone asukohta. Insolatsiooni analüüs, varjude simulatsioon, shadow study.">
+<meta name="claude:search" content="Interaktiivne 3D vaade detailplaneeringu võimalikust hoonestusest ja selle varjudest naabermajadele. Kasutaja valib kuupäeva ja kellaaja, lohistab ja pöörab kavandatavaid hooneid, muudab korruselisust ning näeb iga naabri päikesetundide kaotust ja halvimat hoone asukohta, mille otsing leidis. Insolatsiooni analüüs, varjude simulatsioon, shadow study.">
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Manrope:wght@400;500;700;800&display=swap">
 <style>
@@ -87,7 +87,7 @@ input[type=range]{width:100%;accent-color:var(--oms-accent);margin:0;height:28px
 .warn-item{margin:8px 0;font-size:13.5px}
 .md h1{font-size:17px;margin:4px 0 8px}.md h2{font-size:15px;margin:16px 0 4px}.md p,.md ul{margin:0 0 8px;font-size:14px}.md ul{padding-left:18px}.md code{font-size:12px;overflow-wrap:anywhere}.md a{color:inherit}
 details{margin-top:12px;font-size:13.5px}summary{cursor:pointer;font-weight:700}
-.src{font-size:13.5px;margin:10px 0}.src a{color:inherit}
+.src{font-size:13.5px;margin:10px 0;overflow-wrap:anywhere}.src a{color:inherit}
 .foot{border-top:1px solid var(--oms-border);padding:7px 18px 9px;font-size:12px;line-height:1.4;color:var(--oms-text-muted);background:var(--oms-surface-2);overflow-wrap:anywhere;flex:none}
 .foot p{margin:0 .5em 0 0;display:inline}.foot section{display:inline}.foot a{color:inherit}
 .stage{position:relative;min-height:0;background:light-dark(#dfe7ec,#1a2128);overflow:hidden}
@@ -157,7 +157,7 @@ details{margin-top:12px;font-size:13.5px}summary{cursor:pointer;font-weight:700}
         <div id="listbox">
           <div class="tools"><input type="search" id="q" placeholder="Otsi aadressi" aria-label="Otsi aadressi"><select id="sort" aria-label="Järjesta"><option value="loss">Suurim kaotus enne</option><option value="worst">Halvim proovihoone enne</option><option value="limit">Piiri ületamise oht enne</option><option value="name">Aadressi järgi</option><option value="dist">Lähimad enne</option></select></div>
           <p class="muted">Tunnid on fassaadide keskmine otsene päike päevas. Vali naaber, et näha, millal ja kust vari tuleb.</p>
-          <p class="muted" id="wnote">Halvima asukoha numbrid on 22. aprilli kohta: halvimat kohta on otsitud ainult selle päeva päikese järgi.</p>
+          <p class="muted" id="wnote">Halvim asukoht on halvim koht, mille otsing leidis (8 m ja 15° võrk, siis täpsustus), 22. aprilli päikese järgi.</p>
           <ul class="list" id="list"></ul>
         </div>
       </section>

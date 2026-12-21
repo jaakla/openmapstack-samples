@@ -7,7 +7,7 @@
     "semantics": {
       "project_id": "lembitu-insolatsioon",
       "interpretation": {
-        "objective": "Interaktiivne 3D vaade olemasolevate hoonete, tänavate ja hüpoteetilise hoonestusega; naabrite otsese päikese kestus enne ja pärast; halvim lubatud asukoht iga naabri jaoks.",
+        "objective": "Interaktiivne 3D vaade olemasolevate hoonete, tänavate ja hüpoteetilise hoonestusega; naabrite otsese päikese kestus enne ja pärast; otsingu leitud halvim lubatud asukoht iga naabri jaoks.",
         "assumptions": [
           {
             "id": "A1",
@@ -31,7 +31,7 @@
           },
           {
             "id": "A5",
-            "statement": "Insolatsiooni loetakse juhendi järgi: päike vähemalt 6° kõrgusel ja vähemalt 10° nurga all fassaadiga, ajasamm 5 minutit. Piisav on 2,5 h katkematult või 3 h kokku, täpsusvaru 5 minutit; üle piiri läheb punkt, mis langeb alla selle või kaotab üle poole päikesest. Mõjutatud hooneks loetakse hoone, kus vähemalt üks punkt kaotab üle 5 minuti. Nõue kehtib 22. aprillist 22. augustini: näidispaigutus on arvutatud selle perioodi iga päeva kohta, halvima asukoha otsing ning Väike kaar 33 ja taustade piiriületused ainult 22. aprilli kohta.",
+            "statement": "Insolatsiooni loetakse juhendi järgi: päike vähemalt 6° kõrgusel ja vähemalt 10° nurga all fassaadiga, ajasamm 5 minutit. Piisav on 2,5 h katkematult või 3 h kokku, täpsusvaru 5 minutit (arvutuse läved 145 ja 175 min; juhendi perioodi tulemus on avaldatud ka täpselt 150 ja 180 min lävedega); üle piiri läheb punkt, mis langeb alla selle või kaotab üle poole päikesest. Mõjutatud hooneks loetakse hoone, kus vähemalt üks punkt kaotab üle 5 minuti. Nõue kehtib 22. aprillist 22. augustini: näidispaigutus on arvutatud selle perioodi iga päeva kohta, halvima asukoha otsing ning Väike kaar 33 ja taustade piiriületused ainult 22. aprilli kohta.",
             "rationale": "Ruumi otsese päikesevalguse (insolatsiooni) kestuse arvutamise juhend, veebruar 2020 (allikas insolation_guideline, SHA-256 failis project.yaml), https://arhliit.ee/wp-content/uploads/2025/10/insolatsiooni_kestuse_arvutamise_juhend_16-04-2020.pdf"
           },
           {
@@ -77,7 +77,7 @@
           {
             "id": "A14",
             "statement": "Leevendusmeetmed vähendavad kuivati väljapuhke ja kopp-elevaatori müra 18 dB.",
-            "rationale": "Täiendus annab summuti ja tsementplaadi sumbuvuse sagedusribade kaupa (500 Hz juures 34 ja 29 dB, 125 Hz juures 6 ja 20 dB), aga mitte allikate müraspektrit, seega ei saa koguvähenemist otse arvutada. Väärtus on tuletatud täienduse jooniselt 1: 18 dB juures on arvutuse ja kaardi vahe kuivati ümber sama suur kui ilma meetmeteta kaardil."
+            "rationale": "Täiendus annab summuti ja tsementplaadi sumbuvuse sagedusribade kaupa (500 Hz juures 34 ja 29 dB, 125 Hz juures 6 ja 20 dB), aga mitte allikate müraspektrit, seega ei saa koguvähenemist otse arvutada. Väärtus on täienduse joonise 1 lugemine: kuivati ümbruse müratsoonide nihe ilma meetmeteta kaardi suhtes. Arvutuskäik seda väärtust ei kalibreeri ega kontrolli, seega on see eeldus."
           },
           {
             "id": "A15",
@@ -1667,7 +1667,7 @@
           },
           {
             "output": "worst_positions",
-            "title": "Halvim asukoht naabri ja korruselisuse kaupa (22. aprill)",
+            "title": "Otsingu leitud halvim asukoht naabri ja korruselisuse kaupa (22. aprill)",
             "downloads": [
               "csv",
               "xlsx"
@@ -2229,6 +2229,10 @@
                 "type": "integer"
               },
               {
+                "name": "grid_comparable_cells",
+                "type": "integer"
+              },
+              {
                 "name": "grid_same_class",
                 "type": "number"
               },
@@ -2263,6 +2267,10 @@
                 "name": "rail_side_difference_db",
                 "type": "number",
                 "unit": "dB"
+              },
+              {
+                "name": "criterion_met",
+                "type": "boolean"
               }
             ]
           }
@@ -2373,19 +2381,19 @@
       ]
     },
     "analytical_outputs": {
-      "neighbours": "sha256:8375701de2a0070ad41bdcb62ea3a8542d75ed3ce0e14db3a57ab6455ab00aa0",
+      "neighbours": "sha256:0c647647258143f862c46b6329129cc41fd41cbd8d5b3694f552317c54599397",
       "planned_buildings": "sha256:b97e5045979316607cc4ddd94fc404bc37a7ee73f03c21d07622297f7feca909",
       "buildable_zone": "sha256:126c30ce2c7334b7c322c1e872276194797e7d566148178684cc2ca1796afb9b",
       "streets": "sha256:5e573a3ddbfd124d53689a5f86f3e7a9b0b41417f4c21e11b2a519850a1dca5e",
       "structures": "sha256:599d4d01f35827eb9cd3ef984f8782ba226b60d4a052456ddf13bb8c27d01244",
-      "neighbour_by_date": "sha256:efede8d18bd7f7ba85f29576259b402fed44f349970dd9caecc60ff9c3b9eb52",
-      "period_over_limit": "sha256:6bbb30f7da47909d822c043975e3325ef0d77819501472b2b9bf8615e70d351f",
+      "neighbour_by_date": "sha256:e2f5931affeb0c5eb84e03471bcb9ccf7cd0d0f45455acf4565c971767249b54",
+      "period_over_limit": "sha256:7b8bf363792580a19645d6e5077e3abb6af2277ada7360cfa0fcf31d6e4cb03a",
       "worst_positions": "sha256:164e78357f5e70da22a9eb97f116eefa26dd97b0c19f685b553a3e76ff7ca593",
       "noise_maps": "sha256:7fa3145aa60ce74420fb2ab3968605758ca2141928b5301677593ecb1fa2068e",
       "noise_sources": "sha256:915219b19b908370a6cc18a83f00816e2772116d73996f998503407e932d011a",
-      "noise_levels": "sha256:39d813162905246574791e60e482147f7e46e654a7c2590fa8179db8bbab5737",
-      "noise_check": "sha256:8005399256c84d2674203b709e18f8a4cf0440fb6b6ca4055a22589efc0360e6"
+      "noise_levels": "sha256:ee8f058d0a48c552bbb944a647ba849e058988cb559bd402ca028c969b2cc190",
+      "noise_check": "sha256:3ac4e8163949904d2a9f8605b59d61e0749e97e7b1a7e92825f77a16de886487"
     }
   },
-  "view_sha256": "sha256:9406bdcc58ae4127a840c63e06cc36fb1f73cddac90cccd02a142a84d2cc7f84"
+  "view_sha256": "sha256:95f43176755cebb4082a1dc5a7b0b695a4590746799889d545f6f4dd8492dfb0"
 }

@@ -1,10 +1,10 @@
 {
-  "run_id": "run-20261221-105141",
-  "started_at": "2026-12-21T10:51:41.263258+00:00",
-  "completed_at": "2026-12-21T10:54:10.152479+00:00",
+  "run_id": "run-20261221-113640",
+  "started_at": "2026-12-21T11:36:40.585555+00:00",
+  "completed_at": "2026-12-21T11:38:42.068767+00:00",
   "status": "warning",
-  "inputs_hash": "sha256:17c86319b06d2ff91a914c37dfd2389f03dec5f227bae68b37688b01b727c7ff",
-  "outputs_hash": "sha256:87995798c06c51be1f422fe538f2ab128d92fa8e7bcfa189c1c12728b042dc62",
+  "inputs_hash": "sha256:0934d584b29e551dbe1c01c083ea3d6accb4e287d6b723aa70c01f93bf6807dc",
+  "outputs_hash": "sha256:92d2f7e087fdb834396a938aae32795d2f6ba80616f9c8cd77e8129638baf267",
   "validation_report": "validation/latest-report.json",
   "environment": {
     "python": "3.13.15",
@@ -95,19 +95,19 @@
     },
     {
       "path": "pipeline.py",
-      "sha256": "sha256:c31b5eb9bc97b0d5a141411c2e184c0dab0dd6df2fec36deaf687625d17e166f"
+      "sha256": "sha256:82f41a960735e6909f7ec6c2e868f67740846ff854bb02163383d544e39c0cea"
     },
     {
       "path": "solar.py",
-      "sha256": "sha256:4e017a452a0c689020312977ed969d8ce5b286c38b4cda02997c4ea2c1cb5137"
+      "sha256": "sha256:ff18090a4110bd6dddab3a995018be5610bba76bdba5e1bc9d220a274872d21f"
     },
     {
       "path": "web/app.js",
-      "sha256": "sha256:71c852e5c877c89410d8d401dc670f7102194ed929696099866a8be722522b05"
+      "sha256": "sha256:7d9cb024a2222f5e97981aa96b6fb4d31775b1b369a5db43c3b83f80f95adce1"
     },
     {
       "path": "web/dashboard-template.html",
-      "sha256": "sha256:87aedccaa820dc16476bf917c7a0fe66e6b4614927cbd3f1b7517297ea72001e"
+      "sha256": "sha256:b55753c26b0b5f09538530384d7f0dbc2b34d41523d5e012d8d3d5b3eeeedd1f"
     },
     {
       "path": "web/engine.js",
@@ -115,7 +115,7 @@
     },
     {
       "path": "web/noise.js",
-      "sha256": "sha256:3c3a9a079d0c9e8ca90c30db598da9e8c5fbe43a991dce9f9018234ffe1715e3"
+      "sha256": "sha256:3c717cf09abe84f6c490af0d2e4c980d3623d98dd741282a291cfbc9594463c8"
     },
     {
       "path": "web/vendor/three-0.187.0.iife.min.js",
@@ -125,15 +125,15 @@
   "outputs": [
     {
       "path": "dashboard.html",
-      "sha256": "sha256:9406bdcc58ae4127a840c63e06cc36fb1f73cddac90cccd02a142a84d2cc7f84"
+      "sha256": "sha256:95f43176755cebb4082a1dc5a7b0b695a4590746799889d545f6f4dd8492dfb0"
     },
     {
       "path": "data/derived/background_effect.csv",
-      "sha256": "sha256:32ba7a74dde24fc719c2479a60dc19d8b7470c74c58cc4b1aabca36f50fa918f"
+      "sha256": "sha256:2ca0242d7a432db960c80b60710d82f1d5b12441979be2405dcff00dae0489a4"
     },
     {
       "path": "data/derived/background_effect.xlsx",
-      "sha256": "sha256:9320c1f4db2b770da6f41301ac2e36d6ba151998a5dd0053c63eb3c32aa6e155"
+      "sha256": "sha256:b40bd4ce07f3e7ef35aa9cc3b8433fc9dce3835f00ba7ec6f325cdc18d27f83e"
     },
     {
       "path": "data/derived/buildable_zone.parquet",
@@ -141,31 +141,31 @@
     },
     {
       "path": "data/derived/neighbour_by_date.csv",
-      "sha256": "sha256:efede8d18bd7f7ba85f29576259b402fed44f349970dd9caecc60ff9c3b9eb52"
+      "sha256": "sha256:e2f5931affeb0c5eb84e03471bcb9ccf7cd0d0f45455acf4565c971767249b54"
     },
     {
       "path": "data/derived/neighbour_by_date.xlsx",
-      "sha256": "sha256:f59876b361d9ace822f6c3413cea8176ab3bbd296c0ff53f98df97c7652bef4b"
+      "sha256": "sha256:6244c2430cf6ccdef44f1dcf17228fbaecbdc51f9c8904d54472eed3ab9bedfd"
     },
     {
       "path": "data/derived/neighbours.parquet",
-      "sha256": "sha256:8375701de2a0070ad41bdcb62ea3a8542d75ed3ce0e14db3a57ab6455ab00aa0"
+      "sha256": "sha256:0c647647258143f862c46b6329129cc41fd41cbd8d5b3694f552317c54599397"
     },
     {
       "path": "data/derived/noise_check.csv",
-      "sha256": "sha256:8005399256c84d2674203b709e18f8a4cf0440fb6b6ca4055a22589efc0360e6"
+      "sha256": "sha256:3ac4e8163949904d2a9f8605b59d61e0749e97e7b1a7e92825f77a16de886487"
     },
     {
       "path": "data/derived/noise_check.xlsx",
-      "sha256": "sha256:f4b1633ea82c5677577b28f45c54d1721af0358b0628647623cc385d0dd58c8a"
+      "sha256": "sha256:efb528851908e31b914b446da808cd751563e517e8d2dd00ee270224298365af"
     },
     {
       "path": "data/derived/noise_levels.csv",
-      "sha256": "sha256:39d813162905246574791e60e482147f7e46e654a7c2590fa8179db8bbab5737"
+      "sha256": "sha256:ee8f058d0a48c552bbb944a647ba849e058988cb559bd402ca028c969b2cc190"
     },
     {
       "path": "data/derived/noise_levels.xlsx",
-      "sha256": "sha256:cacb39f737da8fe8d3acff422abc4e6d7f92ae72cfd27a0339638f98cc892ec2"
+      "sha256": "sha256:5ec7af40abe503400db51911deef3cf380a0ec9d60c6196ca44eb23d69b8e4c3"
     },
     {
       "path": "data/derived/noise_maps.parquet",
@@ -185,11 +185,11 @@
     },
     {
       "path": "data/derived/period_over_limit.csv",
-      "sha256": "sha256:6bbb30f7da47909d822c043975e3325ef0d77819501472b2b9bf8615e70d351f"
+      "sha256": "sha256:7b8bf363792580a19645d6e5077e3abb6af2277ada7360cfa0fcf31d6e4cb03a"
     },
     {
       "path": "data/derived/period_over_limit.xlsx",
-      "sha256": "sha256:0114e35b5abe90fa0845eacce9d017fced973461ec08425f8fde05f11c432b81"
+      "sha256": "sha256:207c4d387d4b8c9384c05a9dd655a30fb4f4677b4b92e44819b6b0603d4c984e"
     },
     {
       "path": "data/derived/planned_buildings.parquet",
@@ -213,11 +213,11 @@
     },
     {
       "path": "delivery/dashboard-evidence.json",
-      "sha256": "sha256:16e6bd976b6a20237d23dae9ab4774e171b70813e2f45ea4345acf90e6acfe3a"
+      "sha256": "sha256:46cdc151537c7c5e8e5419537b17828cbb29c70fd4c931b8f408adb4de89ea41"
     },
     {
       "path": "findings.md",
-      "sha256": "sha256:45462ad98831cf738fb8b3206fd11a8d30f72cc4b3571eb30c185a94c63996fc"
+      "sha256": "sha256:6240f0e5b558f80d018167781ffc68bd95fcd2e79de12e90ffae1b27d6402ed4"
     }
   ]
 }

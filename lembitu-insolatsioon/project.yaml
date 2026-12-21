@@ -43,7 +43,7 @@ project:
     url: https://jaakla.github.io/openmapstack-skills/
 interpretation:
   objective: Interaktiivne 3D vaade olemasolevate hoonete, tänavate ja hüpoteetilise hoonestusega; naabrite otsese
-    päikese kestus enne ja pärast; halvim lubatud asukoht iga naabri jaoks.
+    päikese kestus enne ja pärast; otsingu leitud halvim lubatud asukoht iga naabri jaoks.
   assumptions:
   - id: A1
     statement: Kavandatavate hoonete arv (10), mõõdud, asukohad ja korruselisus on hüpoteetilised.
@@ -65,7 +65,8 @@ interpretation:
     rationale: Üldplaneeringu eesmärk on tööstuse väljaviimine ja ala uushoonestamine. Lammutamist ei ole otsustatud.
   - id: A5
     statement: 'Insolatsiooni loetakse juhendi järgi: päike vähemalt 6° kõrgusel ja vähemalt 10° nurga all fassaadiga,
-      ajasamm 5 minutit. Piisav on 2,5 h katkematult või 3 h kokku, täpsusvaru 5 minutit; üle piiri läheb punkt,
+      ajasamm 5 minutit. Piisav on 2,5 h katkematult või 3 h kokku, täpsusvaru 5 minutit (arvutuse läved 145 ja
+      175 min; juhendi perioodi tulemus on avaldatud ka täpselt 150 ja 180 min lävedega); üle piiri läheb punkt,
       mis langeb alla selle või kaotab üle poole päikesest. Mõjutatud hooneks loetakse hoone, kus vähemalt üks punkt
       kaotab üle 5 minuti. Nõue kehtib 22. aprillist 22. augustini: näidispaigutus on arvutatud selle perioodi iga
       päeva kohta, halvima asukoha otsing ning Väike kaar 33 ja taustade piiriületused ainult 22. aprilli kohta.'
@@ -119,8 +120,8 @@ interpretation:
     statement: Leevendusmeetmed vähendavad kuivati väljapuhke ja kopp-elevaatori müra 18 dB.
     rationale: 'Täiendus annab summuti ja tsementplaadi sumbuvuse sagedusribade kaupa (500 Hz juures 34 ja 29 dB,
       125 Hz juures 6 ja 20 dB), aga mitte allikate müraspektrit, seega ei saa koguvähenemist otse arvutada. Väärtus
-      on tuletatud täienduse jooniselt 1: 18 dB juures on arvutuse ja kaardi vahe kuivati ümber sama suur kui ilma
-      meetmeteta kaardil.'
+      on täienduse joonise 1 lugemine: kuivati ümbruse müratsoonide nihe ilma meetmeteta kaardi suhtes. Arvutuskäik
+      seda väärtust ei kalibreeri ega kontrolli, seega on see eeldus.'
   - id: A15
     statement: Kui Väike kaar 33 uued hooned on ehitatud, on katusel olevad allikad tõstetud 35 m veskimahu uuele
       katusele sama kõrgele katusepinnast, koos ekraaniga ja sama helivõimsusega.
@@ -1473,6 +1474,8 @@ outputs:
         type: string
       - name: grid_cells
         type: integer
+      - name: grid_comparable_cells
+        type: integer
       - name: grid_same_class
         type: number
       - name: grid_within_one_class
@@ -1493,6 +1496,8 @@ outputs:
       - name: rail_side_difference_db
         type: number
         unit: dB
+      - name: criterion_met
+        type: boolean
   noise_measurements:
     path: data/derived/noise_measurements.csv
     format: CSV
@@ -1567,8 +1572,10 @@ validation:
     expression: every published worst position has whole-metre x, y, rotation a multiple of 2.5° and passes the
       dashboard's buildable-zone test (same rings and arithmetic as Engine.inZone)
   - name: guideline_period_covered
-    expression: example layout evaluated on every day (step <= 7 days) from 22 April to 22 August AND on the reference
-      dates inside the period the points over the limit per neighbour equal neighbour_by_date.points_over_limit
+    expression: example layout evaluated with a 1-day step on every day from 22 April to 22 August, both included
+      (123 days) AND on the reference dates inside the period the points over the limit per neighbour equal neighbour_by_date.points_over_limit
+      AND a full-matrix recomputation of the reference dates and of the first and last over-limit day of every point
+      gives the same points (at least one recomputed date has points over the limit when the period has any)
   - name: structures_match_laser
     expression: median(abs(model - laser)) <= 0.15 m AND share(abs <= 0.3 m) >= 0.9 outside the conveyor bridge
       AND share of bridge cells (laser > model + 0.5 m) <= 0.25 AND cells > 300
@@ -1687,7 +1694,7 @@ presentation:
     - xlsx
     default_sort: date
   - output: worst_positions
-    title: Halvim asukoht naabri ja korruselisuse kaupa (22. aprill)
+    title: Otsingu leitud halvim asukoht naabri ja korruselisuse kaupa (22. aprill)
     downloads:
     - csv
     - xlsx
@@ -1852,13 +1859,13 @@ runtime:
     - astral==3.2
 runs:
   latest:
-    id: run-20261221-105141
-    started_at: '2026-12-21T10:51:41.263258+00:00'
-    completed_at: '2026-12-21T10:54:10.152479+00:00'
+    id: run-20261221-113640
+    started_at: '2026-12-21T11:36:40.585555+00:00'
+    completed_at: '2026-12-21T11:38:42.068767+00:00'
     status: warning
-    inputs_hash: sha256:17c86319b06d2ff91a914c37dfd2389f03dec5f227bae68b37688b01b727c7ff
-    outputs_hash: sha256:87995798c06c51be1f422fe538f2ab128d92fa8e7bcfa189c1c12728b042dc62
+    inputs_hash: sha256:0934d584b29e551dbe1c01c083ea3d6accb4e287d6b723aa70c01f93bf6807dc
+    outputs_hash: sha256:92d2f7e087fdb834396a938aae32795d2f6ba80616f9c8cd77e8129638baf267
     record:
-      path: runs/run-20261221-105141.json
+      path: runs/run-20261221-113640.json
     validation_report:
       path: validation/latest-report.json
