@@ -162,6 +162,17 @@ Normal Pages builds use committed browser assets and skip raw Git LFS downloads.
 
 [`samples.yaml`](samples.yaml) records each sample's creation skill version, upgrade status, compatibility tier (`canary` / `sentinel` / `external`), and reanalysis invariants. [`scripts/oms_compat.py`](scripts/oms_compat.py) and [`.github/workflows/oms-compat.yml`](.github/workflows/oms-compat.yml) run zero-token OpenMapStack CLI checks (`doctor`, `validate`, `verify --fast`, and optional `verify --rerun`) across all samples, updating [`compat/latest.json`](compat/latest.json) and the metadata badges in [`index.html`](index.html). For agent-driven surgical upgrades (`upgrade`) or greenfield evaluations (`comparable` with locked sources, or `full` with open source discovery), use [`scripts/reanalyze.py`](scripts/reanalyze.py) or [`.github/workflows/oms-reanalyze.yml`](.github/workflows/oms-reanalyze.yml). See [`docs/compat-and-reanalyze.md`](docs/compat-and-reanalyze.md) for usage.
 
+## "Build this for my area" banner
+
+The Tartu school walk, Solar Atlas and Tallinn tram options pages load the
+[OpenMapStack build banner](https://github.com/jaakla/openmapstack-skills/blob/main/docs/build-for-my-area.md):
+a corner button that opens a form and writes a prompt for the visitor's own agent and area.
+[shared/build-banner.mjs](shared/build-banner.mjs) adds the script line to the assembled
+pages during the Pages build, so the committed dashboards and run records do not change. To
+add a demo, first add its prompt to `site/build/prompts.json` in `openmapstack-skills`, then
+list its folder in that file. The banner reports only "opened" and "copied" with the demo id
+to the same PostHog project; it sends nothing the visitor types.
+
 ## Web analytics
 
 Cloudflare Web Analytics is installed on the GitHub Pages gallery, Toompea atlas and UAV demo. All three use the `jaakla.github.io` site in the Cloudflare Web Analytics dashboard; filter by URL path to distinguish them. The beacon token in the HTML is a public tracking identifier, not an API credential. The separately hosted Cloudflare demos need their own snippets.
