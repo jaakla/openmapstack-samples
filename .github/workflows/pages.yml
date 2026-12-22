@@ -36,6 +36,8 @@ jobs:
         run: npm ci
       - name: Test shared RUM privacy and production guards
         run: node --test shared/analytics.test.mjs
+      - name: Test the build banner step
+        run: node --test shared/build-banner.test.mjs
       - name: Test survey calculations
         working-directory: toompea-3d
         run: npm test
@@ -146,6 +148,8 @@ jobs:
           cp toompea-3d/docs/toompea-preview.png _site/gallery/toompea-preview.png
           cp battlefield-visibility/docs/uav-visibility-preview.png _site/gallery/uav-visibility-preview.png
           touch _site/.nojekyll
+      - name: Add the "Build this for my area" banner to the demos that have a prompt
+        run: node shared/build-banner.mjs _site
       - name: Verify RUM in final canonical and standalone pages
         run: node shared/verify-analytics-builds.mjs _site
       - name: Upload the prepared static site
