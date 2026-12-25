@@ -1,6 +1,8 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import vm from 'node:vm';
 import { createHash } from 'node:crypto';
 import { execFileSync } from 'node:child_process';
@@ -33,6 +35,18 @@ test('each Vite project vendors an identical copy, declares it and imports nothi
     assert(dependencies.includes('analytics') || vendoredFiles.every(file => dependencies.includes(`analytics/${file}`)),
       `${site}: analytics copies are not declared dependencies`);
   }
+});
+test('an analytics folder that is a link to another project is reported', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'analytics-copies-'));
+  try {
+    cpSync(fileURLToPath(new URL('.', import.meta.url)), path.join(root, 'shared'), { recursive: true });
+    for (const site of vendoredSites) {
+      mkdirSync(path.join(root, site));
+      if (site !== 'pv-location') cpSync(path.join(root, 'shared'), path.join(root, site, 'analytics'), { recursive: true, filter: file => file === path.join(root, 'shared') || vendoredFiles.includes(path.basename(file)) });
+    }
+    symlinkSync('../toompea-3d/analytics', path.join(root, 'pv-location', 'analytics'));
+    assert.deepEqual(copyProblems(root), [{ copy: 'pv-location/analytics', problem: 'unexpected' }]);
+  } finally { rmSync(root, { recursive: true, force: true }); }
 });
 test('Toompea pipeline can hash every declared dependency', () => {
   // Its inventory opens each dependency as a file, so a declared folder stops the run.
