@@ -4,6 +4,7 @@ Käivita projekti kaustas: python -m unittest discover -s tests
 """
 import json
 import math
+import re
 import shutil
 import subprocess
 import sys
@@ -17,6 +18,16 @@ ROOT = Path(__file__).resolve().parent.parent
 sys.path.insert(0, str(ROOT))
 import noise  # noqa: E402
 import solar  # noqa: E402
+
+# Kindel näidispaigutus testidele, mille oodatav vastus sõltub hoonete asukohast. Avaldatud paigutust võib igaüks README järgi muuta,
+# seepärast kontrollivad testid avaldatud paigutusel ainult seda, mis peab kehtima iga paigutuse puhul.
+LAYOUT = ROOT / "tests/fixtures/example-layout.geojson"
+
+
+def fixture_boxes():
+    """Näidispaigutus vaate kujul, koordinaadid veel L-EST97-s; vaade lahutab alguspunkti ja arvutab aluse ise."""
+    return [{"id": p["id"], "cx": p["cx"], "cy": p["cy"], "length": p["length_m"], "width": p["width_m"], "rot": p["rotation_deg"], "floors": p["floors"]}
+            for p in (f["properties"] for f in json.loads(LAYOUT.read_text(encoding="utf-8"))["features"])]
 
 
 def lit(*runs, n=60):
@@ -158,9 +169,11 @@ class PublishedResults(unittest.TestCase):
               const date = new Date(t).toISOString().slice(0, 10);
               e.evaluate(date, D.planned, P.floor_height, false).code.forEach((c, p) => { if (c === 3) period.push([p, date]); });
             }
-            console.log(JSON.stringify({ worst, period, bases }));
+            const fixed = JSON.parse(fs.readFileSync(0, "utf8")).map((b) => ({ ...b, cx: b.cx - D.origin[0], cy: b.cy - D.origin[1] })); fixed.forEach((b) => { b.base = +e.baseOf(b).toFixed(2); });
+            const known = e.evaluate("2027-05-28", fixed, 3.5, false).code[1402];
+            console.log(JSON.stringify({ worst, period, bases, known }));
           });"""
-        run = subprocess.run(["node", "-e", script, str(ROOT / "web/engine.js"), str(ROOT / "dashboard.html")], capture_output=True, text=True, check=True)
+        run = subprocess.run(["node", "-e", script, str(ROOT / "web/engine.js"), str(ROOT / "dashboard.html")], input=json.dumps(fixture_boxes()), capture_output=True, text=True, check=True)
         got = json.loads(run.stdout)
         import csv
         rows = {(int(r["etak_id"]), int(r["floors"])): r for r in csv.DictReader((ROOT / "data/derived/worst_positions.csv").read_text(encoding="utf-8").splitlines())}
@@ -177,7 +190,7 @@ class PublishedResults(unittest.TestCase):
                     self.assertEqual(g["over"], int(r["over_points"]))
         published = {(int(r["point_id"]), r["date"]) for r in csv.DictReader((ROOT / "data/derived/period_over_limit.csv").read_text(encoding="utf-8").splitlines())}
         self.assertEqual({tuple(p) for p in got["period"]}, published)
-        self.assertIn((1402, "2027-05-28"), published)                     # Väike kaar 78, ülevaatuses leitud juhtum
+        self.assertEqual(got["known"], 3)                                  # Väike kaar 78, ülevaatuses leitud juhtum, kindlal näidispaigutusel
         for bid, base, again in got["bases"]:
             self.assertEqual(base, again, bid)
 
@@ -231,41 +244,166 @@ class PublishedResults(unittest.TestCase):
         self.assertEqual([c["minute"] for c in cells], list(range(280, 1350, 20)))
         for c in cells:
             self.assertAlmostEqual(c["after"], c["now"], places=9)
-        self.assertGreater(len({c["after"] for c in cells}), 5)
-        self.assertNotIn("CAL.step / 2", (ROOT / "web/app.js").read_text(encoding="utf-8"))       # vaade võtab aja samast funktsioonist
+        self.assertGreater(len({c["before"] for c in cells}), 5)                # ilma plaanita osakaal ei sõltu paigutusest
 
     @unittest.skipUnless(shutil.which("node"), "node puudub")
     def test_moving_a_building_to_the_worst_position_keeps_the_gap(self):
-        """„Vii … sinna” hoiab teiste hoonetega 8 m vahet kõigi avaldatud halvimate kohtade puhul (6 korrust)."""
+        """Halvimasse kohta viimine hoiab teiste hoonetega 8 m vahet kõigi avaldatud halvimate kohtade puhul (6 korrust), nii avaldatud kui ka kindlal näidispaigutusel."""
         script = r"""
           const fs = require("fs"); require(process.argv[1]); const { Engine } = globalThis.Insolation;
           const html = fs.readFileSync(process.argv[2], "utf8"), D = JSON.parse(html.match(/<script id="openmapstack-app-data" type="application\/json">([\s\S]*?)<\/script>/)[1]), P = D.params;
           Engine.create(D).then((e) => {
-            const out = [];
-            D.neighbours.forEach((n, j) => {
+            const out = [], fixed = JSON.parse(fs.readFileSync(0, "utf8")).map((b) => ({ ...b, cx: b.cx - D.origin[0], cy: b.cy - D.origin[1] }));
+            for (const [layout, list] of [["published", D.planned], ["fixture", fixed]]) D.neighbours.forEach((n, j) => {
               const w = D.worst.find((r) => r.etak_id === n.etak_id && r.floors === 6);
               for (const [x, y, rot, byLimit] of [[w.x, w.y, w.rotation_deg, false], [w.over_x, w.over_y, w.over_rotation_deg, true]]) {
                 if (x === null) continue;
                 const spot = { cx: x, cy: y, length: P.probe[0], width: P.probe[1], rot, floors: 6 }; spot.base = e.baseOf(spot);
-                const i = D.planned.map((b, k) => [Math.hypot(b.cx - x, b.cy - y), k]).sort((a, b) => a[0] - b[0])[0][1];
-                const r = e.placeWorst(j, P.canonical_date, D.planned, i, spot, P.floor_height, false, byLimit), loss = (b) => e.evaluate(P.canonical_date, [b], P.floor_height, false, j).rows[j];
-                out.push({ address: n.address, byLimit, moved: D.planned[i].id, near: r.near.id, gap: r.gap, exact: r.exact, found: !!r.b, inside: !!r.b && e.inZone(r.b), loss: r.b && loss(r.b).loss, spotLoss: loss(spot).loss,
-                  kept: r.b && Math.min(...D.planned.filter((_, k) => k !== i).map((b) => Engine.gap(b, r.b))) });
+                const i = list.map((b, k) => [Math.hypot(b.cx - x, b.cy - y), k]).sort((a, b) => a[0] - b[0])[0][1];
+                const r = e.placeWorst(j, P.canonical_date, list, i, spot, P.floor_height, false, byLimit), loss = (b) => e.evaluate(P.canonical_date, [b], P.floor_height, false, j).rows[j];
+                out.push({ layout, address: n.address, byLimit, moved: list[i].id, near: r.near && r.near.id, gap: Number.isFinite(r.gap) ? r.gap : 1e9, exact: r.exact, found: !!r.b, inside: !!r.b && e.inZone(r.b), loss: r.b && loss(r.b).loss,
+                  kept: r.b && Math.min(1e9, ...list.filter((_, k) => k !== i).map((b) => Engine.gap(b, r.b))) });
               }
             });
             console.log(JSON.stringify(out));
           });"""
-        run = subprocess.run(["node", "-e", script, str(ROOT / "web/engine.js"), str(ROOT / "dashboard.html")], capture_output=True, text=True, check=True)
+        run = subprocess.run(["node", "-e", script, str(ROOT / "web/engine.js"), str(ROOT / "dashboard.html")], input=json.dumps(fixture_boxes()), capture_output=True, text=True, check=True)
         rows = json.loads(run.stdout)
-        case = next(r for r in rows if r["address"] == "Väike kaar 82" and not r["byLimit"])      # ülevaatuses leitud juhtum
+        case = next(r for r in rows if r["layout"] == "fixture" and r["address"] == "Väike kaar 82" and not r["byLimit"])      # ülevaatuses leitud juhtum
         self.assertEqual((case["moved"], case["near"], round(case["gap"], 2), case["exact"], case["found"]), ("H2", "H1", 4.72, False, True))
         for r in rows:
-            with self.subTest(address=r["address"], by_limit=r["byLimit"]):
+            with self.subTest(layout=r["layout"], address=r["address"], by_limit=r["byLimit"]):
                 self.assertEqual(r["exact"], r["gap"] >= 8)
                 if r["found"]:
                     self.assertTrue(r["inside"])
                     self.assertGreaterEqual(r["kept"], 8)
                     self.assertGreater(r["loss"], 0)
+
+
+class PublishedPage(unittest.TestCase):
+    """Avaldatud leht päris brauseris: mida lugeja kalendris näeb ja mida nupp „Vii … sinna” paigutusega teeb."""
+
+    @classmethod
+    def setUpClass(cls):
+        try:
+            from playwright.sync_api import Error, sync_playwright
+        except ImportError:
+            raise unittest.SkipTest("playwright puudub") from None
+        cls.play = sync_playwright().start()
+        cls.addClassCleanup(cls.play.stop)
+        try:
+            cls.browser = cls.play.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+        except Error as e:
+            raise unittest.SkipTest(f"Chromium puudub (python -m playwright install chromium): {str(e).splitlines()[0]}") from None
+        cls.addClassCleanup(cls.browser.close)
+
+    def setUp(self):
+        self.page = self.browser.new_page(viewport={"width": 1280, "height": 900})
+        self.addCleanup(self.page.close)
+        self.page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(("file:", "data:", "blob:")) else r.abort())      # ilma võrguta
+        self.page.goto((ROOT / "dashboard.html").as_uri())
+        self.page.wait_for_function("window.__insolation && document.documentElement.dataset.worstParity", timeout=120000)
+
+    def use(self, boxes=None):
+        """Paigutus vaatesse; None = avaldatud paigutus."""
+        if boxes is not None:
+            self.page.evaluate("""(list) => { const I = window.__insolation, o = JSON.parse(document.getElementById("openmapstack-app-data").textContent).origin;
+              I.S.boxes = list.map((b) => ({ ...b, cx: b.cx - o[0], cy: b.cy - o[1] })); I.S.boxes.forEach((b) => { b.base = +I.eng.baseOf(b).toFixed(2); }); I.S.sel = null; I.update(); }""", boxes)
+
+    def open(self, address):
+        self.page.locator("#list button", has=self.page.locator("b", has_text=re.compile(f"^{re.escape(address)}$"))).click()
+        self.page.wait_for_timeout(400)                                       # kalender ja teine joonistus tulevad 30 ms viitega
+
+    def boxes(self):
+        return self.page.evaluate("window.__insolation.S.boxes")
+
+    def gap(self, i):
+        """Hoone i vahe lähima teise hoonega, m."""
+        return self.page.evaluate("(i) => { const B = window.__insolation.S.boxes; return Math.min(1e9, ...B.filter((_, k) => k !== i).map((b) => Insolation.Engine.gap(b, B[i]))); }", i)
+
+    def test_page_is_built_from_the_current_sources(self):
+        page = (ROOT / "dashboard.html").read_text(encoding="utf-8")
+        for name in ("app.js", "engine.js", "noise.js"):
+            self.assertTrue((ROOT / "web" / name).read_text(encoding="utf-8") in page, f"web/{name} on muutunud, käivita arvutuskäik uuesti")
+
+    def test_calendar_shows_the_time_its_value_is_computed_for(self):
+        """Iga 1. juuni ruudu juures näidatud osakaal on see, mis kehtib samas tekstis näidatud kellaajal; klõps viib samasse hetke."""
+        self.use(fixture_boxes())
+        self.open("Väike kaar 78")
+        self.page.locator("#cal").scroll_into_view_if_needed()
+        box = self.page.locator("#cal").bounding_box()
+        columns, row = 54, 10                                                 # 04:30–22:30 iga 20 minuti järel; ridu on 24, kaks kuus
+        x, y = (lambda k: box["x"] + 38 + (k + .5) * (box["width"] - 38) / columns), box["y"] + (row + .5) * (box["height"] - 20) / 24
+        shares = """(minutes) => { const I = window.__insolation, e = I.eng, day = I.S.date.slice(0, 4) + "-06-01";
+          const at = (m, list, keep) => { const s = e.pointStates(I.S.nb, e.sunAt(day, m), list, I.S.fh, keep); return Math.round(s.filter((v) => v === 0).length / s.length * 100); };
+          return minutes.map((m) => [at(m, I.S.boxes, false), at(m, [], true)]); }"""
+        shown = []
+        for k in range(columns):
+            self.page.mouse.move(x(k), y)
+            text = self.page.locator("#calt").text_content()
+            day, h, m, value = re.fullmatch(r"(1\. juuni) kell (\d\d):(\d\d): (.+)", text).groups()
+            got = re.fullmatch(r"päikest saab (\d+)% fassaadipunktidest, ilma plaanita (\d+)%", value)
+            shown.append((int(h) * 60 + int(m), [int(v) for v in got.groups()] if got else None))
+        direct = self.page.evaluate(shares, [m for m, _ in shown])
+        for (minute, value), now in zip(shown, direct):
+            with self.subTest(minute=minute):
+                self.assertEqual(value or [now[0], 0], now)
+        shifted = self.page.evaluate(shares, [m - 10 for m, _ in shown])
+        self.assertTrue(any(v and v != s for (_, v), s in zip(shown, shifted)))      # 10-minutiline nihe oleks siin nähtav
+        k = next(k for k, (_, v) in enumerate(shown) if v and v[0])
+        self.page.mouse.click(x(k), y)
+        self.page.wait_for_timeout(200)
+        self.assertEqual(self.page.locator("#clock").text_content(), f"{shown[k][0] // 60:02d}:{shown[k][0] % 60:02d}")
+
+    def test_worst_position_button_keeps_the_gap_and_says_so(self):
+        """Ülevaatuses leitud juhtum: Väike kaar 82, 6 korrust, avaldatud koht jätaks hoonete H2 ja H1 vahele 4,72 m."""
+        self.use(fixture_boxes())
+        before = self.boxes()
+        self.open("Väike kaar 82")
+        self.page.locator("#wput").click()
+        self.page.wait_for_timeout(400)
+        after = self.boxes()
+        self.assertEqual([b["id"] for a, b in zip(before, after) if a != b], ["H2"])
+        self.assertGreaterEqual(self.gap(1), 8)
+        self.assertEqual((after[1]["length"], after[1]["width"], after[1]["floors"]), (42, 16, 6))
+        message = self.page.locator("#wmsg").text_content()
+        self.assertIn("H2 ja H1 vahele 4,7 m, vaja on 8 m", message)
+        self.assertIn("vähemalt 8 m", message)
+
+    def test_worst_position_button_uses_the_exact_spot_when_the_limit_is_off(self):
+        self.use(fixture_boxes())
+        self.open("Väike kaar 82")
+        self.page.evaluate("() => { const c = document.getElementById('clamp'); c.checked = false; c.dispatchEvent(new Event('change')); }")
+        self.page.locator("#wput").click()
+        self.page.wait_for_timeout(400)
+        self.assertAlmostEqual(self.gap(1), 4.72, places=2)
+        self.assertIn("välja lülitatud", self.page.locator("#wmsg").text_content())
+
+    def test_worst_position_button_leaves_the_building_when_nothing_fits(self):
+        boxes = fixture_boxes()[:2]
+        boxes[0].update(length=900, width=900)                                # katab kogu hoonestusala
+        self.use(boxes)
+        self.open("Väike kaar 82")
+        self.page.evaluate("window.__insolation.selectB(1)")
+        self.page.evaluate("window.__insolation.selectNb(window.__insolation.S.nb)")
+        self.page.wait_for_timeout(400)
+        before = self.boxes()
+        self.page.locator("#wput").click()
+        self.page.wait_for_timeout(400)
+        self.assertEqual(self.boxes(), before)
+        self.assertIn("H2 jäi paigale", self.page.locator("#wmsg").text_content())
+
+    def test_worst_position_button_on_the_published_layout(self):
+        """Iga paigutuse puhul: liigub kõige rohkem üks hoone, 8 m vahe jääb alles ja lugeja näeb teadet."""
+        self.open("Väike kaar 82")
+        before = self.boxes()
+        self.page.locator("#wput").click()
+        self.page.wait_for_timeout(400)
+        moved = [i for i, (a, b) in enumerate(zip(before, self.boxes())) if a != b]
+        self.assertLessEqual(len(moved), 1)
+        for i in moved:
+            self.assertGreaterEqual(self.gap(i), 8)
+        self.assertRegex(self.page.locator("#wmsg").text_content(), "punase raami|Punase raami")
 
 
 class FacadeLabels(unittest.TestCase):
@@ -291,7 +429,7 @@ class CanonicalDate(unittest.TestCase):
             copy = Path(tmp) / "sample"
             shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(".venv", "__pycache__", ".openmapstack", "dashboard.html", "derived", "runs", "validation"))
             path = copy / "data/overrides/planned-buildings.geojson"
-            layout = json.loads(path.read_text(encoding="utf-8"))
+            layout = json.loads(LAYOUT.read_text(encoding="utf-8"))
             h1 = next(f for f in layout["features"] if f["properties"]["id"] == "H1")
             h1["properties"].update(cx=658450, cy=6473184, length_m=42, width_m=16, rotation_deg=45, floors=3)
             h1["geometry"] = mapping(translate(rotate(box(-8, -21, 8, 21), -45, origin=(0, 0)), 658450, 6473184))
@@ -314,6 +452,18 @@ class Validation(unittest.TestCase):
         rows = lambda c: [{"etak_id": i, "status": int(c[owner == i].max()), "points_over_limit": 1 if i == 7 else 0, "points_insufficient_reduced": 1 if i == 7 else 0} for i in (7, 8)]
         self.assertEqual(pipeline.status_mismatches(rows(april), owner, april), {})
         self.assertEqual(pipeline.status_mismatches(rows(august), owner, april), {7: ((1, 1, 1), (3, 1, 1))})      # päevatabelist loetud arvud õiged, seis augustist
+
+    def test_a13_must_match_the_calculation(self):
+        import pipeline
+        import yaml
+        a13 = next(a["statement"] for a in yaml.safe_load((ROOT / "project.yaml").read_text(encoding="utf-8"))["interpretation"]["assumptions"] if a["id"] == "A13")
+        evening, rail = {"evening_hours": [2, 3.5, 4], "bound_db": [-0.71, 0.21]}, {"J5": 6.4, "J7": -9.0}
+        self.assertEqual(pipeline.undisclosed(a13, evening, rail), [])
+        for old, new in (("jääks 2 h", "jääks 1 h"), ("kui 4 h", "kui 5 h"), ("õhtusse 3,5 h", "õhtusse 3 h"), ("0,7 dB vaiksem", "0,5 dB vaiksem"), ("0,2 dB valjem", "0,1 dB valjem"),
+                         ("6,4 ja", "5,4 ja"), ("klassi keskpaiga (alampiir + 2,5 dB) suhtes", "klassi suhtes")):
+            with self.subTest(changed=old):
+                self.assertIn(old, a13)
+                self.assertEqual(len(pipeline.undisclosed(a13.replace(old, new), evening, rail)), 1)
 
     def test_every_declared_check_must_be_reported_once(self):
         import pipeline

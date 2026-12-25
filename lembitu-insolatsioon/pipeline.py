@@ -1290,6 +1290,17 @@ def status_mismatches(neighbours, owner, fresh):
     return out
 
 
+def undisclosed(a13, evening, rail):
+    """Laused, mis peavad arvutuse järgi eelduses A13 olema, aga puuduvad: õhtune osa, selle mõlemad piirid ja keskmiste vahede arvutamine klassi keskpaigast."""
+    low, share, high = evening["evening_hours"]
+    signed = lambda v: et(v).replace("-", "\u2212")
+    need = [f"õhtusse {et(share)} h.",
+            f"Kui õhtusse jääks {low:g} h, oleks päevane tase kuni {et(-evening['bound_db'][0])} dB vaiksem, ja kui {high:g} h, kuni {et(evening['bound_db'][1])} dB valjem",
+            f"keskmised vahed kaardiga, ka raudtee poole {signed(rail['J5'])} ja {signed(rail['J7'])} dB, on arvutatud klassi keskpaiga (alampiir + 2,5 dB) suhtes"]
+    text = " ".join(a13.split())
+    return [t for t in need if t not in text]
+
+
 def undeclared(declared, reported):
     """Kontrollid, mis on project.yaml-is ja aruandes erineva arvu kordi: {nimi: (nimetatud, tehtud)}."""
     want, got = Counter([*declared["required"], *(c["name"] for c in declared["domain_checks"])]), Counter(reported)
@@ -1392,7 +1403,8 @@ def validate(project, con, plan, zone, planned, etak, ids, neighbours, by_date, 
     add("noise_facade_labels_read", all(m["marks"] == len(m["facades"]) == m["labels_used"] for m in sound["maps"].values()), detail=str({k: (m["marks"], len(m["facades"])) for k, m in sound["maps"].items()}))
     evening = sound["consistency"]["bucket_evening"]
     a13 = next(a["statement"] for a in project["interpretation"]["assumptions"] if a["id"] == "A13")
-    add("bucket_evening_share_disclosed", all(t in a13 for t in (f"{et(evening['evening_hours'][1])} h", f"{et(-evening['bound_db'][0])} dB vaiksem", f"{et(evening['bound_db'][1])} dB valjem")), **evening)
+    missing = undisclosed(a13, evening, {r["map_id"]: r["rail_side_difference_db"] for r in sound["check"]})
+    add("bucket_evening_share_disclosed", not missing, **evening, detail=f"eelduses A13 puudub: {missing}" if missing else "eeldus A13 vastab arvutusele")
     marks = np.array(sound["maps"]["J4"]["crosses"])
     off = max(float(np.hypot(*(marks - [r["x"], r["y"]]).T).min()) for r in sound["sources"])
     add("noise_sources_match_map", off < 1.0, max_offset_m=round(off, 2))

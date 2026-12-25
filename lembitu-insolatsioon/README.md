@@ -42,6 +42,8 @@ python -m unittest discover -s tests
 ```
 
 Testid võrdlevad Pythoni ja brauseri arvutustuumi juhtudel, mille vastust saab käsitsi kontrollida (osa neist vajab Node.js-i).
+Kalendrit ja nuppu „Vii … sinna” kontrollivad testid avatud lehel Chromiumis; kui seda ei ole, jäävad need testid vahele.
+Juhtumid, mille vastus sõltub hoonete asukohast, kasutavad kindlat paigutust `tests/fixtures/example-layout.geojson`, seega töötavad testid ka sinu enda paigutusega.
 Üks test käivitab insolatsiooni arvutuse ajutises koopias teise paigutusega ja kestab umbes minuti.
 
 Oma paigutuse avaldamiseks: vaates „Hooned” → „Kopeeri paigutus (GeoJSON)”, salvesta faili

@@ -1,5 +1,5 @@
 {
-  "run_id": "run-20261225-173803",
+  "run_id": "run-20261225-180511",
   "status": "warning",
   "checks": [
     {
@@ -191,7 +191,8 @@
         6,
         6,
         6
-      ]
+      ],
+      "detail": "eeldus A13 vastab arvutusele"
     },
     {
       "id": "noise_sources_match_map",
@@ -272,8 +273,8 @@
       "status": "applied"
     }
   ],
-  "started_at": "2026-12-25T17:38:03.411246+00:00",
-  "completed_at": "2026-12-25T17:40:00.451847+00:00",
-  "inputs_hash": "sha256:48b7ba691e0790de6fea2a53e17530f968a79be41785884dd7ffeaf74604167d",
-  "outputs_hash": "sha256:421b1fb6c4809c37a1a47e9c4967a6d302a5d40069d9c7946d2e7443700cd45f"
+  "started_at": "2026-12-25T18:05:11.528098+00:00",
+  "completed_at": "2026-12-25T18:07:16.612880+00:00",
+  "inputs_hash": "sha256:6c799bf5993fcaf19c3e70f4691cad7b54444779b1898a0f6665d47a744898c9",
+  "outputs_hash": "sha256:68467f38b597a910e1ac3d3552abcdf2f5d669174ca1a0d58560476d869e027f"
 }
