@@ -139,7 +139,7 @@ samples:
       baseline_mode: requires_lfs
       rerun_eligible_ci: false
       note: >-
-        Legacy 0.4.0 manifest; 220 MB airborne LiDAR LAZ files use Git LFS and
+        Legacy 0.4.0 manifest; 1.15 GB of airborne LiDAR LAZ files use Git LFS and
         require git lfs pull plus desktop GIS dependencies for full verification.
         The web app builds from the project folder alone.
     reanalyze:
