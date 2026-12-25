@@ -627,6 +627,7 @@ runtime:
     - package-lock.json
     - index.html
     - vite.config.js
+    - analytics
     - src/AtlasScene.js
     - src/main.jsx
     - src/styles.css

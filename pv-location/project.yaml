@@ -4220,6 +4220,7 @@ runtime:
     - package-lock.json
     - index.html
     - vite.config.js
+    - analytics
     - sources.lock.json
     - requirements.txt
     - scripts/canonical-report.mjs
