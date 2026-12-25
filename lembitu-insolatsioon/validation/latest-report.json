@@ -1,5 +1,5 @@
 {
-  "run_id": "run-20261225-180511",
+  "run_id": "run-20261225-185056",
   "status": "warning",
   "checks": [
     {
@@ -151,7 +151,7 @@
     {
       "id": "noise_facade_labels_read",
       "status": "passed",
-      "detail": "{'J4': (99, 99), 'J5': (78, 78), 'J6': (99, 99), 'J7': (44, 44), 'J8': (99, 99), 'J9': (78, 78), 'T1': (0, 0), 'T2': (0, 0)}"
+      "detail": "täppe, silte, kasutatud silte: {'J4': (99, 99, 99), 'J5': (78, 78, 78), 'J6': (99, 99, 99), 'J7': (44, 44, 44), 'J8': (99, 99, 99), 'J9': (78, 78, 78), 'T1': (0, 0, 0), 'T2': (0, 0, 0)}"
     },
     {
       "id": "bucket_evening_share_disclosed",
@@ -273,8 +273,8 @@
       "status": "applied"
     }
   ],
-  "started_at": "2026-12-25T18:05:11.528098+00:00",
-  "completed_at": "2026-12-25T18:07:16.612880+00:00",
-  "inputs_hash": "sha256:6c799bf5993fcaf19c3e70f4691cad7b54444779b1898a0f6665d47a744898c9",
-  "outputs_hash": "sha256:68467f38b597a910e1ac3d3552abcdf2f5d669174ca1a0d58560476d869e027f"
+  "started_at": "2026-12-25T18:50:56.106387+00:00",
+  "completed_at": "2026-12-25T18:52:51.925873+00:00",
+  "inputs_hash": "sha256:d30f55c1498e23c596f601d5f9ce12dca5c092ebe9dc9d8b293159a827d2351b",
+  "outputs_hash": "sha256:20b6468afb365e5f42a02f4ef0eb3630dd804b04c0e7a45b1c4ed85ec04dc334"
 }

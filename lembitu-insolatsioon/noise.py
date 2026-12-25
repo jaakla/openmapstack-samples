@@ -124,7 +124,7 @@ def read_maps(paths, cfg, reference):
         inside = [g for g in shapes if g.bounds[1] >= y0 - 5 and g.bounds[3] <= y1 + 5]
         (a, b, tx, ty), n, rms, worst = _fit(inside, reference)
         at = lambda x, y: (a * x + b * y + tx, b * x - a * y + ty)
-        numbers = split_labels(words)
+        numbers = [q for q in split_labels(words) if y0 - 2 <= q[1] <= y1 + 2]          # samal lehel võib olla mitu joonist
         facades, used = [], set()
         for x, y in spots:
             near = min(((abs(u - x) + abs(v - y), i) for i, (u, v, _) in enumerate(numbers)), default=(9, 0))
@@ -133,7 +133,7 @@ def read_maps(paths, cfg, reference):
                 used.add(near[1])
         rects = [(lv, *at(x0, y1_), *at(x1, y0_)) for lv, x0, y0_, x1, y1_ in cells]
         out[m["id"]] = {"cells": rects, "facades": facades, "crosses": [at(*c) for c in crosses], "matched": n, "rms": rms, "max_error": worst,
-                        "marks": len(spots), "labels_used": len(used),
+                        "marks": len(spots), "labels": len(numbers), "labels_used": len(used),
                         "buildings": [affine_transform(g, [a, b, b, -a, tx, ty]) for g in shapes]}
     return out
 

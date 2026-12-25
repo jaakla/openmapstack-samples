@@ -169,6 +169,15 @@ def load_inputs(project):
     return plan, parcels, etak, lod2
 
 
+def require_unique_ids(planned, path):
+    """Hoone tunnus on võti müratasemete tabelis, järeldustes ja vaates, seega ei tohi see korduda: peata enne, kui midagi kirjutatakse."""
+    count = Counter(str(b["id"]) for b in planned)
+    twice = [f"{i} ({n} hoonel)" for i, n in count.items() if n > 1]
+    if twice:
+        free = next(f"H{n}" for n in range(1, len(count) + 2) if f"H{n}" not in count)
+        raise SystemExit(f"Failis {path} on sama tunnus mitmel hoonel: {', '.join(twice)}. Anna igale hoonele väljal \"id\" oma tunnus (vaba on näiteks {free}) ja käivita arvutus uuesti. Midagi ei ole muudetud.")
+
+
 def apply_overrides(project, plan, parcels, etak):
     """Lammutatavad hooned (hide_source_feature), kavandatavad hooned (add_scenario) ning olemasolevad rajatised ja DP-18-017 mahutid (add_feature)."""
     hidden, status, planned, added = set(), {}, [], {"existing_structures": [], "dp33_silos": [], "dp33_volumes": [], "noise_sources": [], "noise_measurements": []}
@@ -187,6 +196,7 @@ def apply_overrides(project, plan, parcels, etak):
                 geom = rect(p["cx"], p["cy"], p["length_m"], p["width_m"], p["rotation_deg"])
                 assert geom.symmetric_difference(shape(f["geometry"])).area < 1, p["id"]
                 planned.append({**p, "geom": geom})
+            require_unique_ids(planned, item["geometry_file"]["path"])
             status[item["id"]] = "applied" if planned else "rejected"
         elif item["action"] == "add_feature":
             rows = [{**f["properties"], "geom": shape(f["geometry"])} for f in json.loads((ROOT / item["geometry_file"]["path"]).read_text())["features"]]
@@ -647,7 +657,7 @@ def noise_analysis(project, plan, etak, hidden, gone, ground, dsm_a, dsm_b, dsm_
             fid = min((g.distance(Point(x, y)), k) for k, g in solid if g.distance(Point(x, y)) < 3) if any(g.distance(Point(x, y)) < 3 for _, g in solid) else None
             if fid:
                 reported.setdefault(m["id"], {}).setdefault(fid[1], []).append(v)
-    levels = []
+    levels, spots = [], []                               # spots: iga tabelirea energiad (avaldatud taust, täna) ja punktid
     for fid in ids:
         m = pts["owner"][i] == fid
         for fl in sorted(set(pts["level"][i][m].tolist())):
@@ -656,6 +666,7 @@ def noise_analysis(project, plan, etak, hidden, gone, ground, dsm_a, dsm_b, dsm_
             row |= {s: round(float(noise.level(after, s, mitigation)[k].max()), 1) for s in SCENARIOS}
             row |= {f"today_{s}": round(float(noise.level(before, s, mitigation)[k].max()), 1) for s in SCENARIOS}
             levels.append(row)
+            spots.append((after, before, k))
     q = noise.facade_points(boxes, fh)
     own = run("layout", q[:, 2], q[:, 3], q[:, 4])
     for n, b in enumerate(boxes):
@@ -664,12 +675,11 @@ def noise_analysis(project, plan, etak, hidden, gone, ground, dsm_a, dsm_b, dsm_
             row = {"kind": "planned", "object_id": b["id"], "name": b["id"], "floor": fl + 1, "category": "III"}
             row |= {s: round(float(noise.level(own, s, mitigation)[k].max()), 1) for s in SCENARIOS}
             levels.append(row | {f"today_{s}": None for s in SCENARIOS})
+            spots.append((own, None, k))
     # Kopp-elevaatori 14 päevasest töötunnist jääb õhtusse 19–23 vähemalt 2 h (07–19 on 12 h) ja kõige rohkem 4 h: kõik päevased tasemed mõlemal piiril
     cases = []                                           # (rida, veerg, energiad, punktid)
-    for r in levels:
-        mine_ = r["kind"] == "neighbour"
-        k = ((pts["owner"][i] == int(r["object_id"])) & (pts["level"][i] == r["floor"] - 1)) if mine_ else np.array([boxes[int(n)]["id"] == r["object_id"] and fl + 1 == r["floor"] for n, fl in q[:, :2]])
-        cases += [(r, pre + s, e_, k) for pre, e_ in ((("", after), ("today_", before)) if mine_ else (("", own),)) for s in SCENARIOS if s.startswith("day")]
+    for r, (now_, then, k) in zip(levels, spots):
+        cases += [(r, pre + s, e_, k) for pre, e_ in (("", now_), ("today_", then)) if e_ is not None for s in SCENARIOS if s.startswith("day")]
     share = {h: np.array([noise.level(e_, s.removeprefix("today_"), mitigation, h)[k].max() for _, s, e_, k in cases]) for h in (None, 2, 4)}
     assert all(round(float(v), 1) == r[s] for v, (r, s, _, _) in zip(share[None], cases))
     change = np.maximum(np.abs(share[2] - share[None]), np.abs(share[4] - share[None]))
@@ -1290,6 +1300,11 @@ def status_mismatches(neighbours, owner, fresh):
     return out
 
 
+def labels_read(m):
+    """Kas mürakaardil on igal fassaaditäpil oma silt ja igal kaardi raami jääval sildil oma täpp."""
+    return m["marks"] == len(m["facades"]) == m["labels_used"] == m["labels"]
+
+
 def undisclosed(a13, evening, rail):
     """Laused, mis peavad arvutuse järgi eelduses A13 olema, aga puuduvad: õhtune osa, selle mõlemad piirid ja keskmiste vahede arvutamine klassi keskpaigast."""
     low, share, high = evening["evening_hours"]
@@ -1400,7 +1415,7 @@ def validate(project, con, plan, zone, planned, etak, ids, neighbours, by_date, 
     add("canonical_status_matches_recomputation", not wrong, date=ev["canonical_date"], neighbours=len(neighbours), points_over_limit=int((canonical_fresh == 3).sum()), detail=f"erinevusi {len(wrong)}" + (f": {wrong}" if wrong else ""))
     add("noise_maps_georeferenced", len(sound["maps"]) == 8 and all(m["rms"] < 0.5 and m["matched"] >= 60 for m in sound["maps"].values()), detail=str({k: (m["matched"], round(m["rms"], 2)) for k, m in sound["maps"].items()}),
         largest_residual_m=round(max(m["max_error"] for m in sound["maps"].values()), 2))
-    add("noise_facade_labels_read", all(m["marks"] == len(m["facades"]) == m["labels_used"] for m in sound["maps"].values()), detail=str({k: (m["marks"], len(m["facades"])) for k, m in sound["maps"].items()}))
+    add("noise_facade_labels_read", all(labels_read(m) for m in sound["maps"].values()), detail="täppe, silte, kasutatud silte: " + str({k: (m["marks"], m["labels"], m["labels_used"]) for k, m in sound["maps"].items()}))
     evening = sound["consistency"]["bucket_evening"]
     a13 = next(a["statement"] for a in project["interpretation"]["assumptions"] if a["id"] == "A13")
     missing = undisclosed(a13, evening, {r["map_id"]: r["rail_side_difference_db"] for r in sound["check"]})

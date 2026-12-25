@@ -1597,7 +1597,8 @@ validation:
   - name: noise_maps_georeferenced
     expression: 8 maps, rms < 0.5 m on >= 60 buildings each
   - name: noise_facade_labels_read
-    expression: on every map each facade mark has a level label and each label belongs to one mark
+    expression: on every map each facade mark has its own level label and each level label inside the map frame
+      belongs to a mark (marks = labels = labels used)
   - name: bucket_evening_share_disclosed
     expression: assumption A13 states the evening share of the bucket elevator's 14 daytime hours (3.5 h), the largest
       possible change of a daytime level with 2 h (quieter) and with 4 h (louder), and that the mean differences
@@ -1872,13 +1873,13 @@ runtime:
     - astral==3.2
 runs:
   latest:
-    id: run-20261225-180511
-    started_at: '2026-12-25T18:05:11.528098+00:00'
-    completed_at: '2026-12-25T18:07:16.612880+00:00'
+    id: run-20261225-185056
+    started_at: '2026-12-25T18:50:56.106387+00:00'
+    completed_at: '2026-12-25T18:52:51.925873+00:00'
     status: warning
-    inputs_hash: sha256:6c799bf5993fcaf19c3e70f4691cad7b54444779b1898a0f6665d47a744898c9
-    outputs_hash: sha256:68467f38b597a910e1ac3d3552abcdf2f5d669174ca1a0d58560476d869e027f
+    inputs_hash: sha256:d30f55c1498e23c596f601d5f9ce12dca5c092ebe9dc9d8b293159a827d2351b
+    outputs_hash: sha256:20b6468afb365e5f42a02f4ef0eb3630dd804b04c0e7a45b1c4ed85ec04dc334
     record:
-      path: runs/run-20261225-180511.json
+      path: runs/run-20261225-185056.json
     validation_report:
       path: validation/latest-report.json

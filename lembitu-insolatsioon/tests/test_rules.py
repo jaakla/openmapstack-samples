@@ -191,6 +191,9 @@ class PublishedResults(unittest.TestCase):
         published = {(int(r["point_id"]), r["date"]) for r in csv.DictReader((ROOT / "data/derived/period_over_limit.csv").read_text(encoding="utf-8").splitlines())}
         self.assertEqual({tuple(p) for p in got["period"]}, published)
         self.assertEqual(got["known"], 3)                                  # Väike kaar 78, ülevaatuses leitud juhtum, kindlal näidispaigutusel
+        source, fixture = (json.loads(p.read_text(encoding="utf-8"))["features"] for p in (ROOT / "data/overrides/planned-buildings.geojson", LAYOUT))
+        if source == fixture:                                              # sama juhtum peab olema ka avaldatud tabelis
+            self.assertIn((1402, "2027-05-28"), published)
         for bid, base, again in got["bases"]:
             self.assertEqual(base, again, bid)
 
@@ -393,6 +396,32 @@ class PublishedPage(unittest.TestCase):
         self.assertEqual(self.boxes(), before)
         self.assertIn("H2 jäi paigale", self.page.locator("#wmsg").text_content())
 
+    def test_added_buildings_get_unused_ids(self):
+        """Ülevaatuses leitud juhtum: H1 on eemaldatud, ülejäänud üheksa avaldatud ja lugeja lisab hooneid. Ka kopeeritud failis on iga tunnus üks kord."""
+        page, origin = (ROOT / "dashboard.html").read_text(encoding="utf-8"), self.page.evaluate("JSON.parse(document.getElementById('openmapstack-app-data').textContent).origin")
+        nine = [{**b, "cx": b["cx"] - origin[0], "cy": b["cy"] - origin[1], "base": 10} for b in fixture_boxes()[1:]]
+        head, data, tail = re.fullmatch(r"(.*<script id=\"openmapstack-app-data\" type=\"application/json\">)(.*?)(</script>.*)", page, re.S).groups()
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "dashboard.html"
+            path.write_text(head + json.dumps({**json.loads(data), "planned": nine}).replace("</", "<\\/") + tail, encoding="utf-8")
+            for name, url in (("nine", path.as_uri()), ("published", (ROOT / "dashboard.html").as_uri())):
+                with self.subTest(layout=name):
+                    self.page.goto(url)
+                    self.page.wait_for_function("window.__insolation && document.documentElement.dataset.worstParity", timeout=120000)
+                    before = [b["id"] for b in self.boxes()]
+                    self.page.locator("#tab-b").click()
+                    self.page.locator("#add").click()
+                    self.page.locator("#add").click()
+                    ids = [b["id"] for b in self.boxes()]
+                    self.assertEqual(ids[:len(before)], before)
+                    if name == "nine":
+                        self.assertGreater(len(ids), len(before))
+                    self.assertEqual(len(set(ids)), len(ids), ids)
+                    self.page.evaluate("Object.defineProperty(navigator, 'clipboard', { configurable: true, value: { writeText: async (t) => { window.copiedText = t; } } })")
+                    self.page.locator("#copy").click()
+                    self.page.wait_for_function("window.copiedText")
+                    self.assertEqual([f["properties"]["id"] for f in json.loads(self.page.evaluate("window.copiedText"))["features"]], ids)
+
     def test_worst_position_button_on_the_published_layout(self):
         """Iga paigutuse puhul: liigub kõige rohkem üks hoone, 8 m vahe jääb alles ja lugeja näeb teadet."""
         self.open("Väike kaar 82")
@@ -413,6 +442,71 @@ class FacadeLabels(unittest.TestCase):
                  word(30, "2023", 1.3), word(40, "123", 1.9), word(50, "4a", 1.2)]                              # teise tähelaiusega arv, kolm numbrit, tekst
         got = [(round(x, 2), round(y, 2), v) for x, y, v in noise.split_labels(words)]
         self.assertEqual(got, [(0.6, 10.8, 45), (5.65, 10.8, 38), (10.65, 10.8, 47), (11.95, 10.8, 44)])
+
+
+    def test_every_label_on_the_maps_must_belong_to_a_mark(self):
+        """Päris mürakaardid: kõik sildid on loetud; üks üleliigne silt joonise 4 raamis on viga."""
+        import pipeline
+        import yaml
+        from unittest import mock
+        project = yaml.safe_load((ROOT / "project.yaml").read_text(encoding="utf-8"))
+        etak = pipeline.load_inputs(project)[2]
+        hub = pipeline.Point(658380, 6473170)
+        reference = [g for _, g in etak.values() if g.distance(hub) < 330]
+        paths = {k: ROOT / project["sources"][v]["pin"]["path"] for k, v in pipeline.MAP_FILES.items()}
+        cfg = pipeline.step(project, "read_noise_maps")["parameters"]["maps"]
+        self.assertEqual([m for m, v in noise.read_maps(paths, cfg, reference).items() if not pipeline.labels_read(v)], [])
+        figure4 = [m for m in cfg if m["id"] == "J4"]
+        real, middle = noise.split_labels, sum(figure4[0]["page_y"]) / 2
+        with mock.patch.object(noise, "split_labels", lambda words: real(words) + [(5.0, middle, 44)]):
+            got = noise.read_maps(paths, figure4, reference)["J4"]
+        self.assertEqual((got["marks"], got["labels"], got["labels_used"]), (99, 100, 99))
+        self.assertFalse(pipeline.labels_read(got))
+
+
+class DuplicateIds(unittest.TestCase):
+    def test_pipeline_stops_before_writing_anything(self):
+        """Vaate vanem versioon võis lisatud hoonele anda juba kasutatud tunnuse: arvutuskäik ütleb, mida muuta, ega kirjuta tulemusi."""
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "sample"
+            shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(".venv", "__pycache__", ".openmapstack", "dashboard.html", "derived", "runs", "validation"))
+            layout = json.loads(LAYOUT.read_text(encoding="utf-8"))
+            layout["features"][0]["properties"]["id"] = "H10"
+            (copy / "data/overrides/planned-buildings.geojson").write_text(json.dumps(layout), encoding="utf-8")
+            before = (copy / "findings.md").read_bytes()
+            run = subprocess.run([sys.executable, "pipeline.py"], cwd=copy, capture_output=True, text=True)
+            written = [p.name for d in ("data/derived", "runs", "validation") for p in (copy / d).iterdir()] + ["dashboard.html"] * (copy / "dashboard.html").exists()
+            self.assertEqual((run.returncode, written, (copy / "findings.md").read_bytes()), (1, [], before))
+        for text in ("data/overrides/planned-buildings.geojson", "H10 (2 hoonel)", "vaba on näiteks H1)"):
+            self.assertIn(text, run.stderr)
+        self.assertNotIn("Traceback", run.stderr)
+
+    def test_evening_share_is_calculated_per_building(self):
+        """Mürataseme tundlikkus arvutatakse hoone järjekorranumbri, mitte tunnuse järgi: kahe H10 tasemed ei segune (peatus on selleks testis välja lülitatud)."""
+        import yaml
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "sample"
+            shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(".venv", "__pycache__", ".openmapstack", "dashboard.html", "derived", "runs", "validation"))
+            layout = json.loads(LAYOUT.read_text(encoding="utf-8"))
+            layout["features"][0]["properties"]["id"] = "H10"
+            (copy / "data/overrides/planned-buildings.geojson").write_text(json.dumps(layout), encoding="utf-8")
+            project = yaml.safe_load((copy / "project.yaml").read_text(encoding="utf-8"))
+            next(s for s in project["processing"]["steps"] if s["id"] == "evaluate_layout")["parameters"]["period_step_days"] = 122
+            (copy / "project.yaml").write_text(yaml.safe_dump(project, sort_keys=False, allow_unicode=True), encoding="utf-8")
+            script = """import json, pipeline
+class Stop(Exception): pass
+real = pipeline.noise_analysis
+def noise_only(*a):
+    print("levels", json.dumps([[r["floor"], r["day_dryer"]] for r in real(*a)["levels"] if r["object_id"] == "H10"]))
+    raise Stop
+pipeline.noise_analysis, pipeline.require_unique_ids = noise_only, lambda *a: None
+try: pipeline.main()
+except Stop: pass"""
+            run = subprocess.run([sys.executable, "-c", script], cwd=copy, capture_output=True, text=True)
+        self.assertIn("levels ", run.stdout, run.stderr[-2000:])
+        ground = [v for floor, v in json.loads(run.stdout.split("levels ", 1)[1]) if floor == 1]
+        self.assertEqual(len(ground), 2)
+        self.assertNotEqual(*ground)
 
 
 class CanonicalDate(unittest.TestCase):
