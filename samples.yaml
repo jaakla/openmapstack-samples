@@ -103,8 +103,9 @@ samples:
       baseline_mode: requires_build
       rerun_eligible_ci: true
       note: >-
-        dist/ is gitignored and rebuilt in pages.yml; pipeline.py was modified
-        after the committed run record.
+        dist/ is gitignored and rebuilt in pages.yml, so run pipeline.py before
+        verify. Builds from the project folder alone; verify --rerun passes with
+        the pinned CLI (run-20261225-175048).
     reanalyze:
       prompt: >-
         Estimate hypothetical photovoltaic (PV) production, local DSM/DTM shadow
@@ -138,8 +139,9 @@ samples:
       baseline_mode: requires_lfs
       rerun_eligible_ci: false
       note: >-
-        Legacy 0.4.0 manifest; 220 MB airborne LiDAR LAZ files use Git LFS and
+        Legacy 0.4.0 manifest; 1.15 GB of airborne LiDAR LAZ files use Git LFS and
         require git lfs pull plus desktop GIS dependencies for full verification.
+        The web app builds from the project folder alone.
     reanalyze:
       prompt: >-
         Build an interactive 3D explorer of Toompea hill in Tallinn using
@@ -172,6 +174,7 @@ samples:
       note: >-
         Legacy 0.4.0 manifest; raw Helsinki LiDAR and LoD2 source acquisitions
         are excluded from git (see battlefield-visibility/data/source/README.md).
+        The web app builds from the project folder alone.
     reanalyze:
       prompt: >-
         Explore dynamic geometric line-of-sight visibility of simulated UAVs over

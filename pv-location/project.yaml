@@ -23,7 +23,7 @@ project:
     energy value with local consumption and optional storage; select bounded Estonian
     contexts and export a reviewable scenario PDF.
   created_at: '2026-10-26T09:40:35Z'
-  updated_at: '2026-10-26T16:05:27.956736+00:00'
+  updated_at: '2026-12-25T17:50:54.092970+00:00'
   status: warning
   aoi:
     bbox:
@@ -3886,8 +3886,13 @@ outputs:
       - year
     downloads:
     - csv
-  bundle_assets_index_C8LmJc_F_js:
-    path: dist/assets/index-C8LmJc_F.js
+  bundle_analytics_js:
+    path: dist/analytics.js
+    format: JS
+    kind: document
+    generated_by: render
+  bundle_assets_index_C7yRpcLB_js:
+    path: dist/assets/index-C7yRpcLB.js
     format: JS
     kind: document
     generated_by: render
@@ -4220,6 +4225,7 @@ runtime:
     - package-lock.json
     - index.html
     - vite.config.js
+    - analytics
     - sources.lock.json
     - requirements.txt
     - scripts/canonical-report.mjs
@@ -4229,14 +4235,14 @@ runtime:
     - openmapstack @ git+https://github.com/jaakla/openmapstack-skills.git@a3df1cb8126d5222fbb27e3f1dba49aca01b6302
 runs:
   latest:
-    id: run-20261026-160522
+    id: run-20261225-175048
     status: warning
-    started_at: '2026-10-26T16:05:22.882766+00:00'
-    completed_at: '2026-10-26T16:05:27.956736+00:00'
-    inputs_hash: sha256:6f9bed4203b24fe6daffe94f21a666a0b7cdb3e06d45461fcaa36f9615a4952c
-    outputs_hash: sha256:40748b0ba21a2ecee777a1b4d0be872e33441e110bc4dc11f25649ce0c27e7d8
+    started_at: '2026-12-25T17:50:48.314758+00:00'
+    completed_at: '2026-12-25T17:50:54.092970+00:00'
+    inputs_hash: sha256:1822746ed41a5efd66584aa1d5fdd08dc02887bc19491232978ea67b84c01e50
+    outputs_hash: sha256:3c6260a2f2cb5002a8fc89f4ec3fa23352e5ead2c98bf44ab5a3e68b90460a9d
     record:
-      path: runs/run-20261026-160522.json
+      path: runs/run-20261225-175048.json
     validation_report:
       path: validation/latest-report.json
 views:

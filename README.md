@@ -35,8 +35,12 @@ an authenticated PostHog account. Validate collection by opening a published app
 in a normal browser; automated tests deliberately do not count as visitors.
 
 Vite includes the wrapper before inventories/offline manifests are generated.
-Each app pins the shared runtime and build plugin hash in its inventoried Vite
-configuration; update all three pins when either shared source changes.
+Each Vite app builds from its own copy in `<app>/analytics/`, so a project folder
+can be copied elsewhere and rebuilt. Edit only `shared/`, then run
+`node shared/sync-analytics.mjs` to refresh the copies; the test below fails when a
+copy differs, is missing or has an extra file beside it. Each app also pins the
+runtime and build plugin hash in its inventoried Vite configuration; update all
+three pins when either source changes.
 The planning atlas retains its accepted canonical snapshot in `published/`;
 `prepare-pages.mjs` records the added script's source/served HTML hashes in
 `delivery-transform.json` without altering analytical inputs or geometries.
