@@ -4,7 +4,7 @@ project_id: lembitu-insolatsioon
 question: Kuidas varjutab detailplaneeringu DP-25-003 võimalik hoonestusmaht naabreid
   kuupäevade ja kellaaegade kaupa ning milline hoone asukoht oleks iga naabri jaoks
   halvim?
-run_id: run-20261221-113640
+run_id: run-20261225-173803
 scope: 123 elu- või ühiskondlikku hoonet kuni 200 m kaugusel planeeringualast
 validation:
   status: warning
@@ -55,7 +55,13 @@ validation:
     status: passed
   - id: guideline_period_covered
     status: passed
+  - id: canonical_status_matches_recomputation
+    status: passed
   - id: noise_maps_georeferenced
+    status: passed
+  - id: noise_facade_labels_read
+    status: passed
+  - id: bucket_evening_share_disclosed
     status: passed
   - id: noise_sources_match_map
     status: passed
@@ -68,7 +74,7 @@ validation:
   - id: manifest_report_parity
     status: passed
 validation_report: validation/latest-report.json
-context_sha256: sha256:3cc7ede1cba7eb22ec604bee84c45dcad7de2dbcee38d49b688054704646c158
+context_sha256: sha256:be1695aac3e251ac98b7f4eec1bf43f8c1c2afe2cc28cf1ce4b09cebdf4f8067
 assumptions:
 - id: A1
   statement: Kavandatavate hoonete arv (10), mõõdud, asukohad ja korruselisus on hüpoteetilised.
@@ -152,8 +158,15 @@ assumptions:
 - id: A13
   statement: 'Hinnatud tase arvutatakse nagu mürahinnangus: päev 07–23, õhtul 19–23
     lisandub 5 dB, elevaatoril tonaalsuse tõttu veel 5 dB. Elevaatori summuti öösel
-    ei tööta, kopp-elevaator töötab päeval 14 h ja öösel 5,6 h.'
-  rationale: Mürahinnangu 201123-1-A tabel 8 ja peatükk 4.
+    ei tööta, kopp-elevaator töötab päeval 14 h ja öösel 5,6 h. Aruanne ei ütle, mitu
+    tundi 14-st jääb õhtusse; arvutus jagab need päevale ja õhtule ühtlaselt, õhtusse
+    3,5 h. Kui õhtusse jääks 2 h, oleks päevane tase kuni 0,7 dB vaiksem, ja kui 4
+    h, kuni 0,2 dB valjem, ükskõik milline on paigutus. Aruande kaart annab taseme
+    5 dB klassina: keskmised vahed kaardiga, ka raudtee poole 6,4 ja −9,0 dB, on arvutatud
+    klassi keskpaiga (alampiir + 2,5 dB) suhtes.'
+  rationale: Mürahinnangu 201123-1-A tabel 8 ja peatükk 4. Õhtu osa on siinse arvutuse
+    eeldus, sest tabel 8 annab ainult päeva ja öö töötunnid. Võimalik vahemik on 2–4
+    h, sest 07–19 on 12 ja 19–23 on 4 tundi.
 - id: A14
   statement: Leevendusmeetmed vähendavad kuivati väljapuhke ja kopp-elevaatori müra
     18 dB.
@@ -339,16 +352,22 @@ findings:
   evidence:
   - neighbour_by_date
 - id: mura-aruandes
-  statement: Väike kaar 33 mürahinnangu järgi on elamute piirväärtus (II kategooria,
+  statement: 'Väike kaar 33 mürahinnangu järgi on elamute piirväärtus (II kategooria,
     päeval 60 ja öösel 45 dB) täidetud, kui viljakuivati ei tööta. Kuivati töötab
-    1–3 kuud aastas ja siis ületab öine müra aruande enda kaardil piiri Lembitu tn
-    8, 10, 10a ja 12 juures kuni 10 dB. Aruanne soovitab lisada kandilise mürasummuti
-    ja ehitada kopp-elevaator kinni, siis jääks Lembitu tn majade juures öösel 40–44
-    dB ja piir oleks täidetud. KSH nõuab pärast planeeringu elluviimist müra mõõtmist
-    lähimate elamute juures ajal, kui kuivati töötab.
+    1–3 kuud aastas. Aruande tekst ütleb, et siis on öine piirväärtus ületatud Lembitu
+    tn 8, 10, 10a ja 12 juures, elamualal kuni 10 dB. Aruande enda kaart (joonis 5)
+    näitab ületamist Lembitu tn 8, 10 ja 12 juures (fassaadil vastavalt kuni 53, 54
+    ja 50 dB). Lembitu tn 10a juures sama kaart ületamist ei näita: hoone on 40–44
+    dB klassis ja lähim vähemalt 45 dB tsoon jääb 5,8 m kaugusele. Sõltumatu arvutus
+    annab selle maja fassaadidel 41,4 dB (1. korrus) ja 43,3 dB (2. korrus), samuti
+    alla piiri. Aruanne soovitab lisada kandilise mürasummuti ja ehitada kopp-elevaator
+    kinni, siis jääks Lembitu tn majade juures öösel 40–44 dB ja piir oleks täidetud.
+    KSH nõuab pärast planeeringu elluviimist müra mõõtmist lähimate elamute juures
+    ajal, kui kuivati töötab.'
   evidence:
   - noise_maps
   - noise_sources
+  - noise_levels
   limitations:
   - Kaardid on 2 m kõrgusel maapinnast. DP-25-003 hooneid ja kõrgemaid korruseid aruanne
     ei hinda.
@@ -375,6 +394,8 @@ findings:
   - Kontrollarvutus kasutab ainult A-korrigeeritud helivõimsust 500 Hz juures, sest
     aruanne sagedusribasid ei avalda. Ühe punkti viga võib olla 5 dB ja varjus oleval
     fassaadil rohkem.
+  - Aruanne annab pinna taseme 5 dB klassina. Keskmised vahed pinnal, ka raudtee pool,
+    on arvutatud klassi keskpaiga (alampiir + 2,5 dB) suhtes.
   - Joonis 7 ei täida enne võrdlust seatud tingimust (vähemalt 85% pinnast samas või
     naaberklassis). Heli, mis läheb takistustest külgedelt mööda, arvutus ei arvesta.
     Raudteepoolse vahe põhjus jäi lahtiseks, sest aruanne ei avalda mudelis kasutatud
@@ -420,6 +441,12 @@ findings:
   - Kontrollarvutus kasutab ainult A-korrigeeritud helivõimsust 500 Hz juures, sest
     aruanne sagedusribasid ei avalda. Ühe punkti viga võib olla 5 dB ja varjus oleval
     fassaadil rohkem.
+  - 'Aruanne ei ütle, mitu kopp-elevaatori 14 päevasest töötunnist jääb õhtusse (19–23,
+    +5 dB). Arvutus jagab need ühtlaselt, õhtusse 3,5 h. Võimalik on 2–4 h: päevased
+    tasemed muutuksid siis naabritel kuni 0,7 dB (Lembitu tn 12, 3. korrus: 54,4–55,3
+    dB, avaldatud 55,1 dB) ja näidishoonetel kuni 0,1 dB (H10, 7. korrus: 54,8–55,0
+    dB, avaldatud 54,9 dB). Päevase piirväärtuse ületamisi see ei lisa ega vähenda.
+    Öiseid tasemeid see ei mõjuta.'
   - Arvestatud on ainult Tartu Milli seadmeid. Raudtee- ja liiklusmüra on KSH joonisel
     18 raudteepoolsel alal öösel 55–59 dB ja rööbaste lähedal rohkem, seega võib kogumüra
     määrata raudtee.
@@ -657,90 +684,6 @@ evidence:
     files:
     - path: data/derived/noise_sources.parquet
       sha256: sha256:915219b19b908370a6cc18a83f00816e2772116d73996f998503407e932d011a
-  noise_check:
-    definition:
-      path: data/derived/noise_check.csv
-      format: CSV
-      kind: table
-      generated_by: noise_model
-      downloads:
-      - csv
-      - xlsx
-      table:
-        key:
-        - map_id
-        columns:
-        - name: map_id
-          type: string
-        - name: figure
-          type: string
-        - name: scenario
-          type: string
-        - name: grid_cells
-          type: integer
-        - name: grid_comparable_cells
-          type: integer
-        - name: grid_same_class
-          type: number
-        - name: grid_within_one_class
-          type: number
-        - name: grid_mean_difference_db
-          type: number
-          unit: dB
-        - name: facade_points
-          type: integer
-        - name: facade_mean_difference_db
-          type: number
-          unit: dB
-        - name: facade_mean_abs_difference_db
-          type: number
-          unit: dB
-        - name: facade_within_5_db
-          type: number
-        - name: rail_side_difference_db
-          type: number
-          unit: dB
-        - name: criterion_met
-          type: boolean
-    files:
-    - path: data/derived/noise_check.csv
-      sha256: sha256:3ac4e8163949904d2a9f8605b59d61e0749e97e7b1a7e92825f77a16de886487
-    - path: data/derived/noise_check.xlsx
-      sha256: sha256:efb528851908e31b914b446da808cd751563e517e8d2dd00ee270224298365af
-  noise_measurements:
-    definition:
-      path: data/derived/noise_measurements.csv
-      format: CSV
-      kind: table
-      generated_by: noise_model
-      downloads:
-      - csv
-      - xlsx
-      table:
-        key:
-        - id
-        columns:
-        - name: id
-          type: string
-        - name: name
-          type: string
-        - name: laeq_2020_08_27
-          type: number
-          unit: dB
-        - name: laeq_2023_07_26
-          type: number
-          unit: dB
-        - name: calc_with_dryer
-          type: number
-          unit: dB
-        - name: calc_without_dryer
-          type: number
-          unit: dB
-    files:
-    - path: data/derived/noise_measurements.csv
-      sha256: sha256:1a70be288c488ec9041e83e8a1f2e7d6ced913c80aca7b5ec7af4d64b9e6bdbe
-    - path: data/derived/noise_measurements.xlsx
-      sha256: sha256:bb988f8dd1949ae78bdc20ce842548a5e76ac49d3175bed2188138d6e50b8643
   noise_levels:
     definition:
       path: data/derived/noise_levels.csv
@@ -807,12 +750,96 @@ evidence:
       sha256: sha256:ee8f058d0a48c552bbb944a647ba849e058988cb559bd402ca028c969b2cc190
     - path: data/derived/noise_levels.xlsx
       sha256: sha256:5ec7af40abe503400db51911deef3cf380a0ec9d60c6196ca44eb23d69b8e4c3
+  noise_check:
+    definition:
+      path: data/derived/noise_check.csv
+      format: CSV
+      kind: table
+      generated_by: noise_model
+      downloads:
+      - csv
+      - xlsx
+      table:
+        key:
+        - map_id
+        columns:
+        - name: map_id
+          type: string
+        - name: figure
+          type: string
+        - name: scenario
+          type: string
+        - name: grid_cells
+          type: integer
+        - name: grid_comparable_cells
+          type: integer
+        - name: grid_same_class
+          type: number
+        - name: grid_within_one_class
+          type: number
+        - name: grid_mean_difference_db
+          type: number
+          unit: dB
+        - name: facade_points
+          type: integer
+        - name: facade_mean_difference_db
+          type: number
+          unit: dB
+        - name: facade_mean_abs_difference_db
+          type: number
+          unit: dB
+        - name: facade_within_5_db
+          type: number
+        - name: rail_side_difference_db
+          type: number
+          unit: dB
+        - name: criterion_met
+          type: boolean
+    files:
+    - path: data/derived/noise_check.csv
+      sha256: sha256:de20be4119d03b7e52e4dcb4e40e5b9cbe0848469c91d98a5bae5ad62f4edafd
+    - path: data/derived/noise_check.xlsx
+      sha256: sha256:987874b0dfc2af0cebb84896cf83e4ea91a5e40116b3e416aee822413c3ac609
+  noise_measurements:
+    definition:
+      path: data/derived/noise_measurements.csv
+      format: CSV
+      kind: table
+      generated_by: noise_model
+      downloads:
+      - csv
+      - xlsx
+      table:
+        key:
+        - id
+        columns:
+        - name: id
+          type: string
+        - name: name
+          type: string
+        - name: laeq_2020_08_27
+          type: number
+          unit: dB
+        - name: laeq_2023_07_26
+          type: number
+          unit: dB
+        - name: calc_with_dryer
+          type: number
+          unit: dB
+        - name: calc_without_dryer
+          type: number
+          unit: dB
+    files:
+    - path: data/derived/noise_measurements.csv
+      sha256: sha256:1a70be288c488ec9041e83e8a1f2e7d6ced913c80aca7b5ec7af4d64b9e6bdbe
+    - path: data/derived/noise_measurements.xlsx
+      sha256: sha256:bb988f8dd1949ae78bdc20ce842548a5e76ac49d3175bed2188138d6e50b8643
 ---
 # Findings
 
 Kuidas varjutab detailplaneeringu DP-25-003 võimalik hoonestusmaht naabreid kuupäevade ja kellaaegade kaupa ning milline hoone asukoht oleks iga naabri jaoks halvim?
 
-Scope: 123 elu- või ühiskondlikku hoonet kuni 200 m kaugusel planeeringualast. Run: `run-20261221-113640`. Validation: **warning**.
+Scope: 123 elu- või ühiskondlikku hoonet kuni 200 m kaugusel planeeringualast. Run: `run-20261225-173803`. Validation: **warning**.
 
 ## naidispaigutuse-moju
 
@@ -910,12 +937,14 @@ Evidence:
 
 ## mura-aruandes
 
-Väike kaar 33 mürahinnangu järgi on elamute piirväärtus (II kategooria, päeval 60 ja öösel 45 dB) täidetud, kui viljakuivati ei tööta. Kuivati töötab 1–3 kuud aastas ja siis ületab öine müra aruande enda kaardil piiri Lembitu tn 8, 10, 10a ja 12 juures kuni 10 dB. Aruanne soovitab lisada kandilise mürasummuti ja ehitada kopp-elevaator kinni, siis jääks Lembitu tn majade juures öösel 40–44 dB ja piir oleks täidetud. KSH nõuab pärast planeeringu elluviimist müra mõõtmist lähimate elamute juures ajal, kui kuivati töötab.
+Väike kaar 33 mürahinnangu järgi on elamute piirväärtus (II kategooria, päeval 60 ja öösel 45 dB) täidetud, kui viljakuivati ei tööta. Kuivati töötab 1–3 kuud aastas. Aruande tekst ütleb, et siis on öine piirväärtus ületatud Lembitu tn 8, 10, 10a ja 12 juures, elamualal kuni 10 dB. Aruande enda kaart (joonis 5) näitab ületamist Lembitu tn 8, 10 ja 12 juures (fassaadil vastavalt kuni 53, 54 ja 50 dB). Lembitu tn 10a juures sama kaart ületamist ei näita: hoone on 40–44 dB klassis ja lähim vähemalt 45 dB tsoon jääb 5,8 m kaugusele. Sõltumatu arvutus annab selle maja fassaadidel 41,4 dB (1. korrus) ja 43,3 dB (2. korrus), samuti alla piiri. Aruanne soovitab lisada kandilise mürasummuti ja ehitada kopp-elevaator kinni, siis jääks Lembitu tn majade juures öösel 40–44 dB ja piir oleks täidetud. KSH nõuab pärast planeeringu elluviimist müra mõõtmist lähimate elamute juures ajal, kui kuivati töötab.
 
 Evidence:
 
 - [noise_maps](data/derived/noise_maps.parquet)
 - [noise_sources](data/derived/noise_sources.parquet)
+- [noise_levels](data/derived/noise_levels.csv)
+- [noise_levels (xlsx)](data/derived/noise_levels.xlsx)
 
 Limitation: Kaardid on 2 m kõrgusel maapinnast. DP-25-003 hooneid ja kõrgemaid korruseid aruanne ei hinda.
 
@@ -931,6 +960,8 @@ Evidence:
 - [noise_measurements (xlsx)](data/derived/noise_measurements.xlsx)
 
 Limitation: Kontrollarvutus kasutab ainult A-korrigeeritud helivõimsust 500 Hz juures, sest aruanne sagedusribasid ei avalda. Ühe punkti viga võib olla 5 dB ja varjus oleval fassaadil rohkem.
+
+Limitation: Aruanne annab pinna taseme 5 dB klassina. Keskmised vahed pinnal, ka raudtee pool, on arvutatud klassi keskpaiga (alampiir + 2,5 dB) suhtes.
 
 Limitation: Joonis 7 ei täida enne võrdlust seatud tingimust (vähemalt 85% pinnast samas või naaberklassis). Heli, mis läheb takistustest külgedelt mööda, arvutus ei arvesta. Raudteepoolse vahe põhjus jäi lahtiseks, sest aruanne ei avalda mudelis kasutatud hoonete kõrgusi.
 
@@ -959,6 +990,8 @@ Evidence:
 - [noise_levels (xlsx)](data/derived/noise_levels.xlsx)
 
 Limitation: Kontrollarvutus kasutab ainult A-korrigeeritud helivõimsust 500 Hz juures, sest aruanne sagedusribasid ei avalda. Ühe punkti viga võib olla 5 dB ja varjus oleval fassaadil rohkem.
+
+Limitation: Aruanne ei ütle, mitu kopp-elevaatori 14 päevasest töötunnist jääb õhtusse (19–23, +5 dB). Arvutus jagab need ühtlaselt, õhtusse 3,5 h. Võimalik on 2–4 h: päevased tasemed muutuksid siis naabritel kuni 0,7 dB (Lembitu tn 12, 3. korrus: 54,4–55,3 dB, avaldatud 55,1 dB) ja näidishoonetel kuni 0,1 dB (H10, 7. korrus: 54,8–55,0 dB, avaldatud 54,9 dB). Päevase piirväärtuse ületamisi see ei lisa ega vähenda. Öiseid tasemeid see ei mõjuta.
 
 Limitation: Arvestatud on ainult Tartu Milli seadmeid. Raudtee- ja liiklusmüra on KSH joonisel 18 raudteepoolsel alal öösel 55–59 dB ja rööbaste lähedal rohkem, seega võib kogumüra määrata raudtee.
 
@@ -991,7 +1024,7 @@ Limitation: Aruanne näitab samu hooneid 2 m kõrgusel, siin on arvestatud kõig
 - Tartu Milli elevaatori silotrumlid, neli 18 m mahutit, katusealune ja vastuvõtuhoone on lisatud ETAK-i kontuuriga ja 2024. aasta laserpunktidest mõõdetud kõrgusega. LOD2 mudelites ja ETAK-i hoonekihis neid ei ole või puudub kõrgus. Planeeringu abs 100,2 m on ainult elevaatori kõrgeim harjapunkt; enamik katusest on 91–95 m. Mahuteid ületavat u 1,5 m laiust transportöörisilda mudelis ei ole.
 - Väike kaar 33 planeeringu uued hooned on ehitatud suurimas lubatud mahus: laohoone 14 m (abs 77), veski laiendus 18, 20 ja 35 m (abs 81, 83 ja 98) ning vastuvõtuhoone 13 m (abs 76). Kaks vana ladu krundi loodeosas on lammutatud ja elevaator jääb alles. Kontuur on põhijoonise planeeritud hoonealune pind, kõrgus kõrgusala ülempiir. Elevaatori kontuur on mahust välja lõigatud, sest seletuskiri näeb ette selle säilitamise. Kus praegune hoone on lubatud mahust kõrgem, kehtib praegune. Büroohooned (ala A, kuni 12 m) on jäetud praegusel kujul. Tegelikud hooned võivad tulla väiksemad, seetõttu saab mahud vaates välja lülitada.
 - Müra kontrollarvutus järgib ISO 9613-2: punktallikad, hajumine, õhu neeldumine, pehme maapind alternatiivse meetodiga, tõkked üle katuste ja esimest järku peegeldused, kõik 500 Hz juures A-korrigeeritud helivõimsusega. Mürahinnang kasutas sama standardit, kuid avaldab ainult ühe arvu allika kohta. Standard lubab siis arvutada 500 Hz järgi. Hoonete külgedelt mööda kanduvat heli, ilmastikuparandust ja allikate suunatust ei arvestata.
-- Hinnatud tase arvutatakse nagu mürahinnangus: päev 07–23, õhtul 19–23 lisandub 5 dB, elevaatoril tonaalsuse tõttu veel 5 dB. Elevaatori summuti öösel ei tööta, kopp-elevaator töötab päeval 14 h ja öösel 5,6 h. Mürahinnangu 201123-1-A tabel 8 ja peatükk 4.
+- Hinnatud tase arvutatakse nagu mürahinnangus: päev 07–23, õhtul 19–23 lisandub 5 dB, elevaatoril tonaalsuse tõttu veel 5 dB. Elevaatori summuti öösel ei tööta, kopp-elevaator töötab päeval 14 h ja öösel 5,6 h. Aruanne ei ütle, mitu tundi 14-st jääb õhtusse; arvutus jagab need päevale ja õhtule ühtlaselt, õhtusse 3,5 h. Kui õhtusse jääks 2 h, oleks päevane tase kuni 0,7 dB vaiksem, ja kui 4 h, kuni 0,2 dB valjem, ükskõik milline on paigutus. Aruande kaart annab taseme 5 dB klassina: keskmised vahed kaardiga, ka raudtee poole 6,4 ja −9,0 dB, on arvutatud klassi keskpaiga (alampiir + 2,5 dB) suhtes. Mürahinnangu 201123-1-A tabel 8 ja peatükk 4. Õhtu osa on siinse arvutuse eeldus, sest tabel 8 annab ainult päeva ja öö töötunnid. Võimalik vahemik on 2–4 h, sest 07–19 on 12 ja 19–23 on 4 tundi.
 - Leevendusmeetmed vähendavad kuivati väljapuhke ja kopp-elevaatori müra 18 dB. Täiendus annab summuti ja tsementplaadi sumbuvuse sagedusribade kaupa (500 Hz juures 34 ja 29 dB, 125 Hz juures 6 ja 20 dB), aga mitte allikate müraspektrit, seega ei saa koguvähenemist otse arvutada. Väärtus on täienduse joonise 1 lugemine: kuivati ümbruse müratsoonide nihe ilma meetmeteta kaardi suhtes. Arvutuskäik seda väärtust ei kalibreeri ega kontrolli, seega on see eeldus.
 - Kui Väike kaar 33 uued hooned on ehitatud, on katusel olevad allikad tõstetud 35 m veskimahu uuele katusele sama kõrgele katusepinnast, koos ekraaniga ja sama helivõimsusega. Maht katab praeguse katuse, planeering ega mürahinnang seadmete uut kohta ei anna.
 - Naabritele kehtib tööstusmüra II kategooria piirväärtus (päeval 60, öösel 45 dB) ja DP-25-003 alale III kategooria oma (65 ja 50 dB). Ületamine on iga arvutatud tase, mis 0,1 dB täpsusega on piirväärtusest suurem; arvutuse viga see ei arvesta. Mürahinnangu tabel 1 (määrus nr 71); korraldus nr 805 käsitleb ala III kategooriana ja lähtub piirväärtustest.

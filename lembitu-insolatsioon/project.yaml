@@ -114,8 +114,12 @@ interpretation:
   - id: A13
     statement: 'Hinnatud tase arvutatakse nagu mürahinnangus: päev 07–23, õhtul 19–23 lisandub 5 dB, elevaatoril
       tonaalsuse tõttu veel 5 dB. Elevaatori summuti öösel ei tööta, kopp-elevaator töötab päeval 14 h ja öösel
-      5,6 h.'
-    rationale: Mürahinnangu 201123-1-A tabel 8 ja peatükk 4.
+      5,6 h. Aruanne ei ütle, mitu tundi 14-st jääb õhtusse; arvutus jagab need päevale ja õhtule ühtlaselt, õhtusse
+      3,5 h. Kui õhtusse jääks 2 h, oleks päevane tase kuni 0,7 dB vaiksem, ja kui 4 h, kuni 0,2 dB valjem, ükskõik
+      milline on paigutus. Aruande kaart annab taseme 5 dB klassina: keskmised vahed kaardiga, ka raudtee poole
+      6,4 ja −9,0 dB, on arvutatud klassi keskpaiga (alampiir + 2,5 dB) suhtes.'
+    rationale: Mürahinnangu 201123-1-A tabel 8 ja peatükk 4. Õhtu osa on siinse arvutuse eeldus, sest tabel 8 annab
+      ainult päeva ja öö töötunnid. Võimalik vahemik on 2–4 h, sest 07–19 on 12 ja 19–23 on 4 tundi.
   - id: A14
     statement: Leevendusmeetmed vähendavad kuivati väljapuhke ja kopp-elevaatori müra 18 dB.
     rationale: 'Täiendus annab summuti ja tsementplaadi sumbuvuse sagedusribade kaupa (500 Hz juures 34 ja 29 dB,
@@ -1587,8 +1591,17 @@ validation:
   - name: zone_matches_background
     expression: zone_today within buildable_zone (tolerance 0.01 m) AND distance to volumes >= 8 m (tolerance 0.05
       m)
+  - name: canonical_status_matches_recomputation
+    expression: per neighbour the published status, points_over_limit and points_insufficient_reduced equal a classification
+      of the canonical date (22 April) recomputed from the sun table with the full matrix
   - name: noise_maps_georeferenced
     expression: 8 maps, rms < 0.5 m on >= 60 buildings each
+  - name: noise_facade_labels_read
+    expression: on every map each facade mark has a level label and each label belongs to one mark
+  - name: bucket_evening_share_disclosed
+    expression: assumption A13 states the assumed evening share of the bucket elevator's 14 daytime hours (3.5 h)
+      and the largest possible change of a daytime level with 2 h (quieter) or 4 h (louder) in the evening, as recomputed
+      as recomputed
   - name: noise_sources_match_map
     expression: distance to source marks on figure 4 < 1 m
   - name: noise_model_matches_report
@@ -1859,13 +1872,13 @@ runtime:
     - astral==3.2
 runs:
   latest:
-    id: run-20261221-113640
-    started_at: '2026-12-21T11:36:40.585555+00:00'
-    completed_at: '2026-12-21T11:38:42.068767+00:00'
+    id: run-20261225-173803
+    started_at: '2026-12-25T17:38:03.411246+00:00'
+    completed_at: '2026-12-25T17:40:00.451847+00:00'
     status: warning
-    inputs_hash: sha256:0934d584b29e551dbe1c01c083ea3d6accb4e287d6b723aa70c01f93bf6807dc
-    outputs_hash: sha256:92d2f7e087fdb834396a938aae32795d2f6ba80616f9c8cd77e8129638baf267
+    inputs_hash: sha256:48b7ba691e0790de6fea2a53e17530f968a79be41785884dd7ffeaf74604167d
+    outputs_hash: sha256:421b1fb6c4809c37a1a47e9c4967a6d302a5d40069d9c7946d2e7443700cd45f
     record:
-      path: runs/run-20261221-113640.json
+      path: runs/run-20261225-173803.json
     validation_report:
       path: validation/latest-report.json

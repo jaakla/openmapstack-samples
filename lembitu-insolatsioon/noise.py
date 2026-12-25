@@ -19,6 +19,7 @@ LAMBDA, ALPHA, C2, RHO = 340 / 500, 1.9, 20.0, 1.0      # lainepikkus m, õhu ne
 SKIP_S, SKIP_R, STEP = 1.0, 1.5, 1.0                    # allika ja vastuvõtja vahetu ümbrus, profiili samm, m
 OWN_WALL = 1.3                                          # lähemal kui nii on vastuvõtja oma seina ees: selle peegeldust ei loeta
 EVENING = (12 + 4 * 10 ** 0.5) / 16                     # päev 07-23, millest 19-23 saab +5 dB
+BUCKET_DAY_H, BUCKET_NIGHT_H = 14, 5.6                  # kopp-elevaatori töötunnid päeval ja öösel (mürahinnangu tabel 8)
 CLASS = {(.5, 1, .5): 30, (.5, 1, 0): 35, (0, 1, 0): 40, (0, .5, 0): 45, (1, 1, 0): 50, (1, 0, 0): 55, (.5, 0, 0): 60, (.5, 0, .5): 65, (0, 0, .5): 70, (0, 0, .25): 75}
 GROUPS = ("mill", "elevator", "dryer", "bucket")
 
@@ -44,8 +45,26 @@ def _rgb(value):
     return tuple(round(v, 2) for v in value) if value else None
 
 
+def split_labels(words):
+    """Fassaaditasemed kujul (x, y, dB) PDF-i sõnadest (x0, y0, x1, y1, tekst, ...).
+
+    Tase on alla 3 punkti kõrge kahekohaline arv. Kui kaks silti on kõrvuti, annab PDF need ühe sõnana („4744” on 47 ja 44): selline
+    sõna jagatakse kahekohalisteks osadeks, kuid ainult siis, kui iga osa on sama lai kui lehe tavaline silt. Suurem kiri, näiteks
+    aluskaardi neljakohalised numbrid, jääb puutumata.
+    """
+    small = [w for w in words if w[3] - w[1] < 3 and re.fullmatch(r"(\d\d)+", w[4])]
+    usual = np.median([w[2] - w[0] for w in small if len(w[4]) == 2] or [0])
+    out = []
+    for x0, y0, x1, y1, text, *_ in small:
+        n = len(text) // 2
+        step = (x1 - x0) / n
+        if n == 1 or abs(step - usual) <= 0.25 * usual:
+            out += [(x0 + (k + .5) * step, (y0 + y1) / 2, int(text[2 * k:2 * k + 2])) for k in range(n)]
+    return out
+
+
 def _fit(shapes, reference):
-    """Sarnasusteisendus (skaala, pööre, nihe) hoonete raskuskeskmete järgi."""
+    """Sarnasusteisendus (skaala, pööre, nihe) hoonete raskuskeskmete järgi, sobitatud hoonete arv, ruutkeskmine ja suurim jääkviga, m."""
     ea, ec = np.array([g.area for g in reference]), np.array([g.centroid.coords[0] for g in reference])
     ba, bc = np.array([g.area for g in shapes]), np.array([g.centroid.coords[0] for g in shapes]) * [1, -1]
     best = (0, None, None)
@@ -73,7 +92,7 @@ def _fit(shapes, reference):
         p = np.linalg.lstsq(np.r_[np.c_[x[:, 0], -x[:, 1], one, zero], np.c_[x[:, 1], x[:, 0], zero, one]], np.r_[y[:, 0], y[:, 1]], rcond=None)[0]
         a, b, t = p[0], p[1], p[2:]
     e = np.hypot(*((np.array([[a, -b], [b, a]]) @ x.T).T + t - y).T)
-    return (a, b, t[0], t[1]), len(x), float(np.sqrt((e ** 2).mean()))
+    return (a, b, t[0], t[1]), len(x), float(np.sqrt((e ** 2).mean())), float(e.max())
 
 
 def read_maps(paths, cfg, reference):
@@ -103,16 +122,18 @@ def read_maps(paths, cfg, reference):
                 if len(ring) > 3 and Polygon(ring).is_valid and Polygon(ring).area > 8:
                     shapes.append(Polygon(ring))
         inside = [g for g in shapes if g.bounds[1] >= y0 - 5 and g.bounds[3] <= y1 + 5]
-        (a, b, tx, ty), n, rms = _fit(inside, reference)
+        (a, b, tx, ty), n, rms, worst = _fit(inside, reference)
         at = lambda x, y: (a * x + b * y + tx, b * x - a * y + ty)
-        numbers = [((w[0] + w[2]) / 2, (w[1] + w[3]) / 2, int(w[4])) for w in words if re.fullmatch(r"\d\d", w[4]) and w[3] - w[1] < 3]
-        facades = []
+        numbers = split_labels(words)
+        facades, used = [], set()
         for x, y in spots:
-            near = min(((abs(u - x) + abs(v - y), k) for u, v, k in numbers), default=(9, 0))
+            near = min(((abs(u - x) + abs(v - y), i) for i, (u, v, _) in enumerate(numbers)), default=(9, 0))
             if near[0] < 1:
-                facades.append((*at(x, y), near[1]))
+                facades.append((*at(x, y), numbers[near[1]][2]))
+                used.add(near[1])
         rects = [(lv, *at(x0, y1_), *at(x1, y0_)) for lv, x0, y0_, x1, y1_ in cells]
-        out[m["id"]] = {"cells": rects, "facades": facades, "crosses": [at(*c) for c in crosses], "matched": n, "rms": rms,
+        out[m["id"]] = {"cells": rects, "facades": facades, "crosses": [at(*c) for c in crosses], "matched": n, "rms": rms, "max_error": worst,
+                        "marks": len(spots), "labels_used": len(used),
                         "buildings": [affine_transform(g, [a, b, b, -a, tx, ty]) for g in shapes]}
     return out
 
@@ -326,17 +347,22 @@ def energy(src, rx, ry, rz, field, walls, chunk=2500):
     return total
 
 
-def weights(scenario, mitigation_db):
-    """Stsenaarium -> allikarühmade energiakordajad. Päevas on õhtune +5 dB ja elevaatori tonaalsus +5 dB, öösel elevaator seisab."""
+def weights(scenario, mitigation_db, bucket_evening_h=None):
+    """Stsenaarium -> allikarühmade energiakordajad. Päevas on õhtune +5 dB ja elevaatori tonaalsus +5 dB, öösel elevaator seisab.
+
+    Aruanne ei ütle, mitu kopp-elevaatori 14 päevasest töötunnist jääb õhtusse. Vaikimisi on need jaotatud ühtlaselt (3,5 h õhtul);
+    bucket_evening_h annab tundlikkuse arvutamiseks teise jaotuse.
+    """
     day, state = scenario.split("_")
     cut = {"dryer": 1.0, "base": 0.0, "mitigated": 10 ** (-mitigation_db / 10)}[state]
     if day == "day":
-        return {"mill": EVENING, "elevator": EVENING * 10 ** 0.5, "dryer": EVENING * cut, "bucket": EVENING * 14 / 16 * cut}
-    return {"mill": 1.0, "elevator": 0.0, "dryer": cut, "bucket": 5.6 / 8 * cut}
+        bucket = EVENING * BUCKET_DAY_H / 16 if bucket_evening_h is None else (BUCKET_DAY_H - bucket_evening_h + bucket_evening_h * 10 ** 0.5) / 16
+        return {"mill": EVENING, "elevator": EVENING * 10 ** 0.5, "dryer": EVENING * cut, "bucket": bucket * cut}
+    return {"mill": 1.0, "elevator": 0.0, "dryer": cut, "bucket": BUCKET_NIGHT_H / 8 * cut}
 
 
-def level(parts, scenario, mitigation_db):
-    w = weights(scenario, mitigation_db)
+def level(parts, scenario, mitigation_db, bucket_evening_h=None):
+    w = weights(scenario, mitigation_db, bucket_evening_h)
     return 10 * np.log10(sum(w[g] * parts[g] for g in GROUPS) + 1e-3)
 
 

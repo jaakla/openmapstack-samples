@@ -24,7 +24,7 @@
   const canon = () => DATA.planned.map((b) => ({ ...b }));
   const S = { date: P.canonical_date, minute: 480, planned: true, silos: true, vol: true, keep: false, fh: P.floor_height, clamp: true, boxes: canon(), worst: 6, nb: null, sel: null, map: false, byLimit: false, heat: "off", base: "kaart" };
   const layers = Object.fromEntries(DATA.layer_groups.map((g) => [g.id, true]));
-  let R = null, worstNow = null, undo = [], nextId = DATA.planned.length + 1;
+  let R = null, worstNow = null, note = "", nextNote = "", undo = [], nextId = DATA.planned.length + 1;
   const active = () => (S.planned ? S.boxes : []);
   const keepOld = () => S.keep || !S.planned;
   const sameBoxes = () => JSON.stringify(S.boxes) === JSON.stringify(DATA.planned);
@@ -311,7 +311,7 @@
       <p style="font-size:14px;margin-top:4px">${w && w.best ? `${S.worst}-korruseline 42 × 16 m hoone punase raami kohal võtaks ${dateOn(S.date)} keskmiselt <b>${et(w.row.loss)} h</b> ja halvimas punktis ${et(w.row.lossMax)} h päikest. Üle juhendi piiri läheks <b>${w.row.over} punkti ${n.points}-st</b>.` : S.byLimit ? `Otsing ei leidnud lubatud asukohta, kus ${S.worst}-korruseline hoone viiks selle maja punkte üle juhendi piiri.` : "Otsing ei leidnud lubatud asukohta, kus proovihoone seda maja varjaks."}${w && w.best ? " See on otsingu leitud halvim koht; otsing käib 8 m ja 15° sammuga, seega võib mõni koht olla veel halvem." : " Otsing käib 8 m ja 15° sammuga, seega võib mõni koht siiski veidi varjata."}${published() ? ` Halvimat kohta on otsitud ainult ${dateOf(P.canonical_date)} päikese järgi; teistel päevadel võib see olla mujal.` : ""}</p>
       ${published() ? `<p class="muted">Kui kogu hoonestusala oleks 8 korrust täis, oleks kaotus keskmiselt ${et(n.envelope_loss_mean_h)} h ja halvimas punktis ${et(n.envelope_loss_max_h)} h. See on ligikaudne ülempiir igale paigutusele.</p>` : ""}
       <div class="btns"><button class="btn" type="button" id="wm" aria-pressed="${S.map}">Näita kõiki asukohti</button><button class="btn" type="button" id="wput" ${w && w.best ? "" : "disabled"}>Vii ${S.sel !== null && S.boxes[S.sel] ? S.boxes[S.sel].id : "lähim hoone"} sinna</button><button class="btn main" type="button" id="wall">Sea kõik hooned halvimalt</button></div>
-      <p class="muted" id="wmsg" role="status">${S.map && w && w.cells ? `Ruudu värv näitab, ${S.byLimit ? "mitu punkti viiks samasse kohta pandud hoone üle piiri" : "kui palju päikest võtaks samasse kohta pandud hoone"}, tumedam on rohkem.` : ""}</p>`;
+      <p class="muted" id="wmsg" role="status">${note ? esc(note) : S.map && w && w.cells ? `Ruudu värv näitab, ${S.byLimit ? "mitu punkti viiks samasse kohta pandud hoone üle piiri" : "kui palju päikest võtaks samasse kohta pandud hoone"}, tumedam on rohkem.` : ""}</p>`;
     $("wfslot").append($("wfbox")); drawCal();
   }
   function drawCal() {
@@ -327,7 +327,7 @@
     const dj = calDates.reduce((b, d, j) => Math.abs(Date.parse(d) - Date.parse(S.date)) < Math.abs(Date.parse(calDates[b]) - Date.parse(S.date)) ? j : b, 0), k = Math.floor((S.minute - CAL.from) / CAL.step);
     if (k >= 0 && k < cols) { g.strokeStyle = css("--oms-text"); g.lineWidth = 4; g.strokeRect(L + k * cw, dj * ch, cw, ch); }
   }
-  function calHit(ev) { const c = $("cal"), r = c.getBoundingClientRect(), L = 38, B = 20, k = Math.floor((ev.clientX - r.left - L) / ((r.width - L) / cal[0].length)), j = Math.floor((ev.clientY - r.top) / ((r.height - B) / cal.length)); return k >= 0 && k < cal[0].length && j >= 0 && j < cal.length ? { k, j, m: CAL.from + k * CAL.step } : null; }
+  function calHit(ev) { const c = $("cal"), r = c.getBoundingClientRect(), L = 38, B = 20, k = Math.floor((ev.clientX - r.left - L) / ((r.width - L) / cal[0].length)), j = Math.floor((ev.clientY - r.top) / ((r.height - B) / cal.length)); return k >= 0 && k < cal[0].length && j >= 0 && j < cal.length ? { k, j, m: Engine.calendarMinute(CAL.from, CAL.step, k) } : null; }
 
   function buildings() {
     const A = S.boxes.reduce((s, b) => s + b.length * b.width, 0), G = S.boxes.reduce((s, b) => s + b.length * b.width * b.floors, 0), hi = S.boxes.filter((b) => b.floors > 6).reduce((s, b) => s + b.length * b.width, 0) / (A || 1);
@@ -340,6 +340,7 @@
   }
 
   function computeWorst() {
+    note = "";
     if (S.nb === null) { worstNow = null; return; }
     if (published()) {
       const w = pubWorst(S.nb), [x, y, rot] = S.byLimit ? [w.over_x, w.over_y, w.over_rotation_deg] : [w.x, w.y, w.rotation_deg];
@@ -352,6 +353,7 @@
   /* Uuendused: live = lohistamise ajal (kerge), muidu täielik */
   let full = 0;
   function update(live) {
+    note = nextNote; nextNote = "";      // teade kehtib järgmise muudatuseni
     evaluate(); state(); lead(); if (M.on) noiseStale(); drawPlanned(); paintNeighbours(); drawDots(); buildings();
     if (S.nb === null) list(); else if (!live) detail();
     clearTimeout(full);
@@ -451,6 +453,18 @@
     });
     dom.addEventListener("pointercancel", endDrag);
   }
+  /* Hoone i halvimasse kohta. Kui „Hoia hooned lubatud alas” on sees, hoiab ka siin 8 m vahet: vajadusel läheb hoone halvimasse kohta, mis vahet hoiab, ja teade ütleb seda. */
+  function putWorst(i, w) {
+    const id = S.boxes[i].id, p = eng.placeWorst(S.nb, S.date, S.boxes, i, w, S.fh, keepOld(), S.byLimit), m = P.fire_gap;
+    const why = p.exact ? "" : p.gap < 0.05 ? `Punase raami kohal kattuks ${id} hoonega ${p.near.id}` : `Punase raami kohal jääks hoonete ${id} ja ${p.near.id} vahele ${et(p.gap)} m, vaja on ${m} m`;
+    const to = p.exact || !S.clamp ? w : p.b;
+    if (!to) { note = `${why}. Kohta, mis hoiaks teiste hoonetega ${m} m vahet ja ${S.byLimit ? "viiks selle maja punkte üle piiri" : "varjaks seda maja"}, otsing ei leidnud. ${id} jäi paigale.`; detail(); return; }
+    const b = { cx: to.cx, cy: to.cy, rot: to.rot, length: w.length, width: w.width, floors: w.floors }; b.base = +eng.baseOf(b).toFixed(2);
+    const r = eng.evaluate(S.date, [b], S.fh, keepOld(), S.nb).rows[S.nb], take = (q) => S.byLimit ? `viiks see üksi üle piiri ${q.over} punkti` : `võtaks see üksi keskmiselt ${et(q.loss, 2)} h`;
+    nextNote = p.exact ? `${id} on nüüd punase raami kohal.` : !S.clamp ? `${why}. Piirang on vahelehel „Hooned” välja lülitatud, seepärast viidi ${id} siiski sinna.`
+      : `${why}. Seepärast viidi ${id} halvimasse kohta, mille otsing leidis nii, et vahe teiste hoonetega on vähemalt ${m} m. Seal ${take(r)}, punase raami kohal ${S.byLimit ? `${worstNow.row.over} punkti` : `${et(worstNow.row.loss, 2)} h`}.`;
+    change(() => { Object.assign(S.boxes[i], b); S.sel = i; });
+  }
   function floors(i, d) { const f = Math.max(3, Math.min(8, S.boxes[i].floors + d)); if (f !== S.boxes[i].floors) change(() => { S.boxes[i].floors = f; }); }
   let flashT = 0;
   function flash(t) { $("hint").textContent = t; $("hint").hidden = false; clearTimeout(flashT); flashT = setTimeout(() => { $("hint").hidden = true; }, 3500); }
@@ -506,9 +520,9 @@
     if (id === "back") selectNb(null);
     else if (id === "o0" || id === "o1") { S.byLimit = id === "o1"; computeWorst(); drawGhost(); detail(); }
     else if (id === "wm") { S.map = !S.map; computeWorst(); drawGhost(); detail(); }
-    else if (id === "wput") { const w = worstNow.best; let i = S.sel; if (i === null) i = S.boxes.map((b, k) => [Math.hypot(b.cx - w.cx, b.cy - w.cy), k]).sort((a, b) => a[0] - b[0])[0]?.[1] ?? null; if (i === null) return; change(() => { Object.assign(S.boxes[i], { cx: w.cx, cy: w.cy, rot: w.rot, length: w.length, width: w.width, floors: w.floors, base: +eng.baseOf(w).toFixed(2) }); S.sel = i; }); }
+    else if (id === "wput") { const w = worstNow.best; let i = S.sel; if (i === null) i = S.boxes.map((b, k) => [Math.hypot(b.cx - w.cx, b.cy - w.cy), k]).sort((a, b) => a[0] - b[0])[0]?.[1] ?? null; if (i === null) return; putWorst(i, w); }
     else if (id === "wall") { $("wmsg").textContent = "Otsin …"; e.target.disabled = true; setTimeout(() => { let res; change(() => { res = eng.worstLayout(S.nb, S.date, S.boxes, S.fh, S.keep); S.boxes = res.list.map((b) => ({ ...b, cx: +b.cx.toFixed(2), cy: +b.cy.toFixed(2), base: +b.base.toFixed(2) })); S.planned = true; $("planned_on").checked = true; S.sel = null; }); setTimeout(() => { if ($("wmsg")) $("wmsg").textContent = "Hooned on paigutatud ükshaaval sinna, kus see naaber kaotab kõige rohkem. Tulemus on ligikaudne halvim." + (res.failed ? ` ${res.failed} hoonet ei mahtunud enam alale.` : ""); }, 120); }, 30); }
-    else if (id === "cal") { const h = calHit(e); if (h) { setMinute(h.m + CAL.step / 2); setDate(calDates[h.j]); } }
+    else if (id === "cal") { const h = calHit(e); if (h) { setMinute(h.m); setDate(calDates[h.j]); } }
   });
   $("detail").addEventListener("pointermove", (e) => { if (e.target.id !== "cal" || !cal) return; const h = calHit(e); if (!h) return; const [b, a] = cal[h.j][h.k]; $("calt").textContent = `${dateText(calDates[h.j])} kell ${hhmm(h.m)}: ${b ? `päikest saab ${Math.round(a * 100)}% fassaadipunktidest, ilma plaanita ${Math.round(b * 100)}%` : "otsest päikest ei ole"}`; });
   document.querySelector("[data-oms-reset]").onclick = () => { Object.assign(S, { planned: true, keep: false, fh: P.floor_height, boxes: canon(), sel: null, worst: 6, byLimit: false }); setBg(true, true); undo = []; $("planned_on").checked = true; $("keep").checked = false; showFh(); setWorst(6); noiseReset(); setDate(P.canonical_date); };
@@ -672,7 +686,7 @@
     $("ntext").innerHTML = {
       report: `<b>Mürahinnang ${esc(m.document)}, joonis ${m.figure}</b>: ${when}${m.extension ? ", nelja uue mahutiga" : ""}. Tase 2 m kõrgusel maapinnast, aruande enda arvutus.${M.state !== "dryer" && S.silos ? " Uute mahutitega kaarti selle olukorra kohta aruandes ei ole." : ""} Täpid on aruande fassaaditasemed.`,
       calc: `<b>Minu kontrollarvutus</b>: ${when}. Arvestab hooneid nii, nagu need praegu vaates on, ka siis, kui sa neid nihutad. Seinte värv näitab taset korruste kaupa.`,
-      diff: row ? `<b>Arvutus võrreldes joonisega ${row.figure}</b>: ${when}, tänane hoonestus, 2 m kõrgusel. Samas või naaberklassis on ${et(row.grid_within_one_class * 100, 0)}% võrreldud pinnast, keskmine vahe ${et(row.grid_mean_difference_db)} dB. Raudtee pool on vahe ${et(row.rail_side_difference_db)} dB.`
+      diff: row ? `<b>Arvutus võrreldes joonisega ${row.figure}</b>: ${when}, tänane hoonestus, 2 m kõrgusel. Samas või naaberklassis on ${et(row.grid_within_one_class * 100, 0)}% võrreldud pinnast, keskmine vahe ${et(row.grid_mean_difference_db)} dB. Raudtee pool on vahe ${et(row.rail_side_difference_db)} dB. Vahed on arvutatud aruande 5 dB klassi keskpaiga suhtes.`
         + ` Võrreldud on ${row.grid_cells.toLocaleString("et")} lahtrit ${row.grid_comparable_cells.toLocaleString("et")}-st, kus hoonestus ei ole muutunud; ülejäänutele aruanne klassi ei anna.`
         + `<br><b>Enne võrdlust seatud tingimus</b>: vähemalt ${et(CR.grid_within_one_class * 100, 0)}% samas või naaberklassis, keskmine vahe pinnal ja fassaadidel kuni ${CR.grid_mean_difference_db} dB, fassaadidel absoluutselt kuni ${CR.facade_mean_abs_difference_db} dB. `
         + (row.criterion_met ? "Selle joonise puhul on tingimus täidetud." : `<span class="bad">Selle joonise puhul ei ole tingimus täidetud</span> (pinnal ${et(row.grid_within_one_class * 100, 0)}%, fassaadidel keskmiselt ${et(row.facade_mean_difference_db)} dB ja absoluutselt ${et(row.facade_mean_abs_difference_db)} dB).`) : "Leevendusmeetmetega olukorda eraldi ei võrdle: aruanne annab summuti sumbuvuse sagedusribade kaupa, aga mitte kuivati enda müra spektrit, seega on meetmete mõju arvutuses tuletatud samalt kaardilt.",

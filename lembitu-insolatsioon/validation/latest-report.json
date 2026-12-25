@@ -1,5 +1,5 @@
 {
-  "run_id": "run-20261221-113640",
+  "run_id": "run-20261225-173803",
   "status": "warning",
   "checks": [
     {
@@ -135,9 +135,63 @@
       ]
     },
     {
+      "id": "canonical_status_matches_recomputation",
+      "status": "passed",
+      "date": "2027-04-22",
+      "neighbours": 123,
+      "points_over_limit": 0,
+      "detail": "erinevusi 0"
+    },
+    {
       "id": "noise_maps_georeferenced",
       "status": "passed",
-      "detail": "{'J4': (109, 0.26), 'J5': (107, 0.26), 'J6': (110, 0.26), 'J7': (110, 0.25), 'J8': (110, 0.27), 'J9': (109, 0.28), 'T1': (73, 0.27), 'T2': (73, 0.27)}"
+      "detail": "{'J4': (109, 0.26), 'J5': (107, 0.26), 'J6': (110, 0.26), 'J7': (110, 0.25), 'J8': (110, 0.27), 'J9': (109, 0.28), 'T1': (73, 0.27), 'T2': (73, 0.27)}",
+      "largest_residual_m": 1.24
+    },
+    {
+      "id": "noise_facade_labels_read",
+      "status": "passed",
+      "detail": "{'J4': (99, 99), 'J5': (78, 78), 'J6': (99, 99), 'J7': (44, 44), 'J8': (99, 99), 'J9': (78, 78), 'T1': (0, 0), 'T2': (0, 0)}"
+    },
+    {
+      "id": "bucket_evening_share_disclosed",
+      "status": "passed",
+      "evening_hours": [
+        2,
+        3.5,
+        4
+      ],
+      "bound_db": [
+        -0.71,
+        0.21
+      ],
+      "neighbour": {
+        "name": "Lembitu tn 12",
+        "floor": 3,
+        "column": "today_day_dryer",
+        "change_db": 0.69,
+        "levels_db": [
+          54.4,
+          55.1,
+          55.3
+        ]
+      },
+      "planned": {
+        "name": "H10",
+        "floor": 7,
+        "column": "day_dryer",
+        "change_db": 0.14,
+        "levels_db": [
+          54.8,
+          54.9,
+          55.0
+        ]
+      },
+      "levels_over_day_limit": [
+        6,
+        6,
+        6
+      ]
     },
     {
       "id": "noise_sources_match_map",
@@ -147,7 +201,7 @@
     {
       "id": "noise_model_matches_report",
       "status": "warning",
-      "detail": "täitmata: J7; {'J4': (0.975, 1.83, 2.42, 4.2), 'J5': (0.901, 1.7, 4.02, 6.4), 'J6': (0.99, 1.45, 1.96, 1.0), 'J7': (0.819, -1.03, 4.81, -9.0)}"
+      "detail": "täitmata: J7; {'J4': (0.975, 1.83, 2.45, 4.2), 'J5': (0.901, 1.7, 4.04, 6.4), 'J6': (0.99, 1.45, 1.96, 1.0), 'J7': (0.819, -1.03, 4.81, -9.0)}"
     },
     {
       "id": "noise_levels_consistent",
@@ -161,7 +215,7 @@
     {
       "id": "manifest_report_parity",
       "status": "passed",
-      "detail": "project.yaml nimetab 29 kontrolli ja kõik on tehtud üks kord"
+      "detail": "project.yaml nimetab 32 kontrolli ja kõik on tehtud üks kord"
     }
   ],
   "overrides": [
@@ -218,8 +272,8 @@
       "status": "applied"
     }
   ],
-  "started_at": "2026-12-21T11:36:40.585555+00:00",
-  "completed_at": "2026-12-21T11:38:42.068767+00:00",
-  "inputs_hash": "sha256:0934d584b29e551dbe1c01c083ea3d6accb4e287d6b723aa70c01f93bf6807dc",
-  "outputs_hash": "sha256:92d2f7e087fdb834396a938aae32795d2f6ba80616f9c8cd77e8129638baf267"
+  "started_at": "2026-12-25T17:38:03.411246+00:00",
+  "completed_at": "2026-12-25T17:40:00.451847+00:00",
+  "inputs_hash": "sha256:48b7ba691e0790de6fea2a53e17530f968a79be41785884dd7ffeaf74604167d",
+  "outputs_hash": "sha256:421b1fb6c4809c37a1a47e9c4967a6d302a5d40069d9c7946d2e7443700cd45f"
 }

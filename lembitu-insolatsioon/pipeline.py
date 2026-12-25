@@ -512,6 +512,7 @@ def entry_height(px, py, pz, sun_az, sun_el, box5):
 # ---------------------------------------------------------------- 5. müra
 MAP_FILES = {"A": "dp_18_017_noise_a", "B": "dp_18_017_noise_b"}
 SCENARIOS = ("night_dryer", "night_base", "night_mitigated", "day_dryer", "day_base", "day_mitigated")
+REPORT_NIGHT_OVER = ("Lembitu tn 8", "Lembitu tn 10", "Lembitu tn 10a", "Lembitu tn 12")      # mürahinnang 201123-1-A, lk 15, tekst joonise 5 juures
 LIMITS = {"II": {"day": 60, "night": 45}, "III": {"day": 65, "night": 50}}
 # Aruandega võrdluse tingimus, pandud paika enne lõppvõrdlust (project.yaml: noise_model_matches_report). Vaade näitab sama tingimust.
 NOISE_CRITERION = {"grid_within_one_class": 0.85, "grid_mean_difference_db": 2, "facade_mean_difference_db": 2, "facade_mean_abs_difference_db": 5}
@@ -550,7 +551,7 @@ def noise_analysis(project, plan, etak, hidden, gone, ground, dsm_a, dsm_b, dsm_
     reference = [g for _, g in solid if g.distance(hubs) < 330]
     source_path = {k: ROOT / project["sources"][v]["pin"]["path"] for k, v in MAP_FILES.items()}
     maps = noise.read_maps(source_path, maps_cfg["maps"], reference)
-    log.info("mürakaarte %d, sidumise viga %s m", len(maps), ", ".join(f"{m['rms']:.2f}" for m in maps.values()))
+    log.info("mürakaarte %d, sidumise ruutkeskmine (suurim) viga %s m", len(maps), ", ".join(f"{m['rms']:.2f} ({m['max_error']:.2f})" for m in maps.values()))
 
     at_ground = smooth_ground(ground)
     quant = lambda z: np.round((z - 50) * 10).astype(np.float64) / 10 + 50      # samad detsimeetrid mis vaate võrgus (noise_scene dm), kahekordse täpsusega
@@ -663,7 +664,31 @@ def noise_analysis(project, plan, etak, hidden, gone, ground, dsm_a, dsm_b, dsm_
             row = {"kind": "planned", "object_id": b["id"], "name": b["id"], "floor": fl + 1, "category": "III"}
             row |= {s: round(float(noise.level(own, s, mitigation)[k].max()), 1) for s in SCENARIOS}
             levels.append(row | {f"today_{s}": None for s in SCENARIOS})
+    # Kopp-elevaatori 14 päevasest töötunnist jääb õhtusse 19–23 vähemalt 2 h (07–19 on 12 h) ja kõige rohkem 4 h: kõik päevased tasemed mõlemal piiril
+    cases = []                                           # (rida, veerg, energiad, punktid)
+    for r in levels:
+        mine_ = r["kind"] == "neighbour"
+        k = ((pts["owner"][i] == int(r["object_id"])) & (pts["level"][i] == r["floor"] - 1)) if mine_ else np.array([boxes[int(n)]["id"] == r["object_id"] and fl + 1 == r["floor"] for n, fl in q[:, :2]])
+        cases += [(r, pre + s, e_, k) for pre, e_ in ((("", after), ("today_", before)) if mine_ else (("", own),)) for s in SCENARIOS if s.startswith("day")]
+    share = {h: np.array([noise.level(e_, s.removeprefix("today_"), mitigation, h)[k].max() for _, s, e_, k in cases]) for h in (None, 2, 4)}
+    assert all(round(float(v), 1) == r[s] for v, (r, s, _, _) in zip(share[None], cases))
+    change = np.maximum(np.abs(share[2] - share[None]), np.abs(share[4] - share[None]))
+    def largest(kind):
+        n = max((n for n, c in enumerate(cases) if c[0]["kind"] == kind), key=lambda n: change[n])
+        return {"name": cases[n][0]["name"], "floor": cases[n][0]["floor"], "column": cases[n][1], "change_db": round(float(change[n]), 2), "levels_db": [round(float(share[h][n]), 1) for h in (2, None, 4)]}
+    # piir, mida ükski tase ületada ei saa, ükskõik milline on paigutus: ainult kopp-elevaatori enda energia muutub
+    bound = [10 * math.log10(noise.weights("day_dryer", mitigation, h)["bucket"] / noise.weights("day_dryer", mitigation)["bucket"]) for h in (2, 4)]
+    assert all(bound[0] - 1e-9 <= d <= bound[1] + 1e-9 for h in (2, 4) for d in share[h] - share[None])
+    consistency["bucket_evening"] = {"evening_hours": [2, noise.BUCKET_DAY_H * 4 / 16, 4], "bound_db": [round(b, 2) for b in bound], "neighbour": largest("neighbour"), "planned": largest("planned"),
+                                     "levels_over_day_limit": [sum(round(float(v), 1) > LIMITS[c[0]["category"]]["day"] for v, c in zip(share[h], cases)) for h in (2, None, 4)]}
     report_max = {mid: {str(f): max(v) for f, v in r.items()} for mid, r in reported.items()}
+    # hooned, mille juures aruande tekst (joonis 5) nimetab öise piirväärtuse ületamist: mida näitavad sama joonise klassid ja fassaaditasemed ning kontrollarvutus
+    named = {}
+    for name in REPORT_NIGHT_OVER:
+        fid = next(k for k in ids if etak[k][0]["ads_lahiaadress"] == name)
+        gap = lambda c: etak[fid][1].distance(box(*c[1:]))
+        named[name] = {"band": max(c[0] for c in maps["J5"]["cells"] if gap(c) < 1), "gap_m": min(gap(c) for c in maps["J5"]["cells"] if c[0] >= LIMITS["II"]["night"]),
+                       "facade": report_max.get("J5", {}).get(str(fid)), "calc": [r["today_night_dryer"] for r in levels if r["object_id"] == str(fid)]}
     mine_max = {}
     for r in levels:
         if r["kind"] == "neighbour":
@@ -686,7 +711,7 @@ def noise_analysis(project, plan, etak, hidden, gone, ground, dsm_a, dsm_b, dsm_
     k = int(np.argmax(gain))
     consistency["fan_screen"] = {"id": m[k]["id"], "name": m[k]["name"], "with_db": round(float(calm[k]), 1), "without_db": round(float(gain[k] + calm[k]), 1)}
     log.info("müra arvutatud: %s", "; ".join(f"{c['map_id']} {c['grid_within_one_class']:.0%}" for c in check))
-    return {"maps": maps, "raster": raster, "check": check, "grids": grids, "consistency": consistency, "levels": levels, "report_max": report_max, "mine_max": mine_max, "measured": measured,
+    return {"named": named, "maps": maps, "raster": raster, "check": check, "grids": grids, "consistency": consistency, "levels": levels, "report_max": report_max, "mine_max": mine_max, "measured": measured,
             "sources": rows, "added": m, "placed": src, "walls0": walls0, "walls1": walls1, "pooled": pooled, "lost": lost, "cfg": cfg, "maps_cfg": maps_cfg, "reference_count": len(reference),
             "hub": (hubs.centroid.x, hubs.centroid.y)}
 
@@ -854,7 +879,7 @@ def main():
                             "points_insufficient_reduced": int((code[m] == 2).sum()), "dp33_loss_mean_h": round(float((t0 - tb)[m].mean()) / 60, 3),
                             "dp33_silos_loss_mean_h": round(float((t0 - ts)[m].mean()) / 60, 3)})
         if date == canonical_date:
-            keep = (sun, lit0, litb, tb, ta, code)
+            keep = (sun, lit0, litb, tb, ta, code)                   # avaldatud päev; perioodi arvutus seda ei muuda
             both = solar.classify(today, lit1)[2]                    # DP-18-017 ja näidispaigutus koos, võrreldes tänasega
             n3 = lambda c, fid: int((c[pts["owner"] == fid] == 3).sum())
             silo = {fid: {"dp33_loss_max_h": round(float((t0 - tb)[pts["owner"] == fid].max()) / 60, 3), "dp33_points_over_limit": n3(dp_code, fid),
@@ -867,7 +892,7 @@ def main():
                 top = max(rows, key=lambda r: r[1])
                 effect.append({"background": name, "neighbours_affected": sum(r[2] > 0.1 for r in rows), "neighbours_over_limit": sum(r[3] > 0 for r in rows), "points_over_limit": sum(r[3] for r in rows),
                                "largest_loss_address": etak[top[0]][0]["ads_lahiaadress"], "largest_loss_mean_h": round(top[1], 3)})
-    sun, lit0, litb, tb, ta, code = keep
+    sun, lit0, litb, tb, ta, canonical_code = keep
     log.info("paigutuse hinnang valmis")
 
     # Juhendi kogu periood (22. aprill kuni 22. august, arvestuse ühik on päev): näidispaigutus iga päeva kohta.
@@ -902,15 +927,17 @@ def main():
             lit &= ~solar.box_blocks(pts["x"][:, None], pts["y"][:, None], pts["z"][:, None], s[None, :, 2], s[None, :, 1],
                                      (b["cx"], b["cy"], b["length"], b["width"], b["rot"], b["base"] + b["floors"] * fh + parapet))
         return lit
+
+    def classify_dense(day):
+        """Kõigi punktide hinnang antud päeval, arvutatud algusest peale täismaatriksiga."""
+        s = solar.sun_table(dt.date.fromisoformat(day), lat, lon, convergence)
+        return solar.classify(solar.lit_existing(qa, s, pts["normal"]), after_dense(solar.lit_existing(qb, s, pts["normal"]), s))[2]
     by_point = {}
     for r in period_rows:
         by_point.setdefault(r["point_id"], []).append(r["date"])
     check_dates = set(period_ref) | {d for v in by_point.values() for d in (min(v), max(v))}
-    period_dense = {}
-    for d in sorted(check_dates):
-        s = solar.sun_table(dt.date.fromisoformat(d), lat, lon, convergence)
-        code = solar.classify(solar.lit_existing(qa, s, pts["normal"]), after_dense(solar.lit_existing(qb, s, pts["normal"]), s))[2]
-        period_dense[d] = sorted(int(p) for p in np.flatnonzero(code == 3))
+    period_dense = {d: sorted(int(p) for p in np.flatnonzero(classify_dense(d) == 3)) for d in sorted(check_dates)}
+    canonical_fresh = classify_dense(canonical_date)
 
     # Teoreetiline piir: kogu hoonestusala täis kõrgeimat lubatud mahtu (ükski paigutus ei saa olla halvem).
     wcfg = step(project, "worst_position_search")["parameters"]
@@ -926,7 +953,6 @@ def main():
     log.info("halvimad asukohad valmis")
 
     # --- analüütilised väljundid
-    status_of = lambda m: int(code[m].max())
     neighbours = []
     cur = {r["etak_id"]: r for r in by_date if r["date"] == canonical_date}
     w = {(r["etak_id"], r["floors"]): r for r in worst}
@@ -941,7 +967,7 @@ def main():
                            "period_first_date": min((r["date"] for r in mine), default=None), "period_last_date": max((r["date"] for r in mine), default=None),
                            "period_points_insufficient_reduced": sum(int(pts["owner"][q]) == fid for q in period_low),
                            "worst6_loss_mean_h": w[fid, 6]["loss_mean_h"], "worst6_loss_max_h": w[fid, 6]["loss_max_h"], "worst6_over_points": w[fid, 6]["over_points"],
-                           "envelope_loss_mean_h": round(float(env_loss[m].mean()), 3), "envelope_loss_max_h": round(float(env_loss[m].max()), 3), "status": status_of(m), "geom": g})
+                           "envelope_loss_mean_h": round(float(env_loss[m].mean()), 3), "envelope_loss_max_h": round(float(env_loss[m].max()), 3), "status": int(canonical_code[m].max()), "geom": g})
     write_geo(con, "neighbours", neighbours)
     write_geo(con, "planned_buildings", [{"id": b["id"], "floors": b["floors"], "length_m": b["length_m"], "width_m": b["width_m"], "rotation_deg": b["rotation_deg"],
                                           "height_m": b["floors"] * fh + parapet, "status": "hypothetical", "geom": b["geom"]} for b in planned])
@@ -970,7 +996,7 @@ def main():
 
     # --- kontrollid
     checks = validate(project, con, plan, zone, planned, etak, ids, neighbours, by_date, worst, override_status, lat, lon, env_loss, tb, ta, structures, silos, volumes, dsm_a, dsm_a1, ground, zone_now, sound,
-                      period, period_ref, vzone, period_rows, period_dense)
+                      period, period_ref, vzone, period_rows, period_dense, pts["owner"], canonical_fresh)
     states = {c["status"] for c in checks}
     report = {"run_id": started.strftime("run-%Y%m%d-%H%M%S"), "status": "failed" if "failed" in states else "warning" if states - {"passed"} else "passed",
               "checks": checks, "overrides": [{"id": k, "status": v} for k, v in override_status.items()]}
@@ -1205,16 +1231,32 @@ def noise_findings(sound):
     ground_floor = {i: max(r["night_dryer"] for r in L if r["kind"] == "planned" and r["object_id"] == i and r["floor"] == 1) for i in {r["object_id"] for r in L if r["kind"] == "planned"}}
     rise = max((r["v"] - ground_floor[r["name"]], r["name"]) for r in planned)
     meas = {r["id"]: r for r in sound["measured"]}
+    # aruande tekst ja aruande kaart eraldi: kaart näitab ületamist ainult seal, kus vähemalt 45 dB tsoon ulatub hooneni
+    shown, absent = ({n: v for n, v in sound["named"].items() if (v["gap_m"] < 1) == flag} for flag in (True, False))
+    listed = lambda items: " ja ".join(", ".join(items).rsplit(", ", 1))
+    street = lambda names: "Lembitu tn " + listed(n.removeprefix("Lembitu tn ") for n in names)
+    on_map = f"Aruande enda kaart (joonis 5) näitab ületamist {street(shown)} juures (fassaadil vastavalt kuni {listed(str(v['facade']) for v in shown.values())} dB). " if shown else ""
+    on_map += "".join(f"{n} juures sama kaart ületamist ei näita: hoone on {v['band']}–{v['band'] + 4} dB klassis ja lähim vähemalt 45 dB tsoon jääb {et(v['gap_m'])} m kaugusele. "
+                      f"Sõltumatu arvutus annab selle maja fassaadidel {' ja '.join(f'{et(x)} dB ({k}. korrus)' for k, x in enumerate(v['calc'], 1))}, "
+                      + ("samuti alla piiri. " if max(v["calc"]) <= LIMITS["II"]["night"] else "seega üle piiri. ") for n, v in absent.items())
+    ev = c["bucket_evening"]
+    vary = lambda r, who: f"{who} kuni {et(r['change_db'])} dB ({r['name']}, {r['floor']}. korrus: {et(r['levels_db'][0])}–{et(r['levels_db'][2])} dB, avaldatud {et(r['levels_db'][1])} dB)"
+    lo, mid, hi = ev["levels_over_day_limit"]
+    evening = (f"Aruanne ei ütle, mitu kopp-elevaatori {noise.BUCKET_DAY_H} päevasest töötunnist jääb õhtusse (19–23, +5 dB). Arvutus jagab need ühtlaselt, õhtusse {et(ev['evening_hours'][1])} h. "
+               f"Võimalik on 2–4 h: päevased tasemed muutuksid siis {vary(ev['neighbour'], 'naabritel')} ja {vary(ev['planned'], 'näidishoonetel')}. "
+               + ("Päevase piirväärtuse ületamisi see ei lisa ega vähenda." if lo == mid == hi else f"Üle päevase piirväärtuse oleks siis {lo} kuni {hi} taset, avaldatud {mid}.") + " Öiseid tasemeid see ei mõjuta.")
+    middle = "Aruanne annab pinna taseme 5 dB klassina. Keskmised vahed pinnal, ka raudtee pool, on arvutatud klassi keskpaiga (alampiir + 2,5 dB) suhtes."
     method = "Kontrollarvutus kasutab ainult A-korrigeeritud helivõimsust 500 Hz juures, sest aruanne sagedusribasid ei avalda. Ühe punkti viga võib olla 5 dB ja varjus oleval fassaadil rohkem."
     return [
-        {"id": "mura-aruandes", "statement": "Väike kaar 33 mürahinnangu järgi on elamute piirväärtus (II kategooria, päeval 60 ja öösel 45 dB) täidetud, kui viljakuivati ei tööta. Kuivati töötab 1–3 kuud aastas ja siis ületab öine müra aruande enda kaardil piiri Lembitu tn 8, 10, 10a ja 12 juures kuni 10 dB. "
-         "Aruanne soovitab lisada kandilise mürasummuti ja ehitada kopp-elevaator kinni, siis jääks Lembitu tn majade juures öösel 40–44 dB ja piir oleks täidetud. KSH nõuab pärast planeeringu elluviimist müra mõõtmist lähimate elamute juures ajal, kui kuivati töötab.", "evidence": ["noise_maps", "noise_sources"],
+        {"id": "mura-aruandes", "statement": "Väike kaar 33 mürahinnangu järgi on elamute piirväärtus (II kategooria, päeval 60 ja öösel 45 dB) täidetud, kui viljakuivati ei tööta. Kuivati töötab 1–3 kuud aastas. "
+         f"Aruande tekst ütleb, et siis on öine piirväärtus ületatud {street(sound['named'])} juures, elamualal kuni 10 dB. " + on_map
+         + "Aruanne soovitab lisada kandilise mürasummuti ja ehitada kopp-elevaator kinni, siis jääks Lembitu tn majade juures öösel 40–44 dB ja piir oleks täidetud. KSH nõuab pärast planeeringu elluviimist müra mõõtmist lähimate elamute juures ajal, kui kuivati töötab.", "evidence": ["noise_maps", "noise_sources", "noise_levels"],
          "limitations": ["Kaardid on 2 m kõrgusel maapinnast. DP-25-003 hooneid ja kõrgemaid korruseid aruanne ei hinda."]},
         {"id": "mura-kontroll", "statement": "Sõltumatu kontroll samade allikatega (ISO 9613-2) kordab aruande kaarte üldjoontes: " + "; ".join(f"joonis {r['figure']}: {r['grid_within_one_class'] * 100:.0f}% võrreldud pinnast samas või naaberklassis ({thousands(r['grid_cells'])} lahtrit {thousands(r['grid_comparable_cells'])}-st, mujal aruanne klassi ei anna), keskmine vahe {et(r['grid_mean_difference_db'])} dB" for r in sound["check"])
          + f". Enne võrdlust seatud tingimus: vähemalt {NOISE_CRITERION['grid_within_one_class'] * 100:.0f}% pinnast samas või naaberklassis, keskmine vahe pinnal ja fassaadidel kuni {NOISE_CRITERION['grid_mean_difference_db']} dB "
          f"ja fassaadide keskmine absoluutne vahe kuni {NOISE_CRITERION['facade_mean_abs_difference_db']} dB; " + (", ".join(f"joonis {r['figure']}" for r in sound["check"] if not r["criterion_met"]) + " seda ei täida" if any(not r["criterion_met"] for r in sound["check"]) else "kõik joonised täidavad selle")
          + f". Erandiks on raudtee pool, kus asub ka DP-25-003 ala: seal on arvutus kuivatiga {et(k['J5']['rail_side_difference_db'])} dB valjem ja ilma kuivatita {et(-k['J7']['rail_side_difference_db'])} dB vaiksem kui aruande öökaart. Järeldus, et Lembitu tn ületamise põhjustab kuivati, peab paika. Mõõtmised on sellega kooskõlas: Lembitu tn 10 ees oli 2020. aasta augustis {meas['MP1']['laeq_2020_08_27']} dB ja 2023. aasta juulis {meas['MP1']['laeq_2023_07_26']} dB, arvutus annab kuivatiga {db(meas['MP1']['calc_with_dryer'])} ja kuivatita {db(meas['MP1']['calc_without_dryer'])} dB.",
-         "evidence": ["noise_check", "noise_measurements"], "limitations": [method, "Joonis 7 ei täida enne võrdlust seatud tingimust (vähemalt 85% pinnast samas või naaberklassis). Heli, mis läheb takistustest külgedelt mööda, arvutus ei arvesta. Raudteepoolse vahe põhjus jäi lahtiseks, sest aruanne ei avalda mudelis kasutatud hoonete kõrgusi.", "Mõõtmistes on sees ka liiklus. KSH ei ütle, kas kuivati 26.07.2023 töötas, seega ei tõenda see mõõtmine olukorda kuivatiga."]},
+         "evidence": ["noise_check", "noise_measurements"], "limitations": [method, middle, "Joonis 7 ei täida enne võrdlust seatud tingimust (vähemalt 85% pinnast samas või naaberklassis). Heli, mis läheb takistustest külgedelt mööda, arvutus ei arvesta. Raudteepoolse vahe põhjus jäi lahtiseks, sest aruanne ei avalda mudelis kasutatud hoonete kõrgusi.", "Mõõtmistes on sees ka liiklus. KSH ei ütle, kas kuivati 26.07.2023 töötas, seega ei tõenda see mõõtmine olukorda kuivatiga."]},
         {"id": "mura-aruande-ebakolad", "statement": "Aruandes on viis kohta, mida tasub küsida. "
          f"(1) Leevendusmeetmetega öökaart (täienduse joonis 2) on Väike kaare pool {et(c['mitigated_night_minus_night_west'])} dB valjem kui kuivatiga öökaart (joonis 5), kuigi meetmed peaksid müra vähendama. "
          f"Oletus: leevendusmeetmetega kaardil töötab elevaatori summuti ka öösel, kuigi tabeli järgi töötab see ainult päeval. Arvutus samadel tingimustel on oletusega kooskõlas: seal on öösel kuivatiga {et(c['night_west_dryer'])} dB "
@@ -1230,11 +1272,22 @@ def noise_findings(sound):
          + (f"Arvutuse järgi ületab III kategooria öise piirväärtuse 50 dB {len(over)} hoonet 10-st{slim(over, 'III')}. Kindel see ei ole: ületamine on kuni {db(planned[0]['v'] - 50)} dB, aga samas suunas on arvutus aruande kaardist keskmiselt {et(k['J5']['rail_side_difference_db'])} dB valjem." if over else "III kategooria öist piirväärtust 50 dB ei ületa ükski hoone.")
          + f" Kui kuivati ei tööta, on valjeim {lst(calm[:1])}, leevendusmeetmetega {lst(cut[:1])}. Päeval on valjeim {lst(day[:1])} (piirväärtus 65 dB). "
          + f"Kõrgemal on müra suurem: {rise[1]} valjeim korrus saab {db(rise[0])} dB rohkem kui esimene, seega 2 m kõrgusel tehtud kaart alahindab kortereid.", "evidence": ["noise_levels"],
-         "limitations": [method, "Arvestatud on ainult Tartu Milli seadmeid. Raudtee- ja liiklusmüra on KSH joonisel 18 raudteepoolsel alal öösel 55–59 dB ja rööbaste lähedal rohkem, seega võib kogumüra määrata raudtee.", "Eeldatud on, et 35 m veskimahu ehitamisel tõstetakse katuseseadmed uuele katusele sama helivõimsusega."]},
+         "limitations": [method, evening, "Arvestatud on ainult Tartu Milli seadmeid. Raudtee- ja liiklusmüra on KSH joonisel 18 raudteepoolsel alal öösel 55–59 dB ja rööbaste lähedal rohkem, seega võib kogumüra määrata raudtee.", "Eeldatud on, et 35 m veskimahu ehitamisel tõstetakse katuseseadmed uuele katusele sama helivõimsusega."]},
         {"id": "mura-naabritel", "statement": f"Tänases olukorras ületab öine müra kuivati töötades 45 dB arvutuse järgi {len(over_n)} elu- või ühiskondlikul hoonel{slim(over_n, 'II')}. Valjeimad: {lst(now[:6])}. "
          + (f"Kuivatita ületaks seda {len(over_b)}: {lst(over_b[:4])}." if over_b else f"Kuivatita ei ületa seda ükski, kuid {base[0]['name']} jääb piiri juurde ({et(base[0]['v'])} dB)."), "evidence": ["noise_levels"],
          "limitations": [method, "Aruanne näitab samu hooneid 2 m kõrgusel, siin on arvestatud kõigi korrustega."]},
     ]
+
+
+def status_mismatches(neighbours, owner, fresh):
+    """Naabrid, kelle avaldatud seis või punktide arv erineb avaldatud päeva (22. aprilli) uuest hinnangust: {etak_id: (avaldatud, uus)}."""
+    out = {}
+    for n in neighbours:
+        c = fresh[owner == n["etak_id"]]
+        published, again = (n["status"], n["points_over_limit"], n["points_insufficient_reduced"]), (int(c.max()), int((c == 3).sum()), int((c == 2).sum()))
+        if published != again:
+            out[n["etak_id"]] = (published, again)
+    return out
 
 
 def undeclared(declared, reported):
@@ -1244,7 +1297,7 @@ def undeclared(declared, reported):
 
 
 def validate(project, con, plan, zone, planned, etak, ids, neighbours, by_date, worst, override_status, lat, lon, env_loss, tb, ta, structures, silos, volumes, dsm_a, dsm_a1, ground, zone_now, sound,
-             period, period_ref, vzone, period_rows, period_dense):
+             period, period_ref, vzone, period_rows, period_dense, owner, canonical_fresh):
     checks = []
     add = lambda cid, ok, **detail: checks.append({"id": cid, "status": "passed" if ok else "failed", **detail})
     files = ["neighbours", "planned_buildings", "buildable_zone", "streets", "structures", "noise_maps", "noise_sources"]
@@ -1332,7 +1385,14 @@ def validate(project, con, plan, zone, planned, etak, ids, neighbours, by_date, 
     add("guideline_period_covered", period["step_days"] == 1 and period["from"] == f"{year}-04-22" and period["to"] == f"{year}-08-22" and period["days"] == days and same and dense,
         days=period["days"], step_days=period["step_days"], reference_dates=sorted(inside), recomputed_dates=sorted(period_dense),
         recomputed_with_points=sorted(d for d in period_dense if period_dense[d]))
-    add("noise_maps_georeferenced", len(sound["maps"]) == 8 and all(m["rms"] < 0.5 and m["matched"] >= 60 for m in sound["maps"].values()), detail=str({k: (m["matched"], round(m["rms"], 2)) for k, m in sound["maps"].items()}))
+    wrong = status_mismatches(neighbours, owner, canonical_fresh)
+    add("canonical_status_matches_recomputation", not wrong, date=ev["canonical_date"], neighbours=len(neighbours), points_over_limit=int((canonical_fresh == 3).sum()), detail=f"erinevusi {len(wrong)}" + (f": {wrong}" if wrong else ""))
+    add("noise_maps_georeferenced", len(sound["maps"]) == 8 and all(m["rms"] < 0.5 and m["matched"] >= 60 for m in sound["maps"].values()), detail=str({k: (m["matched"], round(m["rms"], 2)) for k, m in sound["maps"].items()}),
+        largest_residual_m=round(max(m["max_error"] for m in sound["maps"].values()), 2))
+    add("noise_facade_labels_read", all(m["marks"] == len(m["facades"]) == m["labels_used"] for m in sound["maps"].values()), detail=str({k: (m["marks"], len(m["facades"])) for k, m in sound["maps"].items()}))
+    evening = sound["consistency"]["bucket_evening"]
+    a13 = next(a["statement"] for a in project["interpretation"]["assumptions"] if a["id"] == "A13")
+    add("bucket_evening_share_disclosed", all(t in a13 for t in (f"{et(evening['evening_hours'][1])} h", f"{et(-evening['bound_db'][0])} dB vaiksem", f"{et(evening['bound_db'][1])} dB valjem")), **evening)
     marks = np.array(sound["maps"]["J4"]["crosses"])
     off = max(float(np.hypot(*(marks - [r["x"], r["y"]]).T).min()) for r in sound["sources"])
     add("noise_sources_match_map", off < 1.0, max_offset_m=round(off, 2))

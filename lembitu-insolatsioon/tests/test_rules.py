@@ -7,6 +7,7 @@ import math
 import shutil
 import subprocess
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
@@ -212,7 +213,108 @@ class PublishedResults(unittest.TestCase):
                     self.assertEqual(f"{got[f'{r['kind']}|{r['object_id']}|{r['floor']}'][s]:.1f}", f"{float(r[s]):.1f}")
 
 
+    @unittest.skipUnless(shutil.which("node"), "node puudub")
+    def test_calendar_cell_is_labelled_with_the_minute_it_is_computed_at(self):
+        """Ruudu [270 + k * 20, + 20) kellaaeg on vahemiku keskpaik ja ruudu väärtus on samal minutil otse arvutatud osakaal."""
+        script = r"""
+          const fs = require("fs"); require(process.argv[1]); const { Engine } = globalThis.Insolation;
+          const html = fs.readFileSync(process.argv[2], "utf8"), D = JSON.parse(html.match(/<script id="openmapstack-app-data" type="application\/json">([\s\S]*?)<\/script>/)[1]), P = D.params;
+          Engine.create(D).then((e) => {
+            const j = D.neighbours.findIndex((n) => n.address === "Väike kaar 78"), date = `${D.year}-06-01`, row = e.calendar(j, [date], D.planned, P.floor_height, false, 270, 1350, 20)[0];
+            console.log(JSON.stringify(row.map(([before, after], k) => {
+              const minute = Engine.calendarMinute(270, 20, k), at = (list) => { const s = e.pointStates(j, e.sunAt(date, minute), list, P.floor_height, false); return s.filter((v) => v === 0).length / s.length; };
+              return { minute, before, after, now: at(D.planned) };
+            })));
+          });"""
+        run = subprocess.run(["node", "-e", script, str(ROOT / "web/engine.js"), str(ROOT / "dashboard.html")], capture_output=True, text=True, check=True)
+        cells = json.loads(run.stdout)
+        self.assertEqual([c["minute"] for c in cells], list(range(280, 1350, 20)))
+        for c in cells:
+            self.assertAlmostEqual(c["after"], c["now"], places=9)
+        self.assertGreater(len({c["after"] for c in cells}), 5)
+        self.assertNotIn("CAL.step / 2", (ROOT / "web/app.js").read_text(encoding="utf-8"))       # vaade võtab aja samast funktsioonist
+
+    @unittest.skipUnless(shutil.which("node"), "node puudub")
+    def test_moving_a_building_to_the_worst_position_keeps_the_gap(self):
+        """„Vii … sinna” hoiab teiste hoonetega 8 m vahet kõigi avaldatud halvimate kohtade puhul (6 korrust)."""
+        script = r"""
+          const fs = require("fs"); require(process.argv[1]); const { Engine } = globalThis.Insolation;
+          const html = fs.readFileSync(process.argv[2], "utf8"), D = JSON.parse(html.match(/<script id="openmapstack-app-data" type="application\/json">([\s\S]*?)<\/script>/)[1]), P = D.params;
+          Engine.create(D).then((e) => {
+            const out = [];
+            D.neighbours.forEach((n, j) => {
+              const w = D.worst.find((r) => r.etak_id === n.etak_id && r.floors === 6);
+              for (const [x, y, rot, byLimit] of [[w.x, w.y, w.rotation_deg, false], [w.over_x, w.over_y, w.over_rotation_deg, true]]) {
+                if (x === null) continue;
+                const spot = { cx: x, cy: y, length: P.probe[0], width: P.probe[1], rot, floors: 6 }; spot.base = e.baseOf(spot);
+                const i = D.planned.map((b, k) => [Math.hypot(b.cx - x, b.cy - y), k]).sort((a, b) => a[0] - b[0])[0][1];
+                const r = e.placeWorst(j, P.canonical_date, D.planned, i, spot, P.floor_height, false, byLimit), loss = (b) => e.evaluate(P.canonical_date, [b], P.floor_height, false, j).rows[j];
+                out.push({ address: n.address, byLimit, moved: D.planned[i].id, near: r.near.id, gap: r.gap, exact: r.exact, found: !!r.b, inside: !!r.b && e.inZone(r.b), loss: r.b && loss(r.b).loss, spotLoss: loss(spot).loss,
+                  kept: r.b && Math.min(...D.planned.filter((_, k) => k !== i).map((b) => Engine.gap(b, r.b))) });
+              }
+            });
+            console.log(JSON.stringify(out));
+          });"""
+        run = subprocess.run(["node", "-e", script, str(ROOT / "web/engine.js"), str(ROOT / "dashboard.html")], capture_output=True, text=True, check=True)
+        rows = json.loads(run.stdout)
+        case = next(r for r in rows if r["address"] == "Väike kaar 82" and not r["byLimit"])      # ülevaatuses leitud juhtum
+        self.assertEqual((case["moved"], case["near"], round(case["gap"], 2), case["exact"], case["found"]), ("H2", "H1", 4.72, False, True))
+        for r in rows:
+            with self.subTest(address=r["address"], by_limit=r["byLimit"]):
+                self.assertEqual(r["exact"], r["gap"] >= 8)
+                if r["found"]:
+                    self.assertTrue(r["inside"])
+                    self.assertGreaterEqual(r["kept"], 8)
+                    self.assertGreater(r["loss"], 0)
+
+
+class FacadeLabels(unittest.TestCase):
+    def test_joined_labels_are_split_and_other_text_is_left_alone(self):
+        word = lambda x, text, width, height=1.6: (x, 10.0, x + width, 10.0 + height, text, 0, 0, 0)
+        words = [word(0, "45", 1.2), word(5, "38", 1.3), word(10, "4744", 2.6), word(20, "4334", 5.0, 3.5),       # kinnistu number suuremas kirjas
+                 word(30, "2023", 1.3), word(40, "123", 1.9), word(50, "4a", 1.2)]                              # teise tähelaiusega arv, kolm numbrit, tekst
+        got = [(round(x, 2), round(y, 2), v) for x, y, v in noise.split_labels(words)]
+        self.assertEqual(got, [(0.6, 10.8, 45), (5.65, 10.8, 38), (10.65, 10.8, 47), (11.95, 10.8, 44)])
+
+
+class CanonicalDate(unittest.TestCase):
+    def test_neighbour_status_uses_22_april_when_22_august_differs(self):
+        """Paigutus, mis viib Lembitu tn 2 neli punkti üle piiri 22. aprillil, aga mitte ühtegi 22. augustil: naabri seis peab jääma aprilli järgi.
+
+        Käivitab arvutuskäigu ajutises koopias kuni naabrite tabeli kirjutamiseni (periood ainult kahe otspäevaga, müra jääb vahele).
+        """
+        import duckdb
+        import yaml
+        from shapely.affinity import rotate, translate
+        from shapely.geometry import box, mapping
+        with tempfile.TemporaryDirectory() as tmp:
+            copy = Path(tmp) / "sample"
+            shutil.copytree(ROOT, copy, ignore=shutil.ignore_patterns(".venv", "__pycache__", ".openmapstack", "dashboard.html", "derived", "runs", "validation"))
+            path = copy / "data/overrides/planned-buildings.geojson"
+            layout = json.loads(path.read_text(encoding="utf-8"))
+            h1 = next(f for f in layout["features"] if f["properties"]["id"] == "H1")
+            h1["properties"].update(cx=658450, cy=6473184, length_m=42, width_m=16, rotation_deg=45, floors=3)
+            h1["geometry"] = mapping(translate(rotate(box(-8, -21, 8, 21), -45, origin=(0, 0)), 658450, 6473184))
+            path.write_text(json.dumps(layout), encoding="utf-8")
+            project = yaml.safe_load((copy / "project.yaml").read_text(encoding="utf-8"))
+            next(s for s in project["processing"]["steps"] if s["id"] == "evaluate_layout")["parameters"]["period_step_days"] = 122
+            (copy / "project.yaml").write_text(yaml.safe_dump(project, sort_keys=False, allow_unicode=True), encoding="utf-8")
+            script = "import pipeline\nclass Stop(Exception): pass\ndef stop(*a): raise Stop\npipeline.noise_analysis = stop\ntry: pipeline.main()\nexcept Stop: print('neighbours written')"
+            run = subprocess.run([sys.executable, "-c", script], cwd=copy, capture_output=True, text=True)
+            self.assertIn("neighbours written", run.stdout, run.stderr[-2000:])
+            status, points, first, last = duckdb.sql(f"SELECT status, points_over_limit, period_first_date, period_last_date FROM '{copy}/data/derived/neighbours.parquet' WHERE address = 'Lembitu tn 2'").fetchall()[0]
+        self.assertEqual((points, str(first), str(last)), (4, "2027-04-22", "2027-04-22"))          # neli punkti aprillis, augustis mitte ühtegi
+        self.assertEqual(status, 3)
+
+
 class Validation(unittest.TestCase):
+    def test_status_from_another_date_is_reported(self):
+        import pipeline
+        owner, april, august = np.array([7, 7, 7, 8, 8]), np.array([0, 3, 2, 0, 1]), np.array([0, 0, 1, 0, 1])
+        rows = lambda c: [{"etak_id": i, "status": int(c[owner == i].max()), "points_over_limit": 1 if i == 7 else 0, "points_insufficient_reduced": 1 if i == 7 else 0} for i in (7, 8)]
+        self.assertEqual(pipeline.status_mismatches(rows(april), owner, april), {})
+        self.assertEqual(pipeline.status_mismatches(rows(august), owner, april), {7: ((1, 1, 1), (3, 1, 1))})      # päevatabelist loetud arvud õiged, seis augustist
+
     def test_every_declared_check_must_be_reported_once(self):
         import pipeline
         declared = {"required": ["a", "b"], "domain_checks": [{"name": "c"}]}

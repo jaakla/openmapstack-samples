@@ -153,13 +153,16 @@
       return { rows, tb, ta, code };
     }
 
-    /* Päikesekalender ühele naabrile: kuupäev x veerandtund -> [osakaal enne, osakaal pärast] */
+    /* Kalendri ruudu k kellaaeg minutites: ruut arvutatakse oma vahemiku keskel ja vaade näitab sama aega */
+    static calendarMinute(from, step, k) { return from + (k + 0.5) * step; }
+
+    /* Päikesekalender ühele naabrile: kuupäev x ajavahemik -> [osakaal enne, osakaal pärast] vahemiku keskel */
     calendar(j, dates, list, fh, keep, from, to, step) {
       const pts = this.byOwner[j], boxes = this.boxes(list, fh), out = [];
       for (const date of dates) {
         const row = [];
-        for (let m = from; m < to; m += step) {
-          const q = this.sunAt(date, m + step / 2);
+        for (let k = 0; from + k * step < to; k++) {
+          const q = this.sunAt(date, Engine.calendarMinute(from, step, k));
           let n0 = 0, n1 = 0;
           if (q.el >= this.data.rules.min_elev) {
             const s = { el4: q.el * 4, az: q.az, i: Math.round(q.az) - this.data.horizon.az0, sx: Math.sin(q.az * RAD), sy: Math.cos(q.az * RAD), tan: Math.tan(q.el * RAD) };
@@ -257,23 +260,23 @@
     }
 
     /* Proovihoone kõik asukohad: kaotus (keskmine, h) igas võrgupunktis parima pöördega + halvim koht */
-    worstMap(j, date, floors, fh, keep, byLimit) {
-      if (byLimit) return this.limitMap(j, date, floors, fh, keep);
+    worstMap(j, date, floors, fh, keep, byLimit, allow = () => true) {     // allow = lisatingimus asukohale, nt vahe teiste hoonetega
+      if (byLimit) return this.limitMap(j, date, floors, fh, keep, allow);
       const [length, width] = this.data.params.probe, height = floors * fh + this.data.params.parapet;
       const pairs = this.pairs(j, date, keep), cells = new Map();
       let best = { n: 0, b: null };
       for (const c of this.candidates(length, width, 8, 15)) {
         const n = Engine.hits(pairs, c, height), id = c.cx + "," + c.cy, cur = cells.get(id);
         if (!cur || n > cur.n) cells.set(id, { n, x: c.cx, y: c.cy, base: c.base });
-        if (n > best.n) best = { n, b: c };
+        if (n > best.n && allow(c)) best = { n, b: c };
       }
-      if (best.b) best = this.refine(pairs, best, height, (b) => this.inZone(b));
+      if (best.b) best = this.refine(pairs, best, height, (b) => this.inZone(b) && allow(b));
       const unit = this.data.rules.step_min / 60 / this.byOwner[j].length;
       return { cells: [...cells.values()].map((c) => ({ ...c, loss: c.n * unit })), best: best.b && { ...best.b, floors }, loss: best.n * unit };
     }
 
     /* Sama otsing, kuid loeb punkte, mis enne said piisavalt päikest ja lähevad üle juhendi piiri */
-    limitMap(j, date, floors, fh, keep) {     // seeme: avaldatud koht, siis peenhäälestus
+    limitMap(j, date, floors, fh, keep, allow = () => true) {     // seeme: avaldatud koht, siis peenhäälestus
       const [length, width] = this.data.params.probe, height = floors * fh + this.data.params.parapet, { K, a } = this.lit(date), RU = this.data.rules, st = RU.step_min;
       const pts = this.byOwner[j], pairs = this.pairs(j, date, keep), info = new Map(), cells = new Map();
       pts.forEach((p) => { let n = 0, r = 0, m = 0; for (let k = 0; k < K; k++) if (a[p * K + k]) { n++; if (++r > m) m = r; } else r = 0; info.set(p, { before: n, enough: m * st >= RU.run || n * st >= RU.total, from: 0, to: 0 }); });
@@ -292,14 +295,24 @@
         return over;
       };
       let best = { n: 0, b: null };
-      const look = (c) => { const n = count(c), id = c.cx + "," + c.cy, cur = cells.get(id); if (!cur || n > cur.n) cells.set(id, { n, loss: n, x: c.cx, y: c.cy, base: c.base }); if (n > best.n) best = { n, b: c }; };
+      const look = (c) => { const n = count(c), id = c.cx + "," + c.cy, cur = cells.get(id); if (!cur || n > cur.n) cells.set(id, { n, loss: n, x: c.cx, y: c.cy, base: c.base }); if (n > best.n && allow(c)) best = { n, b: c }; };
       this.candidates(length, width, 8, 15).forEach(look);
       for (const w of this.data.worst) if (w.etak_id === this.data.neighbours[j].etak_id && w.over_points) { const c = { cx: w.over_x, cy: w.over_y, length, width, rot: w.over_rotation_deg }; c.base = this.baseOf(c); if (this.volumes || this.inZone(c)) look(c); }
       if (best.b) for (const [mv, tn] of [[4, 10], [2, 5], [1, 2.5]]) {
         const o = best.b;
-        for (const dx of [-mv, 0, mv]) for (const dy of [-mv, 0, mv]) for (const dr of [-tn, 0, tn]) { const c = { ...o, cx: o.cx + dx, cy: o.cy + dy, rot: (o.rot + dr + 180) % 180 }; if (this.inZone(c)) { c.base = this.baseOf(c); const n = count(c); if (n > best.n) best = { n, b: c }; } }
+        for (const dx of [-mv, 0, mv]) for (const dy of [-mv, 0, mv]) for (const dr of [-tn, 0, tn]) { const c = { ...o, cx: o.cx + dx, cy: o.cy + dy, rot: (o.rot + dr + 180) % 180 }; if (this.inZone(c) && allow(c)) { c.base = this.baseOf(c); const n = count(c); if (n > best.n) best = { n, b: c }; } }
       }
       return { cells: [...cells.values()], best: best.b && { ...best.b, floors }, over: best.n };
+    }
+
+    /* Hoone i viimine naabri j halvimasse kohta spot nii, et vahe teiste hoonetega jääb lubatuks. Kui spot on mõnele hoonele liiga
+       lähedal, otsib sama reegliga halvima koha, mis vahet hoiab. b = uus koht (null, kui sellist ei ole), gap = spot-i vahe lähima hoonega near. */
+    placeWorst(j, date, list, i, spot, fh, keep, byLimit) {
+      const others = list.filter((_, k) => k !== i), min = this.data.params.fire_gap;
+      const near = others.map((b) => ({ b, gap: Engine.gap(spot, b) })).sort((p, q) => p.gap - q.gap)[0] || { b: null, gap: Infinity };
+      if (near.gap >= min) return { b: spot, exact: true, gap: near.gap, near: near.b };
+      const found = this.worstMap(j, date, spot.floors, fh, keep, byLimit, (b) => others.every((q) => Engine.gap(b, q) >= min)).best;
+      return { b: found, exact: false, gap: near.gap, near: near.b };
     }
 
     /* Ahne otsing: paiguta hooned ükshaaval sinna, kus naaber j kaotab kõige rohkem */

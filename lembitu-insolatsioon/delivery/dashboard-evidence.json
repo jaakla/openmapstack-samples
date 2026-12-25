@@ -71,8 +71,8 @@
           },
           {
             "id": "A13",
-            "statement": "Hinnatud tase arvutatakse nagu mürahinnangus: päev 07–23, õhtul 19–23 lisandub 5 dB, elevaatoril tonaalsuse tõttu veel 5 dB. Elevaatori summuti öösel ei tööta, kopp-elevaator töötab päeval 14 h ja öösel 5,6 h.",
-            "rationale": "Mürahinnangu 201123-1-A tabel 8 ja peatükk 4."
+            "statement": "Hinnatud tase arvutatakse nagu mürahinnangus: päev 07–23, õhtul 19–23 lisandub 5 dB, elevaatoril tonaalsuse tõttu veel 5 dB. Elevaatori summuti öösel ei tööta, kopp-elevaator töötab päeval 14 h ja öösel 5,6 h. Aruanne ei ütle, mitu tundi 14-st jääb õhtusse; arvutus jagab need päevale ja õhtule ühtlaselt, õhtusse 3,5 h. Kui õhtusse jääks 2 h, oleks päevane tase kuni 0,7 dB vaiksem, ja kui 4 h, kuni 0,2 dB valjem, ükskõik milline on paigutus. Aruande kaart annab taseme 5 dB klassina: keskmised vahed kaardiga, ka raudtee poole 6,4 ja −9,0 dB, on arvutatud klassi keskpaiga (alampiir + 2,5 dB) suhtes.",
+            "rationale": "Mürahinnangu 201123-1-A tabel 8 ja peatükk 4. Õhtu osa on siinse arvutuse eeldus, sest tabel 8 annab ainult päeva ja öö töötunnid. Võimalik vahemik on 2–4 h, sest 07–19 on 12 ja 19–23 on 4 tundi."
           },
           {
             "id": "A14",
@@ -2392,8 +2392,8 @@
       "noise_maps": "sha256:7fa3145aa60ce74420fb2ab3968605758ca2141928b5301677593ecb1fa2068e",
       "noise_sources": "sha256:915219b19b908370a6cc18a83f00816e2772116d73996f998503407e932d011a",
       "noise_levels": "sha256:ee8f058d0a48c552bbb944a647ba849e058988cb559bd402ca028c969b2cc190",
-      "noise_check": "sha256:3ac4e8163949904d2a9f8605b59d61e0749e97e7b1a7e92825f77a16de886487"
+      "noise_check": "sha256:de20be4119d03b7e52e4dcb4e40e5b9cbe0848469c91d98a5bae5ad62f4edafd"
     }
   },
-  "view_sha256": "sha256:95f43176755cebb4082a1dc5a7b0b695a4590746799889d545f6f4dd8492dfb0"
+  "view_sha256": "sha256:832990e7061a33a1bac7689a723ed5369c5b35d435368e5d99680f2aea1f88e4"
 }
