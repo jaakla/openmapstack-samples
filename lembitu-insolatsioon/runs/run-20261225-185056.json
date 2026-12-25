@@ -1,0 +1,223 @@
+{
+  "run_id": "run-20261225-185056",
+  "started_at": "2026-12-25T18:50:56.106387+00:00",
+  "completed_at": "2026-12-25T18:52:51.925873+00:00",
+  "status": "warning",
+  "inputs_hash": "sha256:d30f55c1498e23c596f601d5f9ce12dca5c092ebe9dc9d8b293159a827d2351b",
+  "outputs_hash": "sha256:20b6468afb365e5f42a02f4ef0eb3630dd804b04c0e7a45b1c4ed85ec04dc334",
+  "validation_report": "validation/latest-report.json",
+  "environment": {
+    "python": "3.13.15",
+    "duckdb": "2.0.1",
+    "numpy": "2.5.5",
+    "rasterio": "1.5.2"
+  },
+  "inputs": [
+    {
+      "path": "data/overrides/dp-18-017-noise-measurements.geojson",
+      "sha256": "sha256:525d06f572020e9531ea558e889c7502b1e7b1f3f40b764f1f6111913d1860be"
+    },
+    {
+      "path": "data/overrides/dp-18-017-noise-sources.geojson",
+      "sha256": "sha256:2846916e477089c497cb1766e458d6dca54c2b4018d23f573bc9756b15d6099a"
+    },
+    {
+      "path": "data/overrides/dp-18-017-silos.geojson",
+      "sha256": "sha256:ad1241ee6752e8d2b8bea09b037e6e4a317ff2ee2ce5368c3eb53d1152d27566"
+    },
+    {
+      "path": "data/overrides/dp-18-017-volumes.geojson",
+      "sha256": "sha256:3f1ddb0b558b57958f715733c5b3e16ae5905356fa3e5996bd07f1118fe7f0cc"
+    },
+    {
+      "path": "data/overrides/existing-structures.geojson",
+      "sha256": "sha256:0c8c55ae42bcaeff20026fd93f0f7185c7b072f7e88857efc1ee76a2fe7db898"
+    },
+    {
+      "path": "data/overrides/planned-buildings.geojson",
+      "sha256": "sha256:aee497804a5315e09fb9c4cf28c85685292ccd6edc82bd0f820080e6a3b1432d"
+    },
+    {
+      "path": "data/source/cadastre.geojson",
+      "sha256": "sha256:a1ce916965d70e80f8a1160941785e62677b2d47be8d86ad35d400b932dcbe3d"
+    },
+    {
+      "path": "data/source/dp-18-017/ksh-aruanne-lk38.pdf",
+      "sha256": "sha256:e49d39d950e90a2828c3055b552491b415de0f5d4883a6b08c0715edd4829ec7"
+    },
+    {
+      "path": "data/source/dp-18-017/murahinnang-201123-1-A-lk14-19.pdf",
+      "sha256": "sha256:15b36cb5abdbfa08bc8eb695a92bb4a1d2a179fa0f2c0045cdcb54dd27d8be09"
+    },
+    {
+      "path": "data/source/dp-18-017/murahinnang-201123-1-taiendus-lk2.pdf",
+      "sha256": "sha256:27c61543fb4a722497a767b9d26e0c0270f5f96c5b433a542a7d99658194d94d"
+    },
+    {
+      "path": "data/source/dtm_1m.tif",
+      "sha256": "sha256:8e438dfe24eaf5e56e5a6e5e06bb48f591afda6826d3f4b60079f7f38c635394"
+    },
+    {
+      "path": "data/source/etak_buildings.geojson",
+      "sha256": "sha256:f62fbfcdea2017ba08ea583898f4e1f3d0f49d9a4e79563cb23c6d68a812d930"
+    },
+    {
+      "path": "data/source/etak_rail.geojson",
+      "sha256": "sha256:cb384acf41f25fbcddedf416433df537cf18da970d79ce02e4f1d9e952f8f19c"
+    },
+    {
+      "path": "data/source/etak_roads_area.geojson",
+      "sha256": "sha256:fc06ad2636750bcefcced21cc077146730a2f6bfb9cdf655dbb0e2d6e9badbdf"
+    },
+    {
+      "path": "data/source/etak_roads_line.geojson",
+      "sha256": "sha256:4ce99b0437c7a7b5354fbaf11c66af9b56c166305a9804a97a4cb9932e63bf27"
+    },
+    {
+      "path": "data/source/etak_structures.geojson",
+      "sha256": "sha256:137950635849a55099d95ccbf70ff6e0907dbe8e0a543713c20c6279ee61b813"
+    },
+    {
+      "path": "data/source/laser_2024_mill.tif",
+      "sha256": "sha256:006b7550c39d486b10e678b4e257fb79ef71a8bd680b692c9f170b69b11c593a"
+    },
+    {
+      "path": "data/source/lod2_buildings.geojson",
+      "sha256": "sha256:57cd3bbf8f44a84bba00d3918305d3d44dc2c8a79ce38eb6f11dc0164f229b97"
+    },
+    {
+      "path": "data/source/plan_area.esri.json",
+      "sha256": "sha256:a77efc5842f306413cfe3a0d1fbed14ab4af6ff91da800fd070f9acfa420ec25"
+    },
+    {
+      "path": "noise.py",
+      "sha256": "sha256:648126c770574cab6c31f8ba428829ed9209d91fc8d56913920fc1c2574959f3"
+    },
+    {
+      "path": "pipeline.py",
+      "sha256": "sha256:2584eade001dec3c61c15bbcbce313dfed37dc3307cb8c4edf1f3a42eb8f2672"
+    },
+    {
+      "path": "solar.py",
+      "sha256": "sha256:ff18090a4110bd6dddab3a995018be5610bba76bdba5e1bc9d220a274872d21f"
+    },
+    {
+      "path": "web/app.js",
+      "sha256": "sha256:98aa618043b85c2cce96d0ee5ded068b214d1c3a13b26d989001343080a83425"
+    },
+    {
+      "path": "web/dashboard-template.html",
+      "sha256": "sha256:05fbe41752e090c6c93dfca3f00a4223fdf67191c04769b99db30001a9e0d6a4"
+    },
+    {
+      "path": "web/engine.js",
+      "sha256": "sha256:4dfe7e83cc317474fec6ce774b102a4d631cc731527803edd9f64da238e1a07f"
+    },
+    {
+      "path": "web/noise.js",
+      "sha256": "sha256:3c717cf09abe84f6c490af0d2e4c980d3623d98dd741282a291cfbc9594463c8"
+    },
+    {
+      "path": "web/vendor/three-0.187.0.iife.min.js",
+      "sha256": "sha256:5231c63879f7df9a62b204e6b795a698cfe58718c2df5a1621507f882e347f04"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "dashboard.html",
+      "sha256": "sha256:2da1a6e892ca83a575382c4f3ea46c3061dc590c70331c8b41a23a76b4612800"
+    },
+    {
+      "path": "data/derived/background_effect.csv",
+      "sha256": "sha256:2ca0242d7a432db960c80b60710d82f1d5b12441979be2405dcff00dae0489a4"
+    },
+    {
+      "path": "data/derived/background_effect.xlsx",
+      "sha256": "sha256:b40bd4ce07f3e7ef35aa9cc3b8433fc9dce3835f00ba7ec6f325cdc18d27f83e"
+    },
+    {
+      "path": "data/derived/buildable_zone.parquet",
+      "sha256": "sha256:126c30ce2c7334b7c322c1e872276194797e7d566148178684cc2ca1796afb9b"
+    },
+    {
+      "path": "data/derived/neighbour_by_date.csv",
+      "sha256": "sha256:e2f5931affeb0c5eb84e03471bcb9ccf7cd0d0f45455acf4565c971767249b54"
+    },
+    {
+      "path": "data/derived/neighbour_by_date.xlsx",
+      "sha256": "sha256:6244c2430cf6ccdef44f1dcf17228fbaecbdc51f9c8904d54472eed3ab9bedfd"
+    },
+    {
+      "path": "data/derived/neighbours.parquet",
+      "sha256": "sha256:0c647647258143f862c46b6329129cc41fd41cbd8d5b3694f552317c54599397"
+    },
+    {
+      "path": "data/derived/noise_check.csv",
+      "sha256": "sha256:de20be4119d03b7e52e4dcb4e40e5b9cbe0848469c91d98a5bae5ad62f4edafd"
+    },
+    {
+      "path": "data/derived/noise_check.xlsx",
+      "sha256": "sha256:987874b0dfc2af0cebb84896cf83e4ea91a5e40116b3e416aee822413c3ac609"
+    },
+    {
+      "path": "data/derived/noise_levels.csv",
+      "sha256": "sha256:ee8f058d0a48c552bbb944a647ba849e058988cb559bd402ca028c969b2cc190"
+    },
+    {
+      "path": "data/derived/noise_levels.xlsx",
+      "sha256": "sha256:5ec7af40abe503400db51911deef3cf380a0ec9d60c6196ca44eb23d69b8e4c3"
+    },
+    {
+      "path": "data/derived/noise_maps.parquet",
+      "sha256": "sha256:7fa3145aa60ce74420fb2ab3968605758ca2141928b5301677593ecb1fa2068e"
+    },
+    {
+      "path": "data/derived/noise_measurements.csv",
+      "sha256": "sha256:1a70be288c488ec9041e83e8a1f2e7d6ced913c80aca7b5ec7af4d64b9e6bdbe"
+    },
+    {
+      "path": "data/derived/noise_measurements.xlsx",
+      "sha256": "sha256:bb988f8dd1949ae78bdc20ce842548a5e76ac49d3175bed2188138d6e50b8643"
+    },
+    {
+      "path": "data/derived/noise_sources.parquet",
+      "sha256": "sha256:915219b19b908370a6cc18a83f00816e2772116d73996f998503407e932d011a"
+    },
+    {
+      "path": "data/derived/period_over_limit.csv",
+      "sha256": "sha256:7b8bf363792580a19645d6e5077e3abb6af2277ada7360cfa0fcf31d6e4cb03a"
+    },
+    {
+      "path": "data/derived/period_over_limit.xlsx",
+      "sha256": "sha256:207c4d387d4b8c9384c05a9dd655a30fb4f4677b4b92e44819b6b0603d4c984e"
+    },
+    {
+      "path": "data/derived/planned_buildings.parquet",
+      "sha256": "sha256:b97e5045979316607cc4ddd94fc404bc37a7ee73f03c21d07622297f7feca909"
+    },
+    {
+      "path": "data/derived/streets.parquet",
+      "sha256": "sha256:5e573a3ddbfd124d53689a5f86f3e7a9b0b41417f4c21e11b2a519850a1dca5e"
+    },
+    {
+      "path": "data/derived/structures.parquet",
+      "sha256": "sha256:599d4d01f35827eb9cd3ef984f8782ba226b60d4a052456ddf13bb8c27d01244"
+    },
+    {
+      "path": "data/derived/worst_positions.csv",
+      "sha256": "sha256:164e78357f5e70da22a9eb97f116eefa26dd97b0c19f685b553a3e76ff7ca593"
+    },
+    {
+      "path": "data/derived/worst_positions.xlsx",
+      "sha256": "sha256:6b682bb9f4fbe6887965ddd6bf4264f4d02a57749620024c9c3d57f9597bc56b"
+    },
+    {
+      "path": "delivery/dashboard-evidence.json",
+      "sha256": "sha256:3781a27155e3346cc663b1ca1dd4232a70846fb6a51ee89326717e9562fad2ce"
+    },
+    {
+      "path": "findings.md",
+      "sha256": "sha256:4d27e90033b15b21f867e55f14a4332683095b1bb8ba4ff06d6304d967cf81c0"
+    }
+  ]
+}
