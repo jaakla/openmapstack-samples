@@ -31,12 +31,13 @@ jobs:
             toompea-3d/package-lock.json
             battlefield-visibility/package-lock.json
             pv-location/package-lock.json
-            tallinn-transit/package-lock.json
       - name: Install dependencies
         working-directory: toompea-3d
         run: npm ci
       - name: Test shared RUM privacy and production guards
         run: node --test shared/analytics.test.mjs
+      - name: Test the build banner step
+        run: node --test shared/build-banner.test.mjs
       - name: Test survey calculations
         working-directory: toompea-3d
         run: npm test
@@ -81,34 +82,10 @@ jobs:
           /tmp/pv-build-env/bin/python pipeline.py
       - name: Prepare verified Idaringtee 21 planning atlas
         run: node detailplaneering/scripts/prepare-pages.mjs _site/detailplaneering
-      - name: Set up Python for Tallinn transit
-        uses: actions/setup-python@ece7cb06caefa5fff74198d8649806c4678c61a1 # v6
-        with:
-          python-version: '3.14'
-      - name: Install Tallinn transit dependencies
-        working-directory: tallinn-transit
-        run: |
-          npm ci
-          python3 -m venv /tmp/tallinn-build-env
-          /tmp/tallinn-build-env/bin/pip install -r requirements.lock
-      - name: Build Tallinn transit with provenance and offline package
-        working-directory: tallinn-transit
-        run: /tmp/tallinn-build-env/bin/python pipeline.py
-      - name: Test Tallinn transit routing and shared GPS cache
-        working-directory: tallinn-transit
-        run: |
-          npm test
-          PYTHONDONTWRITEBYTECODE=1 /tmp/tallinn-build-env/bin/python -m unittest discover -s tests -p 'test_*.py'
-      - name: Install Chromium for Tallinn transit interaction checks
-        working-directory: tallinn-transit
-        run: npx playwright install --with-deps chromium
-      - name: Test Tallinn transit online and offline workflows
-        working-directory: tallinn-transit
-        run: npm run test:browser
       - name: Verify the committed Tartu school walking coverage run
         run: |
           python3 -m venv /tmp/tartu-school-env
-          /tmp/tartu-school-env/bin/pip install 'openmapstack==0.4.0'
+          /tmp/tartu-school-env/bin/pip install 'openmapstack==0.6.0'
           /tmp/tartu-school-env/bin/openmapstack validate tartu-school-walk/project.yaml
       - name: Verify the committed Tallinn tram options run
         run: |
@@ -120,24 +97,33 @@ jobs:
           python3 -m venv /tmp/nuclear-siting-env
           /tmp/nuclear-siting-env/bin/pip install 'openmapstack==0.5.0'
           /tmp/nuclear-siting-env/bin/openmapstack validate nuclear-siting/project.yaml
-      - name: Verify the committed Urban walking network audit run
+      - name: Verify the committed Urban walking and cycling network audit run
         run: |
           python3 -m venv /tmp/urban-audit-ci-env
           /tmp/urban-audit-ci-env/bin/pip install 'openmapstack==0.5.0'
           /tmp/urban-audit-ci-env/bin/openmapstack validate urban-network-audit/project.yaml
+      - name: Verify the committed Estonia satellite embeddings run
+        run: |
+          python3 -m venv /tmp/estonia-embeddings-env
+          /tmp/estonia-embeddings-env/bin/pip install 'openmapstack==0.6.0'
+          /tmp/estonia-embeddings-env/bin/openmapstack validate estonia-embeddings-browser/project.yaml --strict
+      - name: Verify the committed Lembitu sunlight and noise run
+        run: |
+          python3 -m venv /tmp/lembitu-env
+          /tmp/lembitu-env/bin/pip install 'openmapstack==0.6.0'
+          /tmp/lembitu-env/bin/openmapstack validate lembitu-insolatsioon/project.yaml
       - name: Assemble the site
         run: |
-          mkdir -p _site/toompea-3d _site/battlefield-visibility _site/pv-location _site/tallinn-transit _site/gallery
+          mkdir -p _site/toompea-3d _site/battlefield-visibility _site/pv-location _site/gallery
           cp -a toompea-3d/dist/. _site/toompea-3d/
           cp -a battlefield-visibility/dist/. _site/battlefield-visibility/
           cp -a pv-location/dist/. _site/pv-location/
-          cp -a tallinn-transit/dist/. _site/tallinn-transit/
-          cp tallinn-transit/dist/recover.html _site/tallinn-transit-recover.html
+          cp -a moved/. _site/
           cp index.html _site/index.html
           mkdir -p _site/tartu-school-walk/data
           cp tartu-school-walk/dashboard.html _site/tartu-school-walk/index.html
-          cp tartu-school-walk/project.qgz _site/tartu-school-walk/
-          cp -a tartu-school-walk/vendor tartu-school-walk/runs tartu-school-walk/validation _site/tartu-school-walk/
+          cp tartu-school-walk/project.qgz tartu-school-walk/findings.md tartu-school-walk/project.yaml _site/tartu-school-walk/
+          cp -a tartu-school-walk/vendor tartu-school-walk/runs tartu-school-walk/validation tartu-school-walk/delivery _site/tartu-school-walk/
           cp -a tartu-school-walk/data/derived _site/tartu-school-walk/data/
           mkdir -p _site/tallinn-tram-options/data
           cp tallinn-tram-options/dashboard.html _site/tallinn-tram-options/index.html
@@ -154,12 +140,26 @@ jobs:
           cp urban-network-audit/findings.md urban-network-audit/project.yaml _site/urban-network-audit/
           cp -a urban-network-audit/vendor urban-network-audit/runs urban-network-audit/validation urban-network-audit/delivery urban-network-audit/reviews urban-network-audit/benchmark _site/urban-network-audit/
           cp -a urban-network-audit/data/derived _site/urban-network-audit/data/
-          mkdir -p _site/shared
+          mkdir -p _site/estonia-embeddings-browser/data
+          cp estonia-embeddings-browser/dashboard.html _site/estonia-embeddings-browser/index.html
+          cp estonia-embeddings-browser/findings.md estonia-embeddings-browser/project.yaml _site/estonia-embeddings-browser/
+          cp -a estonia-embeddings-browser/web estonia-embeddings-browser/runs estonia-embeddings-browser/validation estonia-embeddings-browser/delivery _site/estonia-embeddings-browser/
+          cp -a estonia-embeddings-browser/data/derived _site/estonia-embeddings-browser/data/
+          mkdir -p _site/lembitu-insolatsioon/data
+          cp lembitu-insolatsioon/dashboard.html _site/lembitu-insolatsioon/index.html
+          cp lembitu-insolatsioon/findings.md lembitu-insolatsioon/project.yaml _site/lembitu-insolatsioon/
+          cp -a lembitu-insolatsioon/runs lembitu-insolatsioon/validation lembitu-insolatsioon/delivery _site/lembitu-insolatsioon/
+          cp -a lembitu-insolatsioon/data/derived lembitu-insolatsioon/data/overrides _site/lembitu-insolatsioon/data/
+          mkdir -p _site/shared _site/compat
           cp shared/analytics.js _site/shared/analytics.js
+          cp compat/latest.json _site/compat/latest.json
+          cp samples.yaml _site/samples.yaml
           cp -a gallery/. _site/gallery/
           cp toompea-3d/docs/toompea-preview.png _site/gallery/toompea-preview.png
           cp battlefield-visibility/docs/uav-visibility-preview.png _site/gallery/uav-visibility-preview.png
           touch _site/.nojekyll
+      - name: Add the "Build this for my area" banner to the demos that have a prompt
+        run: node shared/build-banner.mjs _site
       - name: Verify RUM in final canonical and standalone pages
         run: node shared/verify-analytics-builds.mjs _site
       - name: Upload the prepared static site

@@ -20,6 +20,8 @@ npm run dev -- --host 127.0.0.1
 
 Open the URL printed by Vite. A production build is produced by `npm run build`; `npm run preview` serves it. Map tiles require internet access. All browser scenario changes are exploratory; the reset control returns to the canonical scenario. An exported scenario is a draft until adopted into the pipeline inputs and rerun.
 
+`analytics/` holds this project's copy of the website usage script and its Vite plugin, so the folder builds without the rest of the repository. The copies come from `shared/` in the samples repository; do not edit them here.
+
 The published consumption baseline is **10 kWh during 07:00–23:00 and 4 kWh during the local night**, using `Europe/Tallinn`. These are editable assumptions, not measured demand. The default import-price adder is **0 EUR/MWh**: avoided purchases are valued at spot prices only, with no invented VAT or grid tariff. Surplus exports use actual historical EE spot prices minus the sales margin.
 
 Consumption uploads stay in browser memory. CSV interpretation and coverage are shown before results are used; missing demand remains unknown unless estimate filling is explicitly enabled. A user-initiated scenario JSON export may include the normalized profile for reimport and is therefore a private file. PDFs contain the modeled aggregates and source label, not the household's interval rows or account identifiers. Nothing uploads the consumption profile to a server or writes it into this repository.

@@ -1562,6 +1562,7 @@ runtime:
     - tests/visibility.test.js
     - index.html
     - vite.config.js
+    - analytics
     - data/archive
     - tests/presentation.test.js
     - tests/camera.test.js

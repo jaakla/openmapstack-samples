@@ -1,6 +1,6 @@
 import { defineConfig } from 'vite';
 import react from '@vitejs/plugin-react';
-import { analyticsPlugin } from '../shared/vite-analytics.mjs';
+import { analyticsPlugin } from './analytics/vite-analytics.mjs';
 import { readFileSync } from 'node:fs';
 
 const escapeHTML=value=>String(value).replace(/[&<>"']/g,char=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[char]));

@@ -1,17 +1,76 @@
 import { test } from 'node:test';
 import assert from 'node:assert/strict';
-import { readFileSync } from 'node:fs';
+import { cpSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync } from 'node:fs';
+import { tmpdir } from 'node:os';
+import path from 'node:path';
 import vm from 'node:vm';
 import { createHash } from 'node:crypto';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
 import { analyticsPlugin } from './vite-analytics.mjs';
+import { copyProblems, vendoredFiles, vendoredSites } from './sync-analytics.mjs';
 
 const source = readFileSync(new URL('./analytics.js', import.meta.url), 'utf8');
 test('shared source changes require updating each canonical build input pin', () => {
   const pin = createHash('sha256').update(source).update(readFileSync(new URL('./vite-analytics.mjs', import.meta.url))).digest('hex');
-  for (const site of ['tallinn-transit', 'pv-location', 'toompea-3d', 'battlefield-visibility']) {
+  for (const site of ['pv-location', 'toompea-3d', 'battlefield-visibility']) {
     const config = readFileSync(new URL(`../${site}/vite.config.js`, import.meta.url), 'utf8');
     assert(config.includes(`analyticsPlugin('${site}', '${pin}')`));
     assert.throws(() => analyticsPlugin(site, 'old-pin'), /analytics source pin/);
+  }
+});
+function declaredDependencies(site) {
+  const manifest = readFileSync(new URL(`../${site}/project.yaml`, import.meta.url), 'utf8');
+  const block = manifest.match(/^    dependencies:\n((?:    - .*\n)+)/m)?.[1] || '';
+  return block.split('\n').filter(Boolean).map(line => line.slice('    - '.length));
+}
+test('each Vite project vendors an identical copy, declares it and imports nothing from outside', () => {
+  assert.deepEqual(copyProblems(), [], 'edit shared/, then run node shared/sync-analytics.mjs');
+  for (const site of vendoredSites) {
+    const config = readFileSync(new URL(`../${site}/vite.config.js`, import.meta.url), 'utf8');
+    assert(config.includes("from './analytics/vite-analytics.mjs'"), `${site}: must import its own copy`);
+    assert.doesNotMatch(config, /['"]\.\.\//, `${site}: must not read files outside the project`);
+    // The clean rerun copies only declared dependencies: the folder, or each file in it.
+    const dependencies = declaredDependencies(site);
+    assert(dependencies.includes('analytics') || vendoredFiles.every(file => dependencies.includes(`analytics/${file}`)),
+      `${site}: analytics copies are not declared dependencies`);
+  }
+});
+test('an analytics folder that is a link to another project is reported', () => {
+  const root = mkdtempSync(path.join(tmpdir(), 'analytics-copies-'));
+  try {
+    cpSync(fileURLToPath(new URL('.', import.meta.url)), path.join(root, 'shared'), { recursive: true });
+    for (const site of vendoredSites) {
+      mkdirSync(path.join(root, site));
+      if (site !== 'pv-location') cpSync(path.join(root, 'shared'), path.join(root, site, 'analytics'), { recursive: true, filter: file => file === path.join(root, 'shared') || vendoredFiles.includes(path.basename(file)) });
+    }
+    symlinkSync('../toompea-3d/analytics', path.join(root, 'pv-location', 'analytics'));
+    assert.deepEqual(copyProblems(root), [{ copy: 'pv-location/analytics', problem: 'unexpected' }]);
+  } finally { rmSync(root, { recursive: true, force: true }); }
+});
+test('Toompea pipeline can hash every declared dependency', () => {
+  // Its inventory opens each dependency as a file, so a declared folder stops the run.
+  // Run the pipeline's own statements without importing its GIS packages. The other two
+  // pipelines use the OpenMapStack inventory, which expands folders.
+  const program = `
+import ast, hashlib, json, sys
+from pathlib import Path
+ROOT = Path(sys.argv[1]); SOURCE = ROOT / 'data/source'
+manifest = {'runtime': {'implementation': {'dependencies': json.loads(sys.argv[2])}}}
+tree = ast.parse((ROOT / 'pipeline.py').read_text())
+functions = [n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name in ('sha', 'inventory')]
+main = next(n for n in tree.body if isinstance(n, ast.FunctionDef) and n.name == 'main')
+inputs = [n for n in main.body if isinstance(n, ast.Assign) and getattr(n.targets[0], 'id', '') == 'inputs']
+assert len(functions) == 2 and len(inputs) == 1, 'pipeline.py inventory code was not found'
+scope = globals()
+exec(compile(ast.Module(functions + inputs, []), 'pipeline.py', 'exec'), scope)
+print(json.dumps([item['path'] for item in scope['inputs']]))
+`;
+  const dependencies = declaredDependencies('toompea-3d');
+  const root = fileURLToPath(new URL('../toompea-3d', import.meta.url));
+  const hashed = JSON.parse(execFileSync('python3', ['-c', program, root, JSON.stringify(dependencies)], { encoding: 'utf8' }));
+  for (const file of [...dependencies, ...vendoredFiles.map(name => `analytics/${name}`)]) {
+    assert(hashed.includes(file), `${file} is missing from the input inventory`);
   }
 });
 function boot(options = {}) {

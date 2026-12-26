@@ -689,19 +689,23 @@ def main() -> None:
               "schools_out": schools_out, "areas_out": areas_out, "grid_out": grid_out, "buildings": buildings,
               "network": network, "routes": routes}
 
-    log.info("step 13: QGIS project")
-    facts["qgis"] = view.write_qgis_project(project, ROOT, facts)
-
-    log.info("step 14: validation")
-    report = view.validate(project, facts, frames, ROOT, run_id)
-
-    log.info("step 15: dashboard, run record")
     completed = datetime.datetime.now(datetime.timezone.utc)
+
+    log.info("step 13: QGIS project")
+    facts["qgis"] = view.write_qgis_project(project, ROOT, facts, completed)
+
+    log.info("step 14: validation and findings")
+    report = view.validate(project, facts, frames, ROOT, run_id)
+    view.write_findings_artifact(project, facts, frames, report, ROOT)
+
+    log.info("step 15: dashboard, delivery evidence, run record")
     view.render_dashboard(project, facts, frames, report, ROOT, started, completed)
+    view.write_delivery_evidence(project, ROOT)
     view.finalize_run(project, report, ROOT, started, completed, {
         "python": platform.python_version(), "geopandas": gpd.__version__, "shapely": shapely.__version__,
         "geos": shapely.geos_version_string, "pyproj": pyproj.__version__, "proj": pyproj.proj_version_str,
         "scipy": scipy.__version__, "numpy": np.__version__, "pandas": pd.__version__,
+        "openmapstack": view.openmapstack_version(),
     })
     canonical = matrix[matrix["canonical"]].iloc[0]
     log.info("done %s: %s of %s residents (%.1f %%) beyond %d min of a school; status %s", run_id,

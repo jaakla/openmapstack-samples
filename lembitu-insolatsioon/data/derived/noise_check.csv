@@ -1,0 +1,5 @@
+map_id,figure,scenario,grid_cells,grid_comparable_cells,grid_same_class,grid_within_one_class,grid_mean_difference_db,facade_points,facade_mean_difference_db,facade_mean_abs_difference_db,facade_within_5_db,rail_side_difference_db,criterion_met
+J4,4,day_dryer,7722,7727,0.546,0.975,1.83,99,0.49,2.45,0.889,4.2,true
+J5,5,night_dryer,7326,7727,0.416,0.901,1.7,78,0.44,4.04,0.692,6.4,true
+J6,6,day_base,7708,7727,0.615,0.99,1.45,99,0.4,1.96,0.949,1.0,true
+J7,7,night_base,5751,7727,0.366,0.819,-1.03,44,0.59,4.81,0.659,-9.0,false

@@ -1,11 +1,48 @@
 schema: openmapstack-project/v1
+delivery:
+  schema: openmapstack-delivery/v1
+  targets:
+  - id: dashboard
+    kind: dashboard
+    mode: local
+    output: dashboard
+    inputs:
+    - residential_buildings
+    - residential_buildings_gpkg
+    - schools
+    - walkshed_15min
+    - walkshed_variants
+    - unserved_areas
+    - unserved_area_variants
+    - admin_areas
+    - population_grid_cells
+    - area_summary
+    - coverage_matrix
+    evidence: dashboard_evidence
+  - id: qgis
+    kind: qgis
+    mode: local
+    output: qgis_project
+    inputs:
+    - residential_buildings_gpkg
+    - schools
+    - walkshed_15min
+    - unserved_areas
+    - admin_areas
+    - population_grid_cells
+    - area_summary
+    - coverage_matrix
+    evidence: qgis_evidence
+findings:
+  schema: openmapstack-findings/v1
+  output: findings
 project:
   id: tartu-school-walk
   title: Tartu schools – 15-minute walking coverage
   question: 'Map dashboard showing Tartu schools within 15-minute walking coverage: what areas and what
     share of the population are not served?'
   created_at: '2026-11-10T12:15:00+00:00'
-  updated_at: '2026-11-10T13:13:42.291535+00:00'
+  updated_at: '2026-12-08T20:22:03.575596+00:00'
   status: warning
   author:
     name: Jaak Laineste
@@ -678,10 +715,22 @@ processing:
     operation: render
     input: exported_files
     output: qgis_project_file
+  - id: write_findings
+    operation: export
+    input: exported_files
+    output: findings_artifact
   - id: render_dashboard
     operation: render
-    input: exported_files
+    inputs:
+    - exported_files
+    - findings_artifact
     output: dashboard_file
+  - id: write_delivery_evidence
+    operation: export
+    inputs:
+    - qgis_project_file
+    - dashboard_file
+    output: delivery_evidence_files
 outputs:
   residential_buildings:
     path: data/derived/residential-buildings.parquet
@@ -821,6 +870,47 @@ outputs:
     generated_by: summarise
     role: download_format
     note: Spreadsheet copy of area_summary, written from the same rows in the same step.
+    table:
+      key:
+      - area_name
+      columns:
+      - name: area_name
+        type: string
+        label: Area
+      - name: area_type
+        type: string
+        label: Type
+      - name: population
+        type: integer
+        unit: residents
+        label: Residents (est.)
+      - name: residential_buildings
+        type: integer
+        label: Inhabited buildings
+      - name: pop_unserved_15min
+        type: integer
+        unit: residents
+        label: Beyond 15 min
+      - name: pct_unserved_15min
+        type: number
+        unit: '%'
+        label: Beyond 15 min
+      - name: share_of_city_unserved_pct
+        type: number
+        unit: '%'
+        label: Share of all unserved
+      - name: pct_unserved_10min
+        type: number
+        unit: '%'
+        label: Beyond 10 min
+      - name: pct_unserved_20min
+        type: number
+        unit: '%'
+        label: Beyond 20 min
+      - name: median_walk_min
+        type: number
+        unit: min
+        label: Median walk
   coverage_matrix_xlsx:
     path: data/derived/coverage-matrix.xlsx
     format: XLSX
@@ -828,6 +918,42 @@ outputs:
     generated_by: summarise
     role: download_format
     note: Spreadsheet copy of coverage_matrix, written from the same rows in the same step.
+    table:
+      key:
+      - variant
+      columns:
+      - name: variant
+        type: string
+        label: Variant
+      - name: school_set
+        type: string
+        label: School set
+      - name: walk_minutes
+        type: integer
+        unit: min
+        label: Walk limit
+      - name: schools
+        type: integer
+        label: Schools
+      - name: population
+        type: integer
+        unit: residents
+        label: Residents (est.)
+      - name: pop_served
+        type: integer
+        unit: residents
+        label: Within limit
+      - name: pop_unserved
+        type: integer
+        unit: residents
+        label: Beyond limit
+      - name: pct_unserved
+        type: number
+        unit: '%'
+        label: Beyond limit
+      - name: canonical
+        type: boolean
+        label: Accepted result
   residential_buildings_gpkg:
     path: data/derived/residential-buildings.gpkg
     format: GeoPackage (EPSG:3301)
@@ -838,11 +964,26 @@ outputs:
     format: QGIS project
     kind: document
     generated_by: build_qgis_project
+  findings:
+    path: findings.md
+    format: Markdown
+    kind: document
+    generated_by: write_findings
   dashboard:
     path: dashboard.html
     format: HTML
     kind: document
     generated_by: render_dashboard
+  dashboard_evidence:
+    path: delivery/dashboard-evidence.json
+    format: JSON
+    kind: document
+    generated_by: write_delivery_evidence
+  qgis_evidence:
+    path: delivery/qgis-evidence.json
+    format: JSON
+    kind: document
+    generated_by: write_delivery_evidence
 validation:
   required:
   - geometry_valid
@@ -875,6 +1016,7 @@ validation:
   - name: table_totals_consistent
     expression: area_summary totals = coverage_matrix canonical row = building-level sums
 presentation:
+  design_language: openmapstack-views/0.1
   intent: analytical_workspace
   primary_view: map
   language: en
@@ -895,6 +1037,13 @@ presentation:
         - area_table
         - assumptions
         - warnings
+      - id: findings
+        title: Findings
+        sections:
+        - findings_metadata
+        - findings_narrative
+        - findings_evidence
+        - findings_frontmatter
       - id: map
         title: Map
         sections:
@@ -948,7 +1097,7 @@ presentation:
       - unserved_area_variants
       note: Re-applies the limit to the walking distance the pipeline measured for each building; polygons
         switch between precomputed variants.
-    views:
+    variants:
     - id: school_set
       label: Schools counted
       options:
@@ -1140,15 +1289,16 @@ runtime:
     - pandas==3.0.5
     - openpyxl==3.1.5
     - PyYAML==6.0.3
+    - openmapstack[geo]==0.6.0
 runs:
   latest:
-    id: run-20261110-131318
-    started_at: '2026-11-10T13:13:18.910397+00:00'
-    completed_at: '2026-11-10T13:13:42.291535+00:00'
+    id: run-20261208-202132
+    started_at: '2026-12-08T20:21:32.936858+00:00'
+    completed_at: '2026-12-08T20:22:03.575596+00:00'
     status: warning
-    inputs_hash: sha256:ca9d1ce7e2ef193a1da7ff8043749251e76206c7b773d68debda14435299a3e0
-    outputs_hash: sha256:04496f7acb770a5da14f5c5c3674f4d865082bda9dc16d3e606d7c85a23fef96
+    inputs_hash: sha256:b664e7c61606bda0a73d008b8093502951d8144ac337e0a580eb61acfe9161e8
+    outputs_hash: sha256:3b46b2a25c7238b0d058f56c7ec722934a7431e6b6b796d230b1ed20dd7f4f59
     record:
-      path: runs/run-20261110-131318.json
+      path: runs/run-20261208-202132.json
     validation_report:
       path: validation/latest-report.json

@@ -1,0 +1,10 @@
+numpy==2.5.5
+rasterio==1.5.2
+shapely==2.2.0
+pyproj==3.8.0
+PyMuPDF==2.3
+pillow==13.0.0
+astral==3.2
+duckdb==2.0.1
+PyYAML
+openmapstack[geo,visual] @ git+https://github.com/jaakla/openmapstack-skills.git@167be1a4026eeb62a3bd9ee9bc5a42214d551e4f

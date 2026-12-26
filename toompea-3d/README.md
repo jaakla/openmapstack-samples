@@ -13,6 +13,8 @@ npm run dev -- --port 5173
 
 Open http://localhost:5173. Prepared browser datasets are in `public/data/`; the viewer makes no live geodata requests and needs no API keys. `npm run build` creates a static site in `dist/`. The full immutable source archive remains outside the web bundle.
 
+`analytics/` holds this project's copy of the website usage script and its Vite plugin, so the folder builds without the rest of the repository. The copies come from `shared/` in the samples repository; do not edit them here.
+
 Use the three modes to explore architecture, recorded laser returns, and ground elevation. Layer switches isolate buildings, terrain, vegetation, and place labels. Select a landmark to fly to it, or choose Inspect and click a roof/ground surface or an actual laser return in point-cloud mode. The source panel exposes epochs, coordinate systems, sampling, transformations, and limitations. The canvas supports arrow-key panning when focused, and scroll/pinch zoom. Home restores the canonical view; changed visualization settings show an Exploratory view label. Lighting is illustrative.
 
 ## Recompile the geospatial project

@@ -1,0 +1,1606 @@
+{
+  "type": "FeatureCollection",
+  "name": "landmark_samples",
+  "features": [
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "gulf_of_finland",
+        "name": "Gulf of Finland",
+        "land_cover_class": "sea",
+        "clc_hint": "523 Sea and ocean",
+        "lon": 24.65,
+        "lat": 59.62,
+        "x_3301": 536687.18,
+        "y_3301": 6609361.73,
+        "l2_norm": 0.9991,
+        "change_2018_2025": 0.0067,
+        "sim_to_sea": 1.0,
+        "sim_to_tallinn": 0.2378,
+        "sim_to_soomaa_bog": 0.3155
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          24.65,
+          59.62
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "gulf_of_riga",
+        "name": "Gulf of Riga",
+        "land_cover_class": "sea",
+        "clc_hint": "523 Sea and ocean",
+        "lon": 23.75,
+        "lat": 58.05,
+        "x_3301": 485237.57,
+        "y_3301": 6434331.27,
+        "l2_norm": 0.9989,
+        "change_2018_2025": 0.0109,
+        "sim_to_sea": 0.9961,
+        "sim_to_tallinn": 0.2409,
+        "sim_to_soomaa_bog": 0.3029
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          23.75,
+          58.05
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "baltic_west_saaremaa",
+        "name": "Open Baltic West of Saaremaa",
+        "land_cover_class": "sea",
+        "clc_hint": "523 Sea and ocean",
+        "lon": 21.65,
+        "lat": 58.35,
+        "x_3301": 362431.63,
+        "y_3301": 6470127.05,
+        "l2_norm": 0.998,
+        "change_2018_2025": 0.0064,
+        "sim_to_sea": 0.9948,
+        "sim_to_tallinn": 0.2317,
+        "sim_to_soomaa_bog": 0.31
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.65,
+          58.35
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "parnu_bay",
+        "name": "P\u00e4rnu Coastal Bay",
+        "land_cover_class": "sea",
+        "clc_hint": "521/523 Coastal bay",
+        "lon": 24.38,
+        "lat": 58.28,
+        "x_3301": 522293.7,
+        "y_3301": 6459983.7,
+        "l2_norm": 0.9982,
+        "change_2018_2025": 0.0924,
+        "sim_to_sea": 0.9741,
+        "sim_to_tallinn": 0.2557,
+        "sim_to_soomaa_bog": 0.3074
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          24.38,
+          58.28
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "vainameri_strait",
+        "name": "V\u00e4inameri Shallow Sea",
+        "land_cover_class": "sea",
+        "clc_hint": "523 Sea and ocean",
+        "lon": 23.25,
+        "lat": 58.78,
+        "x_3301": 456622.63,
+        "y_3301": 6515853.11,
+        "l2_norm": 0.9994,
+        "change_2018_2025": 0.0251,
+        "sim_to_sea": 0.9703,
+        "sim_to_tallinn": 0.2449,
+        "sim_to_soomaa_bog": 0.2861
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          23.25,
+          58.78
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "lake_peipsi",
+        "name": "Lake Peipsi",
+        "land_cover_class": "inland_water",
+        "clc_hint": "512 Water bodies",
+        "lon": 27.35,
+        "lat": 58.65,
+        "x_3301": 694398.62,
+        "y_3301": 6505986.23,
+        "l2_norm": 1.0026,
+        "change_2018_2025": 0.048,
+        "sim_to_sea": 0.9436,
+        "sim_to_tallinn": 0.2153,
+        "sim_to_soomaa_bog": 0.3389
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          27.35,
+          58.65
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "kaina_bay_wetland",
+        "name": "K\u00e4ina Bay Lagoon (Hiiumaa)",
+        "land_cover_class": "coastal_wetland",
+        "clc_hint": "521/411 Coastal lagoon",
+        "lon": 22.79,
+        "lat": 58.81,
+        "x_3301": 430080.45,
+        "y_3301": 6519582.79,
+        "l2_norm": 1.0005,
+        "change_2018_2025": 0.0338,
+        "sim_to_sea": 0.9327,
+        "sim_to_tallinn": 0.2363,
+        "sim_to_soomaa_bog": 0.3328
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          22.79,
+          58.81
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "lake_ulemiste",
+        "name": "Lake \u00dclemiste",
+        "land_cover_class": "inland_water",
+        "clc_hint": "512 Water bodies",
+        "lon": 24.775,
+        "lat": 59.4,
+        "x_3301": 544025.29,
+        "y_3301": 6584928.42,
+        "l2_norm": 1.0001,
+        "change_2018_2025": 0.0432,
+        "sim_to_sea": 0.9259,
+        "sim_to_tallinn": 0.2452,
+        "sim_to_soomaa_bog": 0.3881
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          24.775,
+          59.4
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "lake_vortsjarv",
+        "name": "Lake V\u00f5rtsj\u00e4rv",
+        "land_cover_class": "inland_water",
+        "clc_hint": "512 Water bodies",
+        "lon": 26.04,
+        "lat": 58.27,
+        "x_3301": 619698.02,
+        "y_3301": 6460627.09,
+        "l2_norm": 1.0005,
+        "change_2018_2025": 0.0366,
+        "sim_to_sea": 0.9227,
+        "sim_to_tallinn": 0.2057,
+        "sim_to_soomaa_bog": 0.352
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          26.04,
+          58.27
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "lake_lammijarv",
+        "name": "Lake L\u00e4mmij\u00e4rv",
+        "land_cover_class": "inland_water",
+        "clc_hint": "512 Water bodies",
+        "lon": 27.51,
+        "lat": 58.2,
+        "x_3301": 706296.54,
+        "y_3301": 6456409.11,
+        "l2_norm": 1.0011,
+        "change_2018_2025": 0.0184,
+        "sim_to_sea": 0.8909,
+        "sim_to_tallinn": 0.1615,
+        "sim_to_soomaa_bog": 0.3461
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          27.51,
+          58.2
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "narva_reservoir",
+        "name": "Narva Reservoir",
+        "land_cover_class": "inland_water",
+        "clc_hint": "512 Water bodies",
+        "lon": 28.18,
+        "lat": 59.28,
+        "x_3301": 738136.68,
+        "y_3301": 6578728.24,
+        "l2_norm": 0.9965,
+        "change_2018_2025": 0.0157,
+        "sim_to_sea": 0.8805,
+        "sim_to_tallinn": 0.1413,
+        "sim_to_soomaa_bog": 0.3703
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.18,
+          59.28
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "vilsandi_coastal_heath",
+        "name": "Harilaid Coastal Dunes & Spit",
+        "land_cover_class": "grassland_alvar",
+        "clc_hint": "331/322 Beaches, dunes & heath",
+        "lon": 21.84,
+        "lat": 58.48,
+        "x_3301": 374016.34,
+        "y_3301": 6484224.83,
+        "l2_norm": 1.0039,
+        "change_2018_2025": 0.0395,
+        "sim_to_sea": 0.5138,
+        "sim_to_tallinn": 0.5058,
+        "sim_to_soomaa_bog": 0.7542
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          21.84,
+          58.48
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "matsalu_reedbed",
+        "name": "Matsalu Coastal Reedbed",
+        "land_cover_class": "coastal_wetland",
+        "clc_hint": "411 Inland marshes",
+        "lon": 23.72,
+        "lat": 58.75,
+        "x_3301": 483791.54,
+        "y_3301": 6512302.92,
+        "l2_norm": 1.005,
+        "change_2018_2025": 0.1085,
+        "sim_to_sea": 0.4163,
+        "sim_to_tallinn": 0.5286,
+        "sim_to_soomaa_bog": 0.844
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          23.72,
+          58.75
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "muraka_bog",
+        "name": "Muraka Mire (Alutaguse)",
+        "land_cover_class": "raised_bog",
+        "clc_hint": "412 Peat bogs",
+        "lon": 27.09,
+        "lat": 59.155,
+        "x_3301": 676731.76,
+        "y_3301": 6561452.79,
+        "l2_norm": 0.9992,
+        "change_2018_2025": 0.0689,
+        "sim_to_sea": 0.3566,
+        "sim_to_tallinn": 0.2985,
+        "sim_to_soomaa_bog": 0.8926
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          27.09,
+          59.155
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "endla_bog",
+        "name": "Endla M\u00e4nnikj\u00e4rve Bog",
+        "land_cover_class": "raised_bog",
+        "clc_hint": "412 Peat bogs",
+        "lon": 26.25,
+        "lat": 58.873,
+        "x_3301": 629763.02,
+        "y_3301": 6528145.96,
+        "l2_norm": 0.9992,
+        "change_2018_2025": 0.0661,
+        "sim_to_sea": 0.3417,
+        "sim_to_tallinn": 0.362,
+        "sim_to_soomaa_bog": 0.9373
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          26.25,
+          58.873
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "hiiumaa_kopu_pine",
+        "name": "Hiiumaa K\u00f5pu Pine Forest",
+        "land_cover_class": "coniferous_forest",
+        "clc_hint": "312 Coniferous forest",
+        "lon": 22.24,
+        "lat": 58.92,
+        "x_3301": 398626.44,
+        "y_3301": 6532534.6,
+        "l2_norm": 1.0021,
+        "change_2018_2025": 0.0261,
+        "sim_to_sea": 0.337,
+        "sim_to_tallinn": 0.539,
+        "sim_to_soomaa_bog": 0.6577
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          22.24,
+          58.92
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "nigula_bog",
+        "name": "Nigula Raised Bog",
+        "land_cover_class": "raised_bog",
+        "clc_hint": "412 Peat bogs",
+        "lon": 24.69,
+        "lat": 58.005,
+        "x_3301": 540795.23,
+        "y_3301": 6429501.6,
+        "l2_norm": 0.9971,
+        "change_2018_2025": 0.1292,
+        "sim_to_sea": 0.3279,
+        "sim_to_tallinn": 0.438,
+        "sim_to_soomaa_bog": 0.9621
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          24.69,
+          58.005
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "lavassaare_peat",
+        "name": "Lavassaare Peat Field",
+        "land_cover_class": "mining",
+        "clc_hint": "131/412 Peat extraction",
+        "lon": 24.365,
+        "lat": 58.525,
+        "x_3301": 521265.21,
+        "y_3301": 6487266.14,
+        "l2_norm": 0.997,
+        "change_2018_2025": 0.0832,
+        "sim_to_sea": 0.319,
+        "sim_to_tallinn": 0.4545,
+        "sim_to_soomaa_bog": 0.8917
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          24.365,
+          58.525
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "soomaa_kuresoo",
+        "name": "Soomaa Kuresoo Bog",
+        "land_cover_class": "raised_bog",
+        "clc_hint": "412 Peat bogs",
+        "lon": 25.12,
+        "lat": 58.47,
+        "x_3301": 565351.71,
+        "y_3301": 6481628.03,
+        "l2_norm": 0.9984,
+        "change_2018_2025": 0.061,
+        "sim_to_sea": 0.3155,
+        "sim_to_tallinn": 0.4295,
+        "sim_to_soomaa_bog": 1.0
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          25.12,
+          58.47
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "naissaar_island_forest",
+        "name": "Naissaar Island Forest",
+        "land_cover_class": "coniferous_forest",
+        "clc_hint": "312 Coniferous forest",
+        "lon": 24.515,
+        "lat": 59.563,
+        "x_3301": 529116.46,
+        "y_3301": 6602945.24,
+        "l2_norm": 0.9989,
+        "change_2018_2025": 0.0262,
+        "sim_to_sea": 0.3091,
+        "sim_to_tallinn": 0.4484,
+        "sim_to_soomaa_bog": 0.6265
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          24.515,
+          59.563
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "jarvselja_oldgrowth",
+        "name": "J\u00e4rvselja Old-Growth Forest",
+        "land_cover_class": "mixed_forest",
+        "clc_hint": "311/313 Mixed old-growth",
+        "lon": 27.31,
+        "lat": 58.28,
+        "x_3301": 694112.08,
+        "y_3301": 6464710.86,
+        "l2_norm": 0.9959,
+        "change_2018_2025": 0.0145,
+        "sim_to_sea": 0.3051,
+        "sim_to_tallinn": 0.4702,
+        "sim_to_soomaa_bog": 0.6457
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          27.31,
+          58.28
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "karula_hilly_forest",
+        "name": "Karula Hilly Forest",
+        "land_cover_class": "mixed_forest",
+        "clc_hint": "313 Mixed forest",
+        "lon": 26.525,
+        "lat": 57.72,
+        "x_3301": 650448.88,
+        "y_3301": 6400380.85,
+        "l2_norm": 0.9977,
+        "change_2018_2025": 0.0237,
+        "sim_to_sea": 0.3042,
+        "sim_to_tallinn": 0.482,
+        "sim_to_soomaa_bog": 0.5948
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          26.525,
+          57.72
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "raplamaa_farmland",
+        "name": "Raplamaa Farm Mosaic",
+        "land_cover_class": "cropland",
+        "clc_hint": "242 Complex cultivation",
+        "lon": 24.72,
+        "lat": 58.96,
+        "x_3301": 541427.14,
+        "y_3301": 6535882.44,
+        "l2_norm": 1.003,
+        "change_2018_2025": 0.0255,
+        "sim_to_sea": 0.3007,
+        "sim_to_tallinn": 0.5302,
+        "sim_to_soomaa_bog": 0.7228
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          24.72,
+          58.96
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "taevaskoja_pine",
+        "name": "Taevaskoja Pine Forest",
+        "land_cover_class": "coniferous_forest",
+        "clc_hint": "312 Coniferous forest",
+        "lon": 27.05,
+        "lat": 58.11,
+        "x_3301": 679736.2,
+        "y_3301": 6445073.4,
+        "l2_norm": 1.0001,
+        "change_2018_2025": 0.0208,
+        "sim_to_sea": 0.2957,
+        "sim_to_tallinn": 0.4511,
+        "sim_to_soomaa_bog": 0.6053
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          27.05,
+          58.11
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "tallinn_airport",
+        "name": "Tallinn Airport",
+        "land_cover_class": "industrial",
+        "clc_hint": "124 Airports",
+        "lon": 24.832,
+        "lat": 59.413,
+        "x_3301": 547245.16,
+        "y_3301": 6586415.35,
+        "l2_norm": 0.9991,
+        "change_2018_2025": 0.1095,
+        "sim_to_sea": 0.2918,
+        "sim_to_tallinn": 0.5397,
+        "sim_to_soomaa_bog": 0.7608
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          24.832,
+          59.413
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "amari_airbase",
+        "name": "\u00c4mari Airfield",
+        "land_cover_class": "industrial",
+        "clc_hint": "124 Airports",
+        "lon": 24.208,
+        "lat": 59.26,
+        "x_3301": 511864.43,
+        "y_3301": 6569096.38,
+        "l2_norm": 1.0034,
+        "change_2018_2025": 0.0473,
+        "sim_to_sea": 0.2896,
+        "sim_to_tallinn": 0.4531,
+        "sim_to_soomaa_bog": 0.7729
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          24.208,
+          59.26
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "korvemaa_pine",
+        "name": "K\u00f5rvemaa Sandy Pine",
+        "land_cover_class": "coniferous_forest",
+        "clc_hint": "312 Coniferous forest",
+        "lon": 25.67,
+        "lat": 59.38,
+        "x_3301": 594915.18,
+        "y_3301": 6583627.62,
+        "l2_norm": 1.0002,
+        "change_2018_2025": 0.0224,
+        "sim_to_sea": 0.2879,
+        "sim_to_tallinn": 0.4681,
+        "sim_to_soomaa_bog": 0.7226
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          25.67,
+          59.38
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "tartu_center",
+        "name": "Tartu Center",
+        "land_cover_class": "urban",
+        "clc_hint": "111 Continuous urban fabric",
+        "lon": 26.729,
+        "lat": 58.378,
+        "x_3301": 659616.7,
+        "y_3301": 6474082.99,
+        "l2_norm": 0.9998,
+        "change_2018_2025": 0.0284,
+        "sim_to_sea": 0.2847,
+        "sim_to_tallinn": 0.8897,
+        "sim_to_soomaa_bog": 0.5418
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          26.729,
+          58.378
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "sangla_peat",
+        "name": "Sangla Peat Field",
+        "land_cover_class": "mining",
+        "clc_hint": "131/412 Peat extraction",
+        "lon": 26.25,
+        "lat": 58.315,
+        "x_3301": 631847.38,
+        "y_3301": 6466030.29,
+        "l2_norm": 0.9993,
+        "change_2018_2025": 0.039,
+        "sim_to_sea": 0.2841,
+        "sim_to_tallinn": 0.5141,
+        "sim_to_soomaa_bog": 0.8225
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          26.25,
+          58.315
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "nomme_suburb",
+        "name": "N\u00f5mme Pine Suburb",
+        "land_cover_class": "suburban",
+        "clc_hint": "112 Discontinuous urban fabric",
+        "lon": 24.675,
+        "lat": 59.383,
+        "x_3301": 538363.87,
+        "y_3301": 6582973.26,
+        "l2_norm": 1.0005,
+        "change_2018_2025": 0.0377,
+        "sim_to_sea": 0.2808,
+        "sim_to_tallinn": 0.7502,
+        "sim_to_soomaa_bog": 0.6999
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          24.675,
+          59.383
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "soomaa_forest",
+        "name": "Soomaa Wet Forest",
+        "land_cover_class": "coniferous_forest",
+        "clc_hint": "312/313 Paludified forest",
+        "lon": 25.03,
+        "lat": 58.42,
+        "x_3301": 560186.18,
+        "y_3301": 6475975.58,
+        "l2_norm": 1.0,
+        "change_2018_2025": 0.0339,
+        "sim_to_sea": 0.2737,
+        "sim_to_tallinn": 0.5278,
+        "sim_to_soomaa_bog": 0.6629
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          25.03,
+          58.42
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "lahemaa_forest",
+        "name": "Lahemaa Mixed Forest",
+        "land_cover_class": "mixed_forest",
+        "clc_hint": "313 Mixed forest",
+        "lon": 25.88,
+        "lat": 59.54,
+        "x_3301": 606348.15,
+        "y_3301": 6601761.45,
+        "l2_norm": 1.0037,
+        "change_2018_2025": 0.0392,
+        "sim_to_sea": 0.2666,
+        "sim_to_tallinn": 0.5056,
+        "sim_to_soomaa_bog": 0.7314
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          25.88,
+          59.54
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "emajoe_suursoo",
+        "name": "Emaj\u00f5e-Suursoo Delta Marsh",
+        "land_cover_class": "coastal_wetland",
+        "clc_hint": "411 Inland marshes",
+        "lon": 27.2,
+        "lat": 58.39,
+        "x_3301": 687081.95,
+        "y_3301": 6476635.46,
+        "l2_norm": 0.9981,
+        "change_2018_2025": 0.0603,
+        "sim_to_sea": 0.2557,
+        "sim_to_tallinn": 0.3409,
+        "sim_to_soomaa_bog": 0.8958
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          27.2,
+          58.39
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "muhu_alvar_pasture",
+        "name": "Muhu Alvar Pasture",
+        "land_cover_class": "grassland_alvar",
+        "clc_hint": "231/321 Pastures & alvar",
+        "lon": 23.22,
+        "lat": 58.62,
+        "x_3301": 454680.38,
+        "y_3301": 6498052.91,
+        "l2_norm": 1.0012,
+        "change_2018_2025": 0.0539,
+        "sim_to_sea": 0.2513,
+        "sim_to_tallinn": 0.5039,
+        "sim_to_soomaa_bog": 0.7512
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          23.22,
+          58.62
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "paldiski_port",
+        "name": "Paldiski South Harbour",
+        "land_cover_class": "industrial",
+        "clc_hint": "123/121 Port & industrial",
+        "lon": 24.098,
+        "lat": 59.338,
+        "x_3301": 505577.28,
+        "y_3301": 6577771.22,
+        "l2_norm": 1.0018,
+        "change_2018_2025": 0.0352,
+        "sim_to_sea": 0.2459,
+        "sim_to_tallinn": 0.6355,
+        "sim_to_soomaa_bog": 0.7397
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          24.098,
+          59.338
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "tallinn_center",
+        "name": "Tallinn Center",
+        "land_cover_class": "urban",
+        "clc_hint": "111 Continuous urban fabric",
+        "lon": 24.7536,
+        "lat": 59.437,
+        "x_3301": 542763.37,
+        "y_3301": 6589036.28,
+        "l2_norm": 1.0017,
+        "change_2018_2025": 0.0227,
+        "sim_to_sea": 0.2378,
+        "sim_to_tallinn": 1.0,
+        "sim_to_soomaa_bog": 0.4295
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          24.7536,
+          59.437
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "tootsi_peat_wind",
+        "name": "Tootsi Peat & Wind Park",
+        "land_cover_class": "mining",
+        "clc_hint": "131/412 Peat extraction",
+        "lon": 24.82,
+        "lat": 58.59,
+        "x_3301": 547684.44,
+        "y_3301": 6494739.46,
+        "l2_norm": 0.996,
+        "change_2018_2025": 0.064,
+        "sim_to_sea": 0.236,
+        "sim_to_tallinn": 0.5445,
+        "sim_to_soomaa_bog": 0.7956
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          24.82,
+          58.59
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "narva_quarry",
+        "name": "Narva Oil Shale Quarry",
+        "land_cover_class": "mining",
+        "clc_hint": "131 Mineral extraction sites",
+        "lon": 27.42,
+        "lat": 59.26,
+        "x_3301": 694994.35,
+        "y_3301": 6574050.05,
+        "l2_norm": 1.0015,
+        "change_2018_2025": 0.0882,
+        "sim_to_sea": 0.2321,
+        "sim_to_tallinn": 0.4214,
+        "sim_to_soomaa_bog": 0.8186
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          27.42,
+          59.26
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "peetri_suburb",
+        "name": "Peetri / Rae Suburb",
+        "land_cover_class": "suburban",
+        "clc_hint": "112 New suburban sprawl",
+        "lon": 24.812,
+        "lat": 59.392,
+        "x_3301": 546137.83,
+        "y_3301": 6584062.13,
+        "l2_norm": 1.0013,
+        "change_2018_2025": 0.0929,
+        "sim_to_sea": 0.229,
+        "sim_to_tallinn": 0.7979,
+        "sim_to_soomaa_bog": 0.7097
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          24.812,
+          59.392
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "viljandi_town",
+        "name": "Viljandi Town",
+        "land_cover_class": "urban",
+        "clc_hint": "112 Discontinuous urban fabric",
+        "lon": 25.595,
+        "lat": 58.364,
+        "x_3301": 593344.1,
+        "y_3301": 6470386.14,
+        "l2_norm": 0.9996,
+        "change_2018_2025": 0.0505,
+        "sim_to_sea": 0.2235,
+        "sim_to_tallinn": 0.8234,
+        "sim_to_soomaa_bog": 0.673
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          25.595,
+          58.364
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "saaremaa_deciduous",
+        "name": "Saaremaa Broad-Leaved Woods",
+        "land_cover_class": "mixed_forest",
+        "clc_hint": "311 Broad-leaved forest",
+        "lon": 22.66,
+        "lat": 58.46,
+        "x_3301": 421790.66,
+        "y_3301": 6480749.85,
+        "l2_norm": 0.999,
+        "change_2018_2025": 0.0646,
+        "sim_to_sea": 0.2217,
+        "sim_to_tallinn": 0.5597,
+        "sim_to_soomaa_bog": 0.743
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          22.66,
+          58.46
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "laanemaa_suursoo",
+        "name": "L\u00e4\u00e4nemaa Suursoo Bog",
+        "land_cover_class": "raised_bog",
+        "clc_hint": "412 Peat bogs",
+        "lon": 23.86,
+        "lat": 59.13,
+        "x_3301": 491984.1,
+        "y_3301": 6554604.9,
+        "l2_norm": 0.9994,
+        "change_2018_2025": 0.1392,
+        "sim_to_sea": 0.2197,
+        "sim_to_tallinn": 0.5418,
+        "sim_to_soomaa_bog": 0.8185
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          23.86,
+          59.13
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "eesti_power_plant",
+        "name": "Auvere / Eesti Power Plant",
+        "land_cover_class": "industrial",
+        "clc_hint": "121 Industrial & energy",
+        "lon": 27.905,
+        "lat": 59.272,
+        "x_3301": 722539.97,
+        "y_3301": 6576894.33,
+        "l2_norm": 0.9987,
+        "change_2018_2025": 0.0347,
+        "sim_to_sea": 0.2109,
+        "sim_to_tallinn": 0.7041,
+        "sim_to_soomaa_bog": 0.7572
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          27.905,
+          59.272
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "lasnamae_housing",
+        "name": "Lasnam\u00e4e Panel District",
+        "land_cover_class": "suburban",
+        "clc_hint": "111 High-density residential",
+        "lon": 24.845,
+        "lat": 59.442,
+        "x_3301": 547942.63,
+        "y_3301": 6589655.06,
+        "l2_norm": 1.0015,
+        "change_2018_2025": 0.1195,
+        "sim_to_sea": 0.2085,
+        "sim_to_tallinn": 0.747,
+        "sim_to_soomaa_bog": 0.6895
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          24.845,
+          59.442
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "tartumaa_arable",
+        "name": "Tartumaa Arable Belt",
+        "land_cover_class": "cropland",
+        "clc_hint": "211 Non-irrigated arable land",
+        "lon": 26.64,
+        "lat": 58.29,
+        "x_3301": 654799.56,
+        "y_3301": 6464081.0,
+        "l2_norm": 0.9994,
+        "change_2018_2025": 0.0343,
+        "sim_to_sea": 0.2054,
+        "sim_to_tallinn": 0.4929,
+        "sim_to_soomaa_bog": 0.6557
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          26.64,
+          58.29
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "kasari_floodplain",
+        "name": "Kasari Floodplain Meadow",
+        "land_cover_class": "coastal_wetland",
+        "clc_hint": "411 Inland marshes",
+        "lon": 23.85,
+        "lat": 58.73,
+        "x_3301": 491311.9,
+        "y_3301": 6510051.15,
+        "l2_norm": 1.0028,
+        "change_2018_2025": 0.1406,
+        "sim_to_sea": 0.204,
+        "sim_to_tallinn": 0.4375,
+        "sim_to_soomaa_bog": 0.7911
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          23.85,
+          58.73
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "harku_limestone",
+        "name": "Harku Limestone Quarry",
+        "land_cover_class": "mining",
+        "clc_hint": "131 Mineral extraction sites",
+        "lon": 24.588,
+        "lat": 59.393,
+        "x_3301": 533409.57,
+        "y_3301": 6584040.7,
+        "l2_norm": 1.0032,
+        "change_2018_2025": 0.0842,
+        "sim_to_sea": 0.2034,
+        "sim_to_tallinn": 0.6385,
+        "sim_to_soomaa_bog": 0.7955
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          24.588,
+          59.393
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "saaremaa_alvar",
+        "name": "Saaremaa Limestone Alvar",
+        "land_cover_class": "grassland_alvar",
+        "clc_hint": "321/322 Natural grassland & heath",
+        "lon": 22.15,
+        "lat": 58.37,
+        "x_3301": 391754.5,
+        "y_3301": 6471437.37,
+        "l2_norm": 1.0023,
+        "change_2018_2025": 0.0779,
+        "sim_to_sea": 0.2032,
+        "sim_to_tallinn": 0.453,
+        "sim_to_soomaa_bog": 0.8094
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          22.15,
+          58.37
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "otepaa_mosaic",
+        "name": "Otep\u00e4\u00e4 Hilly Mosaic",
+        "land_cover_class": "grassland_alvar",
+        "clc_hint": "243 Agriculture with natural veg",
+        "lon": 26.46,
+        "lat": 58.06,
+        "x_3301": 645189.21,
+        "y_3301": 6438080.18,
+        "l2_norm": 1.0007,
+        "change_2018_2025": 0.0722,
+        "sim_to_sea": 0.1946,
+        "sim_to_tallinn": 0.3937,
+        "sim_to_soomaa_bog": 0.7706
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          26.46,
+          58.06
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "kuressaare_town",
+        "name": "Kuressaare (Saaremaa)",
+        "land_cover_class": "suburban",
+        "clc_hint": "112 Discontinuous urban fabric",
+        "lon": 22.486,
+        "lat": 58.253,
+        "x_3301": 411116.41,
+        "y_3301": 6457916.5,
+        "l2_norm": 1.0022,
+        "change_2018_2025": 0.0255,
+        "sim_to_sea": 0.1944,
+        "sim_to_tallinn": 0.9239,
+        "sim_to_soomaa_bog": 0.515
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          22.486,
+          58.253
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "muuga_port",
+        "name": "Muuga Cargo Port",
+        "land_cover_class": "industrial",
+        "clc_hint": "123 Port areas",
+        "lon": 24.955,
+        "lat": 59.488,
+        "x_3301": 554110.32,
+        "y_3301": 6594862.98,
+        "l2_norm": 1.0026,
+        "change_2018_2025": 0.0556,
+        "sim_to_sea": 0.1934,
+        "sim_to_tallinn": 0.8837,
+        "sim_to_soomaa_bog": 0.5237
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          24.955,
+          59.488
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "pandivere_cropland",
+        "name": "Pandivere Karst Cropland",
+        "land_cover_class": "cropland",
+        "clc_hint": "211 Non-irrigated arable land",
+        "lon": 26.25,
+        "lat": 59.13,
+        "x_3301": 628802.95,
+        "y_3301": 6556756.99,
+        "l2_norm": 1.0025,
+        "change_2018_2025": 0.0658,
+        "sim_to_sea": 0.1896,
+        "sim_to_tallinn": 0.7726,
+        "sim_to_soomaa_bog": 0.7233
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          26.25,
+          59.13
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "haanja_upland_forest",
+        "name": "Haanja Upland Forest",
+        "land_cover_class": "mixed_forest",
+        "clc_hint": "313 Mixed forest",
+        "lon": 27.06,
+        "lat": 57.71,
+        "x_3301": 682356.78,
+        "y_3301": 6400595.22,
+        "l2_norm": 1.0008,
+        "change_2018_2025": 0.0679,
+        "sim_to_sea": 0.1894,
+        "sim_to_tallinn": 0.5507,
+        "sim_to_soomaa_bog": 0.7838
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          27.06,
+          57.71
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "aidu_quarry",
+        "name": "Aidu Reclaimed Quarry",
+        "land_cover_class": "mining",
+        "clc_hint": "131 Mineral extraction sites",
+        "lon": 27.055,
+        "lat": 59.322,
+        "x_3301": 673884.34,
+        "y_3301": 6579945.16,
+        "l2_norm": 1.0026,
+        "change_2018_2025": 0.084,
+        "sim_to_sea": 0.1869,
+        "sim_to_tallinn": 0.4159,
+        "sim_to_soomaa_bog": 0.8797
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          27.055,
+          59.322
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "parnu_center",
+        "name": "P\u00e4rnu Center",
+        "land_cover_class": "urban",
+        "clc_hint": "112 Discontinuous urban fabric",
+        "lon": 24.502,
+        "lat": 58.385,
+        "x_3301": 529363.51,
+        "y_3301": 6471725.11,
+        "l2_norm": 1.0013,
+        "change_2018_2025": 0.0341,
+        "sim_to_sea": 0.1806,
+        "sim_to_tallinn": 0.9247,
+        "sim_to_soomaa_bog": 0.4316
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          24.502,
+          58.385
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "kohtla_jarve_chem",
+        "name": "Kohtla-J\u00e4rve Industrial",
+        "land_cover_class": "industrial",
+        "clc_hint": "121 Industrial units",
+        "lon": 27.255,
+        "lat": 59.403,
+        "x_3301": 684821.57,
+        "y_3301": 6589493.52,
+        "l2_norm": 1.0051,
+        "change_2018_2025": 0.0403,
+        "sim_to_sea": 0.1776,
+        "sim_to_tallinn": 0.529,
+        "sim_to_soomaa_bog": 0.7966
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          27.255,
+          59.403
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "haapsalu_town",
+        "name": "Haapsalu Coastal Town",
+        "land_cover_class": "suburban",
+        "clc_hint": "112 Discontinuous urban fabric",
+        "lon": 23.541,
+        "lat": 58.943,
+        "x_3301": 473576.94,
+        "y_3301": 6533856.91,
+        "l2_norm": 0.997,
+        "change_2018_2025": 0.0286,
+        "sim_to_sea": 0.1775,
+        "sim_to_tallinn": 0.859,
+        "sim_to_soomaa_bog": 0.5875
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          23.541,
+          58.943
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "alutaguse_forest",
+        "name": "Alutaguse Boreal Forest",
+        "land_cover_class": "coniferous_forest",
+        "clc_hint": "312 Coniferous forest",
+        "lon": 27.32,
+        "lat": 59.14,
+        "x_3301": 689958.84,
+        "y_3301": 6560412.46,
+        "l2_norm": 0.9975,
+        "change_2018_2025": 0.0574,
+        "sim_to_sea": 0.1761,
+        "sim_to_tallinn": 0.3879,
+        "sim_to_soomaa_bog": 0.8125
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          27.32,
+          59.14
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "narva_center",
+        "name": "Narva Center",
+        "land_cover_class": "urban",
+        "clc_hint": "111/112 Urban fabric",
+        "lon": 28.1903,
+        "lat": 59.3772,
+        "x_3301": 738046.72,
+        "y_3301": 6589571.88,
+        "l2_norm": 1.0014,
+        "change_2018_2025": 0.0312,
+        "sim_to_sea": 0.1636,
+        "sim_to_tallinn": 0.8806,
+        "sim_to_soomaa_bog": 0.6072
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          28.1903,
+          59.3772
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "jarvamaa_farmland",
+        "name": "J\u00e4rvamaa Grain Plain",
+        "land_cover_class": "cropland",
+        "clc_hint": "211 Non-irrigated arable land",
+        "lon": 25.68,
+        "lat": 58.95,
+        "x_3301": 596682.98,
+        "y_3301": 6535757.03,
+        "l2_norm": 0.9973,
+        "change_2018_2025": 0.0937,
+        "sim_to_sea": 0.1635,
+        "sim_to_tallinn": 0.2834,
+        "sim_to_soomaa_bog": 0.6948
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          25.68,
+          58.95
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "voru_town",
+        "name": "V\u00f5ru Town",
+        "land_cover_class": "suburban",
+        "clc_hint": "112 Discontinuous urban fabric",
+        "lon": 27.0,
+        "lat": 57.844,
+        "x_3301": 678116.28,
+        "y_3301": 6415343.64,
+        "l2_norm": 1.0008,
+        "change_2018_2025": 0.0205,
+        "sim_to_sea": 0.1599,
+        "sim_to_tallinn": 0.8349,
+        "sim_to_soomaa_bog": 0.5657
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          27.0,
+          57.844
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "rakvere_town",
+        "name": "Rakvere Town",
+        "land_cover_class": "urban",
+        "clc_hint": "112 Discontinuous urban fabric",
+        "lon": 26.355,
+        "lat": 59.347,
+        "x_3301": 633962.83,
+        "y_3301": 6581121.63,
+        "l2_norm": 1.0006,
+        "change_2018_2025": 0.0433,
+        "sim_to_sea": 0.1583,
+        "sim_to_tallinn": 0.8713,
+        "sim_to_soomaa_bog": 0.6051
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          26.355,
+          59.347
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "viljandimaa_fields",
+        "name": "Viljandimaa Rolling Fields",
+        "land_cover_class": "cropland",
+        "clc_hint": "211 Non-irrigated arable land",
+        "lon": 25.52,
+        "lat": 58.23,
+        "x_3301": 589293.82,
+        "y_3301": 6455363.44,
+        "l2_norm": 1.0008,
+        "change_2018_2025": 0.0845,
+        "sim_to_sea": 0.1555,
+        "sim_to_tallinn": 0.3655,
+        "sim_to_soomaa_bog": 0.8211
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          25.52,
+          58.23
+        ]
+      }
+    },
+    {
+      "type": "Feature",
+      "properties": {
+        "landmark_id": "puhatu_bog",
+        "name": "Puhatu Mire Complex",
+        "land_cover_class": "raised_bog",
+        "clc_hint": "412 Peat bogs",
+        "lon": 27.64,
+        "lat": 59.165,
+        "x_3301": 708099.9,
+        "y_3301": 6564143.07,
+        "l2_norm": 0.9959,
+        "change_2018_2025": 0.0327,
+        "sim_to_sea": 0.1538,
+        "sim_to_tallinn": 0.4372,
+        "sim_to_soomaa_bog": 0.8028
+      },
+      "geometry": {
+        "type": "Point",
+        "coordinates": [
+          27.64,
+          59.165
+        ]
+      }
+    }
+  ]
+}

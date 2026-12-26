@@ -1,0 +1,189 @@
+{
+  "run_id": "run-20261226-095343",
+  "status": "passed",
+  "checks": [
+    {
+      "id": "geometry_valid",
+      "status": "passed",
+      "invalid_features": 0
+    },
+    {
+      "id": "crs_known",
+      "status": "passed",
+      "analysis_crs": "EPSG:3301",
+      "storage_crs": "EPSG:4326",
+      "raster_crs": "EPSG:3857"
+    },
+    {
+      "id": "row_count_gt_zero",
+      "status": "passed",
+      "landmark_rows": 64,
+      "years": [
+        2018,
+        2021,
+        2025
+      ]
+    },
+    {
+      "id": "no_duplicate_landmark_id",
+      "status": "passed",
+      "duplicates": 0
+    },
+    {
+      "id": "no_null_landmark_id",
+      "status": "passed",
+      "nulls": 0
+    },
+    {
+      "id": "source_semantics_verified",
+      "status": "passed",
+      "note": "Verified years 2018/2021/2025, nodata=-128, and prototype land_cover_class domains"
+    },
+    {
+      "id": "source_result_complete",
+      "status": "passed",
+      "tiles_per_year": {
+        "2018": 35,
+        "2021": 35,
+        "2025": 35
+      }
+    },
+    {
+      "id": "overrides_applied",
+      "status": "passed",
+      "overrides_declared": 0
+    },
+    {
+      "id": "manifest_graph_resolves",
+      "status": "passed"
+    },
+    {
+      "id": "view_controls_match_pipeline",
+      "status": "passed",
+      "canonical_cutoff": 0.6
+    },
+    {
+      "id": "manifest_report_parity",
+      "status": "passed"
+    },
+    {
+      "id": "multiyear_valid_coverage_pct",
+      "status": "passed",
+      "valid_coverage_by_year": {
+        "2018": 100.0,
+        "2021": 100.0,
+        "2025": 100.0
+      }
+    },
+    {
+      "id": "unit_norm_tolerance",
+      "status": "passed",
+      "min_norm": 0.9959,
+      "max_norm": 1.0051
+    },
+    {
+      "id": "sea_similarity_coherence",
+      "status": "passed",
+      "sim_gulf_finland_to_riga": 0.9961,
+      "sim_gulf_finland_to_tallinn": 0.2378
+    },
+    {
+      "id": "urban_and_bog_coherence",
+      "status": "passed",
+      "sim_tallinn_to_tartu": 0.8897,
+      "sim_soomaa_to_endla": 0.9373
+    },
+    {
+      "id": "temporal_change_range",
+      "status": "passed",
+      "min_change_2018_2025": 0.0064,
+      "max_change_2018_2025": 0.1406
+    },
+    {
+      "id": "prototype_count_n64",
+      "status": "passed",
+      "prototype_count": 64,
+      "curated_mean_coverage": 0.9758,
+      "curated_p01_coverage": 0.8878
+    },
+    {
+      "id": "tessera_cube_pinned",
+      "status": "passed",
+      "years": [
+        2018,
+        2021,
+        2025
+      ],
+      "cube_sha256": {
+        "2018": "sha256:5cac060c71537524e483be28d0aae5a6a1ca00441322ebd1e9a3348c7c169ad0",
+        "2021": "sha256:a9e50454dc4e09109ecf9c0bb2c0a514aab35460dc9413b31551297587ab0090",
+        "2025": "sha256:0f7aec7f963a15fb6cf3005c9eaee8f8680ee3fb7dfa9167ec887ca3f8501dfa"
+      },
+      "note": "Each committed cube matches the SHA-256 in its pinned extraction record (data/source)."
+    },
+    {
+      "id": "tessera_grid_alignment",
+      "status": "passed",
+      "aef_source_block_exact_matches": {
+        "2018": 549900,
+        "2021": 549900,
+        "2025": 549900
+      },
+      "cells": 549900
+    },
+    {
+      "id": "tessera_valid_coverage_pct",
+      "status": "passed",
+      "valid_coverage_by_year": {
+        "2018": 82.52,
+        "2021": 82.53,
+        "2025": 82.52
+      },
+      "note": "Cells without any valid TESSERA pixel (open sea outside the store's coverage) are nodata."
+    },
+    {
+      "id": "tessera_unit_norm_tolerance",
+      "status": "passed",
+      "min_norm": 0.9933,
+      "max_norm": 1.0046
+    },
+    {
+      "id": "tessera_nodata_rule_verified",
+      "status": "passed",
+      "checks_by_year": {
+        "2018": {
+          "chunks_checked": 120,
+          "chunks_with_nodata_pixels": 31,
+          "chunks_agreeing": 120,
+          "zero_vector_pixels": 636,
+          "nonfinite_scale_pixels": 636
+        },
+        "2021": {
+          "chunks_checked": 70,
+          "chunks_with_nodata_pixels": 7,
+          "chunks_agreeing": 70,
+          "zero_vector_pixels": 80,
+          "nonfinite_scale_pixels": 80
+        },
+        "2025": {
+          "chunks_checked": 60,
+          "chunks_with_nodata_pixels": 0,
+          "chunks_agreeing": 60,
+          "zero_vector_pixels": 0,
+          "nonfinite_scale_pixels": 0
+        }
+      }
+    },
+    {
+      "id": "tessera_prototype_classes_covered",
+      "status": "passed",
+      "tessera_prototypes": 64,
+      "missing_landmarks": [],
+      "classes_missing": []
+    }
+  ],
+  "started_at": "2026-12-26T09:53:43.279493+00:00",
+  "completed_at": "2026-12-26T09:54:20.802913+00:00",
+  "inputs_hash": "sha256:9df56aaeb48d49dcfa7077534d0da2ece6baa0901cfd250dff7d769a8b9df49e",
+  "outputs_hash": "sha256:5c68f6106d966535bd10c79d9c198c6613b6b94c8010f52884f8a26543ce3d88"
+}

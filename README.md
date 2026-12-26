@@ -4,7 +4,7 @@ Source-backed geospatial applications built with [OpenMapStack](https://github.c
 
 ## Website usage and performance
 
-The gallery and the five GitHub Pages apps use one EU PostHog project. The shared
+The gallery and four GitHub Pages apps use one EU PostHog project. The shared
 configuration is [shared/analytics.js](shared/analytics.js). Its project token is
 a public browser credential, not an administrative API key.
 
@@ -15,18 +15,18 @@ to the EU PostHog service and allow the GitHub Pages origin via CORS.
 
 - Collection runs only at `jaakla.github.io/openmapstack-samples/`, excluding
   localhost, automated/headless browsers, offline mode and Do Not Track/GPC.
-- Each event has a `site` field: `gallery`, `tallinn-transit`, `pv-location`,
-  `toompea-3d`, `battlefield-visibility` or `detailplaneering`.
+- Each event has a `site` field: `gallery`, `pv-location`, `toompea-3d`,
+  `battlefield-visibility` or `detailplaneering`. `tallinn-transit` sends to the
+  same project from [its own repository](https://github.com/jaakla/tallinn-transit).
 - Page views, page leaves and numeric Web Vitals are collected. The apps add
-  `map_ready`, `planner_ready`, `route_search_completed`, `calculation_completed`,
+  `map_ready`, `calculation_completed`,
   `feature_used` and gallery `demo_opened` events where applicable. Filter
-  `initial=false` to separate rider-initiated searches/calculations from startup.
+  `initial=false` to separate user-initiated calculations from startup.
 - Session recordings, input autocapture, heatmaps, surveys, console recordings
   and person profiles are disabled. Only approved event properties are sent;
   URL queries/fragments, addresses, coordinates and arbitrary DOM data are removed.
 - Analytics is optional and loaded asynchronously. A blocked SDK cannot prevent
-  an app from loading. The Tallinn offline manifest includes the local wrapper;
-  the external SDK is not required for offline routing or maps.
+  an app from loading.
 
 In PostHog open **Web Analytics** (including its **Web Vitals** tab), filter by
 path or `site`, and create an insight for a custom event with a `site` breakdown.
@@ -35,13 +35,17 @@ an authenticated PostHog account. Validate collection by opening a published app
 in a normal browser; automated tests deliberately do not count as visitors.
 
 Vite includes the wrapper before inventories/offline manifests are generated.
-Each app pins the shared runtime and build plugin hash in its inventoried Vite
-configuration; update all four pins when either shared source changes.
+Each Vite app builds from its own copy in `<app>/analytics/`, so a project folder
+can be copied elsewhere and rebuilt. Edit only `shared/`, then run
+`node shared/sync-analytics.mjs` to refresh the copies; the test below fails when a
+copy differs, is missing or has an extra file beside it. Each app also pins the
+runtime and build plugin hash in its inventoried Vite configuration; update all
+three pins when either source changes.
 The planning atlas retains its accepted canonical snapshot in `published/`;
 `prepare-pages.mjs` records the added script's source/served HTML hashes in
 `delivery-transform.json` without altering analytical inputs or geometries.
 The two externally hosted Worker demos linked from the gallery, the Tartu school walking
-coverage dashboard, the Tallinn tram options dashboard, the Estonia nuclear site screening dashboard and the Urban walking network audit dashboard (committed pipeline outputs) are not instrumented;
+coverage dashboard, the Tallinn tram options dashboard, the Estonia nuclear site screening dashboard, the Urban walking & cycling network audit dashboard and the Estonia satellite embeddings browser (committed pipeline outputs) are not instrumented;
 their outbound gallery clicks are counted.
 
 Run `node --test shared/analytics.test.mjs` to check the collection guards and
@@ -49,27 +53,11 @@ payload filtering. Those checks also run in the Pages workflow. After assembly,
 `node shared/verify-analytics-builds.mjs _site` checks the final canonical/standalone
 pages, including inline script execution mode and site/release attribution.
 
-## Tallinn liigub
-
-Tallinn bus and tram map with live vehicles, direction arrows and clearly labelled average-speed estimates, stop and address search, scheduled departures, and local departure-time/arrival-deadline journey planning. Save the app, GTFS schedules and city basemap for offline use. A small relay handles public GPS requests; journeys stay on the device.
-
-- [Run locally, sources, tests and reproducible pipeline](tallinn-transit/README.md)
-- [Open the public app](https://jaakla.github.io/openmapstack-samples/tallinn-transit/)
-- GPS and address search use the deployed Cloudflare Worker; maps, timetables and walking routes also work offline after downloading the app's data package.
-
-## Detailplaneering · Idaringtee 21
-
-Explore the Idaringtee 21 detailed plan in Tartu in 3D, with 32 proposed main-building masses, official terrain, aerial imagery and 1,115 existing building footprints within 1 km. Compare the proposal with the existing situation and inspect the original georeferenced drawing. The interface is in Estonian, with light/dark OSM basemaps and switchable utility and functional-context layers.
-
-[![Idaringtee 21 detailed plan](gallery/detailplaneering-preview.png)](https://jaakla.github.io/openmapstack-samples/detailplaneering/)
-
-- [Run the atlas, sources and reproducible pipeline](detailplaneering/README.md)
-
 ## Tallinn new tram line options
 
-Which of the tram lines Tallinn has been discussing would serve the most people, and how do they stand in the city's plans? Twenty-three alignments, from the funded Pelguranna branch and the abandoned Liivalaia line to the corridors of the 2019 feasibility study, are drawn along the real street network or the city's published corridor drawings and measured by residents, workplace floor area, public services and development within a walk of modelled stops. Walking distance and the weighting of the criteria are live controls; each line shows the documents behind its strategy fit and the benefit-cost ratio the 2019 study gave its corridor. The lines are hypothetical readings of public descriptions, not designed alignments.
+Which of the tram lines Tallinn has been discussing would serve the most people, and how do they stand in the city's plans? Twenty-eight alignments, from the funded Pelguranna branch and the abandoned Liivalaia line to the corridors of the 2019 feasibility study, are drawn along the real street network or the city's published corridor drawings and measured by residents, workplace floor area, public services and development within a walk of modelled stops. Walking distance and the weighting of the criteria are live controls; each line shows the documents behind its strategy fit and the benefit-cost ratio the 2019 study gave its corridor. The lines are hypothetical readings of public descriptions, not designed alignments.
 
-[![Tallinn with twenty-three proposed tram lines and their walking catchments beside a ranking of the options](gallery/tallinn-tram-options-preview.png)](https://jaakla.github.io/openmapstack-samples/tallinn-tram-options/)
+[![Tallinn and its surroundings with twenty-eight proposed tram lines and their walking catchments beside a ranking of the options](gallery/tallinn-tram-options-preview.png)](https://jaakla.github.io/openmapstack-samples/tallinn-tram-options/)
 
 - [Open the dashboard](https://jaakla.github.io/openmapstack-samples/tallinn-tram-options/)
 - [Results, method, limits, sources and reproducible pipeline](tallinn-tram-options/README.md)
@@ -100,6 +88,15 @@ How accurately do OpenStreetMap street, walkway, and cycling networks represent 
 
 - [Open the dashboard](https://jaakla.github.io/openmapstack-samples/urban-network-audit/)
 - [Method, findings, OpenMapBench tasks and reproducible pipeline](urban-network-audit/README.md)
+
+## Estonia satellite embeddings
+
+Explore two satellite embedding models across Estonia in a pure static browser dashboard: Google & Google DeepMind's **AlphaEarth Foundations** 64-D annual embeddings (`GOOGLE/SATELLITE_EMBEDDING/V1/ANNUAL`, years 2018, 2021 and 2025) and **TESSERA v1.1** 128-D embeddings (Feng et al. 2025, CC0) on the same grid. A model selector drives every operation: click anywhere to compute instant similarity heatmaps across 5 metrics, run few-shot multi-reference biotope matching with leave-one-out outlier detection, inspect multi-year diffs and 3-year trajectories, run vector arithmetic, unsupervised K-Means++, distant analog search, or global typicality — decoded against 64 curated Estonian land-cover prototypes (one bank per model) plus live OSM/CORINE tags. Compare mode shows both models' heatmaps for one click side by side; the two embedding spaces are never mixed and are compared only by rank. Zooming in streams native **10 m** pixels directly in the browser via HTTP `Range` from Source Cooperative (AlphaEarth COGs, TESSERA Zarr shards) with zero backend server.
+
+[![Interactive heatmap of Estonia showing 64-D AlphaEarth satellite embedding similarity to Soomaa Kuresoo raised bog](gallery/estonia-embeddings-browser-preview.png)](https://jaakla.github.io/openmapstack-samples/estonia-embeddings-browser/)
+
+- [Open the dashboard](https://jaakla.github.io/openmapstack-samples/estonia-embeddings-browser/)
+- [Architecture, optimal-n study, sources and reproducible pipeline](estonia-embeddings-browser/README.md)
 
 ## Solar Atlas
 
@@ -135,7 +132,7 @@ Explore simulated hostile UAVs over downtown Helsinki using 2021 city LiDAR, inc
 
 Compare proposed Emajõgi crossings and their impact on walking and cycling accessibility.
 
-[![Tartu bridge analysis with proposed crossings and accessibility gains](gallery/tartu-sillad-preview.png)](https://tartu-sillad.jaak-laineste.workers.dev/)
+[![Tartu bridge analysis with proposed crossings and accessibility gains](gallery/tartu-sillad-preview.png)](https://tartu-sillad.jaak-laineste.workers.dev/en/)
 
 ### Urban Heat Island
 
@@ -143,11 +140,51 @@ Explore a kriged temperature surface, census block groups, model settings and he
 
 [![Urban Heat Island kriging dashboard with temperature surface and model controls](gallery/urban-heat-dashboard-preview.png)](https://urban-heat-dashboard.jaak-laineste.workers.dev/)
 
+## Tallinn liigub
+
+Tallinn bus, tram and Elron train map with live vehicles and a door-to-door journey planner that also works offline. It depends on live external feeds, so it has its own repository, CI and monitoring since 20 December 2026.
+
+- [Source, tests and pipeline](https://github.com/jaakla/tallinn-transit)
+- [Open the public app](https://jaakla.github.io/tallinn-transit/)
+- The old address `openmapstack-samples/tallinn-transit/` redirects there. [`moved/`](moved/) holds the redirect and the service worker that retires the old one.
+
+## Detailplaneering · Idaringtee 21
+
+Explore the Idaringtee 21 detailed plan in Tartu in 3D, with 32 proposed main-building masses, official terrain, aerial imagery and 1,115 existing building footprints within 1 km. Compare the proposal with the existing situation and inspect the original georeferenced drawing. The interface is in Estonian, with light/dark OSM basemaps and switchable utility and functional-context layers.
+
+[![Idaringtee 21 detailed plan](gallery/detailplaneering-preview.png)](https://jaakla.github.io/openmapstack-samples/detailplaneering/)
+
+- [Run the atlas, sources and reproducible pipeline](detailplaneering/README.md)
+
+## Lembitu 1b and Väike kaar 41 · sunlight and noise
+
+How could the housing allowed by Tartu detailed plan DP-25-003 shade its neighbours? No design exists yet, so the 3D view starts from ten hypothetical buildings within the city's order (3–8 storeys) that can be moved, turned and resized. It shows shadows by date and time, direct-sun hours for 123 neighbours before and after, and, for each neighbour, the worst position of a single building that a search found. The adjacent Tartu Mill elevator and the silos and halls planned in DP-18-017 are part of the scene. A separate theme shows the mill's noise maps from that plan next to an independent 3D calculation; one of the four compared maps misses the agreement criterion and is reported as a warning. The interface is in Estonian. It is a screening view, not a sunlight or noise assessment.
+
+[![3D view of the Lembitu 1b and Väike kaar 41 area with ten hypothetical buildings, planned silos and neighbour sunlight results](gallery/lembitu-insolatsioon-preview.png)](https://jaakla.github.io/openmapstack-samples/lembitu-insolatsioon/)
+
+- [Open the dashboard](https://jaakla.github.io/openmapstack-samples/lembitu-insolatsioon/)
+- [Method, limits, sources and reproducible pipeline](lembitu-insolatsioon/README.md)
+
 ## Publishing
 
 The shared `Deploy GitHub Pages` workflow tests and builds the existing demos and verifies the prepared Idaringtee 21 publication on pull requests and pushes to `main`. Pushes to `main` publish the prepared browser assets under `detailplaneering/`, `pv-location/`, `toompea-3d/`, `battlefield-visibility/` and `tartu-school-walk/`; the [site root](https://jaakla.github.io/openmapstack-samples/) is a gallery linking these local demos and the external Cloudflare demos. Solar Atlas also runs browser interaction tests and rebuilds its canonical analysis and provenance from committed source snapshots.
 
 Normal Pages builds use committed browser assets and skip raw Git LFS downloads. Toompea's original large LAZ survey files use Git LFS; full GIS recompilation requires `git lfs pull` and the numerical/desktop dependencies documented in that project. UAV visibility's raw acquisitions are excluded from normal git; its project documentation describes acquisition and full recompilation.
+
+## OpenMapStack compatibility & reanalysis
+
+[`samples.yaml`](samples.yaml) records each sample's creation skill version, upgrade status, compatibility tier (`canary` / `sentinel` / `external`), and reanalysis invariants. [`scripts/oms_compat.py`](scripts/oms_compat.py) and [`.github/workflows/oms-compat.yml`](.github/workflows/oms-compat.yml) run zero-token OpenMapStack CLI checks (`doctor`, `validate`, `verify --fast`, and optional `verify --rerun`) across all samples, updating [`compat/latest.json`](compat/latest.json) and the metadata badges in [`index.html`](index.html). For agent-driven surgical upgrades (`upgrade`) or greenfield evaluations (`comparable` with locked sources, or `full` with open source discovery), use [`scripts/reanalyze.py`](scripts/reanalyze.py) or [`.github/workflows/oms-reanalyze.yml`](.github/workflows/oms-reanalyze.yml). See [`docs/compat-and-reanalyze.md`](docs/compat-and-reanalyze.md) for usage.
+
+## "Build this for my area" banner
+
+The Tartu school walk, Solar Atlas and Tallinn tram options pages load the
+[OpenMapStack build banner](https://github.com/jaakla/openmapstack-skills/blob/main/docs/build-for-my-area.md):
+a corner button that opens a form and writes a prompt for the visitor's own agent and area.
+[shared/build-banner.mjs](shared/build-banner.mjs) adds the script line to the assembled
+pages during the Pages build, so the committed dashboards and run records do not change. To
+add a demo, first add its prompt to `site/build/prompts.json` in `openmapstack-skills`, then
+list its folder in that file. The banner reports only "opened" and "copied" with the demo id
+to the same PostHog project; it sends nothing the visitor types.
 
 ## Web analytics
 

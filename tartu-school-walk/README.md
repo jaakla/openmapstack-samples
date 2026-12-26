@@ -30,7 +30,9 @@ using the numbers.
 ## Open it
 
 - **Dashboard:** `dashboard.html` (open the file, or serve the folder: `python -m http.server`). Walk limit and
-  school set are live controls; anything other than the accepted run is labelled exploratory.
+  school set are live controls; anything other than the accepted run is labelled exploratory. Includes a
+  **Findings** sidebar tab rendered from `findings.md`.
+- **Findings:** `findings.md` (structured `openmapstack-findings/v1` narrative with canonical numbers and caveats).
 - **QGIS:** `project.qgz`, opened from this folder. Same layers and styles, EPSG:3301, Maa- ja Ruumiamet base map.
 - **Tables:** `data/derived/area-summary.{csv,xlsx}`, `data/derived/coverage-matrix.{csv,xlsx}`.
 
@@ -69,7 +71,7 @@ All metric work is in EPSG:3301 (L-EST97). `project.yaml` holds every source, as
 ## Rerun
 
 ```bash
-python -m pip install -r requirements.txt 'openmapstack[geo]==0.4.0'
+python -m pip install -r requirements.txt 'openmapstack[geo]==0.6.0'
 openmapstack validate project.yaml          # audit the manifest and the last run
 openmapstack run project.yaml               # canonical run (about 30 s)
 openmapstack verify project.yaml --rerun    # rebuild in an empty workspace and compare
@@ -89,12 +91,14 @@ paints. Without QGIS a standalone XML builder writes the same layer tree and the
 
 | Path | What |
 |---|---|
-| `project.yaml` | Canonical manifest (`openmapstack-project/v1`) |
+| `project.yaml` | Canonical manifest (`openmapstack-project/v1` + `openmapstack-delivery/v1`) |
+| `findings.md` | Structured findings narrative (`openmapstack-findings/v1`), also rendered in the dashboard Findings tab |
 | `pipeline.py` | Analysis, in fifteen commented steps |
-| `view.py`, `qgis_build.py`, `dashboard.template.html` | QGIS project, validation stage, dashboard, run record |
+| `view.py`, `qgis_build.py`, `dashboard.template.html` | QGIS project, validation stage, dashboard, delivery evidence, run record |
 | `acquire.py` | How the source snapshots were pulled |
 | `data/source/` | Immutable source snapshots (19 MB) and `acquisition.json` |
 | `data/derived/` | Outputs: buildings (GeoParquet), schools, walksheds, unserved areas, tables, GeoPackage for QGIS |
+| `delivery/` | Delivery target evidence (`dashboard-evidence.json`, `qgis-evidence.json`) |
 | `validation/latest-report.json`, `runs/` | Machine-readable checks and run records |
 | `vendor/` | MapLibre GL JS 5.6.0 (BSD-3-Clause) |
 

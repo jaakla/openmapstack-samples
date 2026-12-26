@@ -35,6 +35,10 @@ The shared Pages workflow publishes the demo under `battlefield-visibility/`.
 PR CI builds/tests both demos and assembles one Pages artifact; pushes to `main`
 deploy it. The root page is a gallery linking both independent demos.
 
+`analytics/` holds this project's copy of the website usage script and its Vite
+plugin, so the folder builds without the rest of the repository. The copies come
+from `shared/` in the samples repository; do not edit them here.
+
 Orbit with one finger or mouse drag; pan with two fingers/right drag; pinch or
 scroll to zoom. Tap the ground or enter a full **MGRS** reference such as
 `35V LG 85200 71300` to move own position (2 m AGL). A reference selects the

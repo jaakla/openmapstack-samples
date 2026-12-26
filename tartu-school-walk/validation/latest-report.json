@@ -1,5 +1,5 @@
 {
-  "run_id": "run-20261110-131318",
+  "run_id": "run-20261208-202132",
   "status": "warning",
   "checks": [
     {
@@ -153,7 +153,7 @@
     {
       "id": "manifest_graph_resolves",
       "status": "passed",
-      "steps": 15,
+      "steps": 17,
       "problems": []
     },
     {
@@ -175,80 +175,8 @@
     },
     {
       "id": "qgis_runtime_load",
-      "qgis_version": "3.34.4-Prizren",
-      "layers": [
-        {
-          "name": "Excluded by override",
-          "valid": true,
-          "crs": "EPSG:4326",
-          "features": 2,
-          "painted_pixels": 72
-        },
-        {
-          "name": "Schools",
-          "valid": true,
-          "crs": "EPSG:4326",
-          "features": 40,
-          "painted_pixels": 793
-        },
-        {
-          "name": "Unserved areas (beyond 15 min)",
-          "valid": true,
-          "crs": "EPSG:4326",
-          "features": 70,
-          "painted_pixels": 3311
-        },
-        {
-          "name": "Homes by walking time to school",
-          "valid": true,
-          "crs": "EPSG:3301",
-          "features": 14228,
-          "painted_pixels": 3862
-        },
-        {
-          "name": "15-minute walkshed (network reach)",
-          "valid": true,
-          "crs": "EPSG:4326",
-          "features": 1,
-          "painted_pixels": 4187
-        },
-        {
-          "name": "Population grid 1 km (2024)",
-          "valid": true,
-          "crs": "EPSG:4326",
-          "features": 197,
-          "painted_pixels": 2974
-        },
-        {
-          "name": "Districts and settlements",
-          "valid": true,
-          "crs": "EPSG:4326",
-          "features": 30,
-          "painted_pixels": 3153
-        }
-      ],
-      "basemaps": [
-        {
-          "name": "Maa- ja Ruumiamet base map (WMS)",
-          "found": true,
-          "valid": true,
-          "crs": "EPSG:3301",
-          "crs_valid": true,
-          "painted_pixels": 804,
-          "checked": true
-        },
-        {
-          "name": "OpenStreetMap (XYZ)",
-          "found": true,
-          "valid": true,
-          "crs": "EPSG:3857",
-          "crs_valid": true,
-          "painted_pixels": 0,
-          "checked": false
-        }
-      ],
-      "problems": [],
-      "status": "passed"
+      "status": "not_testable",
+      "reason": "No QGIS install found; project.qgz was written by the standalone XML builder and not opened in QGIS."
     },
     {
       "id": "population_conserved",
@@ -324,6 +252,6 @@
     "school_set": "basic_all",
     "walk_minutes": 15
   },
-  "inputs_hash": "sha256:ca9d1ce7e2ef193a1da7ff8043749251e76206c7b773d68debda14435299a3e0",
-  "outputs_hash": "sha256:04496f7acb770a5da14f5c5c3674f4d865082bda9dc16d3e606d7c85a23fef96"
+  "inputs_hash": "sha256:b664e7c61606bda0a73d008b8093502951d8144ac337e0a580eb61acfe9161e8",
+  "outputs_hash": "sha256:3b46b2a25c7238b0d058f56c7ec722934a7431e6b6b796d230b1ed20dd7f4f59"
 }
