@@ -1,0 +1,385 @@
+{
+  "run_id": "run-20261130-172746",
+  "status": "warning",
+  "checks": [
+    {
+      "id": "geometry_valid",
+      "status": "passed",
+      "features_checked": 25258,
+      "invalid_or_empty": {
+        "tartu_defects": 0,
+        "tartu_cycling_defects": 0,
+        "tallinn_defects": 0,
+        "tallinn_cycling_defects": 0,
+        "riga_defects": 0,
+        "riga_cycling_defects": 0,
+        "districts_summary": 0,
+        "transit_stops": 0,
+        "schools": 0,
+        "cycling_stress_gaps": 0
+      }
+    },
+    {
+      "id": "crs_known",
+      "status": "passed",
+      "analysis_crs_by_city": {
+        "tartu": "EPSG:3301",
+        "tallinn": "EPSG:3301",
+        "riga": "EPSG:3059"
+      },
+      "files": {
+        "tartu-defects.parquet": "EPSG:3301",
+        "tartu-cycling-defects.parquet": "EPSG:3301",
+        "tallinn-defects.parquet": "EPSG:3301",
+        "tallinn-cycling-defects.parquet": "EPSG:3301",
+        "riga-defects.parquet": "EPSG:3059",
+        "riga-cycling-defects.parquet": "EPSG:3059",
+        "tartu-defects.geojson": "EPSG:4326",
+        "tartu-cycling-defects.geojson": "EPSG:4326",
+        "tallinn-defects.geojson": "EPSG:4326",
+        "tallinn-cycling-defects.geojson": "EPSG:4326",
+        "riga-defects.geojson": "EPSG:4326",
+        "riga-cycling-defects.geojson": "EPSG:4326",
+        "districts-summary.geojson": "EPSG:4326",
+        "transit-stops.geojson": "EPSG:4326",
+        "schools.geojson": "EPSG:4326",
+        "cycling-stress-gaps.geojson": "EPSG:4326"
+      },
+      "known_locations": {
+        "tartu": {
+          "landmark": "Tartu Town Hall Square (Raekoja plats)",
+          "expected_district": "Kesklinna",
+          "matched_districts": [
+            "Kesklinna"
+          ],
+          "ok": true
+        },
+        "tallinn": {
+          "landmark": "Tallinn Town Hall Square (Raekoja plats)",
+          "expected_district": "Vanalinn",
+          "matched_districts": [
+            "Vanalinn"
+          ],
+          "ok": true
+        },
+        "riga": {
+          "landmark": "Freedom Monument (Brīvības piemineklis)",
+          "expected_district": "Centrs",
+          "matched_districts": [
+            "Centrs"
+          ],
+          "ok": true
+        }
+      }
+    },
+    {
+      "id": "layers_within_aoi",
+      "status": "passed",
+      "aoi_wgs84": [
+        23.85,
+        56.8,
+        26.9,
+        59.62
+      ],
+      "layers_checked": 10,
+      "outside": {}
+    },
+    {
+      "id": "row_count_gt_zero",
+      "status": "passed",
+      "rows": {
+        "tartu_defects": 1039,
+        "tartu_cycling_defects": 608,
+        "tallinn_defects": 5845,
+        "tallinn_cycling_defects": 1713,
+        "riga_defects": 8469,
+        "riga_cycling_defects": 2318,
+        "districts_summary": 160,
+        "cycling_stress_gaps": 1756,
+        "city_scorecard": 3,
+        "cycling_scorecard": 3,
+        "mode_scorecard": 6,
+        "cycling_district_summary": 160,
+        "defect_class_summary": 18,
+        "cycling_defect_class_summary": 18,
+        "precision_audit": 21,
+        "review_sample": 216,
+        "portability_metrics": 3
+      }
+    },
+    {
+      "id": "no_duplicate_defect_id",
+      "status": "passed",
+      "total_defects": 19992,
+      "duplicates": 0
+    },
+    {
+      "id": "source_semantics_verified",
+      "status": "passed",
+      "predicates_checked": 14,
+      "values_seen": {
+        "tartu_auth_walkways.Liik": [
+          "13",
+          "15",
+          "18"
+        ],
+        "tartu_etak_roads.tyyp": [
+          "10",
+          "20",
+          "30",
+          "40",
+          "50",
+          "60",
+          "70",
+          "80"
+        ],
+        "tartu_etak_buildings.tyyp": [
+          "10",
+          "20",
+          "30",
+          "40",
+          "50"
+        ],
+        "tartu_schools.Liik": [
+          "1",
+          "2",
+          "3",
+          "4",
+          "6"
+        ],
+        "tartu_osm_ways.highway": "19 distinct values",
+        "riga_auth_velo.veloinfra": [
+          "Dalīti gājēju un velosipēdu ceļi",
+          "Kopīgi gājēju un velosipēdu ceļi",
+          "Kopīgs sab.transp. un velosatiksmes savienojums",
+          "Plānotā veloinfrastruktūra",
+          "Rekomendējošās velojoslas",
+          "Velo maršruts",
+          "Veloinfrastruktūru savienojošs maršruts",
+          "Velojoslas",
+          "Velosipēdu ceļi"
+        ],
+        "riga_schools_iksd.izgl_iesta": "259 distinct values",
+        "riga_osm_ways.highway": "19 distinct values",
+        "tallinn_tar_streets.tyyp_id": [
+          "0",
+          "120",
+          "130",
+          "210",
+          "220",
+          "230",
+          "240",
+          "250",
+          "410",
+          "420"
+        ],
+        "tallinn_tar_walkways_prepared.kate": [
+          "A",
+          "B",
+          "Mk",
+          "Pk",
+          "kumm",
+          "puit",
+          "tehismuru"
+        ],
+        "tallinn_auth_cycleways.source_layer": [
+          "ETAK_kergliiklustee",
+          "Tallinn_Kergliiklusteed",
+          "Teeregister_Muutee",
+          "Teeregister_Riikmuu"
+        ],
+        "tallinn_buildings.tyyp_tekst": [
+          "Ehitatav hoone",
+          "Elu- või ühiskondlik hoone",
+          "Garaaž",
+          "Kelder",
+          "Kõrval- või tootmishoone",
+          "Muu",
+          "Vare",
+          "Vundament"
+        ],
+        "tallinn_schools.ownership": [
+          "municipal",
+          "private_or_state"
+        ],
+        "tallinn_osm_ways.highway": "19 distinct values"
+      },
+      "problems": [],
+      "unknown_kept_unknown": "Unlabelled OSM surface/lit/sidewalk tags remain missing (flagged as semantic defects) and Riga unreviewed sample rows remain unreviewed rather than assumed true."
+    },
+    {
+      "id": "source_result_complete",
+      "status": "passed",
+      "sources_checked": 28,
+      "hash_mismatch": [],
+      "incomplete": []
+    },
+    {
+      "id": "overrides_applied",
+      "status": "passed",
+      "results": [
+        {
+          "id": "OVERRIDE-001",
+          "source": "tartu_schools",
+          "status": "applied",
+          "target_in_source": true,
+          "excluded_from_effective": true
+        },
+        {
+          "id": "OVERRIDE-002",
+          "source": "tartu_schools",
+          "status": "applied",
+          "target_in_source": true,
+          "excluded_from_effective": true
+        },
+        {
+          "id": "OVERRIDE-003",
+          "source": "tallinn_schools",
+          "status": "applied",
+          "target_in_source": true,
+          "excluded_from_effective": true
+        },
+        {
+          "id": "OVERRIDE-004",
+          "source": "tallinn_schools",
+          "status": "applied",
+          "target_in_source": true,
+          "excluded_from_effective": true
+        }
+      ],
+      "review_samples": {
+        "tartu_reviewed": 72,
+        "tallinn_unreviewed": 72,
+        "riga_unreviewed": 72
+      }
+    },
+    {
+      "id": "manifest_graph_resolves",
+      "status": "passed",
+      "steps": 8,
+      "problems": []
+    },
+    {
+      "id": "view_controls_match_pipeline",
+      "status": "passed",
+      "controls": 17,
+      "problems": []
+    },
+    {
+      "id": "repaired_accessibility_monotonic",
+      "status": "passed",
+      "violations": [],
+      "note": "Adding topology repair bridges to the OSM walkable graph never increases walking time for any residential building."
+    },
+    {
+      "id": "all_six_defect_classes_detected",
+      "status": "passed",
+      "missing": [],
+      "walk_classes": [
+        "disconnected_island",
+        "missing_crossing",
+        "near_miss_node",
+        "auth_osm_mismatch",
+        "missing_semantics",
+        "building_reach_gap"
+      ],
+      "cycling_classes": [
+        "cycle_disconnected_island",
+        "cycle_arterial_stress_gap",
+        "cycle_steps_barrier",
+        "cycle_auth_mismatch",
+        "cycle_rough_or_untagged_surface",
+        "cycle_dedicated_reach_gap"
+      ]
+    },
+    {
+      "id": "tartu_precision_above_target",
+      "status": "passed",
+      "reviewed": 72,
+      "decided": 65,
+      "precision_pct": 89.2,
+      "ci95_pct": [
+        79.4,
+        94.7
+      ],
+      "note": "Stratified 72-defect Tartu desk-audit precision against OSM tags and authoritative ETAK/municipal geometry (orthophoto field sign-off pending)."
+    },
+    {
+      "id": "riga_precision_review_status",
+      "status": "not_testable",
+      "sampled": 72,
+      "reviewed": 0,
+      "unreviewed": 72,
+      "reason": "Riga 72-item stratified sample is generated with LGIA orthophoto links in reviews/riga_defect_review.csv and awaits local orthophoto review."
+    },
+    {
+      "id": "tallinn_precision_review_status",
+      "status": "not_testable",
+      "sampled": 72,
+      "reviewed": 0,
+      "unreviewed": 72,
+      "reason": "Tallinn 72-item stratified sample is generated with Maa-amet orthophoto & OSM links in reviews/tallinn_defect_review.csv and awaits local orthophoto review."
+    },
+    {
+      "id": "portability_thin_adapter",
+      "status": "passed",
+      "tallinn_city_specific_loc": 162,
+      "tallinn_city_specific_share_pct": 4.83,
+      "riga_city_specific_loc": 126,
+      "riga_city_specific_share_pct": 3.8,
+      "shared_core_loc": 2074,
+      "core_forks": 0,
+      "note": "Both Tallinn and Riga adapt the shared audit core with zero core forks and <15% city-specific code/config."
+    },
+    {
+      "id": "cycling_tiers_monotonic",
+      "status": "passed",
+      "violations": [],
+      "school_10min_tiers_pct": {
+        "tartu": [
+          53.8,
+          91.1,
+          93.2
+        ],
+        "tallinn": [
+          66.9,
+          92.8,
+          97.8
+        ],
+        "riga": [
+          22.6,
+          77.8,
+          86.8
+        ]
+      },
+      "note": "Nested 3-tier cycling accessibility (dedicated <= legal low-stress <= everyday practical) is monotonically non-decreasing in all three cities."
+    },
+    {
+      "id": "manifest_report_parity",
+      "status": "passed",
+      "declared": 18,
+      "reported": 18,
+      "missing_or_repeated": [],
+      "undeclared": []
+    }
+  ],
+  "headline": {
+    "tartu_quality_index": 84.7,
+    "tallinn_quality_index": 86.6,
+    "riga_quality_index": 74.6,
+    "tartu_cycling_quality_index": 84.1,
+    "tallinn_cycling_quality_index": 86.0,
+    "riga_cycling_quality_index": 57.3,
+    "tartu_defects": 1039,
+    "tallinn_defects": 5845,
+    "riga_defects": 8469,
+    "tartu_cycling_defects": 608,
+    "tallinn_cycling_defects": 1713,
+    "riga_cycling_defects": 2318,
+    "tartu_precision_pct": 89.2,
+    "tallinn_adapter_share_pct": 4.83,
+    "riga_adapter_share_pct": 3.8
+  },
+  "inputs_hash": "sha256:f3b83710b3a6240ffa00d09d545afe8a3a1f9a393faaff6a6755b361797f0e67",
+  "outputs_hash": "sha256:1a38c360a66ec53f32773737538c464a6c8fa9c0d04b2287e1b147cfbb390003"
+}

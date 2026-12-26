@@ -1,0 +1,19 @@
+city_id,city_name,defect_class,label,category,defect_count,residents_within_200m,median_severity
+tartu,Tartu,cycle_disconnected_island,Disconnected bikeway island,continuity,64,32477,47.2
+tartu,Tartu,cycle_arterial_stress_gap,Unprotected >=50 km/h arterial,protection,100,33314,58.5
+tartu,Tartu,cycle_steps_barrier,Steps / dismount barrier,barrier,89,60598,72.0
+tartu,Tartu,cycle_auth_mismatch,Registered bikeway missing in OSM,conflation,298,123636,48.3
+tartu,Tartu,cycle_rough_or_untagged_surface,Rough or untagged bike surface,surface,27,15004,41.3
+tartu,Tartu,cycle_dedicated_reach_gap,Dedicated bikeway reach gap,accessibility,30,6096,49.1
+tallinn,Tallinn,cycle_disconnected_island,Disconnected bikeway island,continuity,190,143053,39.5
+tallinn,Tallinn,cycle_arterial_stress_gap,Unprotected >=50 km/h arterial,protection,407,313061,57.8
+tallinn,Tallinn,cycle_steps_barrier,Steps / dismount barrier,barrier,365,339732,72.0
+tallinn,Tallinn,cycle_auth_mismatch,Registered bikeway missing in OSM,conflation,433,364926,52.8
+tallinn,Tallinn,cycle_rough_or_untagged_surface,Rough or untagged bike surface,surface,233,152742,55.4
+tallinn,Tallinn,cycle_dedicated_reach_gap,Dedicated bikeway reach gap,accessibility,85,17512,51.0
+riga,Riga,cycle_disconnected_island,Disconnected bikeway island,continuity,144,66534,45.6
+riga,Riga,cycle_arterial_stress_gap,Unprotected >=50 km/h arterial,protection,1249,592201,59.3
+riga,Riga,cycle_steps_barrier,Steps / dismount barrier,barrier,216,95322,72.0
+riga,Riga,cycle_auth_mismatch,Registered bikeway missing in OSM,conflation,24,17286,76.2
+riga,Riga,cycle_rough_or_untagged_surface,Rough or untagged bike surface,surface,54,24143,54.0
+riga,Riga,cycle_dedicated_reach_gap,Dedicated bikeway reach gap,accessibility,631,331781,65.6

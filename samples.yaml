@@ -303,6 +303,48 @@ samples:
         - id: official_kunda_sites
           description: Three active Viru-Nigula/Kunda candidate sites retain ~88-93% of their area under mapped open-data criteria.
 
+  - id: urban-network-audit
+    title: Urban walking & cycling audit (Tartu · Tallinn · Riga)
+    kind: local
+    path: urban-network-audit
+    project_file: urban-network-audit/project.yaml
+    live_url: https://jaakla.github.io/openmapstack-samples/urban-network-audit/
+    app_type: builtin-dashboard
+    tier: canary
+    skills:
+      created_with: "0.5.0"
+      created_at: "2026-11-30"
+      upgraded_to: null
+      upgraded_at: null
+      pinned_cli: "openmapstack==0.5.0"
+      requirements_file: urban-network-audit/requirements.txt
+    compat:
+      baseline_mode: committed_artifacts
+      rerun_eligible_ci: false
+      note: >-
+        Committed 0.5.0 multi-city walking and cycling network quality audit
+        (Tartu, Tallinn, Riga) with findings.md, desk-audit precision sample,
+        and OpenMapBench task pack; verified locally with Playwright and
+        evaluated against OpenMapStack 0.6.0 validate and verify --fast.
+    reanalyze:
+      prompt: >-
+        Build a reproducible multi-city OpenMapStack audit comparing
+        OpenStreetMap walking and cycling networks against open municipal and
+        national registers across Tartu (EPSG:3301), Tallinn (EPSG:3301,
+        including public TAR street axes and prepared paved walkway
+        centerlines), and Riga (EPSG:3059), modelling country-specific cycling
+        laws and everyday riding tiers, quantifying transit and school access
+        impacts, and delivering an interactive dashboard with a findings tab.
+      pinned_sources_dir: urban-network-audit/data/source
+      expected_crs: EPSG:3301; EPSG:3059
+      invariants:
+        - id: city_mode_scores
+          description: Mode-specific scores for Tartu (Walk ~84.7, Cycling ~84.1), Tallinn (Walk ~86.6, Cycling ~86.0), and Riga (Walk ~74.6, Cycling ~57.3) with zero core code forks across city adapters.
+        - id: desk_audit_precision
+          description: Stratified n=72 desk audit of Tartu walking defects achieves >= 80% precision (89.2% baseline).
+        - id: cycling_tier_reach_lift
+          description: Modelling legal low-stress and everyday riding tiers lifts 10-min school cycling reach from dedicated-only baselines in Tallinn (66.9% -> 92.8% -> 97.8%) and Riga (22.6% -> 77.8% -> 86.8%).
+
   - id: estonia-embeddings-browser
     title: Estonia satellite embeddings
     kind: local

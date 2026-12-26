@@ -1,0 +1,2737 @@
+{
+  "schema": "openmapstack-delivery-evidence/v1",
+  "metadata": {
+    "schema": "openmapstack-view/v1",
+    "target": "dashboard",
+    "kind": "dashboard",
+    "semantics": {
+      "project_id": "urban-network-audit",
+      "interpretation": {
+        "objective": "Ingest pinned OSM pedestrian/cycling/street graphs and open authoritative registers for Tartu (EPSG:3301), Tallinn (EPSG:3301, including public TAR and prepared walkway centerlines), and Riga (EPSG:3059) through one shared city-agnostic audit engine; detect six walking and six cycling defect classes; quantify dual-graph pedestrian and 3-tier country-law cycling accessibility to GTFS transit stops and schools; evaluate stratified review precision with 95% Wilson CIs; and measure cross-city portability effort.",
+        "assumptions": [
+          {
+            "id": "A1",
+            "statement": "Each city's geometry, distances, and graph lengths are measured strictly in its own national projected CRS: EPSG:3301 (L-EST97) for Tartu and Tallinn, and EPSG:3059 (LKS-92) for Riga; EPSG:4326 is used for interchange/web delivery only.",
+            "rationale": "Avoids Web Mercator or geographic degree distortion across two different Baltic UTM/TM zones."
+          },
+          {
+            "id": "A2",
+            "statement": "OSM graph connectivity is constructed strictly from shared OSM node IDs, so geometrically crossing ways without a shared node remain disconnected in the as-mapped routing graph.",
+            "rationale": "Matches how real OSM pedestrian routing engines (OSRM, Valhalla) behave and ensures un-noded crossings surface as genuine routing defects."
+          },
+          {
+            "id": "A3",
+            "statement": "Walkable OSM edges exclude ways with foot=no/private/use_sidepath and access=no/private (unless foot is explicitly permitted). Streets tagged sidewalk=separate without foot=use_sidepath remain connected in the walkable graph.",
+            "rationale": "Matches standard OSM pedestrian routing semantics (Valhalla/OSRM); sidewalk=separate indicates separately mapped sidewalks without legally forbidding crossings or artificially severing slip-lanes and driveways into false islands."
+          },
+          {
+            "id": "A4",
+            "statement": "Missing road crossings are flagged only where dedicated non-step walkway dead-ends face across a carriageway within 6–26 m, have no mapped OSM crossing node within 14 m, and incur a >120 m graph detour or disconnection.",
+            "rationale": "The detour and existing-crossing filters eliminate trivial driveway stubs and already-mapped crosswalks."
+          },
+          {
+            "id": "A5",
+            "statement": "Walking speed is 4.8 km/h (80 m/min) with canonical thresholds of 5 min (400 m) to public transit stops and 15 min (1,200 m) to general-education schools, including straight-line building-to-node snap distances.",
+            "rationale": "Standard urban planning walking speed and thresholds, consistent with tartu-school-walk; sensitivity thresholds of 10 and 20 minutes are also computed."
+          },
+          {
+            "id": "A6",
+            "statement": "The topology-repaired accessibility scenario adds candidate repair bridges for Classes 1–3 (short island gaps <= 25 m, missing crossings, and near-miss/un-noded junctions) as an upper-bound sensitivity test.",
+            "rationale": "Quantifies the maximum resident benefit of fixing topology defects; physical feasibility of each crossing must be verified on orthophoto or in the field."
+          },
+          {
+            "id": "A7",
+            "statement": "Population from each 1 km official statistical grid cell is allocated dasymetrically to residential ETAK buildings (area × estimated floors) in Tartu, ETAK+EHR residential buildings (net floor area or footprint × floors) in Tallinn, and equally across authoritative municipal address points in Riga.",
+            "rationale": "Uses the highest-resolution open authoritative population and residential location registers available in each country."
+          },
+          {
+            "id": "A8",
+            "statement": "Authoritative conflation compares Tartu against ETAK e_501_tee_j and municipal LI_kergliiklusteed; Tallinn against public TAR t10_31_t2navav6rk, prepared paved walkway centerlines derived from TAR t02_51_maakate (tyyp_id=410), and municipal/state cycleway registers (Kergliiklusteed Tallinnas + ETAK/Teeregister); and Riga against municipal named streets (ielas.gpkg) and built cycleways (veloinfrastruktura.gpkg excluding planned corridors).",
+            "rationale": "Uses the best open authoritative network register published by each city; scope differences in courtyard/park path coverage are reported explicitly in findings."
+          },
+          {
+            "id": "A9",
+            "statement": "Tartu's 72-item stratified review sample was audited via cross-register desk inspection of OSM tags and authoritative ETAK/municipal geometry; Tallinn's and Riga's 72-item samples are preserved as unreviewed pending local orthophoto inspection.",
+            "rationale": "Maintains strict audit honesty: verified evidence is recorded per feature and unreviewed items remain explicitly unreviewed rather than assumed true."
+          },
+          {
+            "id": "A10",
+            "statement": "Cycling quality and 10-minute accessibility are modelled across three nested regimes grounded in national traffic law and real Baltic riding practice: (1) dedicated_only (cycleways and bicycle-designated paths, 18/14 km/h), (2) legal_low_stress (adding calm <=30 km/h residential/living streets at 15 km/h plus legal arterial-adjacent sidewalk fallback under Estonia's Liiklusseadus § 31–32 at 10 km/h and Latvia's CSN at 9 km/h), and (3) everyday_practical (adding legally permitted urban arterial carriageways at 11.5–12 km/h and general sidewalk fallback).",
+            "rationale": "Evaluating dedicated infrastructure alone understates real-world cycling reach in cities where formal bikeways are fragmented, while evaluating everyday riding alone hides high-stress arterial gaps and pedestrian-cyclist conflicts."
+          }
+        ]
+      },
+      "sources": {
+        "tartu_districts": {
+          "role": "authoritative_input",
+          "provider": "Tartu City Government GIS",
+          "dataset": "Urban city districts (KT_haldusjaotus layer 1)",
+          "source_url": "https://gis.tartulv.ee/arcgis/rest/services/Aluskaardid/KT_haldusjaotus/MapServer/1",
+          "access": {
+            "method": "api",
+            "retrieved_at": "2026-11-30T10:38:04.269136+00:00",
+            "downloaded_at": "2026-11-30T10:38:04.282948+00:00",
+            "file": {
+              "name": "districts.geojson",
+              "format": "GeoJSON (EPSG:4326)",
+              "size_bytes": 40619,
+              "row_count": 18,
+              "column_count": 3
+            },
+            "request_spec": "See acquire.py for bounded deterministic retrieval and pinning."
+          },
+          "version": {
+            "identifier": "KT_haldusjaotus/1 snapshot 2026-11-30",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tartu/districts.geojson",
+            "sha256": "sha256:387975ac349439039239d4a0b1622b50c0a7b23631ec34de7e9f74b9889fa8cf",
+            "captured_at": "2026-11-30T10:38:04.282948+00:00"
+          },
+          "selection": {
+            "filter": "all 18 urban districts",
+            "completeness": {
+              "matched": 18,
+              "returned": 18,
+              "page_size": 1000,
+              "pages": 1
+            }
+          },
+          "license": {
+            "name": "Tartu city open spatial data (public ArcGIS REST service)",
+            "url": "https://gis.tartulv.ee/arcgis/rest/services"
+          },
+          "schema": {
+            "crs": "EPSG:4326"
+          },
+          "rationale": "Defines the 18 official urban districts of Tartu city proper."
+        },
+        "tartu_auth_walkways": {
+          "role": "authoritative_input",
+          "provider": "Tartu City Government GIS",
+          "dataset": "Municipal walkway and cycleway register (LI_kergliiklusteed layer 0)",
+          "source_url": "https://gis.tartulv.ee/arcgis/rest/services/Kergliiklus/LI_kergliiklusteed/MapServer/0",
+          "access": {
+            "method": "api",
+            "retrieved_at": "2026-11-30T10:38:08.836278+00:00",
+            "downloaded_at": "2026-11-30T10:38:08.870972+00:00",
+            "file": {
+              "name": "auth_walkways_tartu.parquet",
+              "format": "GeoParquet (EPSG:3301)",
+              "size_bytes": 275757,
+              "row_count": 3514,
+              "column_count": 13
+            },
+            "request_spec": "See acquire.py for bounded deterministic retrieval and pinning."
+          },
+          "version": {
+            "identifier": "LI_kergliiklusteed/0 snapshot 2026-11-30",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tartu/auth_walkways_tartu.parquet",
+            "sha256": "sha256:4c15424854f195a11d4673eb66ed543e1e75f6980792e2600696f399224a2846",
+            "captured_at": "2026-11-30T10:38:08.870972+00:00"
+          },
+          "selection": {
+            "filter": "all features",
+            "completeness": {
+              "matched": 3514,
+              "returned": 3514,
+              "page_size": 1000,
+              "pages": 4
+            },
+            "semantic_predicates": [
+              {
+                "field": "Liik",
+                "domain_value": "13, 15, 18 = walkway/cycleway register classes"
+              }
+            ]
+          },
+          "license": {
+            "name": "Tartu city open spatial data (public ArcGIS REST service)",
+            "url": "https://gis.tartulv.ee/arcgis/rest/services"
+          },
+          "schema": {
+            "crs": "EPSG:3301"
+          },
+          "rationale": "Official municipal register of Tartu paved walkways and cycleways for OSM conflation."
+        },
+        "tartu_etak_roads": {
+          "role": "authoritative_input",
+          "provider": "Maa- ja Ruumiamet (Estonian Land and Spatial Development Board)",
+          "dataset": "ETAK road and path centerlines (etak:e_501_tee_j)",
+          "source_url": "https://gsavalik.envir.ee/geoserver/etak/ows",
+          "access": {
+            "method": "api",
+            "retrieved_at": "2026-11-30T10:38:17.396935+00:00",
+            "downloaded_at": "2026-11-30T10:38:17.564368+00:00",
+            "file": {
+              "name": "etak_roads.parquet",
+              "format": "GeoParquet (EPSG:3301)",
+              "size_bytes": 1757255,
+              "row_count": 16162,
+              "column_count": 42
+            },
+            "request_spec": "See acquire.py for bounded deterministic retrieval and pinning."
+          },
+          "version": {
+            "identifier": "ETAK WFS e_501_tee_j snapshot 2026-11-30",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tartu/etak_roads.parquet",
+            "sha256": "sha256:8160cb18d48616479220533a9865f2ccf57ad3bc69d9160620c2d18a5f7aeef4",
+            "captured_at": "2026-11-30T10:38:17.564368+00:00"
+          },
+          "selection": {
+            "filter": "Tartu urban bbox + 500 m buffer; pipeline keeps tyyp IN (50, 70, 80)",
+            "completeness": {
+              "matched": 16162,
+              "returned": 16162,
+              "page_size": 2500,
+              "pages": 7
+            },
+            "semantic_predicates": [
+              {
+                "field": "tyyp",
+                "domain_value": "50 = Tänav (street), 70 = Rada (path), 80 = Kergliiklustee (walkway/cycleway)"
+              }
+            ]
+          },
+          "license": {
+            "name": "CC BY 4.0 (Maa- ja Ruumiamet ETAK open data)",
+            "url": "https://geoportaal.maaruum.ee/eng/spatial-data/estonian-topographic-database-p305.html"
+          },
+          "schema": {
+            "crs": "EPSG:3301"
+          },
+          "rationale": "Authoritative national topographic road, street, cycleway, and path centerlines."
+        },
+        "tartu_etak_buildings": {
+          "role": "authoritative_input",
+          "provider": "Maa- ja Ruumiamet (Estonian Land and Spatial Development Board)",
+          "dataset": "ETAK building footprints (etak:e_401_hoone_ka)",
+          "source_url": "https://gsavalik.envir.ee/geoserver/etak/ows",
+          "access": {
+            "method": "api",
+            "retrieved_at": "2026-11-30T10:38:36.034508+00:00",
+            "downloaded_at": "2026-11-30T10:38:36.175747+00:00",
+            "file": {
+              "name": "etak_buildings.parquet",
+              "format": "GeoParquet (EPSG:3301)",
+              "size_bytes": 3042462,
+              "row_count": 24171,
+              "column_count": 7
+            },
+            "request_spec": "See acquire.py for bounded deterministic retrieval and pinning."
+          },
+          "version": {
+            "identifier": "ETAK WFS e_401_hoone_ka snapshot 2026-11-30",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tartu/etak_buildings.parquet",
+            "sha256": "sha256:3cadcc9f871b5ba0581b83d2a6eb3d6a6ef42584d208d681e3a7010e41513311",
+            "captured_at": "2026-11-30T10:38:36.175747+00:00"
+          },
+          "selection": {
+            "filter": "Tartu urban bbox + 500 m buffer; pipeline keeps tyyp = 10 and footprint >= 40 m²",
+            "completeness": {
+              "matched": 24171,
+              "returned": 24171,
+              "page_size": 2500,
+              "pages": 10
+            },
+            "semantic_predicates": [
+              {
+                "field": "tyyp",
+                "domain_value": "10 = Elu- või ühiskondlik hoone (residential or public building)"
+              }
+            ]
+          },
+          "license": {
+            "name": "CC BY 4.0 (Maa- ja Ruumiamet ETAK open data)",
+            "url": "https://geoportaal.maaruum.ee/eng/spatial-data/estonian-topographic-database-p305.html"
+          },
+          "schema": {
+            "crs": "EPSG:3301"
+          },
+          "rationale": "Authoritative building footprints with height and building type for dasymetric population allocation and building reach checks."
+        },
+        "tartu_schools": {
+          "role": "authoritative_input",
+          "provider": "Tartu City Government GIS",
+          "dataset": "Education institutions (LU_haridus_avalik layer 0)",
+          "source_url": "https://gis.tartulv.ee/arcgis/rest/services/Haridus/LU_haridus_avalik/MapServer/0",
+          "access": {
+            "method": "api",
+            "retrieved_at": "2026-11-30T10:38:36.616993+00:00",
+            "downloaded_at": "2026-11-30T10:38:36.628779+00:00",
+            "file": {
+              "name": "schools.geojson",
+              "format": "GeoJSON (EPSG:4326)",
+              "size_bytes": 27527,
+              "row_count": 42,
+              "column_count": 18
+            },
+            "request_spec": "See acquire.py for bounded deterministic retrieval and pinning."
+          },
+          "version": {
+            "identifier": "LU_haridus_avalik/0 snapshot 2026-11-30",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tartu/schools.geojson",
+            "sha256": "sha256:d18be1cc0df1d5019c7008a84ca94688c787f85cb3e63f2489bf3c86c181c6cb",
+            "captured_at": "2026-11-30T10:38:36.628779+00:00"
+          },
+          "selection": {
+            "filter": "Jaotus = 3; pipeline keeps Lopetamise_kp IS NULL and Liik IN (1, 2, 4)",
+            "completeness": {
+              "matched": 42,
+              "returned": 42,
+              "page_size": 1000,
+              "pages": 1
+            },
+            "semantic_predicates": [
+              {
+                "field": "Liik",
+                "domain_value": "1 = district basic school, 2 = citywide municipal school, 4 = other basic school"
+              }
+            ]
+          },
+          "license": {
+            "name": "Tartu city open spatial data (public ArcGIS REST service)",
+            "url": "https://gis.tartulv.ee/arcgis/rest/services"
+          },
+          "schema": {
+            "crs": "EPSG:4326"
+          },
+          "rationale": "Authoritative municipal register of operating general-education basic schools."
+        },
+        "tartu_transit_stops": {
+          "role": "authoritative_input",
+          "provider": "Estonian Public Transport Register (Peatus / Tartu GTFS)",
+          "dataset": "Tartu active public transit stops (GTFS stops.txt)",
+          "source_url": "https://eu-gtfs.remix.com/tartu.zip",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T10:37:47.822828+00:00",
+            "downloaded_at": "2026-11-30T10:38:36.711775+00:00",
+            "file": {
+              "name": "transit_stops.geojson",
+              "format": "GeoJSON (EPSG:4326)",
+              "size_bytes": 104065,
+              "row_count": 394,
+              "column_count": 7
+            },
+            "request_spec": "See acquire.py for bounded deterministic retrieval and pinning."
+          },
+          "version": {
+            "identifier": "Tartu GTFS snapshot 2026-11-30",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tartu/transit_stops.geojson",
+            "sha256": "sha256:e8e2f22757ee9f252e2512e666ec1776794faa2eacc7bc2b79fd96d0f15775f5",
+            "captured_at": "2026-11-30T10:38:36.711775+00:00"
+          },
+          "selection": {
+            "filter": "stops referenced in stop_times.txt inside Tartu urban frame"
+          },
+          "license": {
+            "name": "Estonian public open transport data (CC BY / public register)",
+            "url": "https://peatus.ee"
+          },
+          "schema": {
+            "crs": "EPSG:4326"
+          },
+          "rationale": "Active scheduled transit stops used as walking-accessibility destinations."
+        },
+        "tartu_population_grid": {
+          "role": "authoritative_input",
+          "provider": "Statistics Estonia (Statistikaamet) via Maa- ja Ruumiamet INSPIRE WFS",
+          "dataset": "Estonia 1 km x 1 km population grid (PD.StatisticalDistribution)",
+          "source_url": "https://inspire.geoportaal.ee/geoserver/PD_rahvastikutihedus/wfs",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T10:38:37.147527+00:00",
+            "downloaded_at": "2026-11-30T10:38:37.147527+00:00",
+            "file": {
+              "name": "population_grid_1km.parquet",
+              "format": "GeoParquet (EPSG:3301)",
+              "size_bytes": 17716,
+              "row_count": 196,
+              "column_count": 3
+            },
+            "request_spec": "See acquire.py for bounded deterministic retrieval and pinning."
+          },
+          "version": {
+            "identifier": "INSPIRE PD_rahvastikutihedus snapshot 2026-11-30",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tartu/population_grid_1km.parquet",
+            "sha256": "sha256:b8b23a729f04d88822e26eed1331e874b15b96baf85b9f393efd79e8b21939e5",
+            "captured_at": "2026-11-30T10:38:37.147527+00:00"
+          },
+          "selection": {
+            "filter": "cells intersecting Tartu urban frame + 2 km"
+          },
+          "license": {
+            "name": "CC0 1.0",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+          },
+          "schema": {
+            "crs": "EPSG:3301"
+          },
+          "rationale": "Official register-based 1 km population counts for weighting accessibility and defect impact."
+        },
+        "tartu_osm_ways": {
+          "role": "authoritative_input",
+          "provider": "OpenStreetMap contributors via Geofabrik",
+          "dataset": "OpenStreetMap street and walkway ways (Estonia extract, Tartu clip)",
+          "source_url": "https://download.geofabrik.de/europe/estonia-latest.osm.pbf",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T10:39:01.026648+00:00",
+            "downloaded_at": "2026-11-30T10:39:44.717946+00:00",
+            "file": {
+              "name": "osm_ways.parquet",
+              "format": "GeoParquet (EPSG:4326)",
+              "size_bytes": 2624902,
+              "row_count": 18117,
+              "column_count": 37
+            },
+            "request_spec": "See acquire.py for bounded deterministic retrieval and pinning."
+          },
+          "version": {
+            "identifier": "Geofabrik estonia-latest.osm.pbf clip 2026-11-30",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tartu/osm_ways.parquet",
+            "sha256": "sha256:c137a5d6378d3cc425427a46b9a0c86818697612496748c8f93147b5c4f35372",
+            "captured_at": "2026-11-30T16:52:52.075655+00:00"
+          },
+          "selection": {
+            "filter": "highway IN walkable/carriageway classes inside Tartu urban bbox + 500 m",
+            "semantic_predicates": [
+              {
+                "field": "highway",
+                "domain_value": "OSM highway classes (footway, path, cycleway, pedestrian, steps, residential, primary, secondary, tertiary, etc.)"
+              }
+            ]
+          },
+          "license": {
+            "name": "ODbL 1.0 (© OpenStreetMap contributors)",
+            "url": "https://www.openstreetmap.org/copyright"
+          },
+          "schema": {
+            "crs": "EPSG:4326"
+          },
+          "rationale": "Primary audited street and pedestrian network with exact OSM node IDs and pedestrian tags."
+        },
+        "tartu_osm_crossings": {
+          "role": "authoritative_input",
+          "provider": "OpenStreetMap contributors via Geofabrik",
+          "dataset": "OpenStreetMap pedestrian crossing nodes (Estonia extract, Tartu clip)",
+          "source_url": "https://download.geofabrik.de/europe/estonia-latest.osm.pbf",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T10:39:01.026648+00:00",
+            "downloaded_at": "2026-11-30T10:39:44.724341+00:00",
+            "file": {
+              "name": "osm_crossings.parquet",
+              "format": "GeoParquet (EPSG:4326)",
+              "size_bytes": 75423,
+              "row_count": 2513,
+              "column_count": 8
+            },
+            "request_spec": "See acquire.py for bounded deterministic retrieval and pinning."
+          },
+          "version": {
+            "identifier": "Geofabrik estonia-latest.osm.pbf clip 2026-11-30",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tartu/osm_crossings.parquet",
+            "sha256": "sha256:097ee490c98801ecd0f5580b48fc4dd293feb3267384a14c9803776d741ea5a5",
+            "captured_at": "2026-11-30T10:39:44.724341+00:00"
+          },
+          "selection": {
+            "filter": "highway = crossing OR crossing IS NOT NULL inside Tartu urban bbox"
+          },
+          "license": {
+            "name": "ODbL 1.0 (© OpenStreetMap contributors)",
+            "url": "https://www.openstreetmap.org/copyright"
+          },
+          "schema": {
+            "crs": "EPSG:4326"
+          },
+          "rationale": "Mapped OSM crossing nodes used to avoid falsely flagging existing crossings."
+        },
+        "riga_districts": {
+          "role": "authoritative_input",
+          "provider": "Riga City Municipality via data.gov.lv",
+          "dataset": "Riga official neighbourhoods (Rīgas apkaimes)",
+          "source_url": "https://data.gov.lv/dati/dataset/ddc24ef1-4db4-46ce-a035-258b6ed69d91/resource/7c652b48-c5ca-44a9-8dd2-32e869253f29/download/apkaimes.gpkg",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T10:39:44.928598+00:00",
+            "downloaded_at": "2026-11-30T10:39:44.976214+00:00",
+            "file": {
+              "name": "districts.geojson",
+              "format": "GeoJSON (EPSG:4326)",
+              "size_bytes": 206623,
+              "row_count": 58,
+              "column_count": 3
+            },
+            "request_spec": "See acquire.py for bounded deterministic retrieval and pinning."
+          },
+          "version": {
+            "identifier": "data.gov.lv rigas_apkaimes snapshot 2026-11-30",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/riga/districts.geojson",
+            "sha256": "sha256:3efea020c5585cedb1dd625db65002614a23bd6157adb3580f13e22bb3a3bcff",
+            "captured_at": "2026-11-30T10:39:44.976214+00:00"
+          },
+          "selection": {
+            "filter": "all 58 neighbourhoods"
+          },
+          "license": {
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "schema": {
+            "crs": "EPSG:4326"
+          },
+          "rationale": "Defines the 58 official neighbourhoods (apkaimes) of Riga city."
+        },
+        "riga_auth_streets": {
+          "role": "authoritative_input",
+          "provider": "Riga City Municipality via data.gov.lv",
+          "dataset": "Riga official street centerlines (Rīgas ielas)",
+          "source_url": "https://data.gov.lv/dati/dataset/4e2bd2d1-69e1-4598-b2f0-713e963e55e3/resource/a0cf4fdc-22f9-46ec-8b60-42d6ef23b1fd/download/ielas.gpkg",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T10:39:45.283761+00:00",
+            "downloaded_at": "2026-11-30T10:39:45.357790+00:00",
+            "file": {
+              "name": "auth_streets_riga.parquet",
+              "format": "GeoParquet (EPSG:3059)",
+              "size_bytes": 1044374,
+              "row_count": 11352,
+              "column_count": 7
+            },
+            "request_spec": "See acquire.py for bounded deterministic retrieval and pinning."
+          },
+          "version": {
+            "identifier": "data.gov.lv rigas-ielas-un-adreses snapshot 2026-11-30",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/riga/auth_streets_riga.parquet",
+            "sha256": "sha256:50031c6f280fe6739f2d7cd3bebce62523dc6d8ccc3819e60483dd5d57577d54",
+            "captured_at": "2026-11-30T10:39:45.357790+00:00"
+          },
+          "selection": {
+            "filter": "all street centerlines"
+          },
+          "license": {
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "schema": {
+            "crs": "EPSG:3059"
+          },
+          "rationale": "Authoritative municipal street register for OSM conflation in Riga."
+        },
+        "riga_auth_velo": {
+          "role": "authoritative_input",
+          "provider": "Riga City Municipality via data.gov.lv",
+          "dataset": "Riga cycling and shared pedestrian-cycle infrastructure (Veloinfrastruktūra)",
+          "source_url": "https://data.gov.lv/dati/dataset/2334b2aa-c65d-4d33-9f67-c718f08e0b2a/resource/b05f7f9b-4a4f-4095-8674-1062354cb4ab/download/veloinfrastruktura.gpkg",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T10:39:45.543653+00:00",
+            "downloaded_at": "2026-11-30T10:39:45.569068+00:00",
+            "file": {
+              "name": "auth_velo_riga.parquet",
+              "format": "GeoParquet (EPSG:3059)",
+              "size_bytes": 153895,
+              "row_count": 434,
+              "column_count": 5
+            },
+            "request_spec": "See acquire.py for bounded deterministic retrieval and pinning."
+          },
+          "version": {
+            "identifier": "data.gov.lv veloinfrastruktura snapshot 2026-11-30",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/riga/auth_velo_riga.parquet",
+            "sha256": "sha256:4675b6666110f95e0fa89f3407e5ad342ae48357197272a768c48bc871cb4da9",
+            "captured_at": "2026-11-30T10:39:45.569068+00:00"
+          },
+          "selection": {
+            "filter": "pipeline excludes veloinfra = 'Plānotā veloinfrastruktūra'",
+            "semantic_predicates": [
+              {
+                "field": "veloinfra",
+                "domain_value": "Built shared/segregated pedestrian-cycle paths & bike lanes; excludes Plānotā veloinfrastruktūra (planned)"
+              }
+            ]
+          },
+          "license": {
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "schema": {
+            "crs": "EPSG:3059"
+          },
+          "rationale": "Authoritative municipal active-mobility paths; planned-only corridors are explicitly excluded."
+        },
+        "riga_auth_addresses": {
+          "role": "authoritative_input",
+          "provider": "Riga City Municipality via data.gov.lv",
+          "dataset": "Riga authoritative address register points (Rīgas adreses)",
+          "source_url": "https://data.gov.lv/dati/dataset/4e2bd2d1-69e1-4598-b2f0-713e963e55e3/resource/7fc97d43-2c34-4301-8776-a5682273115e/download/adreses.gpkg",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T10:39:45.833385+00:00",
+            "downloaded_at": "2026-11-30T10:39:45.998084+00:00",
+            "file": {
+              "name": "auth_addresses_riga.parquet",
+              "format": "GeoParquet (EPSG:3059)",
+              "size_bytes": 1562423,
+              "row_count": 48775,
+              "column_count": 5
+            },
+            "request_spec": "See acquire.py for bounded deterministic retrieval and pinning."
+          },
+          "version": {
+            "identifier": "data.gov.lv rigas-ielas-un-adreses snapshot 2026-11-30",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/riga/auth_addresses_riga.parquet",
+            "sha256": "sha256:c65a53bf1bbbc501bcb068af96c918dfc1aa5f332509a86fc9aa2c503c6022b8",
+            "captured_at": "2026-11-30T10:39:45.998084+00:00"
+          },
+          "selection": {
+            "filter": "all Riga address points"
+          },
+          "license": {
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "schema": {
+            "crs": "EPSG:3059"
+          },
+          "rationale": "Authoritative municipal address locations for building reach and dasymetric population weighting."
+        },
+        "riga_schools_iksd": {
+          "role": "authoritative_input",
+          "provider": "Riga City Municipality (IKSD) via data.gov.lv",
+          "dataset": "Riga education, culture, and sports institution sites (IKSD)",
+          "source_url": "https://data.gov.lv/dati/dataset/cb4eb967-9c89-4a44-8e3f-a52ee057dd38/resource/c94f9e66-38bb-400d-a87a-c4b573b7c7f8/download/iksd_lietosana_nodotas_teritorijas.gpkg",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T10:39:46.201395+00:00",
+            "downloaded_at": "2026-11-30T10:39:46.228482+00:00",
+            "file": {
+              "name": "schools_iksd.geojson",
+              "format": "GeoJSON (EPSG:4326)",
+              "size_bytes": 464648,
+              "row_count": 324,
+              "column_count": 5
+            },
+            "request_spec": "See acquire.py for bounded deterministic retrieval and pinning."
+          },
+          "version": {
+            "identifier": "data.gov.lv iksd snapshot 2026-11-30",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/riga/schools_iksd.geojson",
+            "sha256": "sha256:77710fb3c1eaded93eb853ad12f6892cac61c9d41a067a1151818383df2cdf6e",
+            "captured_at": "2026-11-30T10:39:46.228482+00:00"
+          },
+          "selection": {
+            "filter": "pipeline keeps izgl_iesta matching pamatskola|vidusskola|ģimnāzija|sākumskola excluding sport/music/art/preschool",
+            "semantic_predicates": [
+              {
+                "field": "izgl_iesta",
+                "domain_value": "Institution name filtered to general-education schools (95 unique schools / 120 sites)"
+              }
+            ]
+          },
+          "license": {
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "schema": {
+            "crs": "EPSG:4326"
+          },
+          "rationale": "Authoritative municipal school register filtered explicitly to general-education primary and secondary schools."
+        },
+        "riga_transit_stops": {
+          "role": "authoritative_input",
+          "provider": "SIA Rīgas Satiksme via data.gov.lv",
+          "dataset": "Riga public transit stops (GTFS MarsrutuSaraksti10_2026.zip)",
+          "source_url": "https://data.gov.lv/dati/dataset/6d78358a-0095-4ce3-b119-6cde5d0ac54f/resource/2e3e9182-f294-48e5-a133-b45cec6ceda4/download/marsrutusaraksti10_2026.zip",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T10:39:46.522941+00:00",
+            "downloaded_at": "2026-11-30T10:39:46.564611+00:00",
+            "file": {
+              "name": "transit_stops.geojson",
+              "format": "GeoJSON (EPSG:4326)",
+              "size_bytes": 402002,
+              "row_count": 1621,
+              "column_count": 6
+            },
+            "request_spec": "See acquire.py for bounded deterministic retrieval and pinning."
+          },
+          "version": {
+            "identifier": "MarsrutuSaraksti10_2026.zip snapshot 2026-11-30",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/riga/transit_stops.geojson",
+            "sha256": "sha256:62c05a812ac6e2643e18a4f762bcd0b0898f5450e051be2587ec0e14e6aa2b0f",
+            "captured_at": "2026-11-30T10:39:46.564611+00:00"
+          },
+          "selection": {
+            "filter": "stops inside Riga bbox + 500 m"
+          },
+          "license": {
+            "name": "CC0 1.0",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+          },
+          "schema": {
+            "crs": "EPSG:4326"
+          },
+          "rationale": "Authoritative Rīgas Satiksme GTFS transit stops inside Riga city frame."
+        },
+        "riga_population_grid": {
+          "role": "authoritative_input",
+          "provider": "Central Statistical Bureau of Latvia (CSB) via data.gov.lv",
+          "dataset": "Latvia 1 km x 1 km population grid (grid_lv_1k + ter010_01.csv, 2026)",
+          "source_url": "https://data.gov.lv/dati/lv/dataset/f17c8da9-4002-45f6-a069-fb82de73b767/resource/9d24d973-7e0c-418d-b197-a2c20f90edd5/download/grid_lv_1k.zip + https://data.gov.lv/dati/dataset/ac38cc49-fb8c-492f-817b-4595a3576c04/resource/6a61c9a2-c303-4cb0-b4ee-23a530927801/download/ter010_01.csv",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T10:39:51.521567+00:00",
+            "downloaded_at": "2026-11-30T10:39:51.521567+00:00",
+            "file": {
+              "name": "population_grid_1km.parquet",
+              "format": "GeoParquet (EPSG:3059)",
+              "size_bytes": 39784,
+              "row_count": 930,
+              "column_count": 4
+            },
+            "request_spec": "See acquire.py for bounded deterministic retrieval and pinning."
+          },
+          "version": {
+            "identifier": "CSB ter010_01 2026 + grid_lv_1k snapshot 2026-11-30",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/riga/population_grid_1km.parquet",
+            "sha256": "sha256:1f88d2539f465a5b9eb0d02ca8f8ac6b2f3725b3db818559c40968336bbe58a6",
+            "captured_at": "2026-11-30T10:39:51.521567+00:00"
+          },
+          "selection": {
+            "filter": "SEX=T, AgeGroup=TOTAL, TIME=2026 clipped to Riga frame + 2 km"
+          },
+          "license": {
+            "name": "CC BY 4.0 / CC0 1.0 (CSB Latvia)",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "schema": {
+            "crs": "EPSG:3059"
+          },
+          "rationale": "Official 1 km register-based population grid for Riga accessibility weighting."
+        },
+        "riga_osm_ways": {
+          "role": "authoritative_input",
+          "provider": "OpenStreetMap contributors via Geofabrik",
+          "dataset": "OpenStreetMap street and walkway ways (Latvia extract, Riga clip)",
+          "source_url": "https://download.geofabrik.de/europe/latvia-latest.osm.pbf",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T10:40:37.499034+00:00",
+            "downloaded_at": "2026-11-30T10:41:30.644782+00:00",
+            "file": {
+              "name": "osm_ways.parquet",
+              "format": "GeoParquet (EPSG:4326)",
+              "size_bytes": 16199534,
+              "row_count": 114889,
+              "column_count": 37
+            },
+            "request_spec": "See acquire.py for bounded deterministic retrieval and pinning."
+          },
+          "version": {
+            "identifier": "Geofabrik latvia-latest.osm.pbf clip 2026-11-30",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/riga/osm_ways.parquet",
+            "sha256": "sha256:76194da50d2305d21093fcbfdf69973e69205c2a7b01e8acf3cbb0426419d35f",
+            "captured_at": "2026-11-30T16:54:29.454056+00:00"
+          },
+          "selection": {
+            "filter": "highway IN walkable/carriageway classes inside Riga bbox + 500 m",
+            "semantic_predicates": [
+              {
+                "field": "highway",
+                "domain_value": "OSM highway classes (footway, path, cycleway, pedestrian, steps, residential, primary, secondary, tertiary, etc.)"
+              }
+            ]
+          },
+          "license": {
+            "name": "ODbL 1.0 (© OpenStreetMap contributors)",
+            "url": "https://www.openstreetmap.org/copyright"
+          },
+          "schema": {
+            "crs": "EPSG:4326"
+          },
+          "rationale": "Primary audited street and pedestrian network for Riga with exact OSM node IDs and pedestrian tags."
+        },
+        "riga_osm_crossings": {
+          "role": "authoritative_input",
+          "provider": "OpenStreetMap contributors via Geofabrik",
+          "dataset": "OpenStreetMap pedestrian crossing nodes (Latvia extract, Riga clip)",
+          "source_url": "https://download.geofabrik.de/europe/latvia-latest.osm.pbf",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T10:40:37.499034+00:00",
+            "downloaded_at": "2026-11-30T10:41:30.654768+00:00",
+            "file": {
+              "name": "osm_crossings.parquet",
+              "format": "GeoParquet (EPSG:4326)",
+              "size_bytes": 204004,
+              "row_count": 7269,
+              "column_count": 8
+            },
+            "request_spec": "See acquire.py for bounded deterministic retrieval and pinning."
+          },
+          "version": {
+            "identifier": "Geofabrik latvia-latest.osm.pbf clip 2026-11-30",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/riga/osm_crossings.parquet",
+            "sha256": "sha256:ddd94c97e425ff60152ccd9d98329b61ed6abbbc71ea895bb39476020540c323",
+            "captured_at": "2026-11-30T10:41:30.654768+00:00"
+          },
+          "selection": {
+            "filter": "highway = crossing OR crossing IS NOT NULL inside Riga bbox"
+          },
+          "license": {
+            "name": "ODbL 1.0 (© OpenStreetMap contributors)",
+            "url": "https://www.openstreetmap.org/copyright"
+          },
+          "schema": {
+            "crs": "EPSG:4326"
+          },
+          "rationale": "Mapped OSM crossing nodes used to avoid falsely flagging existing crossings in Riga."
+        },
+        "tallinn_districts": {
+          "role": "authoritative_input",
+          "provider": "Tallinn Strategic Management Office (Tallinna Strateegiakeskus)",
+          "dataset": "Tallinn official neighbourhoods (asumid, Linnaosad_asumid layer 0)",
+          "source_url": "https://gis.tallinn.ee/arcgis/rest/services/Linnaosad_asumid/MapServer/0",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T14:41:27.471680+00:00",
+            "downloaded_at": "2026-11-30T14:41:27.471680+00:00",
+            "file": {
+              "name": "districts.geojson",
+              "format": "GeoJSON (EPSG:4326)",
+              "size_bytes": 565819,
+              "row_count": 84,
+              "column_count": 6
+            },
+            "request_spec": "See acquire.py (acquire_tallinn) for deterministic clipping and pinning."
+          },
+          "version": {
+            "identifier": "Linnaosad_asumid/0 snapshot 2026-11-24",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tallinn/districts.geojson",
+            "sha256": "sha256:661837b2d2b21d351609af99f78a07f94816483eb0831b1d594906e6029e3c0b",
+            "captured_at": "2026-11-30T14:41:27.471680+00:00"
+          },
+          "selection": {
+            "filter": "all 84 official asumid neighbourhoods",
+            "completeness": {
+              "matched": 84,
+              "returned": 84,
+              "page_size": 2000,
+              "pages": 1
+            }
+          },
+          "license": {
+            "name": "Tallinn open spatial data (public ArcGIS REST service)",
+            "url": "https://www.tallinn.ee/et/geoportaal/ruumiandmed"
+          },
+          "schema": {
+            "crs": "EPSG:4326"
+          },
+          "rationale": "Defines the 84 official neighbourhoods (asumid) of Tallinn city."
+        },
+        "tallinn_tar_streets": {
+          "role": "authoritative_input",
+          "provider": "Tallinn Strategic Management Office (Tallinna Strateegiakeskus)",
+          "dataset": "Tallinn Base Map Register (TAR) street and walkway axes (t10_31_t2navav6rk)",
+          "source_url": "https://www.tallinn.ee/et/geoportaal/ruumiandmed",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T14:41:27.845065+00:00",
+            "downloaded_at": "2026-11-30T14:41:27.845065+00:00",
+            "file": {
+              "name": "tar_streets_tallinn.parquet",
+              "format": "GeoParquet (EPSG:3301)",
+              "size_bytes": 3281392,
+              "row_count": 31756,
+              "column_count": 6
+            },
+            "request_spec": "See acquire.py (acquire_tallinn) for deterministic clipping and pinning."
+          },
+          "version": {
+            "identifier": "TAR_aluskaart_wgs84.gpkg t10_31_t2navav6rk (2026-11-03)",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tallinn/tar_streets_tallinn.parquet",
+            "sha256": "sha256:f48ac13533c474caa3cfd6c8ea308e498e21430cd06c4d46dae3a7c7db9ca9dc",
+            "captured_at": "2026-11-30T14:41:27.845065+00:00"
+          },
+          "selection": {
+            "filter": "all 31,756 street, footway, and cycleway centerlines reprojected to EPSG:3301",
+            "semantic_predicates": [
+              {
+                "field": "tyyp_id",
+                "domain_value": "250=Jalgtee, 410=Kergliiklustee, 420=Jalgrattatee; 120–240=street classes"
+              }
+            ]
+          },
+          "license": {
+            "name": "Tallinn public spatial register (TAR open spatial data)",
+            "url": "https://www.tallinn.ee/et/geoportaal/ruumiandmed"
+          },
+          "schema": {
+            "crs": "EPSG:3301"
+          },
+          "rationale": "Official municipal street and path centerline register (TAR) for OSM conflation in Tallinn."
+        },
+        "tallinn_tar_walkways_prepared": {
+          "role": "authoritative_input",
+          "provider": "Tallinn Strategic Management Office (TAR) / Tallinn Walkway Network Study",
+          "dataset": "Prepared paved walkway & cycleway centerlines derived from TAR t02_51_maakate (tyyp_id=410)",
+          "source_url": "https://www.tallinn.ee/et/geoportaal/ruumiandmed",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T14:41:28.242258+00:00",
+            "downloaded_at": "2026-11-30T14:41:28.242258+00:00",
+            "file": {
+              "name": "tar_walkways_prepared_tallinn.parquet",
+              "format": "GeoParquet (EPSG:3301)",
+              "size_bytes": 5690234,
+              "row_count": 77605,
+              "column_count": 7
+            },
+            "request_spec": "See acquire.py (acquire_tallinn) for deterministic clipping and pinning."
+          },
+          "version": {
+            "identifier": "kergliiklustee_teljed_v2.gpkg:kergliiklustee_telg (2026-11-19)",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tallinn/tar_walkways_prepared_tallinn.parquet",
+            "sha256": "sha256:94506f608b5468538201d454e598a3e3d774811ed50c86cd81066500fc383ded",
+            "captured_at": "2026-11-30T14:41:28.242258+00:00"
+          },
+          "selection": {
+            "filter": "all 77,605 paved walkway & cycleway medial-axis centerlines (1,774 km) with measured width and surface",
+            "semantic_predicates": [
+              {
+                "field": "kate",
+                "domain_value": "Paved surfaces: A (asphalt), B (concrete), Pk/Mk (paving/cobble), puit, kumm, tehismuru"
+              }
+            ]
+          },
+          "license": {
+            "name": "Tallinn public spatial register (TAR open spatial data)",
+            "url": "https://www.tallinn.ee/et/geoportaal/ruumiandmed"
+          },
+          "schema": {
+            "crs": "EPSG:3301"
+          },
+          "rationale": "High-resolution authoritative sidewalk and walkway centerline layer prepared from TAR land-cover polygons."
+        },
+        "tallinn_auth_cycleways": {
+          "role": "authoritative_input",
+          "provider": "Tallinn City & Estonian Transport Administration (Transpordiamet / ETAK)",
+          "dataset": "Tallinn municipal cycleways (Kergliiklusteed Tallinnas) + state ETAK/Teeregister kergliiklusteed",
+          "source_url": "https://www.tallinn.ee/et/geoportaal/ruumiandmed",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T14:41:28.418059+00:00",
+            "downloaded_at": "2026-11-30T14:41:28.418059+00:00",
+            "file": {
+              "name": "auth_cycleways_tallinn.parquet",
+              "format": "GeoParquet (EPSG:3301)",
+              "size_bytes": 717284,
+              "row_count": 4480,
+              "column_count": 5
+            },
+            "request_spec": "See acquire.py (acquire_tallinn) for deterministic clipping and pinning."
+          },
+          "version": {
+            "identifier": "Tallinn Lisa 4 + State Lisa 3 kergliiklusteed (2026-11-04)",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tallinn/auth_cycleways_tallinn.parquet",
+            "sha256": "sha256:27ad77c2a61a10c991cadf1cd8bc717fe8aebc231fa9cc98e3db85f85f26c729",
+            "captured_at": "2026-11-30T14:41:28.418059+00:00"
+          },
+          "selection": {
+            "filter": "1,007 Tallinn municipal cycleways/lanes + 3,473 ETAK/Muutee/Riikmuu kergliiklustee segments",
+            "semantic_predicates": [
+              {
+                "field": "source_layer",
+                "domain_value": "Tallinn_Kergliiklusteed, ETAK_kergliiklustee, Teeregister_Muutee, Teeregister_Riikmuu"
+              }
+            ]
+          },
+          "license": {
+            "name": "CC BY 4.0 / Public Estonian open spatial data",
+            "url": "https://www.tallinn.ee/et/geoportaal/ruumiandmed"
+          },
+          "schema": {
+            "crs": "EPSG:3301"
+          },
+          "rationale": "Official municipal and state cycleway/kergliiklustee layers for dedicated cycling conflation in Tallinn."
+        },
+        "tallinn_buildings": {
+          "role": "authoritative_input",
+          "provider": "Tallinn Geoportal / Maa- ja Ruumiamet / EHR",
+          "dataset": "Tallinn ETAK + EHR building footprints (ETAK_EHR_hooned layer 0)",
+          "source_url": "https://gis.tallinn.ee/arcgis/rest/services/valised_andmekogud/ETAK_EHR_hooned/MapServer/0",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T14:41:28.712427+00:00",
+            "downloaded_at": "2026-11-30T14:41:28.712427+00:00",
+            "file": {
+              "name": "buildings_tallinn.parquet",
+              "format": "GeoParquet (EPSG:3301)",
+              "size_bytes": 7581241,
+              "row_count": 50525,
+              "column_count": 9
+            },
+            "request_spec": "See acquire.py (acquire_tallinn) for deterministic clipping and pinning."
+          },
+          "version": {
+            "identifier": "ETAK_EHR_hooned/0 snapshot 2026-11-24",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tallinn/buildings_tallinn.parquet",
+            "sha256": "sha256:371800b762bb34655dab1d7d17c2c8ede1452ddaaa0136a2b0b167c5b3c07e24",
+            "captured_at": "2026-11-30T14:41:28.712427+00:00"
+          },
+          "selection": {
+            "filter": "all 50,525 building footprints; pipeline keeps tyyp_tekst=Elu- või ühiskondlik hoone and area >= 40 m²",
+            "completeness": {
+              "matched": 50525,
+              "returned": 50525,
+              "page_size": 2000,
+              "pages": 26
+            },
+            "semantic_predicates": [
+              {
+                "field": "tyyp_tekst",
+                "domain_value": "Elu- või ühiskondlik hoone (residential/public) vs Kõrval- või tootmishoone"
+              }
+            ]
+          },
+          "license": {
+            "name": "CC BY 4.0 / Public Estonian register open data",
+            "url": "https://geoportaal.maaruum.ee/eng/spatial-data/estonian-topographic-database-p305.html"
+          },
+          "schema": {
+            "crs": "EPSG:3301"
+          },
+          "rationale": "Authoritative building footprints with EHR floor counts and net floor area for dasymetric population allocation."
+        },
+        "tallinn_schools": {
+          "role": "authoritative_input",
+          "provider": "Tallinn Strategic Management Office (Tallinna Strateegiakeskus)",
+          "dataset": "Tallinn municipal, private, and state general-education schools (Haridus_veebikaart layers 0 & 2)",
+          "source_url": "https://gis.tallinn.ee/arcgis/rest/services/veebikaart/Haridus_veebikaart/MapServer/0",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T14:41:28.724264+00:00",
+            "downloaded_at": "2026-11-30T14:41:28.724264+00:00",
+            "file": {
+              "name": "schools.geojson",
+              "format": "GeoJSON (EPSG:4326)",
+              "size_bytes": 21614,
+              "row_count": 83,
+              "column_count": 6
+            },
+            "request_spec": "See acquire.py (acquire_tallinn) for deterministic clipping and pinning."
+          },
+          "version": {
+            "identifier": "Haridus_veebikaart/0+2 snapshot 2026-11-24",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tallinn/schools.geojson",
+            "sha256": "sha256:4d36059f8e9f496b46d819349814c7876818f612fc888624a19865af13a6fbcd",
+            "captured_at": "2026-11-30T14:41:28.724264+00:00"
+          },
+          "selection": {
+            "filter": "all 48 municipal + 35 private/state general-education schools (2 adult gymnasiums hidden by explicit overrides)",
+            "completeness": {
+              "matched": 83,
+              "returned": 83,
+              "page_size": 2000,
+              "pages": 2
+            },
+            "semantic_predicates": [
+              {
+                "field": "ownership",
+                "domain_value": "municipal (48) and private_or_state (35)"
+              }
+            ]
+          },
+          "license": {
+            "name": "Tallinn open spatial data (public ArcGIS REST service)",
+            "url": "https://www.tallinn.ee/et/geoportaal/ruumiandmed"
+          },
+          "schema": {
+            "crs": "EPSG:4326"
+          },
+          "rationale": "Authoritative municipal and state register of operating general-education schools in Tallinn."
+        },
+        "tallinn_transit_stops": {
+          "role": "authoritative_input",
+          "provider": "Tallinna Transpordiamet (Tallinn GTFS)",
+          "dataset": "Tallinn active public transit stops (GTFS stops.txt)",
+          "source_url": "https://transport.tallinn.ee/data/gtfs.zip",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T14:41:28.814824+00:00",
+            "downloaded_at": "2026-11-30T14:41:28.814824+00:00",
+            "file": {
+              "name": "transit_stops.geojson",
+              "format": "GeoJSON (EPSG:4326)",
+              "size_bytes": 221823,
+              "row_count": 1111,
+              "column_count": 5
+            },
+            "request_spec": "See acquire.py (acquire_tallinn) for deterministic clipping and pinning."
+          },
+          "version": {
+            "identifier": "Tallinn GTFS snapshot 2026-11-24",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tallinn/transit_stops.geojson",
+            "sha256": "sha256:b8981b27757940a3589e5cbcaf775a8d7f279e6b7ac3cae5e6ceba0a83d30807",
+            "captured_at": "2026-11-30T14:41:28.814824+00:00"
+          },
+          "selection": {
+            "filter": "active stops referenced in stop_times.txt inside Tallinn urban frame + 500 m"
+          },
+          "license": {
+            "name": "Estonian public open transport data",
+            "url": "https://transport.tallinn.ee/"
+          },
+          "schema": {
+            "crs": "EPSG:4326"
+          },
+          "rationale": "Active scheduled bus, tram, trolleybus, and rail transit stops for accessibility routing in Tallinn."
+        },
+        "tallinn_population_grid": {
+          "role": "authoritative_input",
+          "provider": "Statistics Estonia (Statistikaamet) via Maa- ja Ruumiamet INSPIRE WFS",
+          "dataset": "Estonia 1 km x 1 km population grid clipped to Tallinn (PD.StatisticalDistribution)",
+          "source_url": "https://inspire.geoportaal.ee/geoserver/PD_rahvastikutihedus/wfs",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T14:41:29.108061+00:00",
+            "downloaded_at": "2026-11-30T14:41:29.108061+00:00",
+            "file": {
+              "name": "population_grid_1km.parquet",
+              "format": "GeoParquet (EPSG:3301)",
+              "size_bytes": 29596,
+              "row_count": 580,
+              "column_count": 3
+            },
+            "request_spec": "See acquire.py (acquire_tallinn) for deterministic clipping and pinning."
+          },
+          "version": {
+            "identifier": "INSPIRE PD_rahvastikutihedus snapshot 2026-11-24",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tallinn/population_grid_1km.parquet",
+            "sha256": "sha256:5e6fabd7786fb40f706148a764124124d01ecf9a1e16069c10ca31426dd04312",
+            "captured_at": "2026-11-30T14:41:29.108061+00:00"
+          },
+          "selection": {
+            "filter": "cells intersecting Tallinn urban frame + 2 km"
+          },
+          "license": {
+            "name": "CC0 1.0",
+            "url": "https://creativecommons.org/publicdomain/zero/1.0/"
+          },
+          "schema": {
+            "crs": "EPSG:3301"
+          },
+          "rationale": "Official register-based 1 km population counts for weighting accessibility and defect impact in Tallinn."
+        },
+        "tallinn_osm_ways": {
+          "role": "authoritative_input",
+          "provider": "OpenStreetMap contributors via Geofabrik",
+          "dataset": "OpenStreetMap street, walkway, and cycleway ways (Estonia extract, Tallinn clip)",
+          "source_url": "https://download.geofabrik.de/europe/estonia-latest.osm.pbf",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T14:42:15.773957+00:00",
+            "downloaded_at": "2026-11-30T14:42:15.773957+00:00",
+            "file": {
+              "name": "osm_ways.parquet",
+              "format": "GeoParquet (EPSG:4326)",
+              "size_bytes": 10833515,
+              "row_count": 71657,
+              "column_count": 37
+            },
+            "request_spec": "See acquire.py (acquire_tallinn) for deterministic clipping and pinning."
+          },
+          "version": {
+            "identifier": "Geofabrik estonia-latest.osm.pbf clip 2026-11-30",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tallinn/osm_ways.parquet",
+            "sha256": "sha256:6792e161511c7c7a5c302c6d8a9e93ec6e725c11b29df33d6c643921f3b2082d",
+            "captured_at": "2026-11-30T16:53:37.253290+00:00"
+          },
+          "selection": {
+            "filter": "highway IN walkable/cycling/carriageway classes inside Tallinn urban bbox + 500 m",
+            "semantic_predicates": [
+              {
+                "field": "highway",
+                "domain_value": "OSM highway classes (footway, path, cycleway, pedestrian, steps, residential, primary, secondary, tertiary, etc.)"
+              }
+            ]
+          },
+          "license": {
+            "name": "ODbL 1.0 (© OpenStreetMap contributors)",
+            "url": "https://www.openstreetmap.org/copyright"
+          },
+          "schema": {
+            "crs": "EPSG:4326"
+          },
+          "rationale": "Primary audited street, pedestrian, and cycling network for Tallinn with exact OSM node IDs and tags."
+        },
+        "tallinn_osm_crossings": {
+          "role": "authoritative_input",
+          "provider": "OpenStreetMap contributors via Geofabrik",
+          "dataset": "OpenStreetMap pedestrian crossing nodes (Estonia extract, Tallinn clip)",
+          "source_url": "https://download.geofabrik.de/europe/estonia-latest.osm.pbf",
+          "access": {
+            "method": "download",
+            "retrieved_at": "2026-11-30T14:42:15.789816+00:00",
+            "downloaded_at": "2026-11-30T14:42:15.789816+00:00",
+            "file": {
+              "name": "osm_crossings.parquet",
+              "format": "GeoParquet (EPSG:4326)",
+              "size_bytes": 273488,
+              "row_count": 9951,
+              "column_count": 8
+            },
+            "request_spec": "See acquire.py (acquire_tallinn) for deterministic clipping and pinning."
+          },
+          "version": {
+            "identifier": "Geofabrik estonia-latest.osm.pbf clip 2026-11-30",
+            "published_at": "2026-11-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/tallinn/osm_crossings.parquet",
+            "sha256": "sha256:b528a8528fe528595f16f80f1950ed6e333e864fce30db1bde348cba753c0b7f",
+            "captured_at": "2026-11-30T14:42:15.789816+00:00"
+          },
+          "selection": {
+            "filter": "highway = crossing OR crossing IS NOT NULL inside Tallinn urban bbox"
+          },
+          "license": {
+            "name": "ODbL 1.0 (© OpenStreetMap contributors)",
+            "url": "https://www.openstreetmap.org/copyright"
+          },
+          "schema": {
+            "crs": "EPSG:4326"
+          },
+          "rationale": "Mapped OSM crossing nodes used to avoid falsely flagging existing crossings in Tallinn."
+        }
+      },
+      "overrides": [
+        {
+          "id": "OVERRIDE-001",
+          "action": "hide_source_feature",
+          "target": {
+            "source": "tartu_schools",
+            "feature_id": "{24C7F5AF-33FC-4F56-8D2D-6AD97D4AC85B}",
+            "feature_name": "Tartu Ülikooli teaduskool"
+          },
+          "rationale": "The University of Tartu Youth Academy offers extracurricular olympiad training rather than daytime basic schooling, though listed as Liik=4 in the municipal register.",
+          "evidence": [
+            {
+              "type": "url",
+              "value": "https://teaduskool.ut.ee/et"
+            }
+          ],
+          "created_at": "2026-11-30T10:45:00+00:00",
+          "created_by": "analyst"
+        },
+        {
+          "id": "OVERRIDE-002",
+          "action": "hide_source_feature",
+          "target": {
+            "source": "tartu_schools",
+            "feature_id": "{1454848D-C4B9-4D5A-A4CC-E6E7D863C9D0}",
+            "feature_name": "Tartu Täiskasvanute Gümnaasium (P)"
+          },
+          "rationale": "Tartu Adult Gymnasium teaches adult learners in flexible study rather than school-age children, though listed as Liik=4 in the municipal register.",
+          "evidence": [
+            {
+              "type": "url",
+              "value": "https://www.ag.tartu.ee/"
+            }
+          ],
+          "created_at": "2026-11-30T10:45:00+00:00",
+          "created_by": "analyst"
+        },
+        {
+          "id": "OVERRIDE-003",
+          "action": "hide_source_feature",
+          "target": {
+            "source": "tallinn_schools",
+            "feature_id": "muni:4830",
+            "feature_name": "Tallinna Vanalinna Täiskasvanute Gümnaasium"
+          },
+          "rationale": "Adult evening gymnasium serving adult learners rather than daytime school-age children, consistent with OVERRIDE-002 in Tartu.",
+          "evidence": [
+            {
+              "type": "url",
+              "value": "https://www.tvtg.ee/"
+            }
+          ],
+          "created_at": "2026-11-30T14:42:00+00:00",
+          "created_by": "analyst"
+        },
+        {
+          "id": "OVERRIDE-004",
+          "action": "hide_source_feature",
+          "target": {
+            "source": "tallinn_schools",
+            "feature_id": "muni:4860",
+            "feature_name": "Tallinna Täiskasvanute Gümnaasium"
+          },
+          "rationale": "Adult gymnasium serving adult learners rather than daytime school-age children, consistent with OVERRIDE-002 in Tartu.",
+          "evidence": [
+            {
+              "type": "url",
+              "value": "https://www.tg.edu.ee/"
+            }
+          ],
+          "created_at": "2026-11-30T14:42:00+00:00",
+          "created_by": "analyst"
+        }
+      ],
+      "processing": {
+        "analysis_crs": "EPSG:3301 (Tartu, Tallinn); EPSG:3059 (Riga)",
+        "storage_crs": "EPSG:4326",
+        "parameters": {
+          "cities": [
+            "tartu",
+            "tallinn",
+            "riga"
+          ],
+          "min_island_length_m": 15.0,
+          "max_island_bridge_m": 25.0,
+          "min_crossing_gap_m": 6.0,
+          "max_crossing_gap_m": 26.0,
+          "crossing_detour_threshold_m": 120.0,
+          "min_near_miss_m": 0.3,
+          "max_near_miss_m": 6.0,
+          "near_miss_detour_threshold_m": 80.0,
+          "conflation_match_tolerance_m": 20.0,
+          "min_auth_segment_m": 30.0,
+          "conflation_mismatch_fraction": 0.6,
+          "min_semantic_walkway_m": 50.0,
+          "parallel_footway_tolerance_m": 18.0,
+          "building_reach_gap_m": 50.0,
+          "walk_speed_kmh": 4.8,
+          "transit_walk_minutes": [
+            5,
+            10
+          ],
+          "school_walk_minutes": [
+            10,
+            15,
+            20
+          ],
+          "canonical_transit_minutes": 5,
+          "canonical_school_minutes": 15,
+          "review_sample_per_class": 12,
+          "canonical_cycle_minutes": 10
+        },
+        "steps": [
+          {
+            "id": "load_tartu_adapter",
+            "operation": "city_adapter_normalize",
+            "inputs": [
+              "tartu_districts",
+              "tartu_auth_walkways",
+              "tartu_etak_roads",
+              "tartu_etak_buildings",
+              "tartu_schools",
+              "tartu_transit_stops",
+              "tartu_population_grid",
+              "tartu_osm_ways",
+              "tartu_osm_crossings"
+            ],
+            "crs": "EPSG:3301",
+            "output": "tartu_inputs"
+          },
+          {
+            "id": "load_tallinn_adapter",
+            "operation": "city_adapter_normalize",
+            "inputs": [
+              "tallinn_districts",
+              "tallinn_tar_streets",
+              "tallinn_tar_walkways_prepared",
+              "tallinn_auth_cycleways",
+              "tallinn_buildings",
+              "tallinn_schools",
+              "tallinn_transit_stops",
+              "tallinn_population_grid",
+              "tallinn_osm_ways",
+              "tallinn_osm_crossings"
+            ],
+            "crs": "EPSG:3301",
+            "output": "tallinn_inputs"
+          },
+          {
+            "id": "load_riga_adapter",
+            "operation": "city_adapter_normalize",
+            "inputs": [
+              "riga_districts",
+              "riga_auth_streets",
+              "riga_auth_velo",
+              "riga_auth_addresses",
+              "riga_schools_iksd",
+              "riga_transit_stops",
+              "riga_population_grid",
+              "riga_osm_ways",
+              "riga_osm_crossings"
+            ],
+            "crs": "EPSG:3059",
+            "output": "riga_inputs"
+          },
+          {
+            "id": "audit_tartu",
+            "operation": "shared_urban_network_audit",
+            "input": "tartu_inputs",
+            "crs": "EPSG:3301",
+            "output": "tartu_audit"
+          },
+          {
+            "id": "audit_tallinn",
+            "operation": "shared_urban_network_audit",
+            "input": "tallinn_inputs",
+            "crs": "EPSG:3301",
+            "output": "tallinn_audit"
+          },
+          {
+            "id": "audit_riga",
+            "operation": "shared_urban_network_audit",
+            "input": "riga_inputs",
+            "crs": "EPSG:3059",
+            "output": "riga_audit"
+          },
+          {
+            "id": "export_results",
+            "operation": "export_geodata_and_tables",
+            "inputs": [
+              "tartu_audit",
+              "tallinn_audit",
+              "riga_audit"
+            ],
+            "crs": "EPSG:4326",
+            "output": "exported_artifacts"
+          },
+          {
+            "id": "render_dashboard",
+            "operation": "render_openmapstack_delivery",
+            "input": "exported_artifacts",
+            "output": "rendered_delivery"
+          }
+        ]
+      },
+      "presentation": {
+        "design_language": "openmapstack-views/0.1",
+        "intent": "analytical_workspace",
+        "primary_view": "map",
+        "controls": {
+          "variants": [
+            {
+              "id": "city",
+              "label": "City",
+              "options": [
+                "tartu",
+                "tallinn",
+                "riga"
+              ],
+              "canonical": "tartu",
+              "effect": "published",
+              "note": "Switches the active map and city detail panels between Tartu (EPSG:3301), Tallinn (EPSG:3301), and Riga (EPSG:3059)."
+            },
+            {
+              "id": "mode",
+              "label": "Transport mode",
+              "options": [
+                "walk",
+                "cycling"
+              ],
+              "canonical": "walk",
+              "effect": "published",
+              "note": "Switches city scores, sub-score bars, defect map & taxonomy, and district summary between Walking and Cycling."
+            },
+            {
+              "id": "accessibility_scenario",
+              "label": "Accessibility scenario",
+              "options": [
+                "as_mapped",
+                "repaired"
+              ],
+              "canonical": "as_mapped",
+              "effect": "exploratory",
+              "note": "Compares canonical as-mapped OSM walk times against the topology-repaired sensitivity graph."
+            },
+            {
+              "id": "cycling_regime",
+              "label": "Cycling legal & practice regime",
+              "options": [
+                "dedicated_only",
+                "legal_low_stress",
+                "everyday_practical"
+              ],
+              "canonical": "legal_low_stress",
+              "effect": "exploratory",
+              "note": "Switches cycling accessibility between dedicated bikeways only, legal low-stress (with country-law sidewalk fallback), and everyday practical cycling."
+            }
+          ],
+          "filters": [
+            {
+              "id": "show_disconnected_island",
+              "label": "Disconnected walkway islands",
+              "canonical": true
+            },
+            {
+              "id": "show_missing_crossing",
+              "label": "Missing road crossings",
+              "canonical": true
+            },
+            {
+              "id": "show_near_miss_node",
+              "label": "Near-miss / un-noded junctions",
+              "canonical": true
+            },
+            {
+              "id": "show_auth_osm_mismatch",
+              "label": "Authoritative-vs-OSM mismatches",
+              "canonical": true
+            },
+            {
+              "id": "show_missing_semantics",
+              "label": "Missing pedestrian semantics",
+              "canonical": true
+            },
+            {
+              "id": "show_building_reach_gap",
+              "label": "Building reach gaps",
+              "canonical": true
+            },
+            {
+              "id": "show_cycle_disconnected_island",
+              "label": "Disconnected dedicated bikeway islands",
+              "canonical": true
+            },
+            {
+              "id": "show_cycle_arterial_stress_gap",
+              "label": "Unprotected arterial cycling gaps",
+              "canonical": true
+            },
+            {
+              "id": "show_cycle_steps_barrier",
+              "label": "Steps / dismount cycling barriers",
+              "canonical": true
+            },
+            {
+              "id": "show_cycle_auth_mismatch",
+              "label": "Official cycleway missing in OSM",
+              "canonical": true
+            },
+            {
+              "id": "show_cycle_rough_or_untagged_surface",
+              "label": "Rough / untagged cycling surface",
+              "canonical": true
+            },
+            {
+              "id": "show_cycle_dedicated_reach_gap",
+              "label": "Dedicated bikeway reach gaps",
+              "canonical": true
+            },
+            {
+              "id": "min_severity",
+              "label": "Minimum defect severity",
+              "canonical": 0,
+              "min": 0,
+              "max": 90
+            }
+          ]
+        },
+        "tables": [
+          {
+            "output": "mode_scorecard",
+            "title": "Mode-specific city scores (Walk vs Cycling)",
+            "default_sort": "overall_score",
+            "downloads": [
+              "csv",
+              "xlsx"
+            ]
+          },
+          {
+            "output": "city_scorecard",
+            "title": "Three-city walking scorecard",
+            "default_sort": "overall_quality_index",
+            "downloads": [
+              "csv",
+              "xlsx"
+            ]
+          },
+          {
+            "output": "district_summary",
+            "title": "District & neighbourhood walking audit summary",
+            "default_sort": "defects_total",
+            "downloads": [
+              "csv",
+              "xlsx"
+            ]
+          },
+          {
+            "output": "defect_class_summary",
+            "title": "Walking defects by class",
+            "default_sort": "defect_count",
+            "downloads": [
+              "csv",
+              "xlsx"
+            ]
+          },
+          {
+            "output": "cycling_defect_class_summary",
+            "title": "Cycling defects by class",
+            "default_sort": "defect_count",
+            "downloads": [
+              "csv",
+              "xlsx"
+            ]
+          },
+          {
+            "output": "precision_audit",
+            "title": "Stratified precision audit",
+            "default_sort": "city_id",
+            "downloads": [
+              "csv",
+              "xlsx"
+            ]
+          },
+          {
+            "output": "review_sample",
+            "title": "Stratified defect review sample",
+            "default_sort": "severity_score",
+            "downloads": [
+              "csv",
+              "xlsx"
+            ]
+          },
+          {
+            "output": "portability_metrics",
+            "title": "Cross-city portability effort",
+            "default_sort": "city_id",
+            "downloads": [
+              "csv",
+              "xlsx"
+            ]
+          },
+          {
+            "output": "cycling_scorecard",
+            "title": "Three-city cycling & law-regime scorecard",
+            "default_sort": "cycling_quality_index",
+            "downloads": [
+              "csv",
+              "xlsx"
+            ]
+          },
+          {
+            "output": "cycling_district_summary",
+            "title": "District cycling infrastructure & 3-tier 10-min access",
+            "default_sort": "arterial_gap_km",
+            "downloads": [
+              "csv",
+              "xlsx"
+            ]
+          }
+        ],
+        "map": {
+          "basemap": {
+            "id": "goplex-protomaps",
+            "kind": "vector-style",
+            "url": "https://tiles.goplex.ee/styles/5.7.2/white.json",
+            "dark_url": "https://tiles.goplex.ee/styles/5.7.2/dark.json",
+            "tilejson": "https://tiles.goplex.ee/planet-20261006.json",
+            "attribution": "© OpenStreetMap contributors, Protomaps tiles by goplex.ee",
+            "default_visible": true,
+            "note": "Reference background only, not an analysis input."
+          },
+          "layer_groups": [
+            {
+              "id": "districts",
+              "title": "District defect density",
+              "default_open": true
+            },
+            {
+              "id": "defects",
+              "title": "Flagged network defects",
+              "default_open": true
+            },
+            {
+              "id": "destinations",
+              "title": "GTFS transit stops & schools",
+              "default_open": false
+            },
+            {
+              "id": "cycling_gaps",
+              "title": "High-stress arterial cycling gaps",
+              "default_open": false
+            }
+          ],
+          "layers": [
+            {
+              "source": "districts_summary",
+              "group": "districts",
+              "semantic_role": "context",
+              "geometry": "polygon",
+              "style": {
+                "visual_priority": "muted"
+              }
+            },
+            {
+              "source": "tartu_defects",
+              "group": "defects",
+              "semantic_role": "primary_result",
+              "geometry": "point",
+              "style": {
+                "visual_priority": "primary"
+              }
+            },
+            {
+              "source": "riga_defects",
+              "group": "defects",
+              "semantic_role": "primary_result",
+              "geometry": "point",
+              "style": {
+                "visual_priority": "primary"
+              }
+            },
+            {
+              "source": "tartu_cycling_defects",
+              "group": "defects",
+              "semantic_role": "primary_result",
+              "geometry": "point",
+              "style": {
+                "visual_priority": "primary"
+              }
+            },
+            {
+              "source": "riga_cycling_defects",
+              "group": "defects",
+              "semantic_role": "primary_result",
+              "geometry": "point",
+              "style": {
+                "visual_priority": "primary"
+              }
+            },
+            {
+              "source": "transit_stops",
+              "group": "destinations",
+              "semantic_role": "source",
+              "geometry": "point",
+              "default_visible": false,
+              "style": {
+                "visual_priority": "secondary"
+              }
+            },
+            {
+              "source": "schools",
+              "group": "destinations",
+              "semantic_role": "source",
+              "geometry": "point",
+              "default_visible": false,
+              "style": {
+                "visual_priority": "secondary"
+              }
+            },
+            {
+              "source": "cycling_stress_gaps",
+              "group": "cycling_gaps",
+              "semantic_role": "constraint",
+              "geometry": "line",
+              "default_visible": false,
+              "style": {
+                "visual_priority": "secondary"
+              }
+            },
+            {
+              "source": "tallinn_defects",
+              "group": "defects",
+              "semantic_role": "primary_result",
+              "geometry": "point",
+              "style": {
+                "visual_priority": "primary"
+              }
+            },
+            {
+              "source": "tallinn_cycling_defects",
+              "group": "defects",
+              "semantic_role": "primary_result",
+              "geometry": "point",
+              "style": {
+                "visual_priority": "primary"
+              }
+            }
+          ]
+        },
+        "legend": {
+          "visible": true,
+          "mode": "semantic"
+        }
+      },
+      "output_definitions": {
+        "tartu_defects": {
+          "path": "data/derived/tartu-defects.parquet",
+          "format": "GeoParquet (EPSG:3301)",
+          "generated_by": "export_results"
+        },
+        "tartu_defects_geojson": {
+          "path": "data/derived/tartu-defects.geojson",
+          "format": "GeoJSON (EPSG:4326)",
+          "generated_by": "export_results"
+        },
+        "riga_defects": {
+          "path": "data/derived/riga-defects.parquet",
+          "format": "GeoParquet (EPSG:3059)",
+          "generated_by": "export_results"
+        },
+        "riga_defects_geojson": {
+          "path": "data/derived/riga-defects.geojson",
+          "format": "GeoJSON (EPSG:4326)",
+          "generated_by": "export_results"
+        },
+        "tartu_cycling_defects": {
+          "path": "data/derived/tartu-cycling-defects.parquet",
+          "format": "GeoParquet (EPSG:3301)",
+          "generated_by": "export_results"
+        },
+        "tartu_cycling_defects_geojson": {
+          "path": "data/derived/tartu-cycling-defects.geojson",
+          "format": "GeoJSON (EPSG:4326)",
+          "generated_by": "export_results"
+        },
+        "riga_cycling_defects": {
+          "path": "data/derived/riga-cycling-defects.parquet",
+          "format": "GeoParquet (EPSG:3059)",
+          "generated_by": "export_results"
+        },
+        "riga_cycling_defects_geojson": {
+          "path": "data/derived/riga-cycling-defects.geojson",
+          "format": "GeoJSON (EPSG:4326)",
+          "generated_by": "export_results"
+        },
+        "mode_scorecard": {
+          "path": "data/derived/mode-scorecard.csv",
+          "format": "CSV",
+          "kind": "table",
+          "generated_by": "export_results",
+          "downloads": [
+            "csv",
+            "xlsx"
+          ],
+          "table": {
+            "key": [
+              "city_id",
+              "mode"
+            ],
+            "columns": [
+              {
+                "name": "city_name",
+                "type": "string",
+                "label": "City"
+              },
+              {
+                "name": "mode_label",
+                "type": "string",
+                "label": "Mode"
+              },
+              {
+                "name": "overall_score",
+                "type": "number",
+                "label": "Mode score",
+                "unit": "/100"
+              },
+              {
+                "name": "subscore_1",
+                "type": "number",
+                "label": "Continuity / Topo",
+                "unit": "/100"
+              },
+              {
+                "name": "subscore_2",
+                "type": "number",
+                "label": "Protection / Align",
+                "unit": "/100"
+              },
+              {
+                "name": "subscore_3",
+                "type": "number",
+                "label": "Surface / Sem",
+                "unit": "/100"
+              },
+              {
+                "name": "subscore_4",
+                "type": "number",
+                "label": "Access",
+                "unit": "/100"
+              },
+              {
+                "name": "defects_total",
+                "type": "number",
+                "label": "Defects"
+              },
+              {
+                "name": "primary_network_km",
+                "type": "number",
+                "label": "Core net",
+                "unit": "km"
+              },
+              {
+                "name": "transit_access_pct",
+                "type": "number",
+                "label": "Transit",
+                "unit": "%"
+              },
+              {
+                "name": "school_access_pct",
+                "type": "number",
+                "label": "School",
+                "unit": "%"
+              }
+            ]
+          }
+        },
+        "cycling_defect_class_summary": {
+          "path": "data/derived/cycling-defect-class-summary.csv",
+          "format": "CSV",
+          "kind": "table",
+          "generated_by": "export_results",
+          "downloads": [
+            "csv",
+            "xlsx"
+          ],
+          "table": {
+            "key": [
+              "city_id",
+              "defect_class"
+            ],
+            "columns": [
+              {
+                "name": "label",
+                "type": "string",
+                "label": "Cycling defect class"
+              },
+              {
+                "name": "category",
+                "type": "string",
+                "label": "Category"
+              },
+              {
+                "name": "defect_count",
+                "type": "number",
+                "label": "Count"
+              },
+              {
+                "name": "residents_within_200m",
+                "type": "number",
+                "label": "Residents ≤200 m"
+              },
+              {
+                "name": "median_severity",
+                "type": "number",
+                "label": "Median sev."
+              }
+            ]
+          }
+        },
+        "districts_summary": {
+          "path": "data/derived/districts-summary.geojson",
+          "format": "GeoJSON (EPSG:4326)",
+          "generated_by": "export_results"
+        },
+        "transit_stops": {
+          "path": "data/derived/transit-stops.geojson",
+          "format": "GeoJSON (EPSG:4326)",
+          "generated_by": "export_results"
+        },
+        "schools": {
+          "path": "data/derived/schools.geojson",
+          "format": "GeoJSON (EPSG:4326)",
+          "generated_by": "export_results"
+        },
+        "city_scorecard": {
+          "path": "data/derived/city-scorecard.csv",
+          "format": "CSV",
+          "kind": "table",
+          "generated_by": "export_results",
+          "downloads": [
+            "csv",
+            "xlsx"
+          ],
+          "table": {
+            "key": [
+              "city_id"
+            ],
+            "columns": [
+              {
+                "name": "city_name",
+                "type": "string",
+                "label": "City"
+              },
+              {
+                "name": "analysis_crs",
+                "type": "string",
+                "label": "CRS"
+              },
+              {
+                "name": "overall_quality_index",
+                "type": "number",
+                "label": "Quality index",
+                "unit": "/100"
+              },
+              {
+                "name": "topology_score",
+                "type": "number",
+                "label": "Topology",
+                "unit": "/100"
+              },
+              {
+                "name": "conflation_score",
+                "type": "number",
+                "label": "Alignment",
+                "unit": "/100"
+              },
+              {
+                "name": "semantic_score",
+                "type": "number",
+                "label": "Semantics",
+                "unit": "/100"
+              },
+              {
+                "name": "accessibility_score",
+                "type": "number",
+                "label": "Access",
+                "unit": "/100"
+              },
+              {
+                "name": "osm_walkable_km",
+                "type": "number",
+                "label": "OSM walkable",
+                "unit": "km"
+              },
+              {
+                "name": "total_defects",
+                "type": "number",
+                "label": "Total defects"
+              },
+              {
+                "name": "topology_defects",
+                "type": "number",
+                "label": "Topology defects"
+              },
+              {
+                "name": "auth_matched_osm_pct",
+                "type": "number",
+                "label": "Auth in OSM",
+                "unit": "%"
+              },
+              {
+                "name": "transit_5min_raw_pct",
+                "type": "number",
+                "label": "Transit ≤5m",
+                "unit": "%"
+              },
+              {
+                "name": "school_15min_raw_pct",
+                "type": "number",
+                "label": "School ≤15m",
+                "unit": "%"
+              },
+              {
+                "name": "residents_helped_by_repairs",
+                "type": "number",
+                "label": "Residents helped"
+              },
+              {
+                "name": "sample_precision_pct",
+                "type": "number",
+                "label": "Precision",
+                "unit": "%"
+              }
+            ]
+          }
+        },
+        "district_summary": {
+          "path": "data/derived/district-summary.csv",
+          "format": "CSV",
+          "kind": "table",
+          "generated_by": "export_results",
+          "downloads": [
+            "csv",
+            "xlsx"
+          ],
+          "table": {
+            "key": [
+              "city_id",
+              "district_name"
+            ],
+            "columns": [
+              {
+                "name": "district_name",
+                "type": "string",
+                "label": "District"
+              },
+              {
+                "name": "residents_est",
+                "type": "number",
+                "label": "Residents"
+              },
+              {
+                "name": "defects_total",
+                "type": "number",
+                "label": "Defects"
+              },
+              {
+                "name": "defects_per_km2",
+                "type": "number",
+                "label": "Density",
+                "unit": "/km²"
+              },
+              {
+                "name": "topology_defects",
+                "type": "number",
+                "label": "Topology"
+              },
+              {
+                "name": "auth_osm_mismatch",
+                "type": "number",
+                "label": "Auth mismatch"
+              },
+              {
+                "name": "missing_semantics",
+                "type": "number",
+                "label": "Semantics"
+              },
+              {
+                "name": "building_reach_gap",
+                "type": "number",
+                "label": "Reach gap"
+              },
+              {
+                "name": "transit_5min_raw_pct",
+                "type": "number",
+                "label": "Transit ≤5m",
+                "unit": "%"
+              },
+              {
+                "name": "school_15min_raw_pct",
+                "type": "number",
+                "label": "School ≤15m",
+                "unit": "%"
+              }
+            ]
+          }
+        },
+        "defect_class_summary": {
+          "path": "data/derived/defect-class-summary.csv",
+          "format": "CSV",
+          "kind": "table",
+          "generated_by": "export_results",
+          "downloads": [
+            "csv",
+            "xlsx"
+          ],
+          "table": {
+            "key": [
+              "city_id",
+              "defect_class"
+            ],
+            "columns": [
+              {
+                "name": "label",
+                "type": "string",
+                "label": "Defect class"
+              },
+              {
+                "name": "category",
+                "type": "string",
+                "label": "Category"
+              },
+              {
+                "name": "defect_count",
+                "type": "number",
+                "label": "Count"
+              },
+              {
+                "name": "residents_within_150m",
+                "type": "number",
+                "label": "Residents ≤150 m"
+              },
+              {
+                "name": "median_severity",
+                "type": "number",
+                "label": "Median sev."
+              },
+              {
+                "name": "reviewed_count",
+                "type": "number",
+                "label": "Reviewed"
+              },
+              {
+                "name": "precision_pct",
+                "type": "number",
+                "label": "Precision",
+                "unit": "%"
+              }
+            ]
+          }
+        },
+        "precision_audit": {
+          "path": "data/derived/precision-audit.csv",
+          "format": "CSV",
+          "kind": "table",
+          "generated_by": "export_results",
+          "downloads": [
+            "csv",
+            "xlsx"
+          ],
+          "table": {
+            "key": [
+              "city_id",
+              "defect_class"
+            ],
+            "columns": [
+              {
+                "name": "city_id",
+                "type": "string",
+                "label": "City"
+              },
+              {
+                "name": "defect_class",
+                "type": "string",
+                "label": "Class"
+              },
+              {
+                "name": "sampled",
+                "type": "number",
+                "label": "Sampled"
+              },
+              {
+                "name": "reviewed",
+                "type": "number",
+                "label": "Reviewed"
+              },
+              {
+                "name": "true_positive",
+                "type": "number",
+                "label": "TP"
+              },
+              {
+                "name": "false_positive",
+                "type": "number",
+                "label": "FP"
+              },
+              {
+                "name": "unclear",
+                "type": "number",
+                "label": "Unclear"
+              },
+              {
+                "name": "precision_pct",
+                "type": "number",
+                "label": "Precision",
+                "unit": "%"
+              },
+              {
+                "name": "ci95_low_pct",
+                "type": "number",
+                "label": "CI low",
+                "unit": "%"
+              },
+              {
+                "name": "ci95_high_pct",
+                "type": "number",
+                "label": "CI high",
+                "unit": "%"
+              }
+            ]
+          }
+        },
+        "review_sample": {
+          "path": "data/derived/review-sample.csv",
+          "format": "CSV",
+          "kind": "table",
+          "generated_by": "export_results",
+          "downloads": [
+            "csv",
+            "xlsx"
+          ],
+          "table": {
+            "key": [
+              "defect_id"
+            ],
+            "columns": [
+              {
+                "name": "defect_id",
+                "type": "string",
+                "label": "ID"
+              },
+              {
+                "name": "defect_class",
+                "type": "string",
+                "label": "Class"
+              },
+              {
+                "name": "district_name",
+                "type": "string",
+                "label": "District"
+              },
+              {
+                "name": "severity_score",
+                "type": "number",
+                "label": "Sev."
+              },
+              {
+                "name": "review_verdict",
+                "type": "string",
+                "label": "Verdict"
+              },
+              {
+                "name": "evidence_note",
+                "type": "string",
+                "label": "Audit note"
+              }
+            ]
+          }
+        },
+        "portability_metrics": {
+          "path": "data/derived/portability-metrics.csv",
+          "format": "CSV",
+          "kind": "table",
+          "generated_by": "export_results",
+          "downloads": [
+            "csv",
+            "xlsx"
+          ],
+          "table": {
+            "key": [
+              "city_id"
+            ],
+            "columns": [
+              {
+                "name": "city_id",
+                "type": "string",
+                "label": "City"
+              },
+              {
+                "name": "shared_core_loc",
+                "type": "number",
+                "label": "Shared core",
+                "unit": "LOC"
+              },
+              {
+                "name": "city_adapter_py_loc",
+                "type": "number",
+                "label": "City adapter",
+                "unit": "LOC"
+              },
+              {
+                "name": "city_config_yaml_loc",
+                "type": "number",
+                "label": "City config",
+                "unit": "LOC"
+              },
+              {
+                "name": "city_specific_share_pct",
+                "type": "number",
+                "label": "City share",
+                "unit": "%"
+              },
+              {
+                "name": "core_forks",
+                "type": "number",
+                "label": "Core forks"
+              },
+              {
+                "name": "pinned_sources_count",
+                "type": "number",
+                "label": "Pinned sources"
+              }
+            ]
+          }
+        },
+        "cycling_stress_gaps": {
+          "path": "data/derived/cycling-stress-gaps.geojson",
+          "format": "GeoJSON (EPSG:4326)",
+          "generated_by": "export_results"
+        },
+        "cycling_scorecard": {
+          "path": "data/derived/cycling-scorecard.csv",
+          "format": "CSV",
+          "kind": "table",
+          "generated_by": "export_results",
+          "downloads": [
+            "csv",
+            "xlsx"
+          ],
+          "table": {
+            "key": [
+              "city_id"
+            ],
+            "columns": [
+              {
+                "name": "city_name",
+                "type": "string",
+                "label": "City"
+              },
+              {
+                "name": "cycling_quality_index",
+                "type": "number",
+                "label": "Cycle index",
+                "unit": "/100"
+              },
+              {
+                "name": "continuity_score",
+                "type": "number",
+                "label": "Continuity",
+                "unit": "/100"
+              },
+              {
+                "name": "protection_score",
+                "type": "number",
+                "label": "Protection",
+                "unit": "/100"
+              },
+              {
+                "name": "register_surface_score",
+                "type": "number",
+                "label": "Reg. & surf.",
+                "unit": "/100"
+              },
+              {
+                "name": "law_access_score",
+                "type": "number",
+                "label": "Law access",
+                "unit": "/100"
+              },
+              {
+                "name": "cycling_defects_total",
+                "type": "number",
+                "label": "Cycle defects"
+              },
+              {
+                "name": "dedicated_cycle_km",
+                "type": "number",
+                "label": "Dedicated",
+                "unit": "km"
+              },
+              {
+                "name": "dedicated_main_comp_pct",
+                "type": "number",
+                "label": "Main comp.",
+                "unit": "%"
+              },
+              {
+                "name": "dedicated_islands",
+                "type": "number",
+                "label": "Islands"
+              },
+              {
+                "name": "arterial_protected_pct",
+                "type": "number",
+                "label": "Arterials prot.",
+                "unit": "%"
+              },
+              {
+                "name": "arterial_gap_km",
+                "type": "number",
+                "label": "Arterial gaps",
+                "unit": "km"
+              },
+              {
+                "name": "auth_cycleway_in_osm_pct",
+                "type": "number",
+                "label": "Auth in OSM",
+                "unit": "%"
+              },
+              {
+                "name": "school_10min_dedicated_pct",
+                "type": "number",
+                "label": "School 10m ded.",
+                "unit": "%"
+              },
+              {
+                "name": "school_10min_low_stress_pct",
+                "type": "number",
+                "label": "School 10m law",
+                "unit": "%"
+              },
+              {
+                "name": "school_10min_everyday_pct",
+                "type": "number",
+                "label": "School 10m real",
+                "unit": "%"
+              },
+              {
+                "name": "transit_10min_low_stress_pct",
+                "type": "number",
+                "label": "Transit 10m law",
+                "unit": "%"
+              }
+            ]
+          }
+        },
+        "cycling_district_summary": {
+          "path": "data/derived/cycling-district-summary.csv",
+          "format": "CSV",
+          "kind": "table",
+          "generated_by": "export_results",
+          "downloads": [
+            "csv",
+            "xlsx"
+          ],
+          "table": {
+            "key": [
+              "city_id",
+              "district_name"
+            ],
+            "columns": [
+              {
+                "name": "district_name",
+                "type": "string",
+                "label": "District"
+              },
+              {
+                "name": "residents_est",
+                "type": "number",
+                "label": "Residents"
+              },
+              {
+                "name": "cycling_defects_total",
+                "type": "number",
+                "label": "Cycle defects"
+              },
+              {
+                "name": "cycling_defects_per_km2",
+                "type": "number",
+                "label": "Density",
+                "unit": "/km²"
+              },
+              {
+                "name": "dedicated_cycle_km",
+                "type": "number",
+                "label": "Dedicated",
+                "unit": "km"
+              },
+              {
+                "name": "arterial_gap_km",
+                "type": "number",
+                "label": "Arterial gaps",
+                "unit": "km"
+              },
+              {
+                "name": "pop_near_dedicated_250m_pct",
+                "type": "number",
+                "label": "≤250 m ded.",
+                "unit": "%"
+              },
+              {
+                "name": "school_10min_dedicated_pct",
+                "type": "number",
+                "label": "Sch 10m ded.",
+                "unit": "%"
+              },
+              {
+                "name": "school_10min_low_stress_pct",
+                "type": "number",
+                "label": "Sch 10m law",
+                "unit": "%"
+              },
+              {
+                "name": "school_10min_everyday_pct",
+                "type": "number",
+                "label": "Sch 10m real",
+                "unit": "%"
+              }
+            ]
+          }
+        },
+        "tallinn_defects": {
+          "path": "data/derived/tallinn-defects.parquet",
+          "format": "GeoParquet (EPSG:3301)",
+          "generated_by": "export_results"
+        },
+        "tallinn_defects_geojson": {
+          "path": "data/derived/tallinn-defects.geojson",
+          "format": "GeoJSON (EPSG:4326)",
+          "generated_by": "export_results"
+        },
+        "tallinn_cycling_defects": {
+          "path": "data/derived/tallinn-cycling-defects.parquet",
+          "format": "GeoParquet (EPSG:3301)",
+          "generated_by": "export_results"
+        },
+        "tallinn_cycling_defects_geojson": {
+          "path": "data/derived/tallinn-cycling-defects.geojson",
+          "format": "GeoJSON (EPSG:4326)",
+          "generated_by": "export_results"
+        }
+      },
+      "warnings": [
+        {
+          "id": "METHOD-001",
+          "severity": "medium",
+          "layer": "tartu_defects",
+          "issue": "desk_audit_not_field_survey",
+          "statement": "Tartu precision (90.8% on 65 decided of 72 sampled items) reflects cross-register desk auditing of OSM tags and ETAK/municipal geometry; orthophoto field confirmation of the 7 unclear items and all 72 Riga sample items remains pending.",
+          "mitigation": "Use Tartu precision as desk-audit evidence and complete local orthophoto field confirmation for the 7 unclear Tartu items and 72 Riga sample items before municipal sign-off."
+        },
+        {
+          "id": "METHOD-002",
+          "severity": "medium",
+          "layer": "districts_summary",
+          "issue": "repaired_graph_upper_bound",
+          "statement": "Topology-repaired accessibility gains are a sensitivity upper bound assuming all candidate crossing and gap bridges are physically passable.",
+          "mitigation": "Treat topology-repaired accessibility deltas as a prioritization upper bound and inspect top-ranked missing crossings on orthophotos before planning civil works."
+        },
+        {
+          "id": "DATA-001",
+          "severity": "low",
+          "layer": "riga_defects",
+          "issue": "authoritative_register_scope_difference",
+          "statement": "Riga's open authoritative street register covers named streets and cycleways without courtyard/park footpaths, lowering reverse OSM-to-authoritative overlap compared with Tartu's full ETAK topographic database.",
+          "mitigation": "Compare cities primarily on authoritative-to-OSM coverage (97.4% Tartu vs 95.2% Riga) and topology/semantic/accessibility sub-scores rather than reverse path overlap alone."
+        },
+        {
+          "id": "METHOD-003",
+          "severity": "medium",
+          "layer": "cycling_stress_gaps",
+          "issue": "cycling_sidewalk_fallback_conditional",
+          "statement": "Legal sidewalk cycling in Estonia (Liiklusseadus § 32) and Latvia (Ceļu satiksmes noteikumi) is conditional on hampered or unsafe carriageways and requires yielding to pedestrians at walking speed; high low-stress or everyday reach along unprotected arterials does not mean safe dedicated bike infrastructure exists.",
+          "mitigation": "Use the high-stress arterial gap layer and dedicated-only reach alongside low-stress reach to prioritise protected bikeway corridors."
+        },
+        {
+          "id": "DATA-002",
+          "severity": "low",
+          "layer": "tallinn_defects",
+          "issue": "tallinn_tar_sidewalk_granularity",
+          "statement": "Tallinn's authoritative network includes 77,605 TAR polygon-derived paved walkway centerlines (1,774 km), making Tallinn's authoritative-vs-OSM conflation benchmark substantially more granular than Tartu's ETAK or Riga's named street register.",
+          "mitigation": "Interpret Tallinn's higher conflation mismatch count (2,199) as genuine sidewalk-detail gaps in OSM (especially along wide boulevards and courtyards) rather than missing streets."
+        }
+      ]
+    },
+    "analytical_outputs": {
+      "tartu_defects": "sha256:0f2ad9004ee41c59c2a75cdbe53590b0afcfeddd76ee2c53a12ad6e597a73100",
+      "riga_defects": "sha256:e71a9b62beefeace908bbb0dd2e23114099ae147e68c821bd54b7ba2141ffd8e",
+      "tartu_cycling_defects": "sha256:30c385926d870ea7a4754624f90f1b204040191ed197687d31bc98945c5a895b",
+      "riga_cycling_defects": "sha256:b400295da7b5cd0d6988051b808ec19d9d76758c02063f9d67e8fc6a9b8cc8a5",
+      "districts_summary": "sha256:da293fa50d4cb7db344e097853a920fdcd98d040828517cc92c5bb3e0f5fe06b",
+      "transit_stops": "sha256:84944540ef174bbdca7eaf83d580aae39a961508909c6f7b55c45f5a6fed22f3",
+      "schools": "sha256:68bf8c325b917f1a6e96b1651c9fe89174696dc94d8e962b632d2d5023ec3563",
+      "mode_scorecard": "sha256:e733e4cc4bb09dd49fd979164b6c762a5140327546ede0d9f8a986d4e93678c1",
+      "city_scorecard": "sha256:7b963e59ddfe880ea337e22d844a906a304bbe2a524b0287abb4b6182874a461",
+      "district_summary": "sha256:5069d0d3aec09b1fdaf5386e291b96b08e227a40cbc8c7e5a90ed60623fd6238",
+      "defect_class_summary": "sha256:bf7027f9404249cf9c473241717f8eea596b081e0afb3e147fbc0874ea3a29a5",
+      "cycling_defect_class_summary": "sha256:9fc08d5e265ac8a7e6e92c823901f32e1d0dad69c1420c56e1bbfdbccfe03f71",
+      "precision_audit": "sha256:9020c0fa1caad60c015f6643dc43530a1018b71982a04f0619e37d146fb5c8a9",
+      "review_sample": "sha256:2e195eb790a8689d77a316ff9110ec58556af1dc1062a5e2a52c02bf3454fe69",
+      "portability_metrics": "sha256:dc61df23bd087d47e1b853dc01d0aa851cf406098f03730669df13ec29e83527",
+      "cycling_stress_gaps": "sha256:2b91c8c7bde50c567cfb362b7732e8573166623bcce50ecfaa69ff51f15e6308",
+      "cycling_scorecard": "sha256:ea6a3b2cf41594438d7ce38b7caddd69f95816a810ab533d43d6146babac9a51",
+      "cycling_district_summary": "sha256:5479807f81253b737bed6505bf9377a2ba614d5d4722617db1fe91640438986e",
+      "tallinn_defects": "sha256:bde1614080ad85258ce438101b09120a7c037200fdae0da28716e660bf33b749",
+      "tallinn_cycling_defects": "sha256:9eb14f800789db3b24867e2f55730393bad04ecbb733cbedffc2a8da56c9136b"
+    }
+  },
+  "view_sha256": "sha256:925595a4938b931defa1a0c7eb36c6f1314b3e95d643ce87244c3ea06c704c3b"
+}
