@@ -4,7 +4,7 @@
  * computation: compare mode computes each heatmap in its own embedding space and only compares
  * the resulting scores by percentile rank.
  * 8 Interactive Operations over Multi-Year (2018/2021/2025) embeddings:
- *   1. Single-Year Similarity (Cosine, Angular, Euclidean L2, Manhattan L1, Gaussian RBF) + Few-Shot Multi-Reference
+ *   1. Single-Year Similarity (Cosine, Angular, L2-based, Manhattan L1, Gaussian RBF) + Few-Shot Multi-Reference
  *   2. Multi-Year Diff & Click-on-Diff Similarity (Total Change, Same Change Type, Same Change Amount)
  *   3. Vector Arithmetic (+ Positive / - Negative Few-Shot Query)
  *   4. Rarity & Local Edge Anomaly Map
@@ -36,10 +36,14 @@ const CANONICAL = {
   queryLabel: "Gulf of Finland",
 };
 
+// Vector metrics, percentile ranks and diagnostics (web/metrics.js, loaded before this file)
+const Metrics = window.EmbeddingMetrics;
+const { percentileRanks } = Metrics;
+
 const METRIC_INFO = {
   cosine: { label: "Cosine Similarity", short: "cos", min: -1, max: 1, defaultCutoff: 0.6 },
   angular: { label: "Angular Similarity (1−θ/π)", short: "ang", min: 0, max: 1, defaultCutoff: 0.7 },
-  euclidean: { label: "Euclidean L2 Similarity", short: "L2", min: 0, max: 1, defaultCutoff: 0.55 },
+  euclidean: { label: "L2-Based Similarity (1−L2/2)", short: "1−L2/2", min: 0, max: 1, defaultCutoff: 0.55 },
   manhattan: { label: "Manhattan L1 Similarity", short: "L1", min: 0, max: 1, defaultCutoff: 0.55 },
   rbf: { label: "Gaussian RBF (σ=0.35)", short: "rbf", min: 0, max: 1, defaultCutoff: 0.25 },
   change_mag: { label: "Multi-Year Change (1−dot)", short: "Δ", min: 0, max: 0.6, defaultCutoff: 0.1 },
@@ -467,6 +471,11 @@ const state = {
   sortCol: "sim_to_sea",
   sortAsc: false,
   describeSeq: 0,
+
+  inspector: null, // { field, sorted }: the map scores sorted once per query, for percentiles
+  hoverCell: null, // last hovered grid cell of the current field
+  metricVectors: "raw", // advanced panel: "raw" | "unit"
+  metricPanelKey: null, // the query the panel shows (or is computing)
 };
 
 const el = {
@@ -583,6 +592,22 @@ const el = {
   compareView: document.getElementById("compare-view"),
   mapWrap: document.getElementById("map-wrap"),
   mainTitle: document.getElementById("main-pane-title"),
+  inspector: document.getElementById("inspector"),
+  inspFacts: document.getElementById("insp-facts"),
+  inspQuery: document.getElementById("insp-query"),
+  inspHover: document.getElementById("insp-hover"),
+  inspCutoff: document.getElementById("insp-cutoff"),
+  inspNote: document.getElementById("insp-note"),
+  metricPanel: document.getElementById("metric-panel"),
+  metricPanelStatus: document.getElementById("metric-panel-status"),
+  metricPanelResults: document.getElementById("metric-panel-results"),
+  metricVectors: document.getElementById("metric-vectors"),
+  overlapTbody: document.getElementById("overlap-tbody"),
+  overlapNote: document.getElementById("overlap-note"),
+  normCanvas: document.getElementById("norm-canvas"),
+  normText: document.getElementById("norm-text"),
+  pairCanvas: document.getElementById("pair-canvas"),
+  pairText: document.getElementById("pair-text"),
   cmpPane: document.getElementById("compare-pane"),
   cmpTitle: document.getElementById("compare-pane-title"),
   cmpLegend: document.getElementById("compare-legend"),
@@ -777,6 +802,7 @@ function syncOpModeUI() {
   el.trajControls.classList.toggle("hidden", op !== "trajectory");
   el.analogControls.classList.toggle("hidden", op !== "analog");
   el.centralControls.classList.toggle("hidden", op !== "central");
+  syncScoreDetails();
 }
 
 async function resetToCanonical() {
@@ -933,10 +959,14 @@ function sampleVectorFromCube(gridObj, lon, lat, patchAvg) {
   }
   const norm = Math.sqrt(normSq);
   if (norm < 1e-6) return null;
+  const rawVector = vec.slice(); // decoded (3×3 mean) query before it is scaled to unit length
   for (let b = 0; b < D; b++) vec[b] /= norm;
-  return { vector: vec, norm, row, col, model: gridObj.cube.model };
+  return { vector: vec, rawVector, norm, row, col, model: gridObj.cube.model };
 }
 
+// Fast map scores. Cells are used as stored (length close to 1, see the advanced panel), so "cosine" is a
+// dot product with the unit query: an approximation of the exact cosine. "euclidean" is the transform
+// 1 − L2/2 with L2 = sqrt(2 − 2·dot), which also assumes unit length.
 function computeSingleYearField(cube, numPixels, qVec, metric) {
   const out = new Float32Array(numPixels);
   const { data: cubeData, dims: D, lut } = cube;
@@ -2165,6 +2195,7 @@ function syncLayerVisibilityAndOpacity() {
   syncCompareLayers();
   updateLegend();
   updateExploratoryState();
+  syncScoreDetails();
 }
 
 function recolorizeField() {
@@ -2213,6 +2244,7 @@ function recolorizeField() {
   if (state.compare) renderCompare();
   updateLegend();
   updateExploratoryState();
+  renderInspector();
 }
 
 // --- Few-Shot Multi-Reference Engine (for Operation 1: Single-Year Similarity) ---
@@ -2232,6 +2264,7 @@ function syncFewShotUI() {
   el.fewshotDetails.classList.toggle("hidden", !isMulti);
   el.fewshotAgg.value = state.fewShotAgg;
   if (!isMulti) clearFewShotMarkers();
+  syncScoreDetails();
 }
 
 function analyzeFewShotCoherence() {
@@ -2825,6 +2858,8 @@ async function runQueryAt(lon, lat, label = "Clicked Location", mapFeatures = nu
     setStatus("error", `${MODELS[state.model].label} has no ${state.year} cube in this sample.`);
     return;
   }
+  // The year or model changed while this cube was loading: that change runs its own query
+  if (cube.year !== state.year || cube.model !== state.model) return;
   const mLabel = MODELS[cube.model].label;
 
   // Operation 3: Vector arithmetic (+ Pos / - Neg)
@@ -2939,6 +2974,14 @@ async function runQueryAt(lon, lat, label = "Clicked Location", mapFeatures = nu
     norm: sampled.norm,
     model: cube.model,
     mapFeatures,
+    // What the inspector and the metric panel describe; they show nothing once any of it is out of date
+    rawVector: sampled.rawVector,
+    year: cube.year,
+    metric: state.metric,
+    patchAvg: state.patchAvg,
+    fromHires: sampledFromHires,
+    cell: gridCellOf(gridOf(cube), lon, lat),
+    field,
   };
   el.queryLabel.textContent = state.query.label;
   el.metricMs.textContent = `${Math.round(dtMs)} ms`;
@@ -3576,6 +3619,8 @@ function handleMouseMove(ev) {
     el.hoverHud.classList.remove("hidden");
     el.hoverSim.textContent = `${part(MODELS[state.model].label, val, rP)} · ${part(MODELS[other].label, v2, rO)}`;
     el.hoverCoords.textContent = `${lat.toFixed(3)}°N, ${lng.toFixed(3)}°E`;
+    state.hoverCell = idx;
+    renderHoveredCell();
     return;
   }
   if (Number.isNaN(val)) {
@@ -3585,6 +3630,207 @@ function handleMouseMove(ev) {
   el.hoverHud.classList.remove("hidden");
   el.hoverSim.textContent = `${MODELS[state.model].label} ${info.short} = ${fmt(val)}`;
   el.hoverCoords.textContent = `${lat.toFixed(3)}°N, ${lng.toFixed(3)}°E`;
+  if (inspectorReady()) {
+    state.hoverCell = idx;
+    renderHoveredCell();
+    el.hoverSim.textContent += ` · percentile ${fmtPercentile(val)}`;
+  }
+}
+
+// --- Point inspector: how to read one score of the selected model ---
+
+// The current query, only while the map really shows its result for the selected model, year and settings
+function currentPointQuery() {
+  const q = state.query;
+  if (state.opMode !== "single" || state.fewShotMode !== "single") return null;
+  if (!q || !q.field || q.field !== state.simGrid) return null;
+  if (q.model !== state.model || q.year !== state.year || q.metric !== state.metric || q.patchAvg !== state.patchAvg) return null;
+  return q;
+}
+
+function inspectorReady() {
+  return Boolean(state.inspector) && state.inspector.field === currentPointQuery()?.field;
+}
+
+// Rounded down, so that 100 means the top rank itself
+function fmtPercentile(score) {
+  const p = Metrics.percentileOf(state.inspector.sorted, score);
+  return (Math.floor(p * 10000 + 1e-6) / 100).toFixed(2);
+}
+
+function cellScores(query, index) {
+  const cell = Metrics.decodeCell(state.cubes[query.model][query.year], index);
+  return [query.field[index], Metrics.fastCosine(cell, query.vector), Metrics.cosine(cell, query.rawVector)];
+}
+
+function fillInspectorRow(row, values) {
+  values.forEach((v, i) => {
+    row.cells[i + 1].textContent = typeof v === "string" ? v : Number.isNaN(v) ? "no data" : v.toFixed(4);
+  });
+}
+
+// The hover box must not keep a score of the previous query or model
+function forgetHoveredCell() {
+  if (state.hoverCell !== null) el.hoverHud.classList.add("hidden");
+  state.hoverCell = null;
+}
+
+function renderHoveredCell() {
+  const query = currentPointQuery();
+  if (!query || state.hoverCell === null) {
+    fillInspectorRow(el.inspHover, ["—", "—", "—", "—"]);
+    return;
+  }
+  const scores = cellScores(query, state.hoverCell);
+  const percentile = state.compare ? "see map" : Number.isNaN(scores[0]) ? "—" : fmtPercentile(scores[0]);
+  fillInspectorRow(el.inspHover, [...scores, percentile]);
+}
+
+function renderInspector() {
+  const query = currentPointQuery();
+  el.inspector.classList.toggle("hidden", !query);
+  if (!query) {
+    state.inspector = null;
+    forgetHoveredCell();
+    return;
+  }
+  const m = MODELS[query.model];
+  if (state.inspector?.field !== query.field) {
+    state.inspector = { field: query.field, sorted: Metrics.sortedValid(query.field) };
+    forgetHoveredCell();
+    const res = `~${Math.round(state.meta.ground_resolution_m)} m`;
+    const facts = [
+      ["Model", `${m.label}, ${m.dims} dimensions`],
+      ["Year, cells", `${query.year}, ${res}${query.fromHires ? " (query vector from the high-res window)" : ""}`],
+      ["Map score", metricInfo(query.metric).label],
+      ["Normalization", `Query scaled from length ${query.norm.toFixed(4)} to 1; cells used as stored (length close to 1)`],
+    ];
+    el.inspFacts.replaceChildren(
+      ...facts.flatMap(([name, value]) => {
+        const dt = document.createElement("dt");
+        const dd = document.createElement("dd");
+        dt.textContent = name;
+        dd.textContent = value;
+        return [dt, dd];
+      })
+    );
+    fillInspectorRow(el.inspQuery, [...cellScores(query, query.cell[0] * state.meta.width + query.cell[1]), "—"]);
+  }
+  renderHoveredCell();
+  fillInspectorRow(el.inspCutoff, [state.cutoff, "—", "—", state.compare ? "—" : fmtPercentile(state.cutoff)]);
+  const total = query.field.length.toLocaleString("en-US");
+  const valid = state.inspector.sorted.length.toLocaleString("en-US");
+  const [w, s, e, n] = state.meta.bbox_4326;
+  el.inspNote.textContent = state.compare
+    ? "Compare mode: the ranks on the map use only the cells valid in both models, so the single-model percentile is not shown here."
+    : `Percentile = position among all ${m.label} ${query.year} scores for this query: ${valid} cells with data of ${total} in the map extent ` +
+      `(${w.toFixed(1)}–${e.toFixed(1)}°E, ${s.toFixed(1)}–${n.toFixed(1)}°N). Equal scores share the lower rank. ` +
+      "The query's own cell scores near the maximum by definition, so it gets none. A percentile is not a probability, and not comparable with another model's score.";
+}
+
+// --- Advanced panel: does the choice of metric change the nearest cells? ---
+
+const PAIR_SAMPLE = { seed: 42, pairs: 20000 };
+
+function metricPanelBlocker() {
+  if (state.opMode !== "single") return "Not available for this operation: choose Single-Year Similarity.";
+  if (state.fewShotMode !== "single") return "Not available for Few-Shot references: choose Single Point.";
+  if (state.compare) return "Not available in compare mode: this panel describes one model at a time.";
+  if (!state.query) return "Click the map to choose a query point.";
+  const query = currentPointQuery();
+  if (!query) return "No result for this point yet: it is being computed, or the model has no data there.";
+  if (query.fromHires) return "Not available for a query from the high-res window: clear the window and click again.";
+  return null;
+}
+
+// Called on every change of query, model, year or mode, so neither block outlives its query
+function syncScoreDetails() {
+  renderInspector();
+  syncMetricPanel();
+}
+
+// Clears the panel as soon as its query is out of date; computes only while it is open.
+function syncMetricPanel() {
+  const blocker = metricPanelBlocker();
+  const q = state.query;
+  const key = blocker ? null : [q.model, q.year, q.lon, q.lat, q.patchAvg, state.metricVectors].join("|");
+  if (key && key === state.metricPanelKey) return;
+  state.metricPanelKey = null;
+  el.metricPanelResults.classList.add("hidden");
+  if (blocker || !el.metricPanel.open) {
+    el.metricPanelStatus.textContent = blocker || "";
+    return;
+  }
+  state.metricPanelKey = key;
+  el.metricPanelStatus.textContent = "Computing…";
+  setTimeout(() => {
+    if (state.metricPanelKey === key) renderMetricPanel(currentPointQuery());
+  }, 30);
+}
+
+function renderMetricPanel(query) {
+  const m = MODELS[query.model];
+  const cube = state.cubes[query.model][query.year];
+  const unit = state.metricVectors === "unit";
+  const own = query.cell[0] * state.meta.width + query.cell[1];
+  const r = Metrics.compareMetrics(cube, query.rawVector, { unit, exclude: own });
+  // Norms and random pairs belong to the cube, not to the query
+  if (!cube.stats) {
+    const norms = Metrics.cellNorms(cube);
+    cube.stats = { norms, normSummary: Metrics.summary(norms), pairs: Metrics.randomPairCosines(cube, norms, PAIR_SAMPLE) };
+  }
+  const { norms, normSummary: ns, pairs } = cube.stats;
+  const count = (v) => v.toLocaleString("en-US");
+
+  el.metricPanelStatus.textContent = `${m.label} ${query.year}, ${query.label}: ${unit ? "unit" : "raw"} vectors.`;
+  el.overlapTbody.replaceChildren(
+    ...r.overlaps.map(({ a, b, count: same }) => {
+      const tr = document.createElement("tr");
+      for (const text of [`${Metrics.DISTANCES[a].label} / ${Metrics.DISTANCES[b].label}`, `${same} of ${r.k}`]) {
+        const td = document.createElement("td");
+        td.textContent = text;
+        tr.appendChild(td);
+      }
+      tr.cells[1].className = "num";
+      return tr;
+    })
+  );
+  el.overlapNote.textContent =
+    `Nearest ${r.k} of ${count(r.candidates)} candidate cells, smallest distance first; equal distances go to the lower cell index (from the north-west). ` +
+    "The query's own cell is not a candidate. " +
+    (unit
+      ? "Query and cells are scaled to length 1, so the three distances must give the same order."
+      : `Cells are used as stored; the query is the decoded ${query.patchAvg ? "3×3 mean" : "cell"}, length ${r.queryNorm.toFixed(4)}.`);
+
+  drawBars(el.normCanvas, Metrics.histogram(norms, ns.min, ns.max, 48));
+  const f4 = (v) => v.toFixed(4);
+  el.normText.textContent =
+    `${count(ns.count)} cells: min ${f4(ns.min)}, mean ${f4(ns.mean)}, max ${f4(ns.max)}, standard deviation ${f4(ns.sd)}. ` +
+    "The vectors had length 1 before they were stored as 8-bit integers: the spread is rounding, not signal strength.";
+  el.normCanvas.setAttribute("aria-label", `Histogram of ${m.label} ${query.year} vector lengths. ${el.normText.textContent}`);
+
+  const ps = Metrics.summary(pairs);
+  const sorted = pairs.slice().sort();
+  const at = (p) => sorted[Math.floor(p * (sorted.length - 1))].toFixed(2);
+  drawBars(el.pairCanvas, Metrics.histogram(pairs, -1, 1, 48));
+  el.pairText.textContent =
+    `${count(pairs.length)} random pairs of cells (seed ${PAIR_SAMPLE.seed}): mean ${ps.mean.toFixed(2)}, median ${at(0.5)}, middle 90% from ${at(0.05)} to ${at(0.95)}. ` +
+    "A match means little if its cosine is common between random cells.";
+  el.pairCanvas.setAttribute("aria-label", `Histogram from −1 to +1 of exact cosine between random ${m.label} ${query.year} cells. ${el.pairText.textContent}`);
+  el.metricPanelResults.classList.remove("hidden");
+}
+
+function drawBars(canvas, counts) {
+  const ctx = canvas.getContext("2d");
+  const { width: W, height: H } = canvas;
+  const top = Math.max(...counts, 1);
+  const barW = W / counts.length;
+  ctx.clearRect(0, 0, W, H);
+  ctx.fillStyle = "#d97706"; // readable on both themes
+  counts.forEach((c, i) => {
+    const h = c ? Math.max(1, (c / top) * (H - 6)) : 0;
+    ctx.fillRect(i * barW + 0.5, H - h - 1, Math.max(1, barW - 1), h);
+  });
 }
 
 // --- Model selector ---
@@ -3702,32 +3948,6 @@ function updatePcaSource() {
 
 function otherModel(modelId) {
   return (modelId || state.model) === "aef" ? "tessera" : "aef";
-}
-
-// Percentile rank in [0, 1] of every valid value (NaN stays NaN); ties share the lower rank.
-function percentileRanks(field) {
-  const n = field.length;
-  const vals = [];
-  for (let i = 0; i < n; i++) if (!Number.isNaN(field[i])) vals.push(field[i]);
-  const sorted = Float32Array.from(vals).sort();
-  const m = sorted.length;
-  const out = new Float32Array(n);
-  for (let i = 0; i < n; i++) {
-    const v = field[i];
-    if (Number.isNaN(v)) {
-      out[i] = NaN;
-      continue;
-    }
-    let lo = 0;
-    let hi = m;
-    while (lo < hi) {
-      const mid = (lo + hi) >> 1;
-      if (sorted[mid] < v) lo = mid + 1;
-      else hi = mid;
-    }
-    out[i] = m > 1 ? lo / (m - 1) : 1;
-  }
-  return { ranks: out, sorted };
 }
 
 function shareAtOrAbove(field, cutoff) {
@@ -4016,6 +4236,7 @@ function setCompare(on) {
     state.cmp.ranksOther = null;
   }
   syncModelUI();
+  syncScoreDetails();
   requestAnimationFrame(() => {
     state.map?.resize();
     if (state.map) collapseCompactAttribution(state.map);
@@ -4201,6 +4422,7 @@ async function init() {
 
   el.yearSelect.addEventListener("change", async () => {
     state.year = parseInt(el.yearSelect.value, 10);
+    syncScoreDetails();
     updateHiresButtonState();
     if (state.opMode === "anomaly") await runAnomalyMode();
     else if (state.opMode === "cluster") await runClusterMode();
@@ -4234,6 +4456,18 @@ async function init() {
       await runQueryAt(state.query.lon, state.query.lat, state.query.label, state.query.mapFeatures);
     }
     updateExploratoryState();
+  });
+
+  el.metricPanel.addEventListener("toggle", syncMetricPanel);
+  el.metricVectors.addEventListener("click", (ev) => {
+    const btn = ev.target.closest(".seg-btn");
+    if (!btn) return;
+    state.metricVectors = btn.dataset.vectors;
+    el.metricVectors.querySelectorAll(".seg-btn").forEach((b) => {
+      b.classList.toggle("active", b === btn);
+      b.setAttribute("aria-pressed", b === btn ? "true" : "false");
+    });
+    syncMetricPanel();
   });
 
   // Few-Shot multi-reference wiring

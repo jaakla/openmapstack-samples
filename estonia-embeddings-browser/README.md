@@ -35,7 +35,7 @@ Cells without data fall on empty chunks of the store; in 2025, 99.93% of them ar
 
 Every operation runs on the model chosen in the selector (AlphaEarth or TESSERA) and only on that model's vectors. The description below uses the AlphaEarth parameters; TESSERA uses its own rank-matched values (for example its RBF σ, shown in the measure list) and the Manhattan normaliser `2·√D` (16 for 64-D, 22.6 for 128-D). Multi-year change and the trajectory need the model's 2018/2021/2025 cubes.
 
-1. **Single-Year Similarity (2018 / 2021 / 2025)** — Five similarity measures (Cosine dot product, Angular `1 - θ/π`, Euclidean L2, Manhattan L1, Gaussian RBF `σ=0.35`) plus **Few-Shot Multi-Reference Mode** (or `Shift+Click`) supporting Spherical Centroid, Nearest Exemplar (`max`), and Strict Consensus (`min`) with leave-one-out coherence & outlier exclusion.
+1. **Single-Year Similarity (2018 / 2021 / 2025)** — Five similarity measures (Cosine as a fast dot product, Angular `1 - θ/π`, L2-based `1 - L2/2`, Manhattan L1, Gaussian RBF `σ=0.35`; see [Reading a score](#reading-a-score)) plus **Few-Shot Multi-Reference Mode** (or `Shift+Click`) supporting Spherical Centroid, Nearest Exemplar (`max`), and Strict Consensus (`min`) with leave-one-out coherence & outlier exclusion.
 2. **Multi-Year Diff & Change Similarity (`A → B`)** — Total change magnitude (`1 - dot(v_A, v_B)`), click-on-diff **Same Change Type** (`cos(Δv)`), and **Same Change Amount**.
 3. **Vector Arithmetic (`+ Pos / − Neg`)** — Interactive few-shot vector algebra (e.g., *Lake − Sea*, *Bog − Forest*, *Cities − Forest*) with adjustable negative weight `α`.
 4. **Rarity & Boundary Anomaly Map** — Global rarity (`1 - dot(v, μ_Estonia)`) and 4-neighbor local edge/boundary contrast.
@@ -43,6 +43,29 @@ Every operation runs on the model chosen in the selector (AlphaEarth or TESSERA)
 6. **3-Year Trajectory (`2018 → 2021 → 2025`)** — Abrupt jump (`|Δ21–25 − Δ18–21|`), sustained directional drift, and cumulative activity.
 7. **Distant Analog Finder** — Excludes a configurable local radius (`5–120 km`) and ranks the top distant look-alike regions across Estonia.
 8. **Global Mean / Land Mean / Density Mode Typicality** — Similarity heatmaps to the Land-Only Mean, Land-Only Mode, Global Mean, and Global Mode with one-click flight to the closest real pixel (medoid).
+
+---
+
+## Reading a score
+
+**The map score is a fast approximation.** The query vector (one cell, or the mean of 3×3 cells) is scaled to length 1; the cells are used as stored. "Cosine" on the map is their dot product, limited to `[-1, 1]`, and the L2-based measure is the similarity `1 - L2/2` with `L2 = sqrt(2 - 2·dot)`. Both assume cells of length exactly 1. The stored lengths are only close to 1 (2025: 0.991–1.009 for AlphaEarth, 0.990–1.012 for TESSERA), so the fast score can differ from the exact cosine by about 0.01. In both models the vectors had length 1 before they were stored as 8-bit integers: the differences are rounding, not signal intensity.
+
+**Clicked point.** For single-year similarity with one query point, the panel shows the model, year, cell size, normalization, the map score next to the exact cosine, and a percentile for the hovered cell and for the cutoff.
+
+- *Population:* all cells of the selected model and year that have data, over the whole map extent (AlphaEarth 2025: 549,900 of 549,900; TESSERA 2025: 453,790). The score histogram is a preview that counts every second cell.
+- *Ties:* equal scores share the lower rank; percentile = rank / (cells − 1). Many scores can tie at the limit 1.0, for example at sea, and then even the best cells are below 100.
+- Compare mode is different: its ranks use only the cells valid in **both** models, so the single-model percentile is not shown there.
+
+**Advanced: Does the Metric Matter?** This panel ranks the same cells by cosine distance, L2 distance and negative inner product (all ascending) and counts the cells shared by each pair of top-100 lists. The query's own cell is not a candidate; equal distances go to the lower cell index. It also shows the vector lengths and the cosine of 20,000 random cell pairs (seed 42) as a background level.
+
+- *Unit vectors:* query and cells are scaled to length 1, and the three rankings must agree.
+- *Raw vectors:* the decoded values as stored, with the query not scaled. In 2025 cosine and L2 share 97–100 of the top 100 for the sample locations we checked. The inner product can differ much more (2 of 100 for the Gulf of Finland in AlphaEarth, 99 of 100 for Tallinn): among nearly identical cells, small rounding differences in length decide its order. The fast map score orders cells in the same way as the inner product, so do not read meaning into the order of near-equal top scores.
+
+The functions are in `web/metrics.js`, which has no dependencies and also loads in Node. Run its tests, which include both real 2025 cubes, with:
+
+```bash
+node --test tests/metrics.test.cjs
+```
 
 ---
 
@@ -177,10 +200,13 @@ estonia-embeddings-browser/
 │   └── fetch_tessera.py             # TESSERA v1.1 extractor (Zarr range reads -> one cube per year + pinned record)
 ├── web/
 │   ├── dashboard-template.html      # Accessible 4-tab dashboard template (Analysis / Map / Findings / Provenance)
+│   ├── metrics.js                   # Exact metrics, percentiles, top-k overlap and diagnostics (browser + Node)
 │   ├── app.js                       # Client-side similarity engine for both models (8 ops + Few-Shot + compare mode)
 │   ├── tessera-native.js            # Lazy native 10 m TESSERA window reader (shard index + Morton-merged ranges)
 │   ├── style.css                    # Light/dark theme styles (openmapstack-views/0.1 tokens)
 │   └── vendor/                      # Lazy-loaded decoders (geotiff.js, fzstd.js, blosc1-decode.js; MIT, see LICENSE.txt)
+├── tests/
+│   └── metrics.test.cjs             # Node tests for web/metrics.js (fixtures + both 2025 cubes)
 ├── data/
 │   ├── source/                      # Immutable pinned source snapshots (SHA-256 verified)
 │   │   ├── aef_estonia_{2018,2021,2025}_tiles.parquet

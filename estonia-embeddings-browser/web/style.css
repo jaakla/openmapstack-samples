@@ -687,6 +687,50 @@ html, body {
   border: 1px solid var(--oms-border);
 }
 
+/* Point inspector & metric panel */
+.inspector,
+.metric-results {
+  display: flex;
+  flex-direction: column;
+  gap: 7px;
+}
+
+.inspector dl {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  gap: 2px 8px;
+  font-size: 11px;
+  line-height: 1.35;
+}
+
+.inspector dt {
+  color: var(--oms-text-muted);
+}
+
+.plain-table {
+  width: 100%;
+  border-collapse: collapse;
+  font-size: 11px;
+}
+
+.plain-table th,
+.plain-table td {
+  padding: 3px 4px;
+  border-bottom: 1px solid var(--oms-border);
+  text-align: left;
+  font-weight: 400;
+}
+
+.plain-table thead th {
+  font-size: 10px;
+  color: var(--oms-text-muted);
+}
+
+.plain-table .num {
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+}
+
 /* Scrollable benchmark table */
 .table-actions {
   display: flex;

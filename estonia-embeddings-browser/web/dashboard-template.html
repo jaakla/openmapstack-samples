@@ -96,9 +96,9 @@
             <div class="control-row" id="metric-row">
               <label for="metric-select">Similarity Measure</label>
               <select id="metric-select">
-                <option value="cosine" selected>Cosine Similarity (dot product)</option>
+                <option value="cosine" selected>Cosine Similarity (fast dot product)</option>
                 <option value="angular">Angular Similarity (1 &minus; &theta;/&pi;)</option>
-                <option value="euclidean">Euclidean L2 Similarity (1 &minus; d/2)</option>
+                <option value="euclidean">L2-Based Similarity (1 &minus; L2/2, unit length assumed)</option>
                 <option value="manhattan">Manhattan L1 Similarity (1 &minus; d/16)</option>
                 <option value="rbf">Gaussian RBF Kernel (&sigma; = 0.35)</option>
               </select>
@@ -358,6 +358,28 @@
                 </div>
               </div>
 
+              <div id="inspector" class="inspector hidden" data-testid="inspector">
+                <div class="viz-title"><span>How to Read This Score</span></div>
+                <dl id="insp-facts"></dl>
+                <table class="plain-table">
+                  <thead>
+                    <tr>
+                      <th scope="col">Cell</th>
+                      <th scope="col" class="num">Map score</th>
+                      <th scope="col" class="num" title="Stored cell times the unit query: what the map uses">Fast cos</th>
+                      <th scope="col" class="num" title="Divided by the length of both vectors">Exact cos</th>
+                      <th scope="col" class="num">Percentile</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr id="insp-query"><th scope="row">Query</th><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+                    <tr id="insp-hover"><th scope="row">Last hovered</th><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+                    <tr id="insp-cutoff"><th scope="row">Cutoff</th><td class="num"></td><td class="num"></td><td class="num"></td><td class="num"></td></tr>
+                  </tbody>
+                </table>
+                <p id="insp-note" class="help-text"></p>
+              </div>
+
               <div class="viz-block">
                 <div class="viz-title">
                   <span id="hist-title">Score Distribution (live cutoff line)</span>
@@ -372,6 +394,35 @@
                   <span class="viz-range" id="vec-norm">‖v‖ = 1.00</span>
                 </div>
                 <canvas id="vec-canvas" width="290" height="42"></canvas>
+              </div>
+            </div>
+          </details>
+
+          <details class="collapsible" id="metric-panel" data-testid="metric-panel">
+            <summary class="section-label">Advanced: Does the Metric Matter?</summary>
+            <p class="help-text">Ranks the same cells by cosine distance, L2 distance and negative inner product, and counts how many nearest cells two rankings share. Vector length is the only thing that can separate them.</p>
+            <div class="segmented seg-2" id="metric-vectors" role="group" aria-label="Vectors used for the three distances">
+              <button class="seg-btn active" data-vectors="raw" aria-pressed="true" type="button">Raw vectors</button>
+              <button class="seg-btn" data-vectors="unit" aria-pressed="false" type="button">Unit vectors</button>
+            </div>
+            <p id="metric-panel-status" class="help-text" role="status"></p>
+            <div id="metric-panel-results" class="metric-results hidden">
+              <table class="plain-table">
+                <thead>
+                  <tr><th scope="col">Two rankings</th><th scope="col" class="num">Shared cells</th></tr>
+                </thead>
+                <tbody id="overlap-tbody"></tbody>
+              </table>
+              <p id="overlap-note" class="help-text"></p>
+              <div class="viz-block">
+                <div class="viz-title"><span>Stored vector length (norm)</span></div>
+                <canvas id="norm-canvas" width="290" height="48" role="img" aria-label="Histogram of vector lengths"></canvas>
+                <p id="norm-text" class="help-text"></p>
+              </div>
+              <div class="viz-block">
+                <div class="viz-title"><span>Exact cosine of random cell pairs</span><span class="viz-range">[-1 &hellip; +1]</span></div>
+                <canvas id="pair-canvas" width="290" height="48" role="img" aria-label="Histogram of random-pair cosine"></canvas>
+                <p id="pair-text" class="help-text"></p>
               </div>
             </div>
           </details>
@@ -602,6 +653,7 @@
 
   <script id="openmapstack-view" type="application/json">{{OPENMAPSTACK_VIEW_JSON}}</script>
   <script id="oms-bootstrap" type="application/json">{{OMS_BOOTSTRAP_JSON}}</script>
+  <script src="web/metrics.js"></script>
   <script src="web/app.js"></script>
 </body>
 </html>
