@@ -196,7 +196,8 @@ both with tests.
    A building belongs to Tallinn, a district and a 500 m cell by its centroid.
 2. **Core reference.** 20 m² or more; not a ruin, foundation or building under construction; not listed as
    planned or under construction in the register: 45,734 buildings. Reported apart: 2,876 under 20 m²
-   (the official map records buildings from 16 m², so this is its own limit; OpenStreetMap matches 2,262),
+   (the official map's guide sets 16 m² as the lower limit for a building, so this is its own limit;
+   OpenStreetMap matches 2,262),
    1,910 planned or under construction (1,874 matched) and 809 ruins, foundations and building sites
    (513 matched).
 3. **Candidates.** Every OpenStreetMap way or multipolygon with a `building` tag, and every Overture building.
@@ -224,8 +225,9 @@ both with tests.
   is where most of these footprints came from, and it is the list mappers work from.
 - **The official map has a date and errors.** Its newest geometry in Tallinn is of 11 December 2026, and most
   shapes are years old. The photo review found official buildings that do not stand and standing buildings it
-  lacks. It records buildings from 16 m² only, puts greenhouses and canopies in other layers and leaves out
-  temporary structures.
+  lacks. Its mapping guide (2016 edition) sets 16 m² as the lower limit for a building, although the snapshot
+  holds 1,464 smaller ones in Tallinn; it puts canopies and greenhouses (only above 100 m²) in
+  other layers and leaves out temporary and movable structures.
 - **Different dates.** The official map and OpenStreetMap are of the same day. Overture's release is 14 days
   older and the OpenStreetMap content inside it 32 days older, so Overture is not compared like for like.
 - **Sheds, greenhouses, construction.** Buildings under 20 m² are outside the core set. A glasshouse or shed
@@ -254,7 +256,7 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
 `pipeline.py` reads only `data/source/` (and the trial-cell fixture for its regression check) and writes
-everything else. Committed run: `run-20261230-125934`, status
+everything else. Committed run: `run-20261230-131629`, status
 **warning** (photo_review_confirms_official_map). With OpenMapStack 0.7.0, `validate` reports no failure and one
 warning, which is that status; `validate --strict` therefore exits with an error by design. `verify --rerun`
 rebuilds the project in a clean folder and compares every output.

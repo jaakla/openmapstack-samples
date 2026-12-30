@@ -1,10 +1,10 @@
 {
-  "run_id": "run-20261230-125934",
-  "started_at": "2026-12-30T12:59:34.255072+00:00",
-  "completed_at": "2026-12-30T13:00:08.843665+00:00",
+  "run_id": "run-20261230-131629",
+  "started_at": "2026-12-30T13:16:29.377565+00:00",
+  "completed_at": "2026-12-30T13:16:46.832039+00:00",
   "status": "warning",
   "inputs_hash": "sha256:d74d26c262f27731aeaf4a4d76ad5aaa4bb380ecf545cc4c4d35d7a4a4ef3674",
-  "outputs_hash": "sha256:b81dd2069da5f1175f6ae51661a5569a6c9633a1ff53be9171facd4ed52fd4ba",
+  "outputs_hash": "sha256:e44da6d4c4e2b9d6b01bb6e1f54eb6ac3d9ab1eb70cd659d841c05f44233f51b",
   "validation_report": "validation/latest-report.json",
   "environment": {
     "python": "3.12.14",
@@ -127,7 +127,7 @@
   "outputs": [
     {
       "path": "dashboard.html",
-      "sha256": "sha256:74f478ee68e71153468723a7713505d42614f671226c4982f57ecbbcff773187"
+      "sha256": "sha256:d19a6309ac1173bf6ef2b0e38a230e36336f324288d3828a55bc840059df5cd8"
     },
     {
       "path": "data/derived/cells.geojson",
@@ -199,11 +199,11 @@
     },
     {
       "path": "delivery/dashboard-evidence.json",
-      "sha256": "sha256:90be68e237d14bc3e65af0ea0243f955ca8eb6069d71b253af58f040ff70abe9"
+      "sha256": "sha256:374f73de610f2d3d67e136c23a5f3d10a7a2c61a435acc235b23cfbd29e2a7e8"
     },
     {
       "path": "findings.md",
-      "sha256": "sha256:1daec08a24ef374fd06e1854d1969957894540b69e2390032058d6550e358ca0"
+      "sha256": "sha256:c2105f76d8e4d2639d5b42d26da5d4d1ae60a7bc19928be4f7d43f0b708d0245"
     }
   ]
 }

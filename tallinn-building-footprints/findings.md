@@ -4,7 +4,7 @@ project_id: tallinn-building-footprints
 question: How up to date are the building footprints of OpenStreetMap and Overture
   in Tallinn, how much of them comes from the official map, and where do they disagree
   with it today?
-run_id: run-20261230-125934
+run_id: run-20261230-131629
 scope: Tallinn (8 city districts, 51,329 official buildings, 55,260 OpenStreetMap
   and 58,943 Overture footprints), matched in EPSG:3301
 validation:
@@ -51,7 +51,7 @@ validation:
   - id: manifest_report_parity
     status: passed
 validation_report: validation/latest-report.json
-context_sha256: sha256:a0826c2e2f4ae79ac43f103ba851678e8626102a6339fcd70ea332bc7374cb86
+context_sha256: sha256:ca0ece613e76b56d71a9824fc38fbacc2546668642e5deb78467b4cafa4e9921
 assumptions:
 - id: A1
   statement: The reference is the official topographic map (ETAK), not the Building
@@ -81,8 +81,9 @@ assumptions:
     are not ruins, foundations or buildings under construction, and that the register
     does not list as planned or under construction. The other groups are matched too
     and reported separately.
-  rationale: The official map records buildings from 16 m², so 16 to 20 m² is at its
-    own limit; ruins, foundations and planned buildings are not something an open
+  rationale: The official map's guide sets 16 m² as the lower limit for a building
+    and smaller ones are recorded only here and there, so the smallest sizes are at
+    its own limit; ruins, foundations and planned buildings are not something an open
     map should be expected to show.
 - id: A5
   statement: A footprint of OpenStreetMap or Overture counts as surplus only if it
@@ -143,10 +144,10 @@ warnings:
   layer: etak_buildings
   issue: reference_limits
   statement: The official map is not ground truth. Its newest geometry in Tallinn
-    is of 11 December 2026 and most shapes are years old; it records buildings only
-    from 16 m², greenhouses and canopies in other layers, and no temporary structures;
-    and the photo review finds official buildings that do not stand and standing buildings
-    it lacks.
+    is of 11 December 2026 and most shapes are years old; its guide sets 16 m² as
+    the lower limit for a building, puts greenhouses and canopies in other layers
+    and leaves out temporary structures; and the photo review finds official buildings
+    that do not stand and standing buildings it lacks.
   mitigation: Buildings under 20 m² are reported separately; surplus on official canopies,
     greenhouses and underground buildings is counted separately; the photo review
     reports how often the official map is right.
@@ -1096,7 +1097,7 @@ evidence:
 
 How up to date are the building footprints of OpenStreetMap and Overture in Tallinn, how much of them comes from the official map, and where do they disagree with it today?
 
-Scope: Tallinn (8 city districts, 51,329 official buildings, 55,260 OpenStreetMap and 58,943 Overture footprints), matched in EPSG:3301. Run: `run-20261230-125934`. Validation: **warning**.
+Scope: Tallinn (8 city districts, 51,329 official buildings, 55,260 OpenStreetMap and 58,943 Overture footprints), matched in EPSG:3301. Run: `run-20261230-131629`. Validation: **warning**.
 
 ## F1
 
@@ -1187,7 +1188,7 @@ Limitation: The census is register based and five years older than the reference
 - The reference is the official topographic map (ETAK), not the Building Register. The register only supplies status and main use, joined by etak_id. ETAK holds the surveyed footprints; the register holds what was declared. Neither proves that a building stands today, so the word used is 'official map', and the photo review reports how often it is right.
 - OpenStreetMap and Overture are not treated as independent of the reference. The shares that descend from official data are reported before any completeness figure, and the matched share is read as 'follows the official map', not as accuracy. Most OpenStreetMap buildings in Tallinn were imported from official data in 2008 and later, and the official map is the mappers' list of what to add. A high matched share is partly built in.
 - Two footprints are linked when they overlap by at least 30 % of the smaller one and by at least 2 m². Linked footprints form groups (1:1, 1:n, n:1, n:m). A footprint is matched when its linked partners cover at least 50 % of it, has an outdated or different shape when linked but covered less, and is missing or surplus when nothing is linked. Measuring against the smaller footprint catches annexes and terrace houses, the 30 % share ignores slivers along shared walls, and groups keep a terrace drawn as one polygon or as ten from counting as an error. The headline is published for cover thresholds of 30, 50 and 70 %.
-- Core reference buildings are official buildings of 20 m² or more that are not ruins, foundations or buildings under construction, and that the register does not list as planned or under construction. The other groups are matched too and reported separately. The official map records buildings from 16 m², so 16 to 20 m² is at its own limit; ruins, foundations and planned buildings are not something an open map should be expected to show.
+- Core reference buildings are official buildings of 20 m² or more that are not ruins, foundations or buildings under construction, and that the register does not list as planned or under construction. The other groups are matched too and reported separately. The official map's guide sets 16 m² as the lower limit for a building and smaller ones are recorded only here and there, so the smallest sizes are at its own limit; ruins, foundations and planned buildings are not something an open map should be expected to show.
 - A footprint of OpenStreetMap or Overture counts as surplus only if it is 20 m² or more and is not tagged as a greenhouse, roof, ruin, building site, carport, container, kiosk, tent or shelter, and is not underground. Surplus that lies on a canopy, greenhouse or underground building of the official map is counted and shown separately. The official map does not record those kinds of structure as buildings, so their absence from its building layer is not a disagreement.
 - A building belongs to Tallinn, to a district and to a 500 m cell by its centroid. Footprints up to 100 m outside the city are loaded so that buildings on the boundary find their partners. The centroid gives every building exactly one place; the margin avoids false gaps at the edge.
 - A shape counts as copied from the official map when at least 90 % of its vertices lie within 0.3 m of a vertex of today's official map. Independent drawing puts a vertex that close only by chance (the chance level is measured by shifting the vertices 3 m and is reported). Centroid offsets are shown separately for copied and other shapes, because the offset of a copy says nothing about positional accuracy.
@@ -1195,7 +1196,7 @@ Limitation: The census is register based and five years older than the reference
 - The photo review asks one question for every sampled case: does the 2025 orthophoto agree with what the official map says at this place? Cases whose official geometry, or first OpenStreetMap version, dates from 10 May 2025 or later are left out of the sample. A comparison with a reference is only as good as the reference, so the check measures how often the official map is right in each class. The photo cannot judge what was built after it was taken.
 - OpenStreetMap buildings in Tallinn largely descend from official data, and Overture largely from OpenStreetMap. The matched share shows how closely they follow the official map, not how accurate they are on their own.
 - The official map and OpenStreetMap are of 30 December 2026. Overture is release 2026-12-16.0, and the OpenStreetMap content inside it dates from 28 November 2026, 32 days earlier than the official snapshot.
-- The official map is not ground truth. Its newest geometry in Tallinn is of 11 December 2026 and most shapes are years old; it records buildings only from 16 m², greenhouses and canopies in other layers, and no temporary structures; and the photo review finds official buildings that do not stand and standing buildings it lacks.
+- The official map is not ground truth. Its newest geometry in Tallinn is of 11 December 2026 and most shapes are years old; its guide sets 16 m² as the lower limit for a building, puts greenhouses and canopies in other layers and leaves out temporary structures; and the photo review finds official buildings that do not stand and standing buildings it lacks.
 - About a third of the official buildings in Tallinn, mostly ancillary ones, have no Building Register record, and 1,265 buildings of the snapshot are not in the national combined file at all. Their status is unknown.
 - Sheds, greenhouses, canopies and buildings under construction are compared only as far as their tags and the official layers allow. An untagged glasshouse or a shed the official map does not record counts as surplus although nobody is wrong.
 - The photo review was done by one AI reader. No person has checked the verdicts. The photo is of 10 to 19 May 2025, with leaves on the trees, so a fifth of the outlines could not be judged, and cases newer than the photo were left out of the sample.

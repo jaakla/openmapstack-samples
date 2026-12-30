@@ -27,7 +27,7 @@
           {
             "id": "A4",
             "statement": "Core reference buildings are official buildings of 20 m² or more that are not ruins, foundations or buildings under construction, and that the register does not list as planned or under construction. The other groups are matched too and reported separately.",
-            "rationale": "The official map records buildings from 16 m², so 16 to 20 m² is at its own limit; ruins, foundations and planned buildings are not something an open map should be expected to show."
+            "rationale": "The official map's guide sets 16 m² as the lower limit for a building and smaller ones are recorded only here and there, so the smallest sizes are at its own limit; ruins, foundations and planned buildings are not something an open map should be expected to show."
           },
           {
             "id": "A5",
@@ -201,7 +201,7 @@
               "geom_muutmisaeg"
             ]
           },
-          "rationale": "The reference. The topographic database is updated continuously and its web service gives the current state with a change date for every geometry; file copies of it were found to lag by months."
+          "rationale": "The reference. The topographic database is updated continuously and its web service gives the current state with a change date for every geometry; the national file copy of 28 December 2026 lacks 1,265 of these buildings."
         },
         "etak_other_structures": {
           "role": "context",
@@ -2269,7 +2269,7 @@
           "severity": "medium",
           "layer": "etak_buildings",
           "issue": "reference_limits",
-          "statement": "The official map is not ground truth. Its newest geometry in Tallinn is of 11 December 2026 and most shapes are years old; it records buildings only from 16 m², greenhouses and canopies in other layers, and no temporary structures; and the photo review finds official buildings that do not stand and standing buildings it lacks.",
+          "statement": "The official map is not ground truth. Its newest geometry in Tallinn is of 11 December 2026 and most shapes are years old; its guide sets 16 m² as the lower limit for a building, puts greenhouses and canopies in other layers and leaves out temporary structures; and the photo review finds official buildings that do not stand and standing buildings it lacks.",
           "mitigation": "Buildings under 20 m² are reported separately; surplus on official canopies, greenhouses and underground buildings is counted separately; the photo review reports how often the official map is right."
         },
         {
@@ -2334,5 +2334,5 @@
       "census_check": "sha256:094500fbffab78fd9b26ea5e40af8bc59890b354b9d1173fc0c366a28a7c3b5c"
     }
   },
-  "view_sha256": "sha256:74f478ee68e71153468723a7713505d42614f671226c4982f57ecbbcff773187"
+  "view_sha256": "sha256:d19a6309ac1173bf6ef2b0e38a230e36336f324288d3828a55bc840059df5cd8"
 }

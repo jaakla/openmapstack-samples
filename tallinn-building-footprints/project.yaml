@@ -34,7 +34,7 @@ project:
   question: How up to date are the building footprints of OpenStreetMap and Overture in Tallinn, how much
     of them comes from the official map, and where do they disagree with it today?
   created_at: '2026-12-30T11:38:00+00:00'
-  updated_at: '2026-12-30T13:00:08.843665+00:00'
+  updated_at: '2026-12-30T13:16:46.832039+00:00'
   status: warning
   aoi:
     bbox:
@@ -81,8 +81,9 @@ interpretation:
     statement: Core reference buildings are official buildings of 20 m² or more that are not ruins, foundations
       or buildings under construction, and that the register does not list as planned or under construction.
       The other groups are matched too and reported separately.
-    rationale: The official map records buildings from 16 m², so 16 to 20 m² is at its own limit; ruins,
-      foundations and planned buildings are not something an open map should be expected to show.
+    rationale: The official map's guide sets 16 m² as the lower limit for a building and smaller ones
+      are recorded only here and there, so the smallest sizes are at its own limit; ruins, foundations
+      and planned buildings are not something an open map should be expected to show.
   - id: A5
     statement: A footprint of OpenStreetMap or Overture counts as surplus only if it is 20 m² or more
       and is not tagged as a greenhouse, roof, ruin, building site, carport, container, kiosk, tent or
@@ -241,8 +242,8 @@ sources:
       - muutmisaeg
       - geom_muutmisaeg
     rationale: The reference. The topographic database is updated continuously and its web service gives
-      the current state with a change date for every geometry; file copies of it were found to lag by
-      months.
+      the current state with a change date for every geometry; the national file copy of 28 December 2026
+      lacks 1,265 of these buildings.
   etak_other_structures:
     role: context
     provider: Maa- ja Ruumiamet (Estonian Land and Spatial Development Board)
@@ -1860,9 +1861,9 @@ warnings:
   layer: etak_buildings
   issue: reference_limits
   statement: The official map is not ground truth. Its newest geometry in Tallinn is of 11 December 2026
-    and most shapes are years old; it records buildings only from 16 m², greenhouses and canopies in other
-    layers, and no temporary structures; and the photo review finds official buildings that do not stand
-    and standing buildings it lacks.
+    and most shapes are years old; its guide sets 16 m² as the lower limit for a building, puts greenhouses
+    and canopies in other layers and leaves out temporary structures; and the photo review finds official
+    buildings that do not stand and standing buildings it lacks.
   mitigation: Buildings under 20 m² are reported separately; surplus on official canopies, greenhouses
     and underground buildings is counted separately; the photo review reports how often the official map
     is right.
@@ -1941,13 +1942,13 @@ runtime:
     - openmapstack[geo]==0.7.0
 runs:
   latest:
-    id: run-20261230-125934
-    started_at: '2026-12-30T12:59:34.255072+00:00'
-    completed_at: '2026-12-30T13:00:08.843665+00:00'
+    id: run-20261230-131629
+    started_at: '2026-12-30T13:16:29.377565+00:00'
+    completed_at: '2026-12-30T13:16:46.832039+00:00'
     status: warning
     inputs_hash: sha256:d74d26c262f27731aeaf4a4d76ad5aaa4bb380ecf545cc4c4d35d7a4a4ef3674
-    outputs_hash: sha256:b81dd2069da5f1175f6ae51661a5569a6c9633a1ff53be9171facd4ed52fd4ba
+    outputs_hash: sha256:e44da6d4c4e2b9d6b01bb6e1f54eb6ac3d9ab1eb70cd659d841c05f44233f51b
     record:
-      path: runs/run-20261230-125934.json
+      path: runs/run-20261230-131629.json
     validation_report:
       path: validation/latest-report.json
