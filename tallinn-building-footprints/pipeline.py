@@ -402,7 +402,7 @@ def cell_frame(ref, frames, comparisons, districts, city) -> gpd.GeoDataFrame:
     without_core = extra.groupby("cell_id").agg(district=("district", majority)).reset_index()
     without_core["core_reference"], without_core["core_area_m2"] = 0, 0.0
     cells = pd.concat([with_core, without_core], ignore_index=True)
-    has_core = cells["core_reference"] > 0
+    enough = cells["core_reference"] >= MIN_CELL_BUILDINGS       # a cell with fewer gets no share
     for dataset in DATASETS:
         cand, comparison = frames[dataset], comparisons[dataset]
         for cover in COVER_SHARES:
@@ -411,8 +411,8 @@ def cell_frame(ref, frames, comparisons, districts, city) -> gpd.GeoDataFrame:
             counted = base.assign(hit=hit, hit_area=np.where(hit, base["area"], 0.0)).groupby("cell_id")[["hit", "hit_area"]].sum()
             cells[f"{dataset}_matched_{key}"] = cells["cell_id"].map(counted["hit"]).fillna(0).astype(int)
             matched_area = cells["cell_id"].map(counted["hit_area"]).fillna(0.0)
-            cells[f"{dataset}_pct_{key}"] = (100 * cells[f"{dataset}_matched_{key}"] / cells["core_reference"].where(has_core)).round(1)
-            cells[f"{dataset}_area_pct_{key}"] = (100 * matched_area / cells["core_area_m2"].where(has_core)).round(1)
+            cells[f"{dataset}_pct_{key}"] = (100 * cells[f"{dataset}_matched_{key}"] / cells["core_reference"].where(enough)).round(1)
+            cells[f"{dataset}_area_pct_{key}"] = (100 * matched_area / cells["core_area_m2"].where(enough)).round(1)
         result = comparison["ref_result"][core]
         for name in (classes.R_OUTDATED, classes.R_MISSING):
             per_cell = base.assign(hit=result == name).groupby("cell_id")["hit"].sum()
@@ -421,7 +421,7 @@ def cell_frame(ref, frames, comparisons, districts, city) -> gpd.GeoDataFrame:
         per_cell = pd.Series(cand["cell_id"].values[surplus]).value_counts()
         cells[f"{dataset}_surplus"] = cells["cell_id"].map(per_cell).fillna(0).astype(int)
     cells["core_area_m2"] = cells["core_area_m2"].round().astype(int)
-    cells["enough_buildings"] = cells["core_reference"] >= MIN_CELL_BUILDINGS
+    cells["enough_buildings"] = enough
     ex = cells["cell_id"].str.extract(r"E(\d+)N(\d+)").astype(int)
     cells["geometry"] = shapely.box(ex[0].values, ex[1].values, ex[0].values + CELL_M, ex[1].values + CELL_M)
     cells = gpd.GeoDataFrame(cells, geometry="geometry", crs=ANALYSIS_CRS).sort_values("cell_id").reset_index(drop=True)
@@ -559,6 +559,11 @@ def overture_additions(ref, osm, overture, comparisons) -> tuple[pd.DataFrame, d
     known = part["osm_feature_id"].isin(pinned.index)
     same_version = known & (part["osm_feature_id"].map(pinned) == part["osm_version"])
     osm_ids_in_city = set(osm.loc[osm["in_city"].values, "feature_id"])
+    # Overture gives no class to some footprints whose OpenStreetMap source names a kind that is not compared.
+    osm_scope = osm.set_index("feature_id")["scope"]
+    not_compared_in_osm = (part["osm_feature_id"].map(osm_scope) == classes.OTHER_KIND) & same_version
+    counted_here = not_compared_in_osm & (part["scope"] == classes.COMPARABLE)
+    counted_surplus = counted_here & (pd.Series(result, index=overture.index).loc[part.index] == classes.C_SURPLUS)
     additions = inside & ~overture["from_osm"].values
     facts = {
         "additions": int(additions.sum()),
@@ -568,6 +573,8 @@ def overture_additions(ref, osm, overture, comparisons) -> tuple[pd.DataFrame, d
         "osm_gap": int(gap.sum()),
         "osm_part": int(len(part)), "osm_part_id_in_pinned_osm": int(known.sum()),
         "osm_part_same_version": int(same_version.sum()),
+        "osm_excluded_kinds_counted_in_overture": int(counted_here.sum()),
+        "osm_excluded_kinds_counted_in_overture_surplus": int(counted_surplus.sum()),
         "osm_part_latest_update": str(pd.to_datetime(part["source_update_time"], utc=True).max().date()),
         "pinned_osm_buildings_not_in_overture": int(len(osm_ids_in_city - set(part["osm_feature_id"]))),
     }
@@ -667,6 +674,16 @@ def photo_check(cases: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.Dat
              "stale_verdicts": int((~verdicts["case_id"].isin(cases["case_id"])).sum()),
              "unclear": int(len(unclear)), "unclear_notes_naming_trees_or_shadow": int(named.sum()),
              "osm_cases_edited_after_photo": int(osm_cases["changed_after_photo"].sum())}
+    # The sheets the reader judged drew the outline at its exact coordinates on a photo whose box was
+    # rounded to whole metres (photo_check.py as it then was). How far apart that put them:
+    half = np.maximum(20.0, np.sqrt(merged["area_m2"]) * 1.6).round()
+    boxes = np.array([report.photo_box(x, y, h) for x, y, h in zip(merged["x_3301"], merged["y_3301"], half)])
+    shift = np.hypot((merged["x_3301"] - half) - boxes[:, 0], (merged["y_3301"] + half) - boxes[:, 3])
+    shape_case = merged["pipeline_result"].isin([classes.R_OUTDATED, classes.C_DIFFERS])
+    facts.update({"sheet_outline_shift_max_m": round(float(shift.max()), 2),
+                  "sheet_outline_shift_over_0_3_m": int((shift > 0.3).sum()),
+                  "sheet_outline_shift_over_0_3_m_shape_cases": int(((shift > 0.3) & shape_case).sum()),
+                  "shape_cases": int(shape_case.sum())})
     rows = []
     for name in PHOTO_CLASSES:
         part = merged[merged["sample_class"] == name]
@@ -830,7 +847,7 @@ def main() -> None:
     for dataset in DATASETS:
         comparison = comparisons[dataset]
         ref_out[f"{dataset}_result"] = comparison["ref_result"]
-        ref_out[f"{dataset}_cover"] = comparison["ref_cover"].round(3)
+        ref_out[f"{dataset}_cover"] = comparison["ref_cover"]      # unrounded: the threshold must work on the download
         ref_out[f"{dataset}_group"] = comparison["ref_group_kind"]
         cand = frames[dataset]
         columns = (["feature_id", "version", "timestamp", "building", "height_m", "levels", "etak_tag", "has_official_tag",
@@ -838,7 +855,7 @@ def main() -> None:
                    ["feature_id", "source_dataset", "osm_feature_id", "height_m", "num_floors", "class"])
         frame = cand[columns + ["area_m2", "district", "cell_id", "in_city", "scope"]].copy()
         frame["result"] = comparison["cand_result"]
-        frame["cover"] = comparison["cand_cover"].round(3)
+        frame["cover"] = comparison["cand_cover"]
         frame["group"] = comparison["cand_group_kind"]
         frame["vertex_share"] = comparison["cand_vertex_share"].round(3)
         frame["on_other_official_structure"] = comparison["cand_on_other_structure"]

@@ -4,7 +4,7 @@ project_id: tallinn-building-footprints
 question: How up to date are the building footprints of OpenStreetMap and Overture
   in Tallinn, how much of them comes from the official map, and where do they disagree
   with it today?
-run_id: run-20261230-135424
+run_id: run-20261230-142047
 scope: Tallinn (8 city districts, 51,329 official buildings, 55,260 OpenStreetMap
   and 58,943 Overture footprints), matched in EPSG:3301
 validation:
@@ -44,6 +44,8 @@ validation:
     status: passed
   - id: trial_cell_regression
     status: passed
+  - id: published_cover_reproduces_classes
+    status: passed
   - id: photo_review_confirms_official_map
     status: warning
   - id: census_dwelling_buildings_agree
@@ -51,7 +53,7 @@ validation:
   - id: manifest_report_parity
     status: passed
 validation_report: validation/latest-report.json
-context_sha256: sha256:b251d5612619aa9d6245f1f128adeb52b468d65e8d061e4c260e9c8f1d116d1d
+context_sha256: sha256:5f9327de7f36a044be82e9a685d51134272ec9374cd8650b81113f6730c12f62
 assumptions:
 - id: A1
   statement: The reference is the official topographic map (ETAK), not the Building
@@ -81,7 +83,8 @@ assumptions:
   statement: Core reference buildings are official buildings of 20 m² or more that
     are not ruins, foundations or buildings under construction, and that the register
     does not list as planned or under construction. The other groups are matched too
-    and reported separately.
+    and reported separately. A building that the register lists as demolished or being
+    demolished stays in the core set as long as the official map shows it.
   rationale: The official map's guide sets 16 m² as the lower limit for a building
     and smaller ones are recorded only here and there, so the smallest sizes are at
     its own limit; ruins, foundations and planned buildings are not something an open
@@ -165,16 +168,20 @@ warnings:
   statement: About a third of the official buildings in Tallinn, mostly ancillary
     ones, have no Building Register record, and 1,265 buildings of the snapshot are
     not in the national combined file at all. Their status is unknown.
-  mitigation: Buildings without a status stay in the core set; only a stated planned
-    or under-construction status moves a building out of it.
+  mitigation: 'A building without a status is treated like any other: it is in the
+    core set unless its size or type leaves it out (17,773 have no status; 14,273
+    of them are in the core set). Only a stated planned or under-construction status
+    moves a building out because of the register.'
 - id: METHOD-001
   severity: medium
   layer: osm_buildings
   issue: not_comparable_structures
-  statement: Sheds, greenhouses, canopies and buildings under construction are compared
+  statement: 'Sheds, greenhouses, canopies and buildings under construction are compared
     only as far as their tags and the official layers allow. An untagged glasshouse
     or a shed the official map does not record counts as surplus although nobody is
-    wrong.
+    wrong. Overture gives no class to some footprints whose OpenStreetMap source is
+    tagged as a ruin, building site or similar: 192 objects of the same version are
+    left out for OpenStreetMap but counted for Overture, 52 of them as surplus.'
   mitigation: Footprints under 20 m² and tagged greenhouses, roofs, building sites
     and similar are left out of the surplus count; the photo review lists what the
     remaining surplus looks like.
@@ -187,7 +194,11 @@ warnings:
     of the outlines could not be judged. Official buildings changed since the first
     flight day were left out of the sample, but an OpenStreetMap footprint was left
     out only if its single version is that recent, so a few sampled footprints were
-    edited after the flight.
+    edited after the flight. On the sheets the reader saw, the outline was displaced
+    from the photo by up to 0.71 m, and by more than 0.3 m in 228 of the 300 cases
+    (36 of the 47 cases where the fit of the outline decides), because the photo was
+    requested for a box rounded to whole metres. Whether a building stands is hardly
+    affected by that; the judgement of outline fit can be. The verdicts were not redone.
   mitigation: Every case is published with its verdict, a link to the same photo and
     a link to the map, so that a person can spot-check; the review counts as a warning,
     not a pass, if a class is below its threshold.
@@ -242,8 +253,8 @@ findings:
   - Core official buildings are 20 m² or larger, standing, and not listed as planned
     or under construction in the Building Register; the other groups are reported
     separately.
-  - 17,773 official buildings in Tallinn have no register status and stay in the core
-    set.
+  - 17,773 official buildings in Tallinn have no register status; 14,273 of them are
+    in the core set and the others are left out by size or type.
   - Linked means an overlap of at least 30 % of the smaller footprint and at least
     2 m²; a missing building may still be touched by a footprint below that rule.
 - id: F3
@@ -278,13 +289,17 @@ findings:
   limitations:
   - Overture is shown as what it adds to OpenStreetMap, not as a second independent
     dataset.
+  - Overture gives no class to some footprints whose OpenStreetMap source is tagged
+    as a ruin, building site or similar. 192 objects of the same version are left
+    out of the comparable set for OpenStreetMap but counted for Overture, 52 of them
+    as surplus.
 - id: F5
   statement: 'Where a shape is copied from the official map the centroid offset says
     nothing: median 0.0 m over 11,753 one-to-one pairs. For the other 27,167 pairs
     the median offset is 0.39 m and the 90th percentile 1.41 m. 68.9 % of OpenStreetMap
-    buildings have a height and 98.7 % of the comparable heights equal the official
-    one, so heights are largely imported; 20.7 % have a number of floors and 31.1
-    % a specific use.'
+    buildings have a height and 98.7 % of the comparable heights are within 0.5 m
+    of the official one, so heights are largely imported; 20.7 % have a number of
+    floors and 31.1 % a specific use.'
   evidence:
   - city_summary
   - district_summary
@@ -317,6 +332,12 @@ findings:
     only version is that recent. An OpenStreetMap footprint that was edited later
     stayed in: 5 of the 100 sampled were last edited after the flight, and the snapshot
     does not say whether their outline existed on that day.'
+  - 'On the sheets the reader saw, the outline was displaced from the photo by up
+    to 0.71 m, and by more than 0.3 m in 228 of the 300 cases (36 of the 47 cases
+    where the fit of the outline decides): the photo was requested for a box rounded
+    to whole metres and the outline drawn at its exact coordinates. Whether a building
+    stands is hardly affected; the judgement of outline fit can be. The verdicts were
+    not redone.'
   - The census is register based and five years older than the reference.
 evidence:
   origin:
@@ -432,7 +453,7 @@ evidence:
         and Spatial Development Board, 30.12.2026)
     files:
     - path: data/derived/osm-buildings.parquet
-      sha256: sha256:d8e6bf846ae047a679630ed99a09db187d2a0805cc2bfb1b5fca13105440466d
+      sha256: sha256:2d32c3c8656ae26fd76825d1373ff25c913ead771d8c83d43b1468f6a1fa65d6
   overture_additions_table:
     definition:
       path: data/derived/overture-additions.csv
@@ -779,7 +800,7 @@ evidence:
         columns: ODbL 1.0, because they are derived from OpenStreetMap and Overture'
     files:
     - path: data/derived/reference-buildings.parquet
-      sha256: sha256:9ae7d84cb424dce2a77f6012b79235f4d3df1a673158b3ef4292168b7232ca05
+      sha256: sha256:3a9e2eaf1dc178483dff05907eabb3ad5e62ecfcbe134d37b51c99e87d43a445
   cells:
     definition:
       path: data/derived/cells.geojson
@@ -787,11 +808,13 @@ evidence:
       kind: geodata
       generated_by: export
       license: ODbL 1.0; contains OpenStreetMap data (© OpenStreetMap contributors)
-        matched against the Estonian Topographic Database (Republic of Estonia Land
-        and Spatial Development Board, 30.12.2026)
+        and Overture Maps data (Overture Maps Foundation, release 2026-12-16.0; includes
+        Microsoft ML Buildings, ODbL, and Esri Community Maps, CC BY 4.0), matched
+        against the Estonian Topographic Database (Republic of Estonia Land and Spatial
+        Development Board, 30.12.2026)
     files:
     - path: data/derived/cells.geojson
-      sha256: sha256:5cd90d4bb04bd50c87a200b33a4609e6ea06e55bd49bff2cd063a54e5e0bb874
+      sha256: sha256:8a111f95e6f614c24b8aaf12155e0358160ac133fe19966f2a18fb6c379d10fb
   lag_by_year:
     definition:
       path: data/derived/lag-by-year.csv
@@ -844,9 +867,11 @@ evidence:
       kind: geodata
       generated_by: export
       license: ODbL 1.0; contains OpenStreetMap data (© OpenStreetMap contributors)
-        matched against the Estonian Topographic Database (Republic of Estonia Land
-        and Spatial Development Board, 30.12.2026); official footprints under the
-        Land and Spatial Development Board open data licence
+        and Overture Maps data (Overture Maps Foundation, release 2026-12-16.0; includes
+        Microsoft ML Buildings, ODbL, and Esri Community Maps, CC BY 4.0), matched
+        against the Estonian Topographic Database (Republic of Estonia Land and Spatial
+        Development Board, 30.12.2026); official footprints under the Land and Spatial
+        Development Board open data licence
     files:
     - path: data/derived/disagreements.geojson
       sha256: sha256:965bc7ae9fdd453e44a8c0671c17181b0ca45cdcabb164e196ebf72c604c2480
@@ -922,7 +947,7 @@ evidence:
         30.12.2026)
     files:
     - path: data/derived/overture-additions.parquet
-      sha256: sha256:63a34e03e68b1a7f49da27f2d11c7fc5493f7035f81e8e4b83c95b00a54de838
+      sha256: sha256:41cfc9bdaffdfabb45c3366cf793428d7dfcd0588700d8cc282741133bfaba26
   city_summary:
     definition:
       path: data/derived/city-summary.csv
@@ -956,7 +981,7 @@ evidence:
         Development Board, 30.12.2026'
     files:
     - path: data/derived/city-summary.csv
-      sha256: sha256:21ca1d3f04dc27ce6251dade382629512cdcc96106e446b9c8e7550268343ad3
+      sha256: sha256:1058fc1085881700af54859a9fc35fbe5448c582f25c80b34e68f97a382f4598
   validity:
     definition:
       path: data/derived/validity.csv
@@ -1264,7 +1289,7 @@ evidence:
 
 How up to date are the building footprints of OpenStreetMap and Overture in Tallinn, how much of them comes from the official map, and where do they disagree with it today?
 
-Scope: Tallinn (8 city districts, 51,329 official buildings, 55,260 OpenStreetMap and 58,943 Overture footprints), matched in EPSG:3301. Run: `run-20261230-135424`. Validation: **warning**.
+Scope: Tallinn (8 city districts, 51,329 official buildings, 55,260 OpenStreetMap and 58,943 Overture footprints), matched in EPSG:3301. Run: `run-20261230-142047`. Validation: **warning**.
 
 ## F1
 
@@ -1293,7 +1318,7 @@ Evidence:
 
 Limitation: Core official buildings are 20 m² or larger, standing, and not listed as planned or under construction in the Building Register; the other groups are reported separately.
 
-Limitation: 17,773 official buildings in Tallinn have no register status and stay in the core set.
+Limitation: 17,773 official buildings in Tallinn have no register status; 14,273 of them are in the core set and the others are left out by size or type.
 
 Limitation: Linked means an overlap of at least 30 % of the smaller footprint and at least 2 m²; a missing building may still be touched by a footprint below that rule.
 
@@ -1324,9 +1349,11 @@ Evidence:
 
 Limitation: Overture is shown as what it adds to OpenStreetMap, not as a second independent dataset.
 
+Limitation: Overture gives no class to some footprints whose OpenStreetMap source is tagged as a ruin, building site or similar. 192 objects of the same version are left out of the comparable set for OpenStreetMap but counted for Overture, 52 of them as surplus.
+
 ## F5
 
-Where a shape is copied from the official map the centroid offset says nothing: median 0.0 m over 11,753 one-to-one pairs. For the other 27,167 pairs the median offset is 0.39 m and the 90th percentile 1.41 m. 68.9 % of OpenStreetMap buildings have a height and 98.7 % of the comparable heights equal the official one, so heights are largely imported; 20.7 % have a number of floors and 31.1 % a specific use.
+Where a shape is copied from the official map the centroid offset says nothing: median 0.0 m over 11,753 one-to-one pairs. For the other 27,167 pairs the median offset is 0.39 m and the 90th percentile 1.41 m. 68.9 % of OpenStreetMap buildings have a height and 98.7 % of the comparable heights are within 0.5 m of the official one, so heights are largely imported; 20.7 % have a number of floors and 31.1 % a specific use.
 
 Evidence:
 
@@ -1351,6 +1378,8 @@ Limitation: One AI reader judged the photos and no person has checked the verdic
 
 Limitation: Official buildings whose geometry changed on or after the first flight day (10 May 2025) were left out of the sample, and so were OpenStreetMap footprints whose only version is that recent. An OpenStreetMap footprint that was edited later stayed in: 5 of the 100 sampled were last edited after the flight, and the snapshot does not say whether their outline existed on that day.
 
+Limitation: On the sheets the reader saw, the outline was displaced from the photo by up to 0.71 m, and by more than 0.3 m in 228 of the 300 cases (36 of the 47 cases where the fit of the outline decides): the photo was requested for a box rounded to whole metres and the outline drawn at its exact coordinates. Whether a building stands is hardly affected; the judgement of outline fit can be. The verdicts were not redone.
+
 Limitation: The census is register based and five years older than the reference.
 
 ## Assumptions and limitations
@@ -1358,7 +1387,7 @@ Limitation: The census is register based and five years older than the reference
 - The reference is the official topographic map (ETAK), not the Building Register. The register only supplies status and main use, joined by etak_id. ETAK holds the surveyed footprints; the register holds what was declared. Neither proves that a building stands today, so the word used is 'official map', and the photo review reports how often it is right.
 - OpenStreetMap and Overture are not treated as independent of the reference. The shares that descend from official data are reported before any completeness figure, and the matched share is read as 'follows the official map', not as accuracy. Most OpenStreetMap buildings in Tallinn were imported from official data in 2008 and later, and the official map is the mappers' list of what to add. A high matched share is partly built in.
 - Two footprints are linked when they overlap by at least 30 % of the smaller one and by at least 2 m². Linked footprints form groups (1:1, 1:n, n:1, n:m). A footprint is matched when its linked partners together (their union) cover at least 50 % of it, has an outdated or different shape when linked but covered less, and is missing or surplus when nothing is linked. A footprint with a smaller overlap than the link rule asks is not linked. Measuring against the smaller footprint catches annexes and terrace houses, the 30 % share ignores slivers along shared walls, and groups keep a terrace drawn as one polygon or as ten from counting as an error. The headline is published for cover thresholds of 30, 50 and 70 %.
-- Core reference buildings are official buildings of 20 m² or more that are not ruins, foundations or buildings under construction, and that the register does not list as planned or under construction. The other groups are matched too and reported separately. The official map's guide sets 16 m² as the lower limit for a building and smaller ones are recorded only here and there, so the smallest sizes are at its own limit; ruins, foundations and planned buildings are not something an open map should be expected to show.
+- Core reference buildings are official buildings of 20 m² or more that are not ruins, foundations or buildings under construction, and that the register does not list as planned or under construction. The other groups are matched too and reported separately. A building that the register lists as demolished or being demolished stays in the core set as long as the official map shows it. The official map's guide sets 16 m² as the lower limit for a building and smaller ones are recorded only here and there, so the smallest sizes are at its own limit; ruins, foundations and planned buildings are not something an open map should be expected to show.
 - A footprint of OpenStreetMap or Overture counts as surplus only if it is 20 m² or more and is not tagged as a greenhouse, roof, ruin, building site, carport, container, kiosk, tent or shelter, and is not underground. Surplus that lies on something the official map records in another layer (a canopy, a greenhouse, another structure or an underground building) is counted and shown separately, by kind. The official map does not record those kinds of structure as buildings, so their absence from its building layer is not a disagreement.
 - A building belongs to Tallinn, to a district and to a 500 m cell by its centroid. Footprints up to 100 m outside the city are loaded so that buildings on the boundary find their partners. The centroid gives every building exactly one place; the margin avoids false gaps at the edge.
 - A shape counts as copied from the official map when at least 90 % of its vertices lie within 0.3 m of a vertex of today's official map. Every vertex counts once; the coordinate that closes a ring is not a second vertex. Independent drawing puts a vertex that close only by chance (the chance level is measured by moving the vertices 3 m east and is reported). Centroid offsets are shown separately for copied and other shapes, because the offset of a copy says nothing about positional accuracy.
@@ -1368,8 +1397,8 @@ Limitation: The census is register based and five years older than the reference
 - The official map and OpenStreetMap are of 30 December 2026. Overture is release 2026-12-16.0, and the OpenStreetMap content inside it dates from 28 November 2026, 32 days earlier than the official snapshot.
 - The official map is not ground truth. Its newest geometry in Tallinn is of 11 December 2026 and most shapes are years old; its guide sets 16 m² as the lower limit for a building, puts greenhouses and canopies in other layers and leaves out temporary structures; and the photo review finds official buildings that do not stand and standing buildings it lacks.
 - About a third of the official buildings in Tallinn, mostly ancillary ones, have no Building Register record, and 1,265 buildings of the snapshot are not in the national combined file at all. Their status is unknown.
-- Sheds, greenhouses, canopies and buildings under construction are compared only as far as their tags and the official layers allow. An untagged glasshouse or a shed the official map does not record counts as surplus although nobody is wrong.
-- The photo review was done by one AI reader. No person has checked the verdicts. The photo is of 10 to 19 May 2025, with leaves on the trees; a fifth of the outlines could not be judged. Official buildings changed since the first flight day were left out of the sample, but an OpenStreetMap footprint was left out only if its single version is that recent, so a few sampled footprints were edited after the flight.
+- Sheds, greenhouses, canopies and buildings under construction are compared only as far as their tags and the official layers allow. An untagged glasshouse or a shed the official map does not record counts as surplus although nobody is wrong. Overture gives no class to some footprints whose OpenStreetMap source is tagged as a ruin, building site or similar: 192 objects of the same version are left out for OpenStreetMap but counted for Overture, 52 of them as surplus.
+- The photo review was done by one AI reader. No person has checked the verdicts. The photo is of 10 to 19 May 2025, with leaves on the trees; a fifth of the outlines could not be judged. Official buildings changed since the first flight day were left out of the sample, but an OpenStreetMap footprint was left out only if its single version is that recent, so a few sampled footprints were edited after the flight. On the sheets the reader saw, the outline was displaced from the photo by up to 0.71 m, and by more than 0.3 m in 228 of the 300 cases (36 of the 47 cases where the fit of the outline decides), because the photo was requested for a box rounded to whole metres. Whether a building stands is hardly affected by that; the judgement of outline fit can be. The verdicts were not redone.
 - The matched share depends on the cover threshold: it is about one point higher at 30 % and about three points lower at 70 %.
 - Outputs that hold OpenStreetMap or Overture footprints, or results derived from them, are published under ODbL 1.0 with the official map's attribution and date kept. This is a reading of the licences, not legal advice.
 

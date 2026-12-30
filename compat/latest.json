@@ -752,14 +752,14 @@
         "doctor": {
           "status": "degraded",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-30T13:59:33Z",
+          "checked_at": "2026-12-30T14:27:06Z",
           "summary": "1/7 optional GIS tools available (degraded)"
         },
         "validate": {
           "status": "warning",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-30T13:59:33Z",
-          "duration_s": 3.25,
+          "checked_at": "2026-12-30T14:27:07Z",
+          "duration_s": 2.62,
           "returncode": 0,
           "counts": {
             "passed": 51,
@@ -772,8 +772,8 @@
         "verify_fast": {
           "status": "warning",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-30T13:59:36Z",
-          "duration_s": 6.63,
+          "checked_at": "2026-12-30T14:27:10Z",
+          "duration_s": 5.06,
           "returncode": 0,
           "counts": {
             "passed": 93,

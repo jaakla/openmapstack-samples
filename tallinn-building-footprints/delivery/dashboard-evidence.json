@@ -26,7 +26,7 @@
           },
           {
             "id": "A4",
-            "statement": "Core reference buildings are official buildings of 20 m² or more that are not ruins, foundations or buildings under construction, and that the register does not list as planned or under construction. The other groups are matched too and reported separately.",
+            "statement": "Core reference buildings are official buildings of 20 m² or more that are not ruins, foundations or buildings under construction, and that the register does not list as planned or under construction. The other groups are matched too and reported separately. A building that the register lists as demolished or being demolished stays in the core set as long as the official map shows it.",
             "rationale": "The official map's guide sets 16 m² as the lower limit for a building and smaller ones are recorded only here and there, so the smallest sizes are at its own limit; ruins, foundations and planned buildings are not something an open map should be expected to show."
           },
           {
@@ -1351,14 +1351,14 @@
           "format": "GeoJSON (EPSG:4326)",
           "kind": "geodata",
           "generated_by": "export",
-          "license": "ODbL 1.0; contains OpenStreetMap data (© OpenStreetMap contributors) matched against the Estonian Topographic Database (Republic of Estonia Land and Spatial Development Board, 30.12.2026); official footprints under the Land and Spatial Development Board open data licence"
+          "license": "ODbL 1.0; contains OpenStreetMap data (© OpenStreetMap contributors) and Overture Maps data (Overture Maps Foundation, release 2026-12-16.0; includes Microsoft ML Buildings, ODbL, and Esri Community Maps, CC BY 4.0), matched against the Estonian Topographic Database (Republic of Estonia Land and Spatial Development Board, 30.12.2026); official footprints under the Land and Spatial Development Board open data licence"
         },
         "cells": {
           "path": "data/derived/cells.geojson",
           "format": "GeoJSON (EPSG:4326)",
           "kind": "geodata",
           "generated_by": "export",
-          "license": "ODbL 1.0; contains OpenStreetMap data (© OpenStreetMap contributors) matched against the Estonian Topographic Database (Republic of Estonia Land and Spatial Development Board, 30.12.2026)"
+          "license": "ODbL 1.0; contains OpenStreetMap data (© OpenStreetMap contributors) and Overture Maps data (Overture Maps Foundation, release 2026-12-16.0; includes Microsoft ML Buildings, ODbL, and Esri Community Maps, CC BY 4.0), matched against the Estonian Topographic Database (Republic of Estonia Land and Spatial Development Board, 30.12.2026)"
         },
         "districts": {
           "path": "data/derived/districts.geojson",
@@ -2444,14 +2444,14 @@
           "layer": "ehr_attributes",
           "issue": "register_status_missing",
           "statement": "About a third of the official buildings in Tallinn, mostly ancillary ones, have no Building Register record, and 1,265 buildings of the snapshot are not in the national combined file at all. Their status is unknown.",
-          "mitigation": "Buildings without a status stay in the core set; only a stated planned or under-construction status moves a building out of it."
+          "mitigation": "A building without a status is treated like any other: it is in the core set unless its size or type leaves it out (17,773 have no status; 14,273 of them are in the core set). Only a stated planned or under-construction status moves a building out because of the register."
         },
         {
           "id": "METHOD-001",
           "severity": "medium",
           "layer": "osm_buildings",
           "issue": "not_comparable_structures",
-          "statement": "Sheds, greenhouses, canopies and buildings under construction are compared only as far as their tags and the official layers allow. An untagged glasshouse or a shed the official map does not record counts as surplus although nobody is wrong.",
+          "statement": "Sheds, greenhouses, canopies and buildings under construction are compared only as far as their tags and the official layers allow. An untagged glasshouse or a shed the official map does not record counts as surplus although nobody is wrong. Overture gives no class to some footprints whose OpenStreetMap source is tagged as a ruin, building site or similar: 192 objects of the same version are left out for OpenStreetMap but counted for Overture, 52 of them as surplus.",
           "mitigation": "Footprints under 20 m² and tagged greenhouses, roofs, building sites and similar are left out of the surplus count; the photo review lists what the remaining surplus looks like."
         },
         {
@@ -2459,7 +2459,7 @@
           "severity": "medium",
           "layer": "photo_review",
           "issue": "single_ai_reader",
-          "statement": "The photo review was done by one AI reader. No person has checked the verdicts. The photo is of 10 to 19 May 2025, with leaves on the trees; a fifth of the outlines could not be judged. Official buildings changed since the first flight day were left out of the sample, but an OpenStreetMap footprint was left out only if its single version is that recent, so a few sampled footprints were edited after the flight.",
+          "statement": "The photo review was done by one AI reader. No person has checked the verdicts. The photo is of 10 to 19 May 2025, with leaves on the trees; a fifth of the outlines could not be judged. Official buildings changed since the first flight day were left out of the sample, but an OpenStreetMap footprint was left out only if its single version is that recent, so a few sampled footprints were edited after the flight. On the sheets the reader saw, the outline was displaced from the photo by up to 0.71 m, and by more than 0.3 m in 228 of the 300 cases (36 of the 47 cases where the fit of the outline decides), because the photo was requested for a box rounded to whole metres. Whether a building stands is hardly affected by that; the judgement of outline fit can be. The verdicts were not redone.",
           "mitigation": "Every case is published with its verdict, a link to the same photo and a link to the map, so that a person can spot-check; the review counts as a warning, not a pass, if a class is below its threshold."
         },
         {
@@ -2481,13 +2481,13 @@
       ]
     },
     "analytical_outputs": {
-      "reference_buildings": "sha256:9ae7d84cb424dce2a77f6012b79235f4d3df1a673158b3ef4292168b7232ca05",
-      "osm_buildings": "sha256:d8e6bf846ae047a679630ed99a09db187d2a0805cc2bfb1b5fca13105440466d",
-      "overture_additions": "sha256:63a34e03e68b1a7f49da27f2d11c7fc5493f7035f81e8e4b83c95b00a54de838",
+      "reference_buildings": "sha256:3a9e2eaf1dc178483dff05907eabb3ad5e62ecfcbe134d37b51c99e87d43a445",
+      "osm_buildings": "sha256:2d32c3c8656ae26fd76825d1373ff25c913ead771d8c83d43b1468f6a1fa65d6",
+      "overture_additions": "sha256:41cfc9bdaffdfabb45c3366cf793428d7dfcd0588700d8cc282741133bfaba26",
       "disagreements": "sha256:965bc7ae9fdd453e44a8c0671c17181b0ca45cdcabb164e196ebf72c604c2480",
-      "cells": "sha256:5cd90d4bb04bd50c87a200b33a4609e6ea06e55bd49bff2cd063a54e5e0bb874",
+      "cells": "sha256:8a111f95e6f614c24b8aaf12155e0358160ac133fe19966f2a18fb6c379d10fb",
       "districts": "sha256:94f70cc414c403b7a188af40998f74b7d3e663f57fca5c487a67d39014be5de3",
-      "city_summary": "sha256:21ca1d3f04dc27ce6251dade382629512cdcc96106e446b9c8e7550268343ad3",
+      "city_summary": "sha256:1058fc1085881700af54859a9fc35fbe5448c582f25c80b34e68f97a382f4598",
       "district_summary": "sha256:d82e03540153e9c5a426cc2d92309a3af52535ddca23e3257e54e4ba678aa793",
       "worst_cells": "sha256:dd7cba628f26c932f947f25e328b0ebbea7b6b6e78e74d3d8e13fa56dd73c642",
       "sensitivity": "sha256:30f90fca9faa352ae7e5ade5472bee901fbe5c73f85ad1fbbece9efce830bef3",
@@ -2501,5 +2501,5 @@
       "census_check": "sha256:094500fbffab78fd9b26ea5e40af8bc59890b354b9d1173fc0c366a28a7c3b5c"
     }
   },
-  "view_sha256": "sha256:78a4d7a77d06ede722a847309710d087b5b24b85104ad10c475e46f3ca4fafca"
+  "view_sha256": "sha256:98433c9be8aa95f7d48df9d4b24f56a0eaaf75d63bde86d9e48eb69cd8cf4a82"
 }

@@ -31,7 +31,7 @@ iou_other_median,Their median overlap ratio (IoU),ratio,0.876,0.876
 height_pct,Footprints with a height (largely imported from official data),%,68.9,75.2
 levels_pct,Footprints with a number of floors,%,20.7,19.3
 specific_use_pct,Footprints with a use more specific than 'building',%,31.1,30.3
-height_equal_pct,1:1 pairs with both heights where the height equals the official one,%,98.7,97.1
+height_equal_pct,1:1 pairs with both heights where the height is within 0.5 m of the official one,%,98.7,97.1
 invalid_geometry,Invalid geometries,footprints,0.0,0.0
 duplicate_pairs,Near-duplicate pairs (over 90 % overlap),pairs,20.0,22.0
 overlap_pairs,Overlapping pairs (over 2 m²),pairs,28.0,30.0

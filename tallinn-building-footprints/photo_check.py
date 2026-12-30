@@ -75,12 +75,14 @@ def crop(geometry, x: float, y: float, half: float, size: int = CROP_PX) -> Imag
     else:
         raise SystemExit(f"orthophoto request failed at {x},{y}")
     image = Image.open(io.BytesIO(response.content)).convert("RGB")
-    scale = image.width / (2 * half)
+    # The photo covers the box of the request, which is in whole metres; the outline is placed by that box.
+    min_x, min_y, max_x, max_y = report.photo_box(x, y, half)
+    scale_x, scale_y = image.width / (max_x - min_x), image.height / (max_y - min_y)
     draw = ImageDraw.Draw(image)
     parts = shapely.get_parts(geometry)
     for polygon in parts:
         for ring in [polygon.exterior, *polygon.interiors]:
-            points = [((px - (x - half)) * scale, ((y + half) - py) * scale) for px, py in ring.coords]
+            points = [((px - min_x) * scale_x, (max_y - py) * scale_y) for px, py in ring.coords]
             draw.line(points, fill=(0, 0, 0), width=7)
             draw.line(points, fill=(255, 235, 0), width=3)
     return image.resize((size, size), Image.LANCZOS)

@@ -23,7 +23,7 @@ be on their own.
 An official id or an address tag shows a link to official data, not that the shape was copied. The last row is
 the direct evidence on shape; every vertex counts once, and by chance alone a vertex lands that close in
 0.54 % of cases (measured by moving the vertices 3 m east). Heights are imported
-too: 98.7 % of the OpenStreetMap heights that can be compared equal the official height.
+too: 98.7 % of the OpenStreetMap heights that can be compared are within 0.5 m of the official height.
 
 Overture release 2026-12-16.0 takes **93.8 %** of its 58,943 Tallinn buildings from
 OpenStreetMap, 4.5 % from Microsoft ML Buildings and 1.7 % from Esri Community Maps. Of the Esri
@@ -228,7 +228,9 @@ both with tests.
    Tallinn plus 100 m, joined by `etak_id` to the national file that carries Building Register status and use.
    A building belongs to Tallinn, a district and a 500 m cell by its centroid.
 2. **Core reference.** 20 m² or more; not a ruin, foundation or building under construction; not listed as
-   planned or under construction in the register: 45,734 buildings. Reported apart: 2,876 under 20 m²
+   planned or under construction in the register: 45,734 buildings. "Standing" follows the official map's
+   building type, not the register: the 2 buildings that the register lists as demolished or being demolished are
+   in the core set, because the official map still shows them. Reported apart: 2,876 under 20 m²
    (the official map's guide sets 16 m² as the lower limit for a building, so this is its own limit;
    OpenStreetMap matches 2,262),
    1,910 planned or under construction (1,874 matched) and 809 ruins, foundations and building sites
@@ -270,11 +272,21 @@ both with tests.
   although nobody is wrong. Buildings under construction are left out on both sides as far as the tags and the
   register say so.
 - **Register gaps.** 17,773 official buildings in Tallinn have no register status (mostly ancillary buildings), and
-  1,265 of the snapshot are not in the national combined file at all. They stay in the core set.
+  1,265 of the snapshot are not in the national combined file at all. A building without a status is treated
+  like any other: 14,273 of them are in the core set, the others are left out by size or type.
+- **Overture's class is sometimes empty** where its OpenStreetMap source is tagged as a ruin, building site or
+  similar. 192 objects of the same version are left out of the comparable set for OpenStreetMap but counted for
+  Overture, 52 of them as surplus. So a small part of the difference between the two surplus counts is this.
 - **The photo review** is the work of one AI reader, on a photo with leaves on the trees, and nobody has
   checked it. Official buildings changed since the first flight day were left out of the sample, so the review
   says nothing about the newest official buildings. For OpenStreetMap only footprints whose single version is
   that recent were left out; 5 sampled footprints were edited after the flight.
+- **The outlines on the review sheets were slightly displaced.** The photo was requested for a box rounded to
+  whole metres and the outline was drawn at its exact coordinates. That put the outline up to 0.71 m off the
+  photo, and more than 0.3 m off in 228 of the 300 cases (36 of the 47 cases where the fit of the outline
+  decides). Whether a building stands is hardly affected by that; the judgement of outline fit can be. The
+  committed verdicts were made on those sheets and were not redone; `photo_check.py` now places the outline by
+  the rounded box.
 - **Per-building tables have no geometry.** To stay small, `reference-buildings.parquet` and
   `osm-buildings.parquet` carry the source id and the results; the shapes are in `data/source/`.
 - **Licences.** Outputs that hold OpenStreetMap or Overture footprints, or results derived from them, are
@@ -293,7 +305,7 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
 `pipeline.py` reads only `data/source/` (and the trial-cell fixture for its regression check) and writes
-everything else. Committed run: `run-20261230-135424`, status
+everything else. Committed run: `run-20261230-142047`, status
 **warning** (photo_review_confirms_official_map). With OpenMapStack 0.7.0, `validate` reports no failure and one
 warning, which is that status; `validate --strict` therefore exits with an error by design. `verify --rerun`
 rebuilds the project in a clean folder and compares every output.
@@ -369,8 +381,8 @@ Licence of each output:
 | `data/derived/reference-buildings.parquet` | Official attributes: Republic of Estonia Land and Spatial Development Board open data licence (Estonian Topographic Database, 30.12.2026). Result columns: ODbL 1.0, because they are derived from OpenStreetMap and Overture |
 | `data/derived/osm-buildings.parquet` | ODbL 1.0; contains OpenStreetMap data (© OpenStreetMap contributors) matched against the Estonian Topographic Database (Republic of Estonia Land and Spatial Development Board, 30.12.2026) |
 | `data/derived/overture-additions.parquet` | ODbL 1.0; Overture Maps Foundation release 2026-12-16.0 (Microsoft ML Buildings ODbL, Esri Community Maps CC BY 4.0), matched against the Estonian Topographic Database (Republic of Estonia Land and Spatial Development Board, 30.12.2026) |
-| `data/derived/disagreements.geojson` | ODbL 1.0; contains OpenStreetMap data (© OpenStreetMap contributors) matched against the Estonian Topographic Database (Republic of Estonia Land and Spatial Development Board, 30.12.2026); official footprints under the Land and Spatial Development Board open data licence |
-| `data/derived/cells.geojson` | ODbL 1.0; contains OpenStreetMap data (© OpenStreetMap contributors) matched against the Estonian Topographic Database (Republic of Estonia Land and Spatial Development Board, 30.12.2026) |
+| `data/derived/disagreements.geojson` | ODbL 1.0; contains OpenStreetMap data (© OpenStreetMap contributors) and Overture Maps data (Overture Maps Foundation, release 2026-12-16.0; includes Microsoft ML Buildings, ODbL, and Esri Community Maps, CC BY 4.0), matched against the Estonian Topographic Database (Republic of Estonia Land and Spatial Development Board, 30.12.2026); official footprints under the Land and Spatial Development Board open data licence |
+| `data/derived/cells.geojson` | ODbL 1.0; contains OpenStreetMap data (© OpenStreetMap contributors) and Overture Maps data (Overture Maps Foundation, release 2026-12-16.0; includes Microsoft ML Buildings, ODbL, and Esri Community Maps, CC BY 4.0), matched against the Estonian Topographic Database (Republic of Estonia Land and Spatial Development Board, 30.12.2026) |
 | `data/derived/districts.geojson` | ODbL 1.0; contains OpenStreetMap data (© OpenStreetMap contributors) matched against the Estonian Topographic Database (Republic of Estonia Land and Spatial Development Board, 30.12.2026); district boundaries: administrative and settlement units, same licensor |
 | `data/derived/city-summary.csv` | ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026 |
 | `data/derived/district-summary.csv` | ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026 |

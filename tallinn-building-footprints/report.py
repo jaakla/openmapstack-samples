@@ -72,9 +72,17 @@ def openmapstack_version() -> str:
     return getattr(openmapstack, "__version__", "unknown")
 
 
+def photo_box(x: float, y: float, half: float) -> tuple[float, float, float, float]:
+    """The box of a photo request around a point, in whole metres: min x, min y, max x, max y.
+
+    Whoever draws on the photo must place the drawing by this box, not by the unrounded point.
+    """
+    return tuple(float(f"{value:.0f}") for value in (x - half, y - half, x + half, y + half))
+
+
 def photo_url(x: float, y: float, half: float, size: int = 800) -> str:
     """A direct link to the 2025 orthophoto around a point (EPSG:3301 easting, northing)."""
-    box = f"{x - half:.0f},{y - half:.0f},{x + half:.0f},{y + half:.0f}"
+    box = ",".join(f"{value:.0f}" for value in photo_box(x, y, half))
     return (f"{PHOTO_WMS}?service=WMS&version=1.1.1&request=GetMap&layers={PHOTO_LAYER}&styles=&srs=EPSG:3301"
             f"&bbox={box}&width={size}&height={size}&format=image/jpeg")
 
@@ -167,6 +175,9 @@ def build_facts(run_id, ref, frames, comparisons, by_district, sensitivity, orig
             "reference_at_official_size_limit_16_20_m2": int(at_limit.sum()),
             "reference_not_in_register_file": int((in_city & ~ref["in_national_file"].values).sum()),
             "reference_without_register_status": int((in_city & ref["ehr_status"].isna().values).sum()),
+            "core_without_register_status": int((core & ref["ehr_status"].isna().values).sum()),
+            "core_register_demolished_or_being_demolished": int(
+                (core & ref["ehr_status"].isin(["Lammutatud", "Lammutamisel"]).values).sum()),
             "other_scopes": other,
             **{f"{d}_in_frame": int(len(frames[d])) for d in p.DATASETS},
             **{f"{d}_in_city": int(frames[d]["in_city"].sum()) for d in p.DATASETS},
@@ -224,7 +235,7 @@ def city_summary(ref, frames, comparisons, by_district, facts, p) -> pd.DataFram
     add("height_pct", "Footprints with a height (largely imported from official data)", "%", "height_pct")
     add("levels_pct", "Footprints with a number of floors", "%", "levels_pct")
     add("specific_use_pct", "Footprints with a use more specific than 'building'", "%", "specific_use_pct")
-    add("height_equal_pct", "1:1 pairs with both heights where the height equals the official one", "%",
+    add("height_equal_pct", f"1:1 pairs with both heights where the height is within {p.HEIGHT_EQUAL_M} m of the official one", "%",
         values=(facts["heights"]["osm"]["equal_pct"], facts["heights"]["overture"]["equal_pct"]))
     add("invalid_geometry", "Invalid geometries", "footprints", "invalid_geometry")
     add("duplicate_pairs", "Near-duplicate pairs (over 90 % overlap)", "pairs", "duplicate_pairs")
@@ -303,7 +314,8 @@ def validate(project: dict, facts: dict, frames: dict, root: Path, run_id: str, 
 
     counts = {name: int(len(frame)) for name, frame in geodata.items()}
     counts.update(reference_buildings=int(len(frames["ref_out"])), osm_buildings=int(len(frames["cand_out"]["osm"])))
-    counts.update({name.replace("-", "_"): int(len(table)) for name, table in tables.items()})
+    # Tables are keyed by file name, so that a table never stands in for the geodata file of a similar name.
+    counts.update({f"{name}.csv": int(len(table)) for name, table in tables.items()})
     checks.append({"id": "row_count_gt_zero", "status": "passed" if all(v > 0 for v in counts.values()) else "failed", "rows": counts})
 
     ids = {"official_map.etak_id": ref["etak_id"], "osm.feature_id": cands["osm"]["feature_id"],
@@ -488,6 +500,26 @@ def validate(project: dict, facts: dict, frames: dict, root: Path, run_id: str, 
                    "official_buildings_absent_from_the_register_file": int((~ref["in_national_file"]).sum())})
 
     checks.append(_trial_cell(root, p))
+    head = facts["headline"]
+
+    # The published per-footprint files must give the published classes back: a reader who applies the
+    # cover threshold to the downloaded covered share gets the same matched footprints.
+    published = {"reference-buildings.parquet": pd.read_parquet(derived / "reference-buildings.parquet"),
+                 "osm-buildings.parquet": pd.read_parquet(derived / "osm-buildings.parquet"),
+                 "overture-additions.parquet": pd.read_parquet(derived / "overture-additions.parquet", columns=["cover", "result"])}
+    pairs = [("reference-buildings.parquet", f"{d}_cover", f"{d}_result") for d in p.DATASETS]
+    pairs += [("osm-buildings.parquet", "cover", "result"), ("overture-additions.parquet", "cover", "result")]
+    cover_problems = [f"{name}: {int(wrong)} rows where {cover} >= {p.COVER_SHARE} disagrees with {result} = matched"
+                      for name, cover, result in pairs
+                      if (wrong := ((published[name][cover] >= p.COVER_SHARE) != (published[name][result] == "matched")).sum())]
+    table = published["reference-buildings.parquet"]
+    in_core = table["in_city"] & (table["scope"] == classes.CORE)
+    from_download = {d: int((in_core & (table[f"{d}_cover"] >= p.COVER_SHARE)).sum()) for d in p.DATASETS}
+    cover_problems += [f"{d}: {from_download[d]} from the download != {head[d]['matched']} published"
+                       for d in p.DATASETS if from_download[d] != head[d]["matched"]]
+    checks.append({"id": "published_cover_reproduces_classes", "status": "failed" if cover_problems else "passed",
+                   "core_matched_from_download": from_download,
+                   "core_matched_published": {d: head[d]["matched"] for d in p.DATASETS}, "problems": cover_problems})
 
     photo = tables["photo-check-summary"]
     reviewed_all = facts["photo"]["reviewed"] == facts["photo"]["cases"] and facts["photo"]["cases"] > 0
@@ -522,7 +554,6 @@ def validate(project: dict, facts: dict, frames: dict, root: Path, run_id: str, 
 
     statuses_seen = {c["status"] for c in checks}
     status = "failed" if "failed" in statuses_seen else "warning" if statuses_seen & {"warning", "not_testable"} else "passed"
-    head = facts["headline"]
     return {"run_id": run_id, "status": status, "checks": checks,
             "headline": {d: {k: head[d][k] for k in ("core_reference", "matched", "outdated_shape", "missing", "matched_pct",
                                                     "matched_area_pct", "comparable_candidates", "surplus", "surplus_pct")}
@@ -583,7 +614,8 @@ def write_findings_artifact(project: dict, facts: dict, frames: dict, report: di
          "limitations": ["Core official buildings are 20 m² or larger, standing, and not listed as planned or under "
                          "construction in the Building Register; the other groups are reported separately.",
                          f"{facts['counts']['reference_without_register_status']:,} official buildings in Tallinn have no "
-                         "register status and stay in the core set.",
+                         f"register status; {facts['counts']['core_without_register_status']:,} of them are in the core set "
+                         "and the others are left out by size or type.",
                          "Linked means an overlap of at least 30 % of the smaller footprint and at least 2 m²; a missing "
                          "building may still be touched by a footprint below that rule."]},
         {"id": "F3",
@@ -611,14 +643,19 @@ def write_findings_artifact(project: dict, facts: dict, frames: dict, report: di
                f"{v['matched_pct']:.2f} % of the core official buildings, although its OpenStreetMap content dates from "
                f"{dates['overture_osm_content']}, {dates['days_overture_osm_content_to_official_map']} days before the official snapshot."),
          "evidence": ["overture_additions_table", "overture_additions", "district_summary"],
-         "limitations": ["Overture is shown as what it adds to OpenStreetMap, not as a second independent dataset."]},
+         "limitations": ["Overture is shown as what it adds to OpenStreetMap, not as a second independent dataset.",
+                         f"Overture gives no class to some footprints whose OpenStreetMap source is tagged as a ruin, "
+                         f"building site or similar. {ov['osm_excluded_kinds_counted_in_overture']} objects of the same "
+                         f"version are left out of the comparable set for OpenStreetMap but counted for Overture, "
+                         f"{ov['osm_excluded_kinds_counted_in_overture_surplus']} of them as surplus."]},
         {"id": "F5",
          "statement": (
              f"Where a shape is copied from the official map the centroid offset says nothing: median "
              f"{o['offset_identical_median_m']} m over {o['offset_identical_n']:,} one-to-one pairs. For the other "
              f"{o['offset_other_n']:,} pairs the median offset is {o['offset_other_median_m']} m and the 90th percentile "
              f"{o['offset_other_p90_m']} m. {o['height_pct']:.1f} % of OpenStreetMap buildings have a height and "
-             f"{facts['heights']['osm']['equal_pct']:.1f} % of the comparable heights equal the official one, so heights are "
+             f"{facts['heights']['osm']['equal_pct']:.1f} % of the comparable heights are within "
+             f"{facts['parameters']['height_equal_m']} m of the official one, so heights are "
              f"largely imported; {o['levels_pct']:.1f} % have a number of floors and {o['specific_use_pct']:.1f} % a specific use."),
          "evidence": ["city_summary", "district_summary", "validity"],
          "limitations": ["The offset of pairs that are not copies still includes shapes that were copied earlier and "
@@ -645,6 +682,12 @@ def write_findings_artifact(project: dict, facts: dict, frames: dict, report: di
                          f"OpenStreetMap footprint that was edited later stayed in: {ph['osm_cases_edited_after_photo']} of the "
                          "100 sampled were last edited after the flight, and the snapshot does not say whether their outline "
                          "existed on that day.",
+                         f"On the sheets the reader saw, the outline was displaced from the photo by up to "
+                         f"{ph['sheet_outline_shift_max_m']} m, and by more than 0.3 m in {ph['sheet_outline_shift_over_0_3_m']} of "
+                         f"the {ph['cases']} cases ({ph['sheet_outline_shift_over_0_3_m_shape_cases']} of the "
+                         f"{ph['shape_cases']} cases where the fit of the outline decides): the photo was requested for a box "
+                         "rounded to whole metres and the outline drawn at its exact coordinates. Whether a building stands "
+                         "is hardly affected; the judgement of outline fit can be. The verdicts were not redone.",
                          "The census is register based and five years older than the reference."]},
     ]
     scope = (f"Tallinn (8 city districts, {facts['counts']['reference_in_city']:,} official buildings, "

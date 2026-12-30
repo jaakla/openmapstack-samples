@@ -1,5 +1,5 @@
 {
-  "run_id": "run-20261230-135424",
+  "run_id": "run-20261230-142047",
   "status": "warning",
   "checks": [
     {
@@ -38,23 +38,24 @@
       "id": "row_count_gt_zero",
       "status": "passed",
       "rows": {
-        "overture_additions": 3,
+        "overture_additions": 3679,
         "disagreements": 6629,
         "cells": 622,
         "districts": 8,
         "reference_buildings": 52448,
         "osm_buildings": 56586,
-        "city_summary": 36,
-        "district_summary": 18,
-        "worst_cells": 20,
-        "sensitivity": 12,
-        "lag_by_year": 18,
-        "origin": 13,
-        "validity": 3,
-        "photo_check_cases": 300,
-        "photo_check_summary": 3,
-        "photo_check_by_result": 5,
-        "census_check": 9
+        "city-summary.csv": 36,
+        "district-summary.csv": 18,
+        "worst-cells.csv": 20,
+        "sensitivity.csv": 12,
+        "lag-by-year.csv": 18,
+        "origin.csv": 13,
+        "overture-additions.csv": 3,
+        "validity.csv": 3,
+        "photo-check-cases.csv": 300,
+        "photo-check-summary.csv": 3,
+        "photo-check-by-result.csv": 5,
+        "census-check.csv": 9
       }
     },
     {
@@ -274,6 +275,19 @@
       "note": "One square kilometre in Kristiine on the scoping snapshot of 25 December 2026; expected numbers come from an earlier, separate implementation of the same rule."
     },
     {
+      "id": "published_cover_reproduces_classes",
+      "status": "passed",
+      "core_matched_from_download": {
+        "osm": 44216,
+        "overture": 44644
+      },
+      "core_matched_published": {
+        "osm": 44216,
+        "overture": 44644
+      },
+      "problems": []
+    },
+    {
       "id": "photo_review_confirms_official_map",
       "status": "warning",
       "cases": 300,
@@ -340,8 +354,8 @@
     {
       "id": "manifest_report_parity",
       "status": "passed",
-      "declared": 20,
-      "reported": 20,
+      "declared": 21,
+      "reported": 21,
       "missing_or_repeated": [],
       "undeclared": []
     }
@@ -370,6 +384,6 @@
       "surplus_pct": 9.3
     }
   },
-  "inputs_hash": "sha256:e9ca8a12451012b3c4e44a0315be690ef94efbb567f6f186c36d78ddacada58e",
-  "outputs_hash": "sha256:847700d8670241396d0397e7b2e611dd91eb4a09b10c77188182d86b3e797cf1"
+  "inputs_hash": "sha256:98ed3c09220291ce8fb72b3120980c6d809c0118ac2a5b2a38c05c3c11716c94",
+  "outputs_hash": "sha256:22a64c0e30b21789589e8b0fdfedf2b83516f1472de1c6fc13f6b944edf02b74"
 }

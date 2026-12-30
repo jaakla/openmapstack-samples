@@ -233,7 +233,7 @@ function renderOrigin() {
     ${meter("Way id from the September 2008 bulk import", o("import_2008_id"))}${meter("Shape copied from today's official map", o("shape_identical"), `(chance: ${fmt(F.origin.vertex_chance_level_pct, 2)} % per vertex)`)}</div>
     <p class="small"><b>Overture</b>, ${fmt(F.counts.overture_in_city)} buildings, by origin:</p>
     <div class="meters">${sources.map((s) => meter(s.source, s.share_pct, s.source === "OpenStreetMap" ? `(as of ${D.overture_osm_content})` : `(${fmt(s.shape_identical_pct, 0)} % copied from the official map)`)).join("")}</div>
-    <p class="small">An official id or address tag shows a link to official data, not that the shape was copied; the copied-shape share is the direct evidence on shape. ${fmt(F.heights.osm.equal_pct, 1)} % of the comparable OpenStreetMap heights equal the official height.</p>`;
+    <p class="small">An official id or address tag shows a link to official data, not that the shape was copied; the copied-shape share is the direct evidence on shape. ${fmt(F.heights.osm.equal_pct, 1)} % of the comparable OpenStreetMap heights are within ${F.parameters.height_equal_m} m of the official height.</p>`;
 }
 
 // ---------- answer ----------
