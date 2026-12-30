@@ -509,6 +509,84 @@ except Stop: pass"""
         self.assertNotEqual(*ground)
 
 
+class OwnLayout(unittest.TestCase):
+    """Lugeja enda paigutus: üheksa hoonet (H1 on eemaldatud) ja H9 asemel tunnus 6850890, mis on ka naabri Lembitu tn 10a ETAK-i tunnus.
+
+    Arvutuskäik jookseb ajutises koopias ühe korra algusest lõpuni, nagu lugejal; testid loevad sealt tabelit, järeldusi ja lehte. See kestab umbes kaks minutit.
+    """
+    SHARED, ADDRESS = "6850890", "Lembitu tn 10a"
+
+    @classmethod
+    def setUpClass(cls):
+        tmp = tempfile.TemporaryDirectory()
+        cls.addClassCleanup(tmp.cleanup)
+        cls.copy = Path(tmp.name) / "sample"
+        shutil.copytree(ROOT, cls.copy, ignore=shutil.ignore_patterns(".venv", "__pycache__", ".openmapstack", "dashboard.html", "derived", "runs", "validation"))
+        layout = json.loads(LAYOUT.read_text(encoding="utf-8"))
+        layout["features"] = [f for f in layout["features"] if f["properties"]["id"] != "H1"]
+        renamed = next(f["properties"] for f in layout["features"] if f["properties"]["id"] == "H9")
+        renamed["id"], cls.floors = cls.SHARED, renamed["floors"]
+        (cls.copy / "data/overrides/planned-buildings.geojson").write_text(json.dumps(layout), encoding="utf-8")
+        script = """import json, pipeline
+real = pipeline.noise_scene
+def noise_scene(project, sound, ox, oy):
+    out = real(project, sound, ox, oy)
+    print("own-layout", json.dumps({"calc": sound["named"]["%s"]["calc"], "name": out["names"]["%s"]}))
+    return out
+pipeline.noise_scene = noise_scene
+pipeline.main()""" % (cls.ADDRESS, cls.SHARED)
+        cls.done = subprocess.run([sys.executable, "-c", script], cwd=cls.copy, capture_output=True, text=True)
+
+    def setUp(self):
+        self.assertEqual(self.done.returncode, 0, self.done.stderr[-2000:])
+
+    def test_building_id_equal_to_a_neighbours_etak_id_is_kept_apart(self):
+        """Sama tunnus naabril ja kavandataval hoonel: müratabelis on mõlemad eraldi ning naabri tasemete otsing järelduste jaoks võtab ainult naabri read."""
+        import csv
+        rows = [r for r in csv.DictReader((self.copy / "data/derived/noise_levels.csv").read_text(encoding="utf-8").splitlines()) if r["object_id"] == self.SHARED]
+        neighbour, planned = ([r for r in rows if r["kind"] == kind] for kind in ("neighbour", "planned"))
+        self.assertEqual(({r["name"] for r in neighbour}, {r["name"] for r in planned}), ({self.ADDRESS}, {self.SHARED}))
+        self.assertEqual([int(r["floor"]) for r in planned], list(range(1, self.floors + 1)))
+        self.assertEqual({r["today_night_dryer"] for r in planned}, {""})                # tänases olukorras kavandatavat hoonet ei ole
+        today = [float(r["today_night_dryer"]) for r in neighbour]
+        self.assertTrue(today)
+        self.assertIn("own-layout ", self.done.stdout, self.done.stderr[-2000:])
+        seen = json.loads(self.done.stdout.split("own-layout ", 1)[1].splitlines()[0])
+        self.assertEqual(seen, {"calc": today, "name": self.ADDRESS})
+        text = " ja ".join(f"{v:.1f} dB ({k}. korrus)".replace(".", ",", 1) for k, v in enumerate(today, 1))
+        self.assertIn(f"{self.ADDRESS} juures sama kaart ületamist ei näita", (self.copy / "findings.md").read_text(encoding="utf-8"))
+        self.assertIn(f"Sõltumatu arvutus annab selle maja fassaadidel {text},", (self.copy / "findings.md").read_text(encoding="utf-8"))
+
+    def test_nine_buildings_are_described_as_nine_in_the_findings(self):
+        findings = (self.copy / "findings.md").read_text(encoding="utf-8")
+        layout, share = re.findall(r"näidispaigutus \((\d+) hoonet,", findings), re.findall(r"\d+ hoonet (\d+)-st", findings)
+        self.assertTrue(layout and share, "järeldustes ei ole hoonete arvu")
+        self.assertEqual(set(layout + share), {"9"})
+        self.assertNotRegex(findings, r"hoonete arv \(\d+\)")
+
+    def test_nine_buildings_are_described_as_nine_on_the_page(self):
+        try:
+            from playwright.sync_api import Error, sync_playwright
+        except ImportError:
+            self.skipTest("playwright puudub")
+        with sync_playwright() as play:
+            try:
+                browser = play.chromium.launch(args=["--use-angle=swiftshader", "--enable-unsafe-swiftshader"])
+            except Error as e:
+                self.skipTest(f"Chromium puudub (python -m playwright install chromium): {str(e).splitlines()[0]}")
+            page, errors = browser.new_page(viewport={"width": 1280, "height": 900}), []
+            page.on("pageerror", lambda e: errors.append(str(e)))
+            page.route("**/*", lambda r: r.continue_() if r.request.url.startswith(("file:", "data:", "blob:")) else r.abort())      # ilma võrguta
+            page.goto((self.copy / "dashboard.html").as_uri())
+            page.wait_for_function("window.__insolation && document.documentElement.dataset.worstParity", timeout=120000)
+            line, ids = page.locator("#pv").text_content(), page.evaluate("window.__insolation.S.boxes.map((b) => b.id)")
+            browser.close()
+        self.assertEqual(len(ids), 9)
+        self.assertIn(self.SHARED, ids)
+        self.assertTrue(line.endswith(", 9 hoone näidispaigutus."), line)
+        self.assertEqual(errors, [])
+
+
 class CanonicalDate(unittest.TestCase):
     def test_neighbour_status_uses_22_april_when_22_august_differs(self):
         """Paigutus, mis viib Lembitu tn 2 neli punkti üle piiri 22. aprillil, aga mitte ühtegi 22. augustil: naabri seis peab jääma aprilli järgi.

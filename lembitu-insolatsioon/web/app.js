@@ -730,7 +730,7 @@
   $("warns").innerHTML = DATA.warnings.map((w) => `<p class="warn-item"><b>${esc(w.id)}</b> ${esc(w.statement)} <span class="muted">${esc(w.mitigation)}</span></p>`).join("");
   $("assume").innerHTML = DATA.assumptions.map((a) => `<p class="src"><b>${esc(a.statement)}</b><br><span class="muted">${esc(a.rationale)}</span></p>`).join("");
   $("srcs").innerHTML = Object.values((META.semantics || {}).sources || {}).map((s) => `<p class="src"><b>${esc(s.dataset)}</b><br>${esc(s.provider)}, ${esc(s.version && s.version.identifier)}<br><span class="muted">${esc(s.license && s.license.name)}</span></p>`).join("");
-  $("pv").textContent = "Avaldatud tulemus: " + dateText(P.canonical_date) + ", 10 hoone näidispaigutus.";
+  $("pv").textContent = "Avaldatud tulemus: " + dateText(P.canonical_date) + ", " + DATA.planned.length + " hoone näidispaigutus.";
 
   // ---------------------------------------------------------------- käivitus
   credits(); showFh(); evaluate(); paintGround(); resize(); view("sw"); setDate(S.date); setMinute(S.minute); frame();

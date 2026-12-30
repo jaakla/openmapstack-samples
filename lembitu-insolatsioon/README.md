@@ -45,9 +45,11 @@ Testid võrdlevad Pythoni ja brauseri arvutustuumi juhtudel, mille vastust saab 
 Kalendrit ja nuppu „Vii … sinna” kontrollivad testid avatud lehel Chromiumis; kui seda ei ole, jäävad need testid vahele.
 Juhtumid, mille vastus sõltub hoonete asukohast, kasutavad kindlat paigutust `tests/fixtures/example-layout.geojson`, seega töötavad testid ka sinu enda paigutusega.
 Kaks testi käivitavad arvutuse ajutises koopias teise paigutusega; kumbki kestab umbes minuti.
+Lisaks jookseb arvutus ühe korra algusest lõpuni üheksa hoonega paigutusel, kus ühe hoone tunnus on sama mis naabri ETAK-i tunnus; see kestab umbes kaks minutit.
 
 Oma paigutuse avaldamiseks: vaates „Hooned” → „Kopeeri paigutus (GeoJSON)”, salvesta faili
-`data/overrides/planned-buildings.geojson` ja käivita arvutus uuesti. Iga hoone tunnus (`id`) peab olema failis üks kord; muidu arvutus peatub ja ütleb,
+`data/overrides/planned-buildings.geojson` ja käivita arvutus uuesti käsuga `python pipeline.py` (`openmapstack run` ei alusta, kui mõni
+sisendfail on pärast viimast arvutust muutunud). Iga hoone tunnus (`id`) peab olema failis üks kord; muidu arvutus peatub ja ütleb,
 milline tunnus kordub.
 
 ## Failid
