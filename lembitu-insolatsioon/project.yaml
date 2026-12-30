@@ -46,7 +46,7 @@ interpretation:
     päikese kestus enne ja pärast; otsingu leitud halvim lubatud asukoht iga naabri jaoks.
   assumptions:
   - id: A1
-    statement: Kavandatavate hoonete arv (10), mõõdud, asukohad ja korruselisus on hüpoteetilised.
+    statement: Kavandatavate hoonete arv, mõõdud, asukohad ja korruselisus on hüpoteetilised.
     rationale: Korraldus nr 805 nimetab u 10 hoonet ja 3–6 korrust (kuni 10% ehitisealusest pinnast kuni 8), kuid
       planeeringulahendust veel ei ole.
   - id: A2
@@ -1873,13 +1873,13 @@ runtime:
     - astral==3.2
 runs:
   latest:
-    id: run-20261225-185056
-    started_at: '2026-12-25T18:50:56.106387+00:00'
-    completed_at: '2026-12-25T18:52:51.925873+00:00'
+    id: run-20261230-115735
+    started_at: '2026-12-30T11:57:35.972404+00:00'
+    completed_at: '2026-12-30T11:59:32.879515+00:00'
     status: warning
-    inputs_hash: sha256:d30f55c1498e23c596f601d5f9ce12dca5c092ebe9dc9d8b293159a827d2351b
-    outputs_hash: sha256:20b6468afb365e5f42a02f4ef0eb3630dd804b04c0e7a45b1c4ed85ec04dc334
+    inputs_hash: sha256:c851cd5c56b9ffbbd160546e0946acdc1992dcb17d1f198436882d5d12f892f5
+    outputs_hash: sha256:1adc51ea6566ce7c8aafb61fbb1876011350c2fe892a9d73b67dd02f30f55d05
     record:
-      path: runs/run-20261225-185056.json
+      path: runs/run-20261230-115735.json
     validation_report:
       path: validation/latest-report.json

@@ -4,7 +4,7 @@ project_id: lembitu-insolatsioon
 question: Kuidas varjutab detailplaneeringu DP-25-003 võimalik hoonestusmaht naabreid
   kuupäevade ja kellaaegade kaupa ning milline hoone asukoht oleks iga naabri jaoks
   halvim?
-run_id: run-20261225-185056
+run_id: run-20261230-115735
 scope: 123 elu- või ühiskondlikku hoonet kuni 200 m kaugusel planeeringualast
 validation:
   status: warning
@@ -74,10 +74,10 @@ validation:
   - id: manifest_report_parity
     status: passed
 validation_report: validation/latest-report.json
-context_sha256: sha256:be1695aac3e251ac98b7f4eec1bf43f8c1c2afe2cc28cf1ce4b09cebdf4f8067
+context_sha256: sha256:f2a1245fc9945fb87c842a67778c554c7c861ec00af76d3f2f86a7c3dfcb031a
 assumptions:
 - id: A1
-  statement: Kavandatavate hoonete arv (10), mõõdud, asukohad ja korruselisus on hüpoteetilised.
+  statement: Kavandatavate hoonete arv, mõõdud, asukohad ja korruselisus on hüpoteetilised.
   rationale: Korraldus nr 805 nimetab u 10 hoonet ja 3–6 korrust (kuni 10% ehitisealusest
     pinnast kuni 8), kuid planeeringulahendust veel ei ole.
 - id: A2
@@ -839,7 +839,7 @@ evidence:
 
 Kuidas varjutab detailplaneeringu DP-25-003 võimalik hoonestusmaht naabreid kuupäevade ja kellaaegade kaupa ning milline hoone asukoht oleks iga naabri jaoks halvim?
 
-Scope: 123 elu- või ühiskondlikku hoonet kuni 200 m kaugusel planeeringualast. Run: `run-20261225-185056`. Validation: **warning**.
+Scope: 123 elu- või ühiskondlikku hoonet kuni 200 m kaugusel planeeringualast. Run: `run-20261230-115735`. Validation: **warning**.
 
 ## naidispaigutuse-moju
 
@@ -1012,7 +1012,7 @@ Limitation: Aruanne näitab samu hooneid 2 m kõrgusel, siin on arvestatud kõig
 
 ## Assumptions and limitations
 
-- Kavandatavate hoonete arv (10), mõõdud, asukohad ja korruselisus on hüpoteetilised. Korraldus nr 805 nimetab u 10 hoonet ja 3–6 korrust (kuni 10% ehitisealusest pinnast kuni 8), kuid planeeringulahendust veel ei ole.
+- Kavandatavate hoonete arv, mõõdud, asukohad ja korruselisus on hüpoteetilised. Korraldus nr 805 nimetab u 10 hoonet ja 3–6 korrust (kuni 10% ehitisealusest pinnast kuni 8), kuid planeeringulahendust veel ei ole.
 - Korruse kõrgus on 3,5 m ja parapet 0,5 m. Lähteseisukohad annavad ainult korruste arvu. 3,5 m on elamu (u 3 m) ja büroo (u 3,6–4 m) vahepealne väärtus; vaates saab seda muuta.
 - Hoonestusala on planeeringuala ilma raudteeäärse 16 m tänavakoridorita, 4 m servaribata ja 8 m puhvrita säilivate hoonete ning Väike kaar 33 uute mahutite ja hoonete ümber. Kui Väike kaar 33 uued hooned välja lülitada, jääb vana lao ümber puhver alles ja ala on väiksem. 16 m tuleneb korralduse punktist 5.7.4. Servariba ja 8 m hoonetevaheline kuja on tuleohutuse tavapärane lähtekoht; ametlikku hoonestusala ei ole veel määratud.
 - Planeeringuala seitse olemasolevat hoonet lammutatakse; naaberhooned säilivad, välja arvatud kaks vana ladu Väike kaar 33 krundil. Üldplaneeringu eesmärk on tööstuse väljaviimine ja ala uushoonestamine. Lammutamist ei ole otsustatud.

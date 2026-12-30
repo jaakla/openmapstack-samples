@@ -11,7 +11,7 @@
         "assumptions": [
           {
             "id": "A1",
-            "statement": "Kavandatavate hoonete arv (10), mõõdud, asukohad ja korruselisus on hüpoteetilised.",
+            "statement": "Kavandatavate hoonete arv, mõõdud, asukohad ja korruselisus on hüpoteetilised.",
             "rationale": "Korraldus nr 805 nimetab u 10 hoonet ja 3–6 korrust (kuni 10% ehitisealusest pinnast kuni 8), kuid planeeringulahendust veel ei ole."
           },
           {
@@ -2395,5 +2395,5 @@
       "noise_check": "sha256:de20be4119d03b7e52e4dcb4e40e5b9cbe0848469c91d98a5bae5ad62f4edafd"
     }
   },
-  "view_sha256": "sha256:2da1a6e892ca83a575382c4f3ea46c3061dc590c70331c8b41a23a76b4612800"
+  "view_sha256": "sha256:c8c20fd4c18107351a95ce2e4f0daa767efb0fbec76327b84129dee98bc8a72b"
 }

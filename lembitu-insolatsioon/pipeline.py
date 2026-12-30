@@ -698,7 +698,7 @@ def noise_analysis(project, plan, etak, hidden, gone, ground, dsm_a, dsm_b, dsm_
         fid = next(k for k in ids if etak[k][0]["ads_lahiaadress"] == name)
         gap = lambda c: etak[fid][1].distance(box(*c[1:]))
         named[name] = {"band": max(c[0] for c in maps["J5"]["cells"] if gap(c) < 1), "gap_m": min(gap(c) for c in maps["J5"]["cells"] if c[0] >= LIMITS["II"]["night"]),
-                       "facade": report_max.get("J5", {}).get(str(fid)), "calc": [r["today_night_dryer"] for r in levels if r["object_id"] == str(fid)]}
+                       "facade": report_max.get("J5", {}).get(str(fid)), "calc": [r["today_night_dryer"] for r in levels if r["kind"] == "neighbour" and r["object_id"] == str(fid)]}
     mine_max = {}
     for r in levels:
         if r["kind"] == "neighbour":
@@ -1104,7 +1104,9 @@ def noise_scene(project, sound, ox, oy):
     ex, sp = sound["cfg"]["check_extent"], sound["cfg"]["check_grid_m"]
     traffic_cfg = step(project, "read_noise_maps")["parameters"]["traffic"]
     traffic = noise.traffic_images(ROOT / project["sources"]["dp_18_017_ksh"]["pin"]["path"], traffic_cfg)
-    names = {r["object_id"]: r["name"] for r in sound["levels"]}
+    names = {}                         # naabrid on tabelis eespool: kui kavandatava hoone tunnus on sama mis naabri ETAK-i tunnus, jääb naabri aadress
+    for r in sound["levels"]:
+        names.setdefault(r["object_id"], r["name"])
     spots = {}
     for mid, m in sound["maps"].items():
         spots[mid] = [[round((x - ox) * 10), round((y - oy) * 10), v] for x, y, v in m["facades"]]
@@ -1202,7 +1204,7 @@ def make_findings(neighbours, by_date, w, planned, date, fh, n_points, effect, v
               "leitud kohtade tulemus on arvutatud uuesti kõigi ajahetkedega. Otsing võib halvema lubatud koha vahele jätta, seega võib tegelik halvim mõju olla suurem.")
     one_day = "Halvimat kohta on otsitud ainult 22. aprilli päikese järgi; teistel päevadel võib halvim koht ja selle mõju olla teine."
     return [
-        {"id": "naidispaigutuse-moju", "statement": f"22. aprillil vähendab näidispaigutus (10 hoonet, ehitisealune {area:.0f} m², brutopind u {round(gfa, -2):.0f} m²) otsest päikest vähemalt ühes vaatluspunktis üle 5 minuti {len(touched)} naaberhoonel {len(neighbours)}-st. "
+        {"id": "naidispaigutuse-moju", "statement": f"22. aprillil vähendab näidispaigutus ({len(planned)} hoonet, ehitisealune {area:.0f} m², brutopind u {round(gfa, -2):.0f} m²) otsest päikest vähemalt ühes vaatluspunktis üle 5 minuti {len(touched)} naaberhoonel {len(neighbours)}-st. "
          f"Suurim fassaadide keskmine kaotus päevas: {lst(top[:5], 'loss_mean_h')}.", "evidence": ["neighbours", "neighbour_by_date"], "limitations": [limit]},
         {"id": "juhendi-piiri-uletused", "statement": rule, "evidence": ["neighbours", "period_over_limit"], "limitations": [limit]},
         {"id": "asukoht-voib-viia-ule-piiri", "statement": f"22. aprillil viiks üks 42 × 16 m suurune 6-korruseline hoone ({et(6 * fh + 0.5)} m) halvimas lubatud kohas, mille otsing leidis, üle juhendi piiri vähemalt ühe fassaadipunkti {len(risk[6])} naabril: "
@@ -1279,7 +1281,7 @@ def noise_findings(sound):
          "(5) Uute mahutite transportööride müra ei ole arvutatud, sest asukohad ei olnud teada.", "evidence": ["noise_maps", "noise_check", "noise_sources"],
          "limitations": ["Punkt 1 on oletus, mis tuleneb kaartide võrdlusest, mitte aruande tekstist; arvutuse kooskõla ei tõenda seda. Kinnitust saab anda ainult mürahinnangu koostaja."]},
         {"id": "mura-planeeringualal", "statement": f"DP-25-003 näidishoonetest saab öösel, kui kuivati töötab, kõige rohkem müra {lst(planned[:4], True)}. "
-         + (f"Arvutuse järgi ületab III kategooria öise piirväärtuse 50 dB {len(over)} hoonet 10-st{slim(over, 'III')}. Kindel see ei ole: ületamine on kuni {db(planned[0]['v'] - 50)} dB, aga samas suunas on arvutus aruande kaardist keskmiselt {et(k['J5']['rail_side_difference_db'])} dB valjem." if over else "III kategooria öist piirväärtust 50 dB ei ületa ükski hoone.")
+         + (f"Arvutuse järgi ületab III kategooria öise piirväärtuse 50 dB {len(over)} hoonet {len(planned)}-st{slim(over, 'III')}. Kindel see ei ole: ületamine on kuni {db(planned[0]['v'] - 50)} dB, aga samas suunas on arvutus aruande kaardist keskmiselt {et(k['J5']['rail_side_difference_db'])} dB valjem." if over else "III kategooria öist piirväärtust 50 dB ei ületa ükski hoone.")
          + f" Kui kuivati ei tööta, on valjeim {lst(calm[:1])}, leevendusmeetmetega {lst(cut[:1])}. Päeval on valjeim {lst(day[:1])} (piirväärtus 65 dB). "
          + f"Kõrgemal on müra suurem: {rise[1]} valjeim korrus saab {db(rise[0])} dB rohkem kui esimene, seega 2 m kõrgusel tehtud kaart alahindab kortereid.", "evidence": ["noise_levels"],
          "limitations": [method, evening, "Arvestatud on ainult Tartu Milli seadmeid. Raudtee- ja liiklusmüra on KSH joonisel 18 raudteepoolsel alal öösel 55–59 dB ja rööbaste lähedal rohkem, seega võib kogumüra määrata raudtee.", "Eeldatud on, et 35 m veskimahu ehitamisel tõstetakse katuseseadmed uuele katusele sama helivõimsusega."]},
