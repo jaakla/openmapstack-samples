@@ -27,7 +27,7 @@ project:
   question: Where did vegetation cover in Elva municipality change between the summers of 2022 and 2025, and how
     many hectares were lost or gained?
   created_at: '2026-12-30T11:30:00+00:00'
-  updated_at: '2026-12-30T13:25:43.046819+00:00'
+  updated_at: '2026-12-30T13:49:34.881101+00:00'
   status: warning
   aoi:
     bbox:
@@ -1205,13 +1205,13 @@ runtime:
     - openmapstack[geo,raster,visual]==0.7.0
 runs:
   latest:
-    id: run-20261230-132435
-    started_at: '2026-12-30T13:24:35.308870+00:00'
-    completed_at: '2026-12-30T13:25:43.046819+00:00'
+    id: run-20261230-134606
+    started_at: '2026-12-30T13:46:06.781388+00:00'
+    completed_at: '2026-12-30T13:49:34.881101+00:00'
     status: warning
-    inputs_hash: sha256:599cdedb8308fffb9c6d1e62b6da241b81ff6a5fc1e603b92f2335510ef76e72
-    outputs_hash: sha256:39d6c6d97de79e049147e5e12f4ae8064d5350b5e3c3d2defa9479177e2d9b88
+    inputs_hash: sha256:85a93aa8c213dc7cb732012f770ee375043d506cfe24840507258e3c60eca9b9
+    outputs_hash: sha256:25fc571b301d10d84b3ae5cc3b0c694c66a1a2fec0c65e581c4d5245b66c9f63
     record:
-      path: runs/run-20261230-132435.json
+      path: runs/run-20261230-134606.json
     validation_report:
       path: validation/latest-report.json

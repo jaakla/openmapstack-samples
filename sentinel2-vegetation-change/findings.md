@@ -3,7 +3,7 @@ schema: openmapstack-findings/v1
 project_id: sentinel2-vegetation-change
 question: Where did vegetation cover in Elva municipality change between the summers
   of 2022 and 2025, and how many hectares were lost or gained?
-run_id: run-20261230-132435
+run_id: run-20261230-134606
 scope: Elva vald, Tartu maakond (73,203 ha including its part of Lake Võrtsjärv),
   summers of 2022 and 2025, 10 m cells in EPSG:3301
 validation:
@@ -579,7 +579,7 @@ evidence:
 
 Where did vegetation cover in Elva municipality change between the summers of 2022 and 2025, and how many hectares were lost or gained?
 
-Scope: Elva vald, Tartu maakond (73,203 ha including its part of Lake Võrtsjärv), summers of 2022 and 2025, 10 m cells in EPSG:3301. Run: `run-20261230-132435`. Validation: **warning**.
+Scope: Elva vald, Tartu maakond (73,203 ha including its part of Lake Võrtsjärv), summers of 2022 and 2025, 10 m cells in EPSG:3301. Run: `run-20261230-134606`. Validation: **warning**.
 
 ## F1
 

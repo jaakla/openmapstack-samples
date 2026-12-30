@@ -655,6 +655,15 @@ def export(grid: dict, masks: dict, scenes: dict, result: dict, checks: dict, su
     return {"status": status, "overview": overview}
 
 
+def image_extent(west: float, north: float, step: float, width: int, height: int) -> tuple[float, float, float, float]:
+    """West, south, east, north of an image of width x height pixels of `step` metres from its upper-left corner.
+
+    The image is a whole number of pixels, so it reaches a little past the frame; an overlay must be placed on this
+    extent, not on the frame, or it is stretched and drifts towards its far edges.
+    """
+    return west, north - height * step, west + width * step, north
+
+
 def web_overviews(grid: dict, status: np.ndarray, result: dict) -> dict:
     frame = grid["frame"]
     to_mercator = Transformer.from_crs(change.ANALYSIS_CRS, "EPSG:3857", always_xy=True)
@@ -664,7 +673,12 @@ def web_overviews(grid: dict, status: np.ndarray, result: dict) -> dict:
     west, south, east, north = reproject(edge, to_mercator).bounds
     scale = (north - south) / (frame["north"] - frame["south"])           # Mercator metres per ground metre
 
-    def sample(cell_m: float) -> tuple[np.ndarray, np.ndarray, np.ndarray]:
+    def lon_lat_corners(extent: tuple[float, float, float, float]) -> list[list[float]]:
+        left, bottom, right, top = extent
+        corners = [to_wgs.transform(x, y) for x, y in ((left, top), (right, top), (right, bottom), (left, bottom))]
+        return [[round(lon, 7), round(lat, 7)] for lon, lat in corners]
+
+    def sample(cell_m: float) -> tuple[np.ndarray, np.ndarray, np.ndarray, list[list[float]]]:
         step = cell_m * scale
         width, height = int(np.ceil((east - west) / step)), int(np.ceil((north - south) / step))
         xs = west + (np.arange(width) + 0.5) * step
@@ -680,21 +694,22 @@ def web_overviews(grid: dict, status: np.ndarray, result: dict) -> dict:
                                                        grid["shape"])
             rows[start:stop], cols[start:stop], inside[start:stop] = np.clip(row, 0, grid["shape"][0] - 1), \
                 np.clip(col, 0, grid["shape"][1] - 1), ok
-        return rows, cols, inside
+        return rows, cols, inside, lon_lat_corners(image_extent(west, north, step, width, height))
 
-    corners = [to_wgs.transform(x, y) for x, y in ((west, north), (east, north), (east, south), (west, south))]
-    coordinates = [[round(lon, 7), round(lat, 7)] for lon, lat in corners]
+    coordinates = lon_lat_corners((west, south, east, north))           # the frame, for the first view of the map
 
-    rows, cols, inside = sample(frame["cell_m"])
+    rows, cols, inside, status_coordinates = sample(frame["cell_m"])
     status_web = np.where(inside, status[rows, cols], 0).astype(np.uint8)
     write_png(OUT / "change-status-web.png", status_web, records.STATUS_PALETTE)
 
-    rows, cols, inside = sample(OVERVIEW_CELL_M)
+    rows, cols, inside, difference_coordinates = sample(OVERVIEW_CELL_M)
     difference = result["difference"][rows, cols]
     binned = (np.digitize(difference, DIFFERENCE_BINS) + 1).astype(np.uint8)      # 1..9
     binned[~np.isfinite(difference) | ~inside | ~grid["municipality"][rows, cols]] = 0
     write_png(OUT / "ndvi-difference-web.png", binned, records.DIFFERENCE_PALETTE)
-    return {"coordinates": coordinates, "status_shape": list(status_web.shape), "difference_shape": list(binned.shape)}
+    return {"coordinates": coordinates, "status_coordinates": status_coordinates,
+            "difference_coordinates": difference_coordinates, "status_shape": list(status_web.shape),
+            "difference_shape": list(binned.shape)}
 
 
 # ----------------------------------------------------------------------------

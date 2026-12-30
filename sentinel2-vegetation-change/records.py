@@ -306,10 +306,7 @@ def validate(project: dict, facts: dict, root: Path, run_id: str) -> dict:
     rows_k = sorted(facts["sensitivity_rows"], key=lambda row: row["k"])
     monotonic = all(rows_k[i]["loss_ha"] >= rows_k[i + 1]["loss_ha"] and rows_k[i]["gain_ha"] >= rows_k[i + 1]["gain_ha"]
                     for i in range(len(rows_k) - 1))
-    canonical = next(row for row in rows_k if row["canonical"])
-    spread = {name: [round(100 * (rows_k[0][name] - canonical[name]) / canonical[name], 1),
-                     round(100 * (rows_k[-1][name] - canonical[name]) / canonical[name], 1)]
-              for name in ("loss_ha", "gain_ha")}
+    spread = sensitivity_spread(rows_k)
     add("threshold_sensitivity_reported", monotonic and len(rows_k) == 3,
         k_values=[row["k"] for row in rows_k], loss_ha=[row["loss_ha"] for row in rows_k],
         gain_ha=[row["gain_ha"] for row in rows_k], change_vs_canonical_pct=spread)
@@ -366,14 +363,28 @@ def fmt(value: float, digits: int = 0) -> str:
     return f"{value:,.{digits}f}"
 
 
-def share_text(percent: float) -> str:
+def percent(part: float, whole: float) -> float:
+    """100 * part / whole; 0 when the whole is zero (a run without any loss or gain must not stop here)."""
+    return 100 * part / whole if whole else 0.0
+
+
+def sensitivity_spread(rows_k: list[dict]) -> dict:
+    """Change of the hectares at the loosest and the strictest k against the accepted k, in per cent."""
+    canonical = next(row for row in rows_k if row["canonical"])
+    return {name: [round(percent(rows_k[0][name] - canonical[name], canonical[name]), 1),
+                   round(percent(rows_k[-1][name] - canonical[name], canonical[name]), 1)]
+            for name in ("loss_ha", "gain_ha")}
+
+
+def share_text(value: float) -> str:
     """A share for prose: a small share that is not zero is never printed as "0 %"."""
-    if percent == 0:
+    if value == 0:
         return "0 %"
-    return "under 1 %" if percent < 1 else f"{percent:.0f} %"
+    return "under 1 %" if value < 1 else f"{value:.0f} %"
 
 
-def write_findings_artifact(project: dict, facts: dict, report: dict, root: Path) -> Path:
+def findings_items(facts: dict) -> list[dict]:
+    """The findings of the run as statements with evidence keys and limitations."""
     total, threshold, masked = facts["total"], facts["threshold"], facts["masked"]
     year_a, year_b = facts["years"]
     rows_k = sorted(facts["sensitivity_rows"], key=lambda row: row["k"])
@@ -381,7 +392,7 @@ def write_findings_artifact(project: dict, facts: dict, report: dict, root: Path
     by_loss = sorted(facts["settlement_rows"], key=lambda row: -row["loss_ha"])[:5]
     by_gain = sorted(facts["settlement_rows"], key=lambda row: -row["gain_ha"])[:5]
     by_year = {row["loss_year"]: row for row in forest["by_year"]}
-    items = [
+    return [
         {
             "id": "F1",
             "statement": (
@@ -406,9 +417,9 @@ def write_findings_artifact(project: dict, facts: dict, report: dict, root: Path
         {
             "id": "F2",
             "statement": (
-                f"{fmt(total['woody_loss_ha'])} ha of the loss ({100 * total['woody_loss_ha'] / total['loss_ha']:.0f} %) "
+                f"{fmt(total['woody_loss_ha'])} ha of the loss ({percent(total['woody_loss_ha'], total['loss_ha']):.0f} %) "
                 f"and {fmt(total['woody_gain_ha'])} ha of the gain "
-                f"({100 * total['woody_gain_ha'] / total['gain_ha']:.0f} %) lie on forest and shrub land of the "
+                f"({percent(total['woody_gain_ha'], total['gain_ha']):.0f} %) lie on forest and shrub land of the "
                 "topographic database. The settlement units with the most loss are "
                 + ", ".join(f"{row['settlement']} ({fmt(row['loss_ha'], 1)} ha)" for row in by_loss)
                 + "; with the most gain "
@@ -460,9 +471,13 @@ def write_findings_artifact(project: dict, facts: dict, report: dict, root: Path
             ],
         },
     ]
+
+
+def write_findings_artifact(project: dict, facts: dict, report: dict, root: Path) -> Path:
+    year_a, year_b = facts["years"]
     scope = (f"{facts['area']['name']}, {facts['area']['county']} ({fmt(facts['area']['polygon_area_ha'])} ha including "
              f"its part of Lake Võrtsjärv), summers of {year_a} and {year_b}, 10 m cells in EPSG:3301")
-    path = oms_findings.write_findings(root, project, report=report, scope=scope, findings=items)
+    path = oms_findings.write_findings(root, project, report=report, scope=scope, findings=findings_items(facts))
     log.info("findings written")
     return path
 
@@ -486,7 +501,7 @@ def readme_blocks(facts: dict) -> dict[str, str]:
     matched = f"{forest['matched_years'][0]}–{forest['matched_years'][-1]}"
 
     def pct(part: float, whole: float, digits: int = 0) -> str:
-        return f"{100 * part / whole:.{digits}f} %"
+        return f"{percent(part, whole):.{digits}f} %"
 
     def signed(value: float) -> str:
         return f"{value:+,.0f}".replace("-", "−")
@@ -536,10 +551,11 @@ def readme_blocks(facts: dict) -> dict[str, str]:
           if row["canonical"] else
           (f"| {row['k']:.1f} | {abs(row['loss_threshold_ndvi']):.3f} | {row['gain_threshold_ndvi']:.3f} | "
            f"{fmt(row['loss_ha'])} | {fmt(row['gain_ha'])} |") for row in rows_k], "",
-        f"The loss changes by {signed(100 * (rows_k[-1]['loss_ha'] / canonical['loss_ha'] - 1))} % and "
-        f"{signed(100 * (rows_k[0]['loss_ha'] / canonical['loss_ha'] - 1))} % around the accepted value, the gain by "
-        f"{signed(100 * (rows_k[-1]['gain_ha'] / canonical['gain_ha'] - 1))} % and "
-        f"{signed(100 * (rows_k[0]['gain_ha'] / canonical['gain_ha'] - 1))} %. The gain figure is the more fragile of the two.",
+        f"The loss changes by {signed(percent(rows_k[-1]['loss_ha'] - canonical['loss_ha'], canonical['loss_ha']))} % and "
+        f"{signed(percent(rows_k[0]['loss_ha'] - canonical['loss_ha'], canonical['loss_ha']))} % around the accepted value, "
+        f"the gain by {signed(percent(rows_k[-1]['gain_ha'] - canonical['gain_ha'], canonical['gain_ha']))} % and "
+        f"{signed(percent(rows_k[0]['gain_ha'] - canonical['gain_ha'], canonical['gain_ha']))} %. "
+        "The gain figure is the more fragile of the two.",
     ])
 
     def verdict(ok: bool) -> str:

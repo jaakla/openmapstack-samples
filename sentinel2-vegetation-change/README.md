@@ -154,7 +154,7 @@ All other sources are small files in `data/source/`. The land cover polygons are
 | `imagery.py` | Reading pinned Sentinel-2 windows with a checked hash |
 | `records.py` | Validation stage, findings, dashboard, run record |
 | `acquire.py` | Fetching and pinning the sources |
-| `tests/` | 27 tests on small fixtures |
+| `tests/` | 29 tests on small fixtures |
 | `data/derived/change-patches.geojson` | 975 loss and gain patches with area, NDVI in both years, land cover, settlement and cross-check shares (EPSG:4326) |
 | `data/derived/change-status-10m.tif` | Class of every cell: stable, loss, gain, masked, no data (EPSG:3301) |
 | `data/derived/ndvi-difference-20m.tif` | NDVI difference of all land, farmland included, as an overview (EPSG:3301) |

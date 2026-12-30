@@ -153,6 +153,7 @@ function setMinPatch(value) {
   document.documentElement.dataset.omsState = canonical ? "canonical" : "exploratory";
   renderHeadline();
   applyFilters();
+  if (state.selected && state.selectedArea < state.minPatch) clearSelection();
 }
 $("minpatch").addEventListener("change", (e) => setMinPatch(e.target.value));
 $("reset").addEventListener("click", () => setMinPatch(canonicalPatch));
@@ -240,7 +241,7 @@ function renderTables() {
     `<p class="small" data-accepted-note ${state.minPatch === canonicalPatch ? "hidden" : ""}><b>These tables are the accepted result, with patches from ${canonicalPatch} ha.</b> Only the “Smallest patch sensitivity” table shows other sizes.</p>`
     + tableHtml("change_by_settlement", { rows, sortable: true, columns: ["settlement", "loss_ha", "gain_ha", "net_ha", "compared_ha", "loss_pct_of_compared", "gain_pct_of_compared", "arable_masked_ha"],
       rowAttr: (r) => `data-unit="${esc(r.ehak_code)}"` })
-    + `<p class="small">Click a column to sort and a row to zoom. The file has all columns, including forest-only figures and masked areas.</p>`
+    + `<p class="small">Click a column to sort and a row to zoom. The file has all columns, including the figures for forest and shrub land and the masked areas.</p>`
     + tableHtml("change_by_land_cover", { columns: ["land_cover", "role", "area_ha", "compared_ha", "loss_ha", "gain_ha", "loss_pct_of_compared", "gain_pct_of_compared"] })
     + tableHtml("threshold_sensitivity")
     + tableHtml("minimum_patch_sensitivity")
@@ -306,8 +307,8 @@ function applyFilters() {
     map.setFilter(`${kind}-${part}`, ["all", ["==", ["get", "kind"], kind], [">=", ["get", "area_ha"], state.minPatch]])));
 }
 map.on("load", () => {
-  map.addSource("status", { type: "image", url: P.data.status_png, coordinates: corners });
-  map.addSource("difference", { type: "image", url: P.data.difference_png, coordinates: corners });
+  map.addSource("status", { type: "image", url: P.data.status_png, coordinates: F.overview.status_coordinates });
+  map.addSource("difference", { type: "image", url: P.data.difference_png, coordinates: F.overview.difference_coordinates });
   map.addSource("units", { type: "geojson", data: P.data.settlements, promoteId: "ehak_code" });
   map.addSource("patches", { type: "geojson", data: P.data.patches, promoteId: "id" });
   map.addLayer({ id: "status", type: "raster", source: "status", paint: { "raster-resampling": "nearest", "raster-fade-duration": 0 } });
@@ -337,9 +338,17 @@ document.addEventListener("change", (e) => {
   const group = e.target.dataset && e.target.dataset.omsLayerGroup;
   if (group) { state.groups[group] = e.target.checked; applyGroups(); }
 });
+const NO_SELECTION = "Click a red or blue patch on the map, or a row in the tables.";
+function clearSelection() {
+  if (state.selected) map.setFeatureState({ source: "patches", id: state.selected }, { selected: false });
+  state.selected = null;
+  state.selectedArea = null;
+  $("selected").textContent = NO_SELECTION;
+}
 function selectPatch(p) {
   if (state.selected) map.setFeatureState({ source: "patches", id: state.selected }, { selected: false });
   state.selected = p.id;
+  state.selectedArea = Number(p.area_ha);
   map.setFeatureState({ source: "patches", id: p.id }, { selected: true });
   $("selected").innerHTML = `<table>
     <tr><td>Patch</td><td><b>${esc(p.id)}</b> · ${p.kind}</td></tr>

@@ -293,7 +293,8 @@ def acquire_scenes(polygon, frame: dict) -> dict:
                 "tile": properties.get("grid:code"), "product_uri": properties.get("s2:product_uri"),
                 "processing_baseline": properties.get("s2:processing_baseline"),
                 "tile_cloud_cover_pct": round(float(properties.get("eo:cloud_cover", float("nan"))), 2),
-                "municipality_clear_share": round(clear_share, 4),
+                "municipality_clear_share": round(clear_share, 4),     # rounded for the record only
+                "_clear_share": clear_share,
                 "municipality_no_data_share": round(float((inside == 0).mean()), 4),
                 "_item": item, "_scl": scl, "_window20": window20, "_origin20": origin,
             })
@@ -301,9 +302,10 @@ def acquire_scenes(polygon, frame: dict) -> dict:
 
         chosen, dates_used = [], set()
         for month in sorted({c["datetime"][5:7] for c in candidates}):
+            # Eligibility and rank use the measured share, not the rounded one written to the record.
             month_rows = sorted((c for c in candidates if c["datetime"][5:7] == month
-                                 and c["municipality_clear_share"] >= MIN_SCENE_CLEAR_SHARE),
-                                key=lambda c: (-c["municipality_clear_share"], c["id"]))
+                                 and c["_clear_share"] >= MIN_SCENE_CLEAR_SHARE),
+                                key=lambda c: (-c["_clear_share"], c["id"]))
             taken = 0
             for row in month_rows:
                 if taken == SCENES_PER_MONTH:

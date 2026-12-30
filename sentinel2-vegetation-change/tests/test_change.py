@@ -312,6 +312,75 @@ def test_patch_size_table_sums_cells():
     assert rows[2.0]["loss_ha"] == 0.0 and rows[2.0]["net_ha"] == 0.0
 
 
+def test_overlay_extent_is_the_extent_of_the_image_written():
+    # 1,369.4 pixels across are written as 1,370: the image ends 0.6 pixel past the frame, and so must its bounds.
+    west, north, step = 2_900_000.0, 8_090_000.0, 38.0
+    frame_east, frame_south = west + 1369.4 * step, north - 2395.2 * step
+    width, height = int(np.ceil((frame_east - west) / step)), int(np.ceil((north - frame_south) / step))
+    left, bottom, right, top = pipeline.image_extent(west, north, step, width, height)
+    assert (left, top) == (west, north)
+    assert right == west + 1370 * step and bottom == north - 2396 * step
+    assert right > frame_east and bottom < frame_south
+    # With these bounds the centre of the last column is where the sampler put it.
+    assert left + (width - 0.5) * (right - left) / width == pytest.approx(west + (width - 0.5) * step)
+
+
+def test_a_run_without_any_change_goes_through_findings_and_readme(monkeypatch):
+    """Identical NDVI in both summers: zero spread, zero loss and gain, and no division by zero afterwards."""
+    import shapely
+    import records
+
+    n = 30
+    shape_ = (n, n)
+    frame = {"west": 600000.0, "south": 6400000.0, "east": 600300.0, "north": 6400300.0, "cell_m": 10.0,
+             "width": n, "height": n}
+    everywhere = np.ones(shape_, dtype=bool)
+    nowhere = np.zeros(shape_, dtype=bool)
+    grid = {"frame": frame, "shape": shape_, "transform": from_origin(600000.0, 6400300.0, 10.0, 10.0),
+            "municipality": everywhere, "polygon": shapely.box(600000, 6400000, 600300, 6400300),
+            "boundary_properties": {"omavalitsus": "Test", "maakond": "Test county", "ehak_kood": "0000"},
+            "units": [{"index": 1, "name": "Only", "ehak_code": "0001", "type": "küla"}],
+            "unit_grid": np.ones(shape_, dtype=np.uint8)}
+    masks = {"landcover": np.full(shape_, 2, dtype=np.uint8), "arable": nowhere, "water": nowhere, "guard": nowhere,
+             "analysed": everywhere, "woody": everywhere}
+    ndvi = np.full(shape_, 0.85, dtype=np.float32)
+    year = {"ndvi": ndvi, "count": np.full(shape_, 3, dtype=np.uint8), "scenes": 3,
+            "undefined_count": np.zeros(shape_, dtype=np.uint8)}
+    scenes = {"years": {pipeline.YEAR_A: dict(year), pipeline.YEAR_B: dict(year)},
+              "scene_rows": [{"year": y, "date": f"{y}-07-01"} for y in (pipeline.YEAR_A, pipeline.YEAR_B)]}
+    monkeypatch.setattr(pipeline, "hansen_on_grid", lambda grid: np.zeros(shape_, dtype=np.uint8))
+    monkeypatch.setattr(pipeline, "notices_on_grid", lambda grid: (np.zeros(shape_, dtype=np.uint8), {
+        "features_in_snapshot": 0, "used_by_work_code": {}, "skipped_decided_after_window": 0,
+        "skipped_not_approved": 0, "unknown_work_codes": {}, "decided_until": pipeline.NOTICE_UNTIL}))
+
+    result = pipeline.classify(grid, masks, scenes)
+    assert result["sigma"] == 0.0
+    for variant in result["variants"].values():
+        assert (variant["mapped"] == change.STABLE).all()
+    checks = pipeline.cross_check(grid, masks, result)
+    summary = pipeline.summarise(grid, masks, scenes, result, checks)
+    patches = pipeline.build_patches(grid, masks, scenes, result, checks)
+    assert patches == [] and summary["total"]["loss_ha"] == 0.0 and summary["total"]["gain_ha"] == 0.0
+    summary["patch_size_rows"] = pipeline.patch_size_rows(patches)
+    facts = records.collect_facts(None, grid, masks, scenes, result, checks, summary, patches, {"overview": {}}, {
+        "year_a": pipeline.YEAR_A, "year_b": pipeline.YEAR_B, "guard_pixels": pipeline.GUARD_PIXELS,
+        "sensitivity_k": list(pipeline.SENSITIVITY_K), "status_classes": pipeline.STATUS, "notice_groups": {},
+        "difference_bins": [], "overview_cell_m": 20.0, "patch_size_options_ha": list(pipeline.PATCH_SIZE_OPTIONS_HA),
+        "season_window": list(pipeline.SEASON_WINDOW)})
+
+    rows_k = sorted(facts["sensitivity_rows"], key=lambda row: row["k"])
+    assert records.sensitivity_spread(rows_k) == {"loss_ha": [0.0, 0.0], "gain_ha": [0.0, 0.0]}
+    items = records.findings_items(facts)
+    assert [item["id"] for item in items] == ["F1", "F2", "F3", "F4"]
+    assert "lost on 0 ha and gained on 0 ha" in items[0]["statement"]
+    assert "0 ha of the loss (0 %)" in items[1]["statement"]
+    blocks = records.readme_blocks(facts)
+    assert "**lost on 0 ha** and **gained on 0 ha**" in blocks["answer"]
+    assert "| **Vegetation cover lost** | **0** | 0.0 % |" in blocks["result"]
+    assert set(blocks) == {"answer", "result", "crosscheck", "clearobs"}
+    assert records.percent(1.0, 0.0) == 0.0 and records.percent(1.0, 4.0) == 25.0
+
+
 def test_palette_png_round_trip(tmp_path):
     indices = np.array([[0, 1, 2], [2, 1, 0]], dtype=np.uint8)
     path = tmp_path / "x.png"

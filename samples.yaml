@@ -404,9 +404,10 @@ samples:
         verify --fast with zero failures. verify --rerun was run locally only:
         the pipeline needs the packages in requirements.txt and reads about
         600 MB of pinned Sentinel-2 windows from the public catalogue, checked
-        by hash. The run status is warning: the mapped loss on forest land is
-        77 % below the Global Forest Change loss of 2023-2025, outside the
-        accepted 30 %, so validate --strict does not pass.
+        by hash. The run status is warning: the mapped loss on forest and
+        shrub land is 77 % below the Global Forest Change loss of 2023-2025 on
+        the same land, outside the accepted 30 %, so validate --strict does not
+        pass.
     reanalyze:
       prompt: >-
         Map where vegetation cover in Elva municipality (Estonia) changed
@@ -425,7 +426,7 @@ samples:
         - id: farmland_masked
           description: Arable land (about 38 % of the municipality) and water are masked; no loss or gain cell lies on them.
         - id: cross_check_reported
-          description: The loss on forest land is compared with an independent forest loss source, with the accepted difference stated before the comparison and the result reported even when it fails.
+          description: The loss on forest and shrub land is compared with an independent forest loss source, with the accepted difference stated before the comparison and the result reported even when it fails.
 
   - id: tallinn-transit
     title: Tallinn liigub

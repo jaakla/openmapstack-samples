@@ -1,7 +1,7 @@
 {
   "schema": "openmapstack-samples-compat/v1",
-  "generated_at": "2026-12-30T12:35:26Z",
-  "git_sha": "5baf8d8",
+  "generated_at": "2026-12-30T13:54:47Z",
+  "git_sha": "7c8a9ff",
   "cli_version": "0.6.0",
   "cli_ref": "openmapstack==0.6.0",
   "layers_executed": [
@@ -12,8 +12,8 @@
   "doctor": {
     "status": "degraded",
     "package_version": "0.6.0",
-    "checked_at": "2026-12-30T12:35:22Z",
-    "duration_s": 0.62,
+    "checked_at": "2026-12-30T13:54:43Z",
+    "duration_s": 0.54,
     "returncode": 0,
     "tools_available": [
       "gdal"
@@ -747,19 +747,19 @@
         "pinned_cli": "openmapstack[geo,raster,visual]==0.7.0"
       },
       "baseline_mode": "committed_artifacts",
-      "note": "Built with OpenMapStack 0.7.0; passes 0.6.0 and 0.7.0 validate and verify --fast with zero failures. verify --rerun was run locally only: the pipeline needs the packages in requirements.txt and reads about 600 MB of pinned Sentinel-2 windows from the public catalogue, checked by hash. The run status is warning: the mapped loss on forest land is 77 % below the Global Forest Change loss of 2023-2025, outside the accepted 30 %, so validate --strict does not pass.",
+      "note": "Built with OpenMapStack 0.7.0; passes 0.6.0 and 0.7.0 validate and verify --fast with zero failures. verify --rerun was run locally only: the pipeline needs the packages in requirements.txt and reads about 600 MB of pinned Sentinel-2 windows from the public catalogue, checked by hash. The run status is warning: the mapped loss on forest and shrub land is 77 % below the Global Forest Change loss of 2023-2025 on the same land, outside the accepted 30 %, so validate --strict does not pass.",
       "layers": {
         "doctor": {
           "status": "degraded",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-30T12:35:22Z",
+          "checked_at": "2026-12-30T13:54:43Z",
           "summary": "1/7 optional GIS tools available (degraded)"
         },
         "validate": {
           "status": "warning",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-30T12:35:23Z",
-          "duration_s": 1.24,
+          "checked_at": "2026-12-30T13:54:44Z",
+          "duration_s": 0.67,
           "returncode": 0,
           "counts": {
             "passed": 51,
@@ -772,8 +772,8 @@
         "verify_fast": {
           "status": "warning",
           "cli_version": "0.6.0",
-          "checked_at": "2026-12-30T12:35:24Z",
-          "duration_s": 2.34,
+          "checked_at": "2026-12-30T13:54:45Z",
+          "duration_s": 2.04,
           "returncode": 0,
           "counts": {
             "passed": 63,
