@@ -1,0 +1,12 @@
+class_code,land_cover,role,area_ha,guard_masked_ha,analysed_ha,no_data_ha,compared_ha,loss_ha,gain_ha,net_ha,loss_pct_of_compared,gain_pct_of_compared
+0,"unmapped (roads, buildings and other features without a land cover polygon)",other analysed land,363.83,171.13,192.7,39.02,153.68,0.62,8.5,7.88,0.4,5.53
+1,arable land,masked,27837.12,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+2,forest,woody,28673.22,1358.74,27314.48,241.79,27072.69,258.58,404.29,145.71,0.96,1.49
+3,shrub,woody,433.11,91.37,341.74,4.65,337.09,2.82,0.07,-2.75,0.84,0.02
+4,open land (grassland and other open areas),other analysed land,5630.96,1118.94,4512.02,74.0,4438.02,34.79,94.47,59.68,0.78,2.13
+5,wetland,other analysed land,5009.14,285.22,4723.92,9.37,4714.55,68.59,33.16,-35.43,1.45,0.7
+6,peat field,other analysed land,1757.35,13.05,1744.3,231.86,1512.44,140.17,143.61,3.44,9.27,9.5
+7,yard,other analysed land,2019.69,517.79,1501.9,156.12,1345.78,14.8,61.8,47.0,1.1,4.59
+8,other land,other analysed land,171.54,16.84,154.7,28.9,125.8,0.08,11.03,10.95,0.06,8.77
+9,standing water,masked,895.5,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0
+10,watercourse,masked,411.61,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0,0.0

@@ -1,0 +1,4 @@
+k,canonical,loss_threshold_ndvi,gain_threshold_ndvi,loss_ha,gain_ha,woody_loss_ha,woody_gain_ha,loss_ha_before_minimum_patch,gain_ha_before_minimum_patch
+3.5,False,-0.113,0.0573,595.52,983.69,305.16,486.58,804.85,1465.68
+4.0,True,-0.1252,0.0694,520.45,756.93,261.4,404.36,688.36,1152.72
+4.5,False,-0.1374,0.0816,463.66,590.82,230.04,341.66,602.55,917.22

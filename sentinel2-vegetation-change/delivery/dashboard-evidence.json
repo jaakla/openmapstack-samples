@@ -1,0 +1,1332 @@
+{
+  "schema": "openmapstack-delivery-evidence/v1",
+  "metadata": {
+    "schema": "openmapstack-view/v1",
+    "target": "dashboard",
+    "kind": "dashboard",
+    "semantics": {
+      "project_id": "sentinel2-vegetation-change",
+      "interpretation": {
+        "objective": "Map, at 10 m, where the summer greenness (NDVI) of land in Elva municipality fell or rose between the summers of 2022 and 2025, leave out farmland whose cover changes with the crop, and measure the lost and gained area in hectares in EPSG:3301, by settlement unit and land cover class.",
+        "assumptions": [
+          {
+            "id": "A1",
+            "statement": "The area is Elva municipality (Elva vald, Tartu county), 732 km² including its part of Lake Võrtsjärv, as drawn in the official register of administrative units. Results are reported for its 85 settlement units.",
+            "rationale": "A municipality of this size has enough forestry, farmland, wetland and water to meet every trap of the method, lies inside one Sentinel-2 tile (35VME), and is covered by two independent sources for loss, the Global Forest Change product and the forest notices of the forest register."
+          },
+          {
+            "id": "A2",
+            "statement": "The two years are 2022 and 2025. The season window is 1 June to 31 August in both years.",
+            "rationale": "Both summers follow the Sentinel-2 processing baseline 04.00 of 25 January 2022, so no scene pair crosses the reflectance offset change; the Global Forest Change product covers loss up to 2025. Trees are in full leaf for the whole window, and the same window in both years keeps the season out of the difference."
+          },
+          {
+            "id": "A3",
+            "statement": "A scene is used when at least 60 % of the municipality is clear in its scene classification layer. Of these, the two clearest scenes of each calendar month on different dates are taken, six at most per summer.",
+            "rationale": "A fixed rule chooses the scenes, not the analyst. Spreading them over the three months keeps the two composites comparable; two per month keeps the pinned imagery near 600 MB."
+          },
+          {
+            "id": "A4",
+            "statement": "A pixel observation is clear when the scene classification layer says vegetation, not vegetated or water (classes 4, 5 and 6) and the band is not no data. Cloud, cloud shadow, cirrus, saturated, dark area, unclassified and snow are masked.",
+            "rationale": "Classes 3, 8, 9 and 10 are the cloud and shadow classes. Dark area and unclassified pixels are mostly undetected shadow and cloud edge, so they are masked as well."
+          },
+          {
+            "id": "A5",
+            "statement": "The vegetation index is NDVI from the 10 m red (B04) and near infrared (B08) bands, on reflectance converted with the scale and offset of each scene's own metadata. The value of a summer is the highest NDVI among the clear observations of the pixel.",
+            "rationale": "NDVI is the standard measure of green vegetation cover and needs only 10 m bands. Cloud and shadow that escape the mask lower NDVI, so the maximum is the composite least affected by them; it also catches a meadow before it is mown."
+          },
+          {
+            "id": "A6",
+            "statement": "A pixel needs at least three clear observations in each summer. Otherwise it is no data, not “no change”.",
+            "rationale": "With one or two observations a single bad one decides the value. Three of five or six scenes is at least half of them."
+          },
+          {
+            "id": "A7",
+            "statement": "Loss is an NDVI difference (2025 minus 2022) at or below the median minus 4 robust standard deviations, gain at or above the median plus 4 (1.4826 × median absolute deviation), both taken over all compared pixels. The result is also given at 3.5 and 4.5.",
+            "rationale": "The median removes the difference between the two summers that all land shares, and the robust spread describes unchanged land without being stretched by the changed pixels. At 4 standard deviations chance alone would mark about 1 ha of 40,000 ha; at 3 it would mark about 50 ha, the size of the result itself."
+          },
+          {
+            "id": "A8",
+            "statement": "Loss and gain are mapped in patches of at least 0.25 ha (25 cells that share sides). Smaller groups count as stable.",
+            "rationale": "Single pixels and thin strings along edges are mostly mixed pixels and small shifts between images. 0.25 ha keeps small clearings and removes most of that noise."
+          },
+          {
+            "id": "A9",
+            "statement": "Arable land and water of the Estonian Topographic Database, and one cell (10 m) beside them, are left out of the analysis. All other land is analysed; forest and shrub land is also reported separately.",
+            "rationale": "A field is bare, green or yellow depending on the crop and the week, so its NDVI difference says nothing about vegetation cover. The guard cell removes pixels that mix field and non-field."
+          },
+          {
+            "id": "A10",
+            "statement": "Scenes are resampled from their UTM grid (EPSG:32635) to the 10 m grid in EPSG:3301 by taking the source pixel that contains each cell centre. Every cell is 100 m² in EPSG:3301.",
+            "rationale": "Nearest-neighbour resampling blends no values, and all scenes share one tile grid, so every scene of both years is resampled in exactly the same way."
+          }
+        ]
+      },
+      "sources": {
+        "municipality_boundary": {
+          "role": "authoritative_input",
+          "provider": "Maa- ja Ruumiamet (Land and Spatial Development Board)",
+          "dataset": "EHAK municipality boundaries (omavalitsuste piirid), Elva vald",
+          "source_url": "https://gsavalik.envir.ee/geoserver/ows?service=WFS&request=GetCapabilities",
+          "portal_page": "https://geoportaal.maaamet.ee/est/ruumiandmed/haldus-ja-asustusjaotus-p119.html",
+          "access": {
+            "method": "wfs",
+            "retrieved_at": "2026-12-30T12:27:38+00:00",
+            "file": {
+              "name": "data/source/elva-boundary.geojson",
+              "format": "GeoJSON as served (EPSG:3301)",
+              "size_bytes": 393613,
+              "row_count": 1
+            },
+            "request_spec": "WFS 2.0.0 GetFeature, typeNames=ehak:omavalitsuste_piirid, srsName=EPSG:3301, CQL_FILTER omavalitsus='Elva vald'. See acquire.py."
+          },
+          "version": {
+            "identifier": "ehak:omavalitsuste_piirid, snapshot 2026-12-30",
+            "published_at": "2026-12-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/elva-boundary.geojson",
+            "sha256": "sha256:3a030ef2722a7e598abaa3907b423f8896fc7905769ef1911cb362fe41c6dd7d",
+            "captured_at": "2026-12-30T12:27:38+00:00"
+          },
+          "selection": {
+            "filter": "omavalitsus = 'Elva vald'",
+            "completeness": {
+              "matched": 1,
+              "returned": 1
+            }
+          },
+          "license": {
+            "name": "Maa- ja Ruumiamet open data licence (attribution); the public WFS declares Fees: NONE, AccessConstraints: NONE",
+            "url": "https://geoportaal.maaamet.ee/avaandmete-litsents"
+          },
+          "attribution": "Maa- ja Ruumiamet, administrative and settlement units, 2026",
+          "schema": {
+            "crs": "EPSG:3301",
+            "geometry_types": [
+              "MultiPolygon"
+            ]
+          },
+          "rationale": "The official boundary defines the study area and the analysis grid."
+        },
+        "settlement_units": {
+          "role": "authoritative_input",
+          "provider": "Maa- ja Ruumiamet (Land and Spatial Development Board)",
+          "dataset": "EHAK settlement unit boundaries (asustusüksuste piirid), Elva vald",
+          "source_url": "https://gsavalik.envir.ee/geoserver/ows?service=WFS&request=GetCapabilities",
+          "portal_page": "https://geoportaal.maaamet.ee/est/ruumiandmed/haldus-ja-asustusjaotus-p119.html",
+          "access": {
+            "method": "wfs",
+            "retrieved_at": "2026-12-30T12:27:39+00:00",
+            "file": {
+              "name": "data/source/elva-settlements.geojson",
+              "format": "GeoJSON as served (EPSG:3301)",
+              "size_bytes": 1071629,
+              "row_count": 85
+            },
+            "request_spec": "WFS 2.0.0 GetFeature, typeNames=ehak:asustusyksuste_piirid, srsName=EPSG:3301, CQL_FILTER omavalitsus='Elva vald'. See acquire.py."
+          },
+          "version": {
+            "identifier": "ehak:asustusyksuste_piirid, snapshot 2026-12-30",
+            "published_at": "2026-12-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/elva-settlements.geojson",
+            "sha256": "sha256:b896caeaa7c59305231bd357ed7fdb28e52c710ada5a65101f589b335a7bdde0",
+            "captured_at": "2026-12-30T12:27:39+00:00"
+          },
+          "selection": {
+            "filter": "omavalitsus = 'Elva vald'",
+            "completeness": {
+              "matched": 85,
+              "returned": 85
+            }
+          },
+          "license": {
+            "name": "Maa- ja Ruumiamet open data licence (attribution); the public WFS declares Fees: NONE, AccessConstraints: NONE",
+            "url": "https://geoportaal.maaamet.ee/avaandmete-litsents"
+          },
+          "attribution": "Maa- ja Ruumiamet, administrative and settlement units, 2026",
+          "schema": {
+            "crs": "EPSG:3301",
+            "key": "ehak_kood",
+            "geometry_types": [
+              "MultiPolygon"
+            ]
+          },
+          "rationale": "Villages, small towns and the town of Elva are the districts of the result table."
+        },
+        "land_cover": {
+          "role": "authoritative_input",
+          "provider": "Maa- ja Ruumiamet (Land and Spatial Development Board)",
+          "dataset": "Estonian Topographic Database (ETAK), land cover polygons, rasterised to the 10 m analysis grid",
+          "source_url": "https://gsavalik.envir.ee/geoserver/ows?service=WFS&request=GetCapabilities",
+          "portal_page": "https://geoportaal.maaamet.ee/est/ruumiandmed/eesti-topograafia-andmekogu-p79.html",
+          "access": {
+            "method": "wfs",
+            "retrieved_at": "2026-12-30T12:28:03+00:00",
+            "file": {
+              "name": "data/source/etak-landcover-10m.tif",
+              "format": "GeoTIFF, uint8 class grid, 10 m (EPSG:3301)",
+              "size_bytes": 630888
+            },
+            "request_spec": "WFS 2.0.0 GetFeature with the frame as bbox, paged by startIndex and sorted by etak_id, for nine layers: e_301_muu_kolvik_a, e_302_ou_a, e_304_lage_a, e_306_margala_a, e_307_turbavali_a, e_305_puittaimestik_a, e_303_haritav_maa_a, e_203_vooluveekogu_a, e_202_seisuveekogu_a. Each cell takes the class of the polygon that covers its centre. The polygons are about 150 MB as served and are not kept; data/source/acquisition.json records every request, feature count and response hash. See acquire.py."
+          },
+          "version": {
+            "identifier": "etak land cover layers, snapshot 2026-12-30",
+            "published_at": "2026-12-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/etak-landcover-10m.tif",
+            "sha256": "sha256:d04883f85c7c34880495a1ac8365944948e351a8c60946aa04b7b192089ec74d",
+            "captured_at": "2026-12-30T12:28:03+00:00"
+          },
+          "selection": {
+            "bbox": [
+              621000.0,
+              6433700.0,
+              647400.0,
+              6479900.0
+            ],
+            "filter": "polygons that intersect the frame, nine land cover layers",
+            "semantic_predicates": [
+              {
+                "field": "class 1",
+                "domain_value": "e_303_haritav_maa_a = arable land (masked)"
+              },
+              {
+                "field": "class 2, 3",
+                "domain_value": "e_305_puittaimestik_a tyyp 10 Mets = forest, tyyp 30 Põõsastik = shrub (woody)"
+              },
+              {
+                "field": "class 9, 10",
+                "domain_value": "e_202_seisuveekogu_a, e_203_vooluveekogu_a = water (masked)"
+              }
+            ],
+            "completeness": {
+              "matched": 28233,
+              "returned": 28233
+            }
+          },
+          "license": {
+            "name": "Maa- ja Ruumiamet open data licence (attribution); the public WFS declares Fees: NONE, AccessConstraints: NONE",
+            "url": "https://geoportaal.maaamet.ee/avaandmete-litsents"
+          },
+          "attribution": "Maa- ja Ruumiamet, Estonian Topographic Database, 2026",
+          "schema": {
+            "crs": "EPSG:3301"
+          },
+          "rationale": "The official 1:10,000 land cover tells arable land and water, which are masked, from forest and shrub land, which is reported separately. It describes land use at the end of 2026, so a clearing stays forest land."
+        },
+        "sentinel2_2022": {
+          "role": "authoritative_input",
+          "provider": "European Union, Copernicus Sentinel-2 (ESA), through Earth Search by Element 84",
+          "dataset": "Sentinel-2 Level-2A, 6 scenes of tile 35VME, June to August 2022",
+          "source_url": "https://earth-search.aws.element84.com/v1",
+          "portal_page": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a",
+          "access": {
+            "method": "stac api search, then http range reads of cloud-optimised GeoTIFFs",
+            "retrieved_at": "2026-12-30T12:28:27+00:00",
+            "file": {
+              "name": "data/source/sentinel2-scenes-2022.json",
+              "format": "JSON list of pinned scenes (STAC item id, asset address, pixel window, SHA-256 of the window's pixels)",
+              "size_bytes": 31657
+            },
+            "request_spec": "POST /search on collection sentinel-2-l2a, intersects = the frame, datetime 2022-06-01/2022-08-31. Bands red (B04), nir (B08) and scl are read for the frame's window only. The pixels are not in the repository; pipeline.py reads them again and checks them against the pinned hashes. See acquire.py and imagery.py."
+          },
+          "version": {
+            "identifier": "Earth Search v1 sentinel-2-l2a; item ids and pixel hashes in data/source/sentinel2-scenes-2022.json",
+            "published_at": "2022-08-27"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/sentinel2-scenes-2022.json",
+            "sha256": "sha256:f4f1ca4fe7db79557f794b7f069f08839ee99653fbb07824758303a533f51bd5",
+            "captured_at": "2026-12-30T12:28:27+00:00",
+            "note": "The file pins the scenes; the 10 m pixels are fetched by item id and verified by hash."
+          },
+          "observation": {
+            "sensor": "sentinel-2",
+            "processing_level": "L2A",
+            "processing_baseline": "04.00",
+            "acquired_at": "2022-07-13",
+            "offset_handled": true
+          },
+          "selection": {
+            "filter": "scenes at least 60 % clear over the municipality; the two clearest of each month on different dates",
+            "completeness": {
+              "matched": 35,
+              "returned": 35
+            }
+          },
+          "license": {
+            "name": "Copernicus Sentinel data terms (free, full and open; attribution required)",
+            "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+          },
+          "attribution": "Contains modified Copernicus Sentinel data 2022",
+          "schema": {
+            "crs": "EPSG:32635"
+          },
+          "rationale": "The 10 m red and near infrared bands give NDVI; the scene classification masks cloud and shadow. Earth Search needs no account and serves cloud-optimised files, so only the frame is read."
+        },
+        "sentinel2_2025": {
+          "role": "authoritative_input",
+          "provider": "European Union, Copernicus Sentinel-2 (ESA), through Earth Search by Element 84",
+          "dataset": "Sentinel-2 Level-2A, 5 scenes of tile 35VME, June to August 2025",
+          "source_url": "https://earth-search.aws.element84.com/v1",
+          "portal_page": "https://earth-search.aws.element84.com/v1/collections/sentinel-2-l2a",
+          "access": {
+            "method": "stac api search, then http range reads of cloud-optimised GeoTIFFs",
+            "retrieved_at": "2026-12-30T12:28:27+00:00",
+            "file": {
+              "name": "data/source/sentinel2-scenes-2025.json",
+              "format": "JSON list of pinned scenes (STAC item id, asset address, pixel window, SHA-256 of the window's pixels)",
+              "size_bytes": 37362
+            },
+            "request_spec": "POST /search on collection sentinel-2-l2a, intersects = the frame, datetime 2025-06-01/2025-08-31. Bands red (B04), nir (B08) and scl are read for the frame's window only. The pixels are not in the repository; pipeline.py reads them again and checks them against the pinned hashes. See acquire.py and imagery.py."
+          },
+          "version": {
+            "identifier": "Earth Search v1 sentinel-2-l2a; item ids and pixel hashes in data/source/sentinel2-scenes-2025.json",
+            "published_at": "2025-08-20"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/sentinel2-scenes-2025.json",
+            "sha256": "sha256:ce598c14e008d831a99098f8bd1ac48bd48594a921d4813a5d996f40be1a3ffc",
+            "captured_at": "2026-12-30T12:28:27+00:00",
+            "note": "The file pins the scenes; the 10 m pixels are fetched by item id and verified by hash."
+          },
+          "observation": {
+            "sensor": "sentinel-2",
+            "processing_level": "L2A",
+            "processing_baseline": "05.11",
+            "acquired_at": "2025-07-02",
+            "offset_handled": true
+          },
+          "selection": {
+            "filter": "scenes at least 60 % clear over the municipality; the two clearest of each month on different dates",
+            "completeness": {
+              "matched": 56,
+              "returned": 56
+            }
+          },
+          "license": {
+            "name": "Copernicus Sentinel data terms (free, full and open; attribution required)",
+            "url": "https://sentinels.copernicus.eu/documents/247904/690755/Sentinel_Data_Legal_Notice"
+          },
+          "attribution": "Contains modified Copernicus Sentinel data 2025",
+          "schema": {
+            "crs": "EPSG:32635"
+          },
+          "rationale": "The second summer, read and masked in the same way as the first."
+        },
+        "forest_loss": {
+          "role": "validation_reference",
+          "provider": "Hansen, Potapov, Moore, Hancher et al., University of Maryland, Google, USGS and NASA",
+          "dataset": "Global Forest Change 2000-2025 v1.13, year of gross forest cover loss, tile 60N 020E",
+          "source_url": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/Hansen_GFC-2025-v1.13_lossyear_60N_020E.tif",
+          "portal_page": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/download.html",
+          "access": {
+            "method": "http range read of one GeoTIFF window",
+            "retrieved_at": "2026-12-30T12:28:27+00:00",
+            "file": {
+              "name": "data/source/hansen-gfc-2025-v1-13-lossyear.tif",
+              "format": "GeoTIFF, uint8 loss year (0 none, 1-25 = 2001-2025), 0.00025 degree (EPSG:4326)",
+              "size_bytes": 152331
+            },
+            "request_spec": "Window of the tile that covers the frame plus 0.002 degrees, copied without resampling. See acquire.py."
+          },
+          "version": {
+            "identifier": "GFC-2025-v1.13",
+            "published_at": "2026-03-16"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/hansen-gfc-2025-v1-13-lossyear.tif",
+            "sha256": "sha256:cfca9f3d2a4e9611691c227815e3c01c100c84a630a83cd7693130075f02de09",
+            "captured_at": "2026-12-30T12:28:27+00:00"
+          },
+          "selection": {
+            "filter": "pixel window over the frame"
+          },
+          "license": {
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
+          },
+          "attribution": "Hansen, M. C. et al. 2013. High-Resolution Global Maps of 21st-Century Forest Cover Change. Science 342: 850-853. Data from Global Forest Change 2000-2025 v1.13.",
+          "schema": {
+            "crs": "EPSG:4326"
+          },
+          "rationale": "An independent, Landsat-based map of forest loss by year, used only to check the mapped loss on forest and shrub land. It is never an input of the result."
+        },
+        "forest_notices": {
+          "role": "validation_reference",
+          "provider": "Keskkonnaagentuur (Estonian Environment Agency), forest register",
+          "dataset": "Forest notices (metsateatised), current and archived, decided from 2021-06-01",
+          "source_url": "https://gsavalik.envir.ee/geoserver/ows?service=WFS&request=GetCapabilities",
+          "portal_page": "https://register.metsad.ee/",
+          "access": {
+            "method": "wfs",
+            "retrieved_at": "2026-12-30T12:28:24+00:00",
+            "file": {
+              "name": "data/source/forest-notices.geojson.gz",
+              "format": "gzipped GeoJSON (EPSG:3301), six attributes per notice",
+              "size_bytes": 2686278,
+              "row_count": 12370
+            },
+            "request_spec": "WFS 2.0.0 GetFeature, typeNames=metsaregister:teatis and metsaregister:teatis_arhiiv, CQL_FILTER BBOX(shape, frame, 'EPSG:3301') AND otsus_kinnitatud_kp >= 2021-06-01, paged by startIndex and sorted by sys_id. See acquire.py."
+          },
+          "version": {
+            "identifier": "metsaregister:teatis and teatis_arhiiv, snapshot 2026-12-30",
+            "published_at": "2026-12-30"
+          },
+          "pin": {
+            "class": "local_snapshot",
+            "path": "data/source/forest-notices.geojson.gz",
+            "sha256": "sha256:539f3ed48bd7199cbf7b1b460fa2d20359fe372b4fed980555aa1a99ce0f11ea",
+            "captured_at": "2026-12-30T12:28:24+00:00"
+          },
+          "selection": {
+            "bbox": [
+              621000.0,
+              6433700.0,
+              647400.0,
+              6479900.0
+            ],
+            "filter": "notices that intersect the frame, decided on or after 2021-06-01",
+            "semantic_predicates": [
+              {
+                "field": "too_kood",
+                "domain_value": "work type: LR, AR, HL, VE, RD, TR = regeneration felling or clearing; SR = sanitary felling; HR, KR, VR = tending and other felling"
+              },
+              {
+                "field": "otsus",
+                "domain_value": "JAH = notice approved"
+              }
+            ],
+            "completeness": {
+              "matched": 12370,
+              "returned": 12370
+            }
+          },
+          "license": {
+            "name": "Public forest register data on the public WFS of the Ministry of Climate's domain; the service declares Fees: NONE, AccessConstraints: NONE",
+            "url": "https://gsavalik.envir.ee/geoserver/ows?service=WFS&request=GetCapabilities"
+          },
+          "attribution": "Keskkonnaagentuur, forest register, 2026",
+          "schema": {
+            "crs": "EPSG:3301",
+            "key": "sys_id",
+            "geometry_types": [
+              "MultiPolygon"
+            ]
+          },
+          "rationale": "Felling needs a forest notice, so most real clearings lie inside one. The notices check where the mapped loss is; they are never an input of the result."
+        }
+      },
+      "overrides": [],
+      "processing": {
+        "analysis_crs": "EPSG:3301",
+        "storage_crs": "EPSG:4326",
+        "parameters": {
+          "years": [
+            2022,
+            2025
+          ],
+          "season_window": [
+            "06-01",
+            "08-31"
+          ],
+          "cell_m": 10.0,
+          "min_scene_clear_share": 0.6,
+          "scenes_per_month": 2,
+          "scl_clear_classes": [
+            4,
+            5,
+            6
+          ],
+          "min_band_sum": 0.01,
+          "min_clear_observations": 3,
+          "threshold_k": 4.0,
+          "threshold_k_step": 0.5,
+          "min_patch_pixels": 25,
+          "min_patch_ha": 0.25,
+          "patch_connectivity": 4,
+          "patch_size_options_ha": [
+            0.25,
+            0.5,
+            1.0,
+            2.0
+          ],
+          "guard_pixels": 1,
+          "cross_check_forest_loss": {
+            "matched_years": [
+              2023,
+              2024,
+              2025
+            ],
+            "min_location_share": 0.7,
+            "max_area_difference": 0.3
+          },
+          "cross_check_forest_notices": {
+            "decided_from": "2021-06-01",
+            "decided_until": "2025-08-31",
+            "min_share": 0.75
+          }
+        },
+        "steps": [
+          {
+            "id": "build_grid",
+            "operation": "rasterize",
+            "inputs": [
+              "municipality_boundary",
+              "settlement_units"
+            ],
+            "crs": "EPSG:3301",
+            "expression": "10 m cells, frame snapped outwards to 100 m; a cell belongs to the polygon that covers its centre",
+            "output": "analysis_grid"
+          },
+          {
+            "id": "mask_land",
+            "operation": "mask",
+            "inputs": [
+              "land_cover",
+              "analysis_grid"
+            ],
+            "crs": "EPSG:3301",
+            "expression": "analysed = municipality AND NOT arable AND NOT water AND NOT within 1 cell of arable or water",
+            "output": "analysed_land"
+          },
+          {
+            "id": "load_scenes",
+            "operation": "read",
+            "inputs": [
+              "sentinel2_2022",
+              "sentinel2_2025",
+              "analysed_land"
+            ],
+            "crs": "EPSG:32635 resampled to EPSG:3301 by nearest neighbour",
+            "expression": "reflectance = (DN + offset / scale) * scale with scale and offset from the item, offset 0 when the catalogue has already applied it; NDVI = (nir - red) / (nir + red) where the scene classification is 4, 5 or 6",
+            "output": "scene_ndvi"
+          },
+          {
+            "id": "composite_years",
+            "operation": "aggregate",
+            "input": "scene_ndvi",
+            "expression": "per pixel and summer, MAX(NDVI) over clear observations; no data when fewer than 3 clear observations",
+            "output": "yearly_ndvi"
+          },
+          {
+            "id": "difference",
+            "operation": "raster_calculation",
+            "input": "yearly_ndvi",
+            "expression": "d = NDVI 2025 - NDVI 2022; centre = MEDIAN(d), sigma = 1.4826 * MAD(d) over compared pixels",
+            "output": "ndvi_difference"
+          },
+          {
+            "id": "classify_change",
+            "operation": "classify",
+            "input": "ndvi_difference",
+            "expression": "loss where d <= centre - 4 * sigma, gain where d >= centre + 4 * sigma; patches with area_ha >= 0.25 only; repeated at k = 3.5 and 4.5",
+            "output_field": "area_ha",
+            "output": "change_classes"
+          },
+          {
+            "id": "cross_check",
+            "operation": "validate",
+            "inputs": [
+              "change_classes",
+              "forest_loss",
+              "forest_notices"
+            ],
+            "crs": "EPSG:3301",
+            "expression": "forest loss years 2023-2025 and notices decided 2021-06-01 to 2025-08-31, compared on forest and shrub cells",
+            "output": "cross_check_results"
+          },
+          {
+            "id": "summarise",
+            "operation": "aggregate",
+            "inputs": [
+              "change_classes",
+              "analysed_land",
+              "cross_check_results"
+            ],
+            "crs": "EPSG:3301",
+            "expression": "hectares = cells * 100 m2 / 10000, by settlement unit, land cover class and threshold",
+            "output": "summaries"
+          },
+          {
+            "id": "export",
+            "operation": "export",
+            "inputs": [
+              "change_classes",
+              "summaries"
+            ],
+            "formats": [
+              "GeoJSON",
+              "GeoTIFF",
+              "PNG",
+              "CSV"
+            ],
+            "output": "exported_files"
+          },
+          {
+            "id": "write_findings",
+            "operation": "export",
+            "input": "exported_files",
+            "output": "findings_artifact"
+          },
+          {
+            "id": "render_dashboard",
+            "operation": "render",
+            "inputs": [
+              "exported_files",
+              "findings_artifact"
+            ],
+            "output": "dashboard_file"
+          },
+          {
+            "id": "write_delivery_evidence",
+            "operation": "export",
+            "input": "dashboard_file",
+            "output": "delivery_evidence_files"
+          }
+        ]
+      },
+      "presentation": {
+        "design_language": "openmapstack-views/0.1",
+        "intent": "analytical_workspace",
+        "primary_view": "map",
+        "language": "en",
+        "tables": [
+          {
+            "output": "change_by_settlement",
+            "title": "Hectares by settlement unit",
+            "downloads": [
+              "csv"
+            ],
+            "default_sort": "loss_ha"
+          },
+          {
+            "output": "change_by_land_cover",
+            "title": "Hectares by land cover",
+            "downloads": [
+              "csv"
+            ]
+          },
+          {
+            "output": "threshold_sensitivity",
+            "title": "Threshold sensitivity",
+            "downloads": [
+              "csv"
+            ]
+          },
+          {
+            "output": "minimum_patch_sensitivity",
+            "title": "Smallest patch sensitivity",
+            "downloads": [
+              "csv"
+            ]
+          },
+          {
+            "output": "forest_loss_cross_check",
+            "title": "Cross-check by forest loss year",
+            "downloads": [
+              "csv"
+            ]
+          },
+          {
+            "output": "scenes",
+            "title": "Scenes behind each summer",
+            "downloads": [
+              "csv"
+            ]
+          }
+        ],
+        "controls": {
+          "reconfigurable": true,
+          "canonical_reset": true,
+          "off_canonical_labelling": "required",
+          "filters": [
+            {
+              "id": "min_patch_ha",
+              "label": "Smallest patch shown",
+              "type": "choice",
+              "field": "area_ha",
+              "unit": "ha",
+              "canonical": 0.25,
+              "options": [
+                0.25,
+                0.5,
+                1.0,
+                2.0
+              ],
+              "redraws": [
+                "change_patches"
+              ],
+              "note": "Hides smaller patches on the map and shows the hectares the pipeline measured for patches of at least this size (minimum_patch_sensitivity). The accepted result is 0.25 ha."
+            }
+          ]
+        },
+        "map": {
+          "basemap": {
+            "id": "goplex-protomaps",
+            "kind": "vector-style",
+            "url": "https://tiles.goplex.ee/styles/5.7.2/white.json",
+            "tilejson": "https://tiles.goplex.ee/planet-20261006.json",
+            "attribution": "© OpenStreetMap contributors, Protomaps tiles by goplex.ee",
+            "default_visible": true,
+            "note": "Reference background only, not an analysis input."
+          },
+          "layer_groups": [
+            {
+              "id": "loss",
+              "title": "Vegetation cover lost",
+              "default_open": true
+            },
+            {
+              "id": "gain",
+              "title": "Vegetation cover gained",
+              "default_open": true
+            },
+            {
+              "id": "not_analysed",
+              "title": "Not analysed (arable land, water, no data)",
+              "default_open": true
+            },
+            {
+              "id": "ndvi_difference",
+              "title": "NDVI difference, all land",
+              "default_open": false
+            },
+            {
+              "id": "settlements",
+              "title": "Settlement units",
+              "default_open": true
+            }
+          ],
+          "layers": [
+            {
+              "source": "settlements",
+              "group": "settlements",
+              "semantic_role": "context",
+              "geometry": "polygon",
+              "style": {
+                "visual_priority": "muted",
+                "outline": "solid"
+              }
+            },
+            {
+              "source": "change_status",
+              "group": "not_analysed",
+              "semantic_role": "excluded_area",
+              "geometry": "raster",
+              "style": {
+                "visual_priority": "muted"
+              },
+              "note": "Drawn from the PNG rendering change_status_web; loss, gain and stable cells are transparent."
+            },
+            {
+              "source": "ndvi_difference",
+              "group": "ndvi_difference",
+              "semantic_role": "secondary_result",
+              "geometry": "raster",
+              "default_visible": false,
+              "style": {
+                "visual_priority": "secondary"
+              },
+              "note": "Drawn from the PNG rendering ndvi_difference_web."
+            },
+            {
+              "source": "change_patches",
+              "group": "gain",
+              "semantic_role": "primary_result",
+              "geometry": "polygon",
+              "filter": "kind = 'gain'",
+              "style": {
+                "visual_priority": "primary"
+              }
+            },
+            {
+              "source": "change_patches",
+              "group": "loss",
+              "semantic_role": "primary_result",
+              "geometry": "polygon",
+              "filter": "kind = 'loss'",
+              "style": {
+                "visual_priority": "primary",
+                "outline": "emphasised"
+              }
+            }
+          ]
+        },
+        "legend": {
+          "visible": true,
+          "mode": "semantic"
+        }
+      },
+      "output_definitions": {
+        "change_patches": {
+          "path": "data/derived/change-patches.geojson",
+          "format": "GeoJSON (EPSG:4326)",
+          "generated_by": "export"
+        },
+        "settlements": {
+          "path": "data/derived/settlements.geojson",
+          "format": "GeoJSON (EPSG:4326)",
+          "generated_by": "export"
+        },
+        "change_status": {
+          "path": "data/derived/change-status-10m.tif",
+          "format": "GeoTIFF, uint8 classes, 10 m (EPSG:3301)",
+          "generated_by": "export",
+          "note": "0 outside, 1 stable, 2 loss, 3 gain, 4 arable land, 5 water, 6 guard band, 7 not enough clear data."
+        },
+        "ndvi_difference": {
+          "path": "data/derived/ndvi-difference-20m.tif",
+          "format": "GeoTIFF, int8 NDVI difference x 100, 20 m (EPSG:3301)",
+          "generated_by": "export",
+          "note": "NDVI 2025 minus NDVI 2022 for all land of the municipality, arable land included, as the mean of four 10 m cells; -128 is no data. An overview for the eye, not the result."
+        },
+        "change_by_settlement": {
+          "path": "data/derived/change-by-settlement.csv",
+          "format": "CSV",
+          "kind": "table",
+          "generated_by": "summarise",
+          "table": {
+            "key": [
+              "ehak_code"
+            ],
+            "columns": [
+              {
+                "name": "ehak_code",
+                "type": "string",
+                "label": "EHAK code"
+              },
+              {
+                "name": "settlement",
+                "type": "string",
+                "label": "Settlement unit"
+              },
+              {
+                "name": "type",
+                "type": "string",
+                "label": "Type"
+              },
+              {
+                "name": "area_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Area"
+              },
+              {
+                "name": "arable_masked_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Arable, masked"
+              },
+              {
+                "name": "water_masked_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Water, masked"
+              },
+              {
+                "name": "guard_masked_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Guard band, masked"
+              },
+              {
+                "name": "analysed_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Analysed"
+              },
+              {
+                "name": "no_data_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "No data"
+              },
+              {
+                "name": "compared_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Compared"
+              },
+              {
+                "name": "loss_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Loss"
+              },
+              {
+                "name": "gain_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Gain"
+              },
+              {
+                "name": "net_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Net"
+              },
+              {
+                "name": "woody_loss_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Loss on forest and shrub land"
+              },
+              {
+                "name": "woody_gain_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Gain on forest and shrub land"
+              },
+              {
+                "name": "loss_pct_of_compared",
+                "type": "number",
+                "unit": "%",
+                "label": "Loss share"
+              },
+              {
+                "name": "gain_pct_of_compared",
+                "type": "number",
+                "unit": "%",
+                "label": "Gain share"
+              }
+            ]
+          },
+          "downloads": [
+            "csv"
+          ]
+        },
+        "change_by_land_cover": {
+          "path": "data/derived/change-by-land-cover.csv",
+          "format": "CSV",
+          "kind": "table",
+          "generated_by": "summarise",
+          "table": {
+            "key": [
+              "class_code"
+            ],
+            "columns": [
+              {
+                "name": "class_code",
+                "type": "integer",
+                "label": "Class"
+              },
+              {
+                "name": "land_cover",
+                "type": "string",
+                "label": "Land cover"
+              },
+              {
+                "name": "role",
+                "type": "string",
+                "label": "Role"
+              },
+              {
+                "name": "area_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Area"
+              },
+              {
+                "name": "guard_masked_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Guard band, masked"
+              },
+              {
+                "name": "analysed_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Analysed"
+              },
+              {
+                "name": "no_data_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "No data"
+              },
+              {
+                "name": "compared_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Compared"
+              },
+              {
+                "name": "loss_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Loss"
+              },
+              {
+                "name": "gain_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Gain"
+              },
+              {
+                "name": "net_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Net"
+              },
+              {
+                "name": "loss_pct_of_compared",
+                "type": "number",
+                "unit": "%",
+                "label": "Loss share"
+              },
+              {
+                "name": "gain_pct_of_compared",
+                "type": "number",
+                "unit": "%",
+                "label": "Gain share"
+              }
+            ]
+          },
+          "downloads": [
+            "csv"
+          ]
+        },
+        "threshold_sensitivity": {
+          "path": "data/derived/threshold-sensitivity.csv",
+          "format": "CSV",
+          "kind": "table",
+          "generated_by": "summarise",
+          "table": {
+            "key": [
+              "k"
+            ],
+            "columns": [
+              {
+                "name": "k",
+                "type": "number",
+                "label": "k"
+              },
+              {
+                "name": "canonical",
+                "type": "boolean",
+                "label": "Accepted"
+              },
+              {
+                "name": "loss_threshold_ndvi",
+                "type": "number",
+                "label": "Loss at or below"
+              },
+              {
+                "name": "gain_threshold_ndvi",
+                "type": "number",
+                "label": "Gain at or above"
+              },
+              {
+                "name": "loss_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Loss"
+              },
+              {
+                "name": "gain_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Gain"
+              },
+              {
+                "name": "woody_loss_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Loss on forest and shrub land"
+              },
+              {
+                "name": "woody_gain_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Gain on forest and shrub land"
+              },
+              {
+                "name": "loss_ha_before_minimum_patch",
+                "type": "number",
+                "unit": "ha",
+                "label": "Loss before minimum patch"
+              },
+              {
+                "name": "gain_ha_before_minimum_patch",
+                "type": "number",
+                "unit": "ha",
+                "label": "Gain before minimum patch"
+              }
+            ]
+          },
+          "downloads": [
+            "csv"
+          ]
+        },
+        "minimum_patch_sensitivity": {
+          "path": "data/derived/minimum-patch-sensitivity.csv",
+          "format": "CSV",
+          "kind": "table",
+          "generated_by": "summarise",
+          "table": {
+            "key": [
+              "min_patch_ha"
+            ],
+            "columns": [
+              {
+                "name": "min_patch_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Smallest patch"
+              },
+              {
+                "name": "canonical",
+                "type": "boolean",
+                "label": "Accepted"
+              },
+              {
+                "name": "loss_patches",
+                "type": "integer",
+                "label": "Loss patches"
+              },
+              {
+                "name": "loss_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Loss"
+              },
+              {
+                "name": "gain_patches",
+                "type": "integer",
+                "label": "Gain patches"
+              },
+              {
+                "name": "gain_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Gain"
+              }
+            ]
+          },
+          "downloads": [
+            "csv"
+          ]
+        },
+        "scenes": {
+          "path": "data/derived/scenes.csv",
+          "format": "CSV",
+          "kind": "table",
+          "generated_by": "summarise",
+          "table": {
+            "key": [
+              "scene_id"
+            ],
+            "columns": [
+              {
+                "name": "year",
+                "type": "integer",
+                "label": "Year"
+              },
+              {
+                "name": "scene_id",
+                "type": "string",
+                "label": "Scene"
+              },
+              {
+                "name": "date",
+                "type": "string",
+                "label": "Date"
+              },
+              {
+                "name": "platform",
+                "type": "string",
+                "label": "Satellite"
+              },
+              {
+                "name": "processing_baseline",
+                "type": "string",
+                "label": "Baseline"
+              },
+              {
+                "name": "tile",
+                "type": "string",
+                "label": "Tile"
+              },
+              {
+                "name": "tile_cloud_cover_pct",
+                "type": "number",
+                "unit": "%",
+                "label": "Tile cloud"
+              },
+              {
+                "name": "clear_share_municipality_pct",
+                "type": "number",
+                "unit": "%",
+                "label": "Clear in the municipality"
+              },
+              {
+                "name": "clear_share_analysed_land_pct",
+                "type": "number",
+                "unit": "%",
+                "label": "Clear on analysed land"
+              },
+              {
+                "name": "declared_scale",
+                "type": "number",
+                "label": "Declared scale"
+              },
+              {
+                "name": "declared_offset",
+                "type": "number",
+                "label": "Declared offset"
+              },
+              {
+                "name": "offset_already_applied",
+                "type": "boolean",
+                "label": "Offset already applied"
+              },
+              {
+                "name": "applied_scale",
+                "type": "number",
+                "label": "Applied scale"
+              },
+              {
+                "name": "applied_offset",
+                "type": "number",
+                "label": "Applied offset"
+              },
+              {
+                "name": "product_uri",
+                "type": "string",
+                "label": "Product"
+              }
+            ]
+          },
+          "downloads": [
+            "csv"
+          ]
+        },
+        "forest_loss_cross_check": {
+          "path": "data/derived/forest-loss-cross-check.csv",
+          "format": "CSV",
+          "kind": "table",
+          "generated_by": "summarise",
+          "table": {
+            "key": [
+              "loss_year"
+            ],
+            "columns": [
+              {
+                "name": "loss_year",
+                "type": "integer",
+                "label": "Loss year"
+              },
+              {
+                "name": "hansen_loss_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Forest loss product"
+              },
+              {
+                "name": "of_which_mapped_as_loss_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Of which mapped here"
+              },
+              {
+                "name": "mapped_share_pct",
+                "type": "number",
+                "unit": "%",
+                "label": "Share mapped here"
+              },
+              {
+                "name": "in_matched_period",
+                "type": "boolean",
+                "label": "In the compared years"
+              }
+            ]
+          },
+          "downloads": [
+            "csv"
+          ]
+        }
+      },
+      "warnings": [
+        {
+          "id": "METHOD-001",
+          "severity": "high",
+          "layer": "change_patches",
+          "issue": "two_date_difference_misses_regrown_clearings",
+          "statement": "The map compares two summers three years apart. A forest clearing of 2022 or 2023 is green again with grass and shrubs by 2025, so its NDVI is back near the level of forest and it is not counted as loss. The loss figure is the area still clearly less green in 2025, not the area felled.",
+          "mitigation": "Read the loss as a lower bound of felling, and see the cross-check by loss year. A yearly series or an index that uses the shortwave infrared would catch older clearings."
+        },
+        {
+          "id": "METHOD-002",
+          "severity": "medium",
+          "layer": "change_patches",
+          "issue": "threshold_is_a_choice",
+          "statement": "The threshold of 4 robust standard deviations is a choice. At 3.5 and 4.5 the lost and gained hectares differ by ten to thirty per cent, as the sensitivity table shows.",
+          "mitigation": "Quote the hectares with their range, not as a single exact figure."
+        },
+        {
+          "id": "METHOD-003",
+          "severity": "medium",
+          "layer": "change_patches",
+          "issue": "mixed_pixels_and_residual_cloud",
+          "statement": "A 10 m pixel on an edge mixes two covers, and scenes are aligned to within a few metres, so thin strips along forest edges, roads and shores can show as change. Cloud and shadow that the scene classification missed can remain. Grassland outside mapped arable land is analysed, and a meadow mown or ploughed in one summer can show as loss.",
+          "mitigation": "The minimum patch of 0.25 ha, the guard band, the maximum composite and the minimum of three clear observations reduce these effects; they do not remove them. Check single patches against imagery before acting on them."
+        },
+        {
+          "id": "METHOD-004",
+          "severity": "medium",
+          "layer": "change_patches",
+          "issue": "season_window_and_scene_dates",
+          "statement": "Both summers use 1 June to 31 August, but the clear scenes fall on different dates, mostly June and early July in 2025 and all three months in 2022. Vegetation that greens late, such as reed beds and bogs, can differ for that reason alone.",
+          "mitigation": "The median difference of all land is subtracted before thresholding. Treat change on wetland and lake shores with care; the land cover table shows it separately."
+        },
+        {
+          "id": "DATA-001",
+          "severity": "low",
+          "layer": "change_patches",
+          "issue": "processing_baselines_differ",
+          "statement": "The 2022 scenes were processed with baseline 04.00 and the 2025 scenes with 05.11. Both carry the reflectance offset introduced in January 2022, which is handled from the metadata, but other processing differences between the baselines remain.",
+          "mitigation": "The median difference of all land absorbs a uniform shift. A reprocessed collection would remove the difference; Earth Search has none for 2022 over this area."
+        },
+        {
+          "id": "DATA-002",
+          "severity": "low",
+          "layer": "change_patches",
+          "issue": "land_cover_is_current_state",
+          "statement": "The land cover mask is the topographic database of December 2026, not of 2022. Land that became arable or water after 2022 is masked, and former arable land is analysed.",
+          "mitigation": "Such changes are small in three years. The land cover table shows where change is found."
+        },
+        {
+          "id": "CROSSCHECK-001",
+          "severity": "medium",
+          "layer": "change_patches",
+          "issue": "cross_check_definitions_differ",
+          "statement": "The Global Forest Change product maps tree cover loss by calendar year with Landsat pixels of about 28 m by 15 m here. This map shows lower summer greenness at 10 m between two summers. The periods overlap but do not match, and the two do not measure the same thing.",
+          "mitigation": "The accepted difference was fixed before the comparison. The result, pass or fail, is reported in the findings with the share mapped for each loss year."
+        }
+      ]
+    },
+    "analytical_outputs": {
+      "change_patches": "sha256:72db8b3d605dfc5ae1bdb76587aeb4ceda6f668b9fd99f1210d74abbda90a9d7",
+      "settlements": "sha256:90e4a3b01ae28dfe672bf21be7e388b45ddb538aa2f2e01dee22e011ebcc214b",
+      "change_status": "sha256:0ab19c45309f0a9a96ab455e43cfd84d1438ecaf5db18edd5e9c2d74102cb71a",
+      "ndvi_difference": "sha256:ea0d4fb5c627f9a89c00140b7449aa5d9d38340ee062aa7dbf31f11d3ade4f27",
+      "change_by_settlement": "sha256:fd01b3463cfef930d4f3287c1d3c2fa12ac82aa791e5f3add4549f222ad9fadb",
+      "change_by_land_cover": "sha256:b6b5d5a47a47191978584fef0bd32b5ccec29812b24f791ffe1d1e6791712d05",
+      "threshold_sensitivity": "sha256:588277ca2cfd6da15dd99ac0f70e720f2c8097ea11754f1e7e486e10a711d005",
+      "minimum_patch_sensitivity": "sha256:a842b56dd236164e9475d0a750e46092dd902433acde2948b1a7a3bd2a31bd92",
+      "scenes": "sha256:462873beff31f0e2c4c118f0691b8c0af0b2cf25c9501c6b1da571cbeb704b5e",
+      "forest_loss_cross_check": "sha256:af139ed0011fe49f4304ae39285d8985ace3a5a515daa55a4862c86d6d25f58d"
+    }
+  },
+  "view_sha256": "sha256:5ce2fe5ac295d3adb3fd13f7befcffca6cc6b5e047d272f66ad0a5d9c0659a3f"
+}

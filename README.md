@@ -45,7 +45,7 @@ The planning atlas retains its accepted canonical snapshot in `published/`;
 `prepare-pages.mjs` records the added script's source/served HTML hashes in
 `delivery-transform.json` without altering analytical inputs or geometries.
 The two externally hosted Worker demos linked from the gallery, the Tartu school walking
-coverage dashboard, the Tallinn tram options dashboard, the Estonia nuclear site screening dashboard, the Urban walking & cycling network audit dashboard and the Estonia satellite embeddings browser (committed pipeline outputs) are not instrumented;
+coverage dashboard, the Tallinn tram options dashboard, the Estonia nuclear site screening dashboard, the Urban walking & cycling network audit dashboard, the Estonia satellite embeddings browser and the Elva vegetation change dashboard (committed pipeline outputs) are not instrumented;
 their outbound gallery clicks are counted.
 
 Run `node --test shared/analytics.test.mjs` to check the collection guards and
@@ -97,6 +97,15 @@ Explore two satellite embedding models across Estonia in a pure static browser d
 
 - [Open the dashboard](https://jaakla.github.io/openmapstack-samples/estonia-embeddings-browser/)
 - [Architecture, optimal-n study, sources and reproducible pipeline](estonia-embeddings-browser/README.md)
+
+## Elva vegetation change, summer 2022 to summer 2025
+
+Where did vegetation cover in Elva municipality change between the summers of 2022 and 2025, and how many hectares were lost or gained? From Sentinel-2 imagery at 10 m, found through a public STAC catalogue: 520 ha lost and 757 ha gained on 39,700 ha of compared land (464–596 ha and 591–984 ha when the threshold moves half a step). Arable land, 38 % of the municipality, is masked so that crop rotation is not counted; cloud and shadow are masked and pixels with too few clear observations are no data. The loss is where the land was still less green in 2025, not the area felled: the map marks 79 % of its forest loss where the Global Forest Change product also has loss, but only 23 % of the hectares that product reports for 2023–2025, because clearings turn green again within a summer or two. That cross-check criterion is not met, so the run status is warning.
+
+[![Map of Elva municipality with patches of lost vegetation cover in red and gained cover in blue beside the hectares lost and gained](gallery/sentinel2-vegetation-change-preview.png)](https://jaakla.github.io/openmapstack-samples/sentinel2-vegetation-change/)
+
+- [Open the dashboard](https://jaakla.github.io/openmapstack-samples/sentinel2-vegetation-change/)
+- [Result, method, cross-check, limits, sources and reproducible pipeline](sentinel2-vegetation-change/README.md)
 
 ## Solar Atlas
 
