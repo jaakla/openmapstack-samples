@@ -1,0 +1,11 @@
+# Python 3.12. `pip install -r requirements.txt`, then `python pipeline.py`.
+numpy==2.6.0
+scipy==1.18.1
+rasterio==1.5.2
+pyproj==3.8.0
+shapely==2.2.0
+PyYAML==6.0.5
+openmapstack[geo,raster,visual]==0.7.0
+duckdb==1.5.6
+# tests
+pytest==9.2.0

@@ -45,7 +45,7 @@ The planning atlas retains its accepted canonical snapshot in `published/`;
 `prepare-pages.mjs` records the added script's source/served HTML hashes in
 `delivery-transform.json` without altering analytical inputs or geometries.
 The two externally hosted Worker demos linked from the gallery, the Tartu school walking
-coverage dashboard, the Tallinn tram options dashboard, the Estonia nuclear site screening dashboard, the Urban walking & cycling network audit dashboard and the Estonia satellite embeddings browser (committed pipeline outputs) are not instrumented;
+coverage dashboard, the Tallinn tram options dashboard, the Estonia nuclear site screening dashboard, the Urban walking & cycling network audit dashboard, the Estonia satellite embeddings browser and the Elva vegetation change dashboard (committed pipeline outputs) are not instrumented;
 their outbound gallery clicks are counted.
 
 Run `node --test shared/analytics.test.mjs` to check the collection guards and
@@ -97,6 +97,15 @@ Explore two satellite embedding models across Estonia in a pure static browser d
 
 - [Open the dashboard](https://jaakla.github.io/openmapstack-samples/estonia-embeddings-browser/)
 - [Architecture, optimal-n study, sources and reproducible pipeline](estonia-embeddings-browser/README.md)
+
+## Elva vegetation change, summer 2022 to summer 2025
+
+Where did vegetation cover in Elva municipality change between the summers of 2022 and 2025, and how many hectares were lost or gained? From Sentinel-2 imagery at 10 m, found through a public STAC catalogue: 520 ha lost and 757 ha gained on 39,700 ha of compared land (464–596 ha and 591–984 ha when the threshold moves half a step). Arable land, 38 % of the municipality, is masked so that crop rotation is not counted; cloud and shadow are masked and pixels with too few clear observations are no data. The loss is where the land was still less green in 2025, not the area felled: 79 % of the loss mapped on forest and shrub land lies where the Global Forest Change product also has loss, but of the 1,135 ha of loss that product reports on that land for 2023–2025 only 205 ha (18 %) is mapped as loss here, because clearings turn green again within a summer or two. The two totals, 261 ha against 1,135 ha, differ by 77 %, more than the accepted 30 %. That cross-check criterion is not met, so the run status is warning.
+
+[![Map of Elva municipality with patches of lost vegetation cover in red and gained cover in blue beside the hectares lost and gained](gallery/sentinel2-vegetation-change-preview.png)](https://jaakla.github.io/openmapstack-samples/sentinel2-vegetation-change/)
+
+- [Open the dashboard](https://jaakla.github.io/openmapstack-samples/sentinel2-vegetation-change/)
+- [Result, method, cross-check, limits, sources and reproducible pipeline](sentinel2-vegetation-change/README.md)
 
 ## Tallinn building footprints against the official map
 
@@ -186,9 +195,12 @@ Normal Pages builds use committed browser assets and skip raw Git LFS downloads.
 
 ## "Build this for my area" banner
 
-The Tartu school walk, Solar Atlas and Tallinn tram options pages load the
+The Tartu school walk, Solar Atlas, Tallinn tram options and Estonia satellite embeddings
+pages load the
 [OpenMapStack build banner](https://github.com/jaakla/openmapstack-skills/blob/main/docs/build-for-my-area.md):
-a corner button that opens a form and writes a prompt for the visitor's own agent and area.
+a card at the top of the page that opens a form and writes a prompt for the visitor's own agent
+and area. The Toompea atlas and the urban network audit have a prompt too, but the card would
+cover their header controls, so they are not listed yet.
 [shared/build-banner.mjs](shared/build-banner.mjs) adds the script line to the assembled
 pages during the Pages build, so the committed dashboards and run records do not change. To
 add a demo, first add its prompt to `site/build/prompts.json` in `openmapstack-skills`, then

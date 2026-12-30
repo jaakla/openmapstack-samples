@@ -1,0 +1,303 @@
+{
+ "sources": {
+  "notices": {
+   "file": "forest-notices.geojson.gz",
+   "sha256": "sha256:539f3ed48bd7199cbf7b1b460fa2d20359fe372b4fed980555aa1a99ce0f11ea",
+   "size_bytes": 2686278,
+   "retrieved_at": "2026-12-30T12:28:24+00:00",
+   "filter": "BBOX(shape,621000.0,6433700.0,647400.0,6479900.0,'EPSG:3301') AND otsus_kinnitatud_kp >= '2021-06-01T00:00:00Z'",
+   "layers": [
+    {
+     "type_name": "metsaregister:teatis",
+     "matched": 3546,
+     "returned": 3546,
+     "page_size": 5000,
+     "pages": 1,
+     "response_sha256": [
+      "sha256:1c82d6e985ed10d983da77d3fd7a5913504c20683f501a02fe1b4e22bfb51224"
+     ],
+     "retrieved_at": "2026-12-30T12:28:04+00:00",
+     "request": "https://gsavalik.envir.ee/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=metsaregister%3Ateatis&outputFormat=application%2Fjson&srsName=EPSG%3A3301&sortBy=sys_id&count=5000&startIndex=0&CQL_FILTER=BBOX%28shape%2C621000.0%2C6433700.0%2C647400.0%2C6479900.0%2C%27EPSG%3A3301%27%29+AND+otsus_kinnitatud_kp+%3E%3D+%272021-06-01T00%3A00%3A00Z%27&propertyName=sys_id%2Cteatise_nr%2Ctoo_kood%2Cpindala%2Cotsus%2Cotsus_kinnitatud_kp%2Cshape"
+    },
+    {
+     "type_name": "metsaregister:teatis_arhiiv",
+     "matched": 8824,
+     "returned": 8824,
+     "page_size": 5000,
+     "pages": 2,
+     "response_sha256": [
+      "sha256:c6963b8270d46c139124b41b398cddff043ebcbfc05a22cda47ca555d4282038",
+      "sha256:c3e59cf4e21d30c1e9aba3c424850c7dc465a5c0584ad7d9b1082583342ea1ac"
+     ],
+     "retrieved_at": "2026-12-30T12:28:22+00:00",
+     "request": "https://gsavalik.envir.ee/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=metsaregister%3Ateatis_arhiiv&outputFormat=application%2Fjson&srsName=EPSG%3A3301&sortBy=sys_id&count=5000&startIndex=0&CQL_FILTER=BBOX%28shape%2C621000.0%2C6433700.0%2C647400.0%2C6479900.0%2C%27EPSG%3A3301%27%29+AND+otsus_kinnitatud_kp+%3E%3D+%272021-06-01T00%3A00%3A00Z%27&propertyName=sys_id%2Cteatise_nr%2Ctoo_kood%2Cpindala%2Cotsus%2Cotsus_kinnitatud_kp%2Cshape"
+    }
+   ],
+   "returned": 12370,
+   "matched": 12370
+  },
+  "hansen": {
+   "file": "hansen-gfc-2025-v1-13-lossyear.tif",
+   "sha256": "sha256:cfca9f3d2a4e9611691c227815e3c01c100c84a630a83cd7693130075f02de09",
+   "size_bytes": 152331,
+   "retrieved_at": "2026-12-30T12:28:27+00:00",
+   "url": "https://storage.googleapis.com/earthenginepartners-hansen/GFC-2025-v1.13/Hansen_GFC-2025-v1.13_lossyear_60N_020E.tif",
+   "version": "GFC-2025-v1.13",
+   "window": {
+    "col_off": 24184,
+    "row_off": 6221,
+    "width": 1920,
+    "height": 1707
+   },
+   "pixels_sha256": "sha256:bdcb9c74dc44cabd814ce05f1b5ea0a5f17325747b2d1ac94842bbe12a08f2ef",
+   "remote_etag": "\"aca54fd1b5a6cc90179bd1e4bc8b4054\"",
+   "remote_last_modified": "Mon, 16 Mar 2026 18:20:42 GMT",
+   "remote_size_bytes": 74741841,
+   "loss_years_present": [
+    2001,
+    2002,
+    2003,
+    2004,
+    2005,
+    2006,
+    2007,
+    2008,
+    2009,
+    2010,
+    2011,
+    2012,
+    2013,
+    2014,
+    2015,
+    2016,
+    2017,
+    2018,
+    2019,
+    2020,
+    2021,
+    2022,
+    2023,
+    2024,
+    2025
+   ]
+  },
+  "boundary": {
+   "file": "elva-boundary.geojson",
+   "type_name": "ehak:omavalitsuste_piirid",
+   "filter": "omavalitsus='Elva vald'",
+   "request": "https://gsavalik.envir.ee/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=ehak%3Aomavalitsuste_piirid&outputFormat=application%2Fjson&srsName=EPSG%3A3301&CQL_FILTER=omavalitsus%3D%27Elva+vald%27&sortBy=ehak_kood",
+   "matched": 1,
+   "returned": 1,
+   "sha256": "sha256:3a030ef2722a7e598abaa3907b423f8896fc7905769ef1911cb362fe41c6dd7d",
+   "size_bytes": 393613,
+   "retrieved_at": "2026-12-30T12:27:38+00:00"
+  },
+  "settlements": {
+   "file": "elva-settlements.geojson",
+   "type_name": "ehak:asustusyksuste_piirid",
+   "filter": "omavalitsus='Elva vald'",
+   "request": "https://gsavalik.envir.ee/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=ehak%3Aasustusyksuste_piirid&outputFormat=application%2Fjson&srsName=EPSG%3A3301&CQL_FILTER=omavalitsus%3D%27Elva+vald%27&sortBy=ehak_kood",
+   "matched": 85,
+   "returned": 85,
+   "sha256": "sha256:b896caeaa7c59305231bd357ed7fdb28e52c710ada5a65101f589b335a7bdde0",
+   "size_bytes": 1071629,
+   "retrieved_at": "2026-12-30T12:27:39+00:00"
+  },
+  "landcover": {
+   "file": "etak-landcover-10m.tif",
+   "sha256": "sha256:d04883f85c7c34880495a1ac8365944948e351a8c60946aa04b7b192089ec74d",
+   "size_bytes": 630888,
+   "retrieved_at": "2026-12-30T12:28:03+00:00",
+   "bbox": "621000.0,6433700.0,647400.0,6479900.0,EPSG:3301",
+   "layers": [
+    {
+     "type_name": "etak:e_301_muu_kolvik_a",
+     "matched": 595,
+     "returned": 595,
+     "page_size": 5000,
+     "pages": 1,
+     "response_sha256": [
+      "sha256:06255f3047edcd8a9f80d6112eceade0e330f5b6a1b0dcd63eca519e622fe141"
+     ],
+     "retrieved_at": "2026-12-30T12:27:40+00:00",
+     "request": "https://gsavalik.envir.ee/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=etak%3Ae_301_muu_kolvik_a&outputFormat=application%2Fjson&srsName=EPSG%3A3301&sortBy=etak_id&count=5000&startIndex=0&bbox=621000.0%2C6433700.0%2C647400.0%2C6479900.0%2CEPSG%3A3301&propertyName=etak_id%2Cshape",
+     "class": 8,
+     "types": null
+    },
+    {
+     "type_name": "etak:e_302_ou_a",
+     "matched": 4058,
+     "returned": 4058,
+     "page_size": 5000,
+     "pages": 1,
+     "response_sha256": [
+      "sha256:f64991473d2c6ddac9bc85aac27432a6fe1a0c3f465a6fda96f959b1c4d2b268"
+     ],
+     "retrieved_at": "2026-12-30T12:27:41+00:00",
+     "request": "https://gsavalik.envir.ee/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=etak%3Ae_302_ou_a&outputFormat=application%2Fjson&srsName=EPSG%3A3301&sortBy=etak_id&count=5000&startIndex=0&bbox=621000.0%2C6433700.0%2C647400.0%2C6479900.0%2CEPSG%3A3301&propertyName=etak_id%2Cshape",
+     "class": 7,
+     "types": null
+    },
+    {
+     "type_name": "etak:e_304_lage_a",
+     "matched": 9810,
+     "returned": 9810,
+     "page_size": 5000,
+     "pages": 2,
+     "response_sha256": [
+      "sha256:92f2898ef7f56c54e123ee100b540b34e1b91b5b3fb407b5f8a6154bac442208",
+      "sha256:38cc0d8d58264525e1fdd98ed69b83e36d2a1533210adaf0a0cfc41777ee1119"
+     ],
+     "retrieved_at": "2026-12-30T12:27:49+00:00",
+     "request": "https://gsavalik.envir.ee/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=etak%3Ae_304_lage_a&outputFormat=application%2Fjson&srsName=EPSG%3A3301&sortBy=etak_id&count=5000&startIndex=0&bbox=621000.0%2C6433700.0%2C647400.0%2C6479900.0%2CEPSG%3A3301&propertyName=etak_id%2Cshape",
+     "class": 4,
+     "types": null
+    },
+    {
+     "type_name": "etak:e_306_margala_a",
+     "matched": 2511,
+     "returned": 2511,
+     "page_size": 5000,
+     "pages": 1,
+     "response_sha256": [
+      "sha256:c0b87daf8bf2d4ed52d62aafe6f230d815b5fdd861468b764cc71ce1441799d1"
+     ],
+     "retrieved_at": "2026-12-30T12:27:51+00:00",
+     "request": "https://gsavalik.envir.ee/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=etak%3Ae_306_margala_a&outputFormat=application%2Fjson&srsName=EPSG%3A3301&sortBy=etak_id&count=5000&startIndex=0&bbox=621000.0%2C6433700.0%2C647400.0%2C6479900.0%2CEPSG%3A3301&propertyName=etak_id%2Cshape",
+     "class": 5,
+     "types": null
+    },
+    {
+     "type_name": "etak:e_307_turbavali_a",
+     "matched": 25,
+     "returned": 25,
+     "page_size": 5000,
+     "pages": 1,
+     "response_sha256": [
+      "sha256:b52e8ca0de164c8a654ceec4f9e665dc4a19ee7cc54f8700f340d790feea48a0"
+     ],
+     "retrieved_at": "2026-12-30T12:27:51+00:00",
+     "request": "https://gsavalik.envir.ee/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=etak%3Ae_307_turbavali_a&outputFormat=application%2Fjson&srsName=EPSG%3A3301&sortBy=etak_id&count=5000&startIndex=0&bbox=621000.0%2C6433700.0%2C647400.0%2C6479900.0%2CEPSG%3A3301&propertyName=etak_id%2Cshape",
+     "class": 6,
+     "types": null
+    },
+    {
+     "type_name": "etak:e_305_puittaimestik_a",
+     "matched": 5197,
+     "returned": 5197,
+     "page_size": 5000,
+     "pages": 2,
+     "response_sha256": [
+      "sha256:788caaaeccd3298657298ef2915e3959f04d18b9f8a92d3f044fdfc79f358f40",
+      "sha256:03765d735fa453c949825f9df06aed5126a4d84cb973e1c0d9ba3ce4fd501a0e"
+     ],
+     "retrieved_at": "2026-12-30T12:27:57+00:00",
+     "request": "https://gsavalik.envir.ee/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=etak%3Ae_305_puittaimestik_a&outputFormat=application%2Fjson&srsName=EPSG%3A3301&sortBy=etak_id&count=5000&startIndex=0&bbox=621000.0%2C6433700.0%2C647400.0%2C6479900.0%2CEPSG%3A3301&propertyName=etak_id%2Ctyyp%2Ctyyp_tekst%2Cshape",
+     "class": 3,
+     "types": {
+      "10 Mets": 3968,
+      "30 Põõsastik": 1229
+     }
+    },
+    {
+     "type_name": "etak:e_303_haritav_maa_a",
+     "matched": 2023,
+     "returned": 2023,
+     "page_size": 5000,
+     "pages": 1,
+     "response_sha256": [
+      "sha256:4fc43014c38ff9104313859182b5444df564283e2d829a49f49371393b4432fa"
+     ],
+     "retrieved_at": "2026-12-30T12:27:59+00:00",
+     "request": "https://gsavalik.envir.ee/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=etak%3Ae_303_haritav_maa_a&outputFormat=application%2Fjson&srsName=EPSG%3A3301&sortBy=etak_id&count=5000&startIndex=0&bbox=621000.0%2C6433700.0%2C647400.0%2C6479900.0%2CEPSG%3A3301&propertyName=etak_id%2Cshape",
+     "class": 1,
+     "types": null
+    },
+    {
+     "type_name": "etak:e_203_vooluveekogu_a",
+     "matched": 178,
+     "returned": 178,
+     "page_size": 5000,
+     "pages": 1,
+     "response_sha256": [
+      "sha256:68cc32b335713619a6d0908f96be756e15770c1e2424427b88814b19492209d5"
+     ],
+     "retrieved_at": "2026-12-30T12:28:00+00:00",
+     "request": "https://gsavalik.envir.ee/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=etak%3Ae_203_vooluveekogu_a&outputFormat=application%2Fjson&srsName=EPSG%3A3301&sortBy=etak_id&count=5000&startIndex=0&bbox=621000.0%2C6433700.0%2C647400.0%2C6479900.0%2CEPSG%3A3301&propertyName=etak_id%2Cshape",
+     "class": 10,
+     "types": null
+    },
+    {
+     "type_name": "etak:e_202_seisuveekogu_a",
+     "matched": 3836,
+     "returned": 3836,
+     "page_size": 5000,
+     "pages": 1,
+     "response_sha256": [
+      "sha256:d494219a0db059a9c18b58a958a9fd0d438cf1d068faa14edb3102eeaf67ebdd"
+     ],
+     "retrieved_at": "2026-12-30T12:28:01+00:00",
+     "request": "https://gsavalik.envir.ee/geoserver/ows?service=WFS&version=2.0.0&request=GetFeature&typeNames=etak%3Ae_202_seisuveekogu_a&outputFormat=application%2Fjson&srsName=EPSG%3A3301&sortBy=etak_id&count=5000&startIndex=0&bbox=621000.0%2C6433700.0%2C647400.0%2C6479900.0%2CEPSG%3A3301&propertyName=etak_id%2Cshape",
+     "class": 9,
+     "types": null
+    }
+   ],
+   "cells_in_more_than_one_layer": 0,
+   "cells": {
+    "0": 55558,
+    "1": 3604477,
+    "2": 4920044,
+    "3": 62310,
+    "4": 927110,
+    "5": 765337,
+    "6": 178158,
+    "7": 290237,
+    "8": 26839,
+    "9": 1309660,
+    "10": 57070
+   }
+  },
+  "scenes_2022": {
+   "file": "sentinel2-scenes-2022.json",
+   "sha256": "sha256:f4f1ca4fe7db79557f794b7f069f08839ee99653fbb07824758303a533f51bd5",
+   "size_bytes": 31657,
+   "retrieved_at": "2026-12-30T12:28:27+00:00",
+   "matched": 35,
+   "returned": 35,
+   "selected": [
+    "S2B_35VME_20220623_0_L2A",
+    "S2A_35VME_20220625_0_L2A",
+    "S2B_35VME_20220713_0_L2A",
+    "S2B_35VME_20220720_0_L2A",
+    "S2B_35VME_20220812_0_L2A",
+    "S2A_35VME_20220827_0_L2A"
+   ]
+  },
+  "scenes_2025": {
+   "file": "sentinel2-scenes-2025.json",
+   "sha256": "sha256:ce598c14e008d831a99098f8bd1ac48bd48594a921d4813a5d996f40be1a3ffc",
+   "size_bytes": 37362,
+   "retrieved_at": "2026-12-30T12:28:27+00:00",
+   "matched": 56,
+   "returned": 56,
+   "selected": [
+    "S2B_35VME_20250604_1_L2A",
+    "S2B_35VME_20250614_0_L2A",
+    "S2A_35VME_20250701_0_L2A",
+    "S2C_35VME_20250702_0_L2A",
+    "S2A_35VME_20250820_0_L2A"
+   ]
+  }
+ },
+ "frame": {
+  "west": 621000.0,
+  "south": 6433700.0,
+  "east": 647400.0,
+  "north": 6479900.0,
+  "cell_m": 10.0,
+  "width": 2640,
+  "height": 4620
+ },
+ "schema": "vegetation-change-acquisition/v1",
+ "written_at": "2026-12-30T12:32:44+00:00"
+}

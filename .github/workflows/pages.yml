@@ -117,6 +117,11 @@ jobs:
           python3 -m venv /tmp/lembitu-env
           /tmp/lembitu-env/bin/pip install 'openmapstack==0.6.0'
           /tmp/lembitu-env/bin/openmapstack validate lembitu-insolatsioon/project.yaml
+      - name: Verify the committed Elva vegetation change run
+        run: |
+          python3 -m venv /tmp/vegetation-change-env
+          /tmp/vegetation-change-env/bin/pip install 'openmapstack==0.7.0'
+          /tmp/vegetation-change-env/bin/openmapstack validate sentinel2-vegetation-change/project.yaml
       - name: Assemble the site
         run: |
           mkdir -p _site/toompea-3d _site/battlefield-visibility _site/pv-location _site/gallery
@@ -160,6 +165,11 @@ jobs:
           cp lembitu-insolatsioon/findings.md lembitu-insolatsioon/project.yaml _site/lembitu-insolatsioon/
           cp -a lembitu-insolatsioon/runs lembitu-insolatsioon/validation lembitu-insolatsioon/delivery _site/lembitu-insolatsioon/
           cp -a lembitu-insolatsioon/data/derived lembitu-insolatsioon/data/overrides _site/lembitu-insolatsioon/data/
+          mkdir -p _site/sentinel2-vegetation-change/data
+          cp sentinel2-vegetation-change/dashboard.html _site/sentinel2-vegetation-change/index.html
+          cp sentinel2-vegetation-change/findings.md sentinel2-vegetation-change/project.yaml _site/sentinel2-vegetation-change/
+          cp -a sentinel2-vegetation-change/vendor sentinel2-vegetation-change/runs sentinel2-vegetation-change/validation sentinel2-vegetation-change/delivery _site/sentinel2-vegetation-change/
+          cp -a sentinel2-vegetation-change/data/derived _site/sentinel2-vegetation-change/data/
           mkdir -p _site/shared _site/compat
           cp shared/analytics.js _site/shared/analytics.js
           cp compat/latest.json _site/compat/latest.json

@@ -1,0 +1,171 @@
+{
+  "run_id": "run-20261230-123246",
+  "started_at": "2026-12-30T12:32:46.508898+00:00",
+  "completed_at": "2026-12-30T12:33:48.165167+00:00",
+  "status": "warning",
+  "inputs_hash": "sha256:41f8358339259c565bc39cdea3cbab2361d24238716338ac98eb07a8d29c7cff",
+  "outputs_hash": "sha256:46a4514944db907afe17435f5c618dca4cf500d6d0c8b165fb9243e144ade5ce",
+  "validation_report": "validation/latest-report.json",
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.6.0",
+    "scipy": "1.18.1",
+    "rasterio": "1.5.2",
+    "gdal": "3.12.2",
+    "pyproj": "3.8.0",
+    "proj": "9.8.1",
+    "shapely": "2.2.0",
+    "geos": "3.14.1",
+    "pyyaml": "6.0.5",
+    "openmapstack": "0.7.0"
+  },
+  "headline": {
+    "area": "Elva vald",
+    "years": [
+      2022,
+      2025
+    ],
+    "loss_ha": 520.45,
+    "gain_ha": 756.93,
+    "net_ha": 236.48,
+    "compared_ha": 39700.05,
+    "woody_loss_ha": 261.4,
+    "woody_gain_ha": 404.36,
+    "loss_ha_range": [
+      463.66,
+      595.52
+    ],
+    "gain_ha_range": [
+      590.82,
+      983.69
+    ]
+  },
+  "inputs": [
+    {
+      "path": "change.py",
+      "sha256": "sha256:d6d1746f69ca48dad9f110d31c24749540f880187dfce42ef0b305f95f12d4ef"
+    },
+    {
+      "path": "dashboard.template.html",
+      "sha256": "sha256:74b0ef65a4f951efed2caf076b5b2dfde323b7d7d036906004d6f6cde978b5bc"
+    },
+    {
+      "path": "data/source/acquisition.json",
+      "sha256": "sha256:3ba1d4d53a0a179847d4ebd8c6c4739f4d7c0aa411b8de73139dd7793c6733ef"
+    },
+    {
+      "path": "data/source/elva-boundary.geojson",
+      "sha256": "sha256:3a030ef2722a7e598abaa3907b423f8896fc7905769ef1911cb362fe41c6dd7d"
+    },
+    {
+      "path": "data/source/elva-settlements.geojson",
+      "sha256": "sha256:b896caeaa7c59305231bd357ed7fdb28e52c710ada5a65101f589b335a7bdde0"
+    },
+    {
+      "path": "data/source/etak-landcover-10m.tif",
+      "sha256": "sha256:d04883f85c7c34880495a1ac8365944948e351a8c60946aa04b7b192089ec74d"
+    },
+    {
+      "path": "data/source/forest-notices.geojson.gz",
+      "sha256": "sha256:539f3ed48bd7199cbf7b1b460fa2d20359fe372b4fed980555aa1a99ce0f11ea"
+    },
+    {
+      "path": "data/source/hansen-gfc-2025-v1-13-lossyear.tif",
+      "sha256": "sha256:cfca9f3d2a4e9611691c227815e3c01c100c84a630a83cd7693130075f02de09"
+    },
+    {
+      "path": "data/source/sentinel2-scenes-2022.json",
+      "sha256": "sha256:f4f1ca4fe7db79557f794b7f069f08839ee99653fbb07824758303a533f51bd5"
+    },
+    {
+      "path": "data/source/sentinel2-scenes-2025.json",
+      "sha256": "sha256:ce598c14e008d831a99098f8bd1ac48bd48594a921d4813a5d996f40be1a3ffc"
+    },
+    {
+      "path": "imagery.py",
+      "sha256": "sha256:74bbc20ee6530d908554575d895bd0c36741f59f66a0a1c18f8366bda3ab0fab"
+    },
+    {
+      "path": "pipeline.py",
+      "sha256": "sha256:2c08d7f3e9435b2f870bf42b164c2d881fbae5c46cb36f98917f53789a3a7a07"
+    },
+    {
+      "path": "records.py",
+      "sha256": "sha256:44ed219a2652f6b3423523a1ae3225cafc9e0352411af6778b212bc55cba4708"
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "sha256:33038f988152603a3237a5bdae3721859900e57f060aa4fc29653b1aecb06e5b"
+    },
+    {
+      "path": "vendor/maplibre-gl.css",
+      "sha256": "sha256:792ac997dcf6ae6f643eb4e2dee4630c85e7056526bd8fb85ffe83c67d6c41b4"
+    },
+    {
+      "path": "vendor/maplibre-gl.js",
+      "sha256": "sha256:07e6ca71a5b6d835a7c3803fb484f0a6e5f0dcbfa131407666edb9e9316564f9"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "dashboard.html",
+      "sha256": "sha256:5ce2fe5ac295d3adb3fd13f7befcffca6cc6b5e047d272f66ad0a5d9c0659a3f"
+    },
+    {
+      "path": "data/derived/change-by-land-cover.csv",
+      "sha256": "sha256:b6b5d5a47a47191978584fef0bd32b5ccec29812b24f791ffe1d1e6791712d05"
+    },
+    {
+      "path": "data/derived/change-by-settlement.csv",
+      "sha256": "sha256:fd01b3463cfef930d4f3287c1d3c2fa12ac82aa791e5f3add4549f222ad9fadb"
+    },
+    {
+      "path": "data/derived/change-patches.geojson",
+      "sha256": "sha256:72db8b3d605dfc5ae1bdb76587aeb4ceda6f668b9fd99f1210d74abbda90a9d7"
+    },
+    {
+      "path": "data/derived/change-status-10m.tif",
+      "sha256": "sha256:0ab19c45309f0a9a96ab455e43cfd84d1438ecaf5db18edd5e9c2d74102cb71a"
+    },
+    {
+      "path": "data/derived/change-status-web.png",
+      "sha256": "sha256:fa4f83beee069647b621e8db49e8f84f5d7097a0ff20a541ac9bd2e037a8371f"
+    },
+    {
+      "path": "data/derived/forest-loss-cross-check.csv",
+      "sha256": "sha256:af139ed0011fe49f4304ae39285d8985ace3a5a515daa55a4862c86d6d25f58d"
+    },
+    {
+      "path": "data/derived/minimum-patch-sensitivity.csv",
+      "sha256": "sha256:a842b56dd236164e9475d0a750e46092dd902433acde2948b1a7a3bd2a31bd92"
+    },
+    {
+      "path": "data/derived/ndvi-difference-20m.tif",
+      "sha256": "sha256:ea0d4fb5c627f9a89c00140b7449aa5d9d38340ee062aa7dbf31f11d3ade4f27"
+    },
+    {
+      "path": "data/derived/ndvi-difference-web.png",
+      "sha256": "sha256:d135e253817161b3699568332398cd0f99b455f92118ee009d4d220145c44551"
+    },
+    {
+      "path": "data/derived/scenes.csv",
+      "sha256": "sha256:462873beff31f0e2c4c118f0691b8c0af0b2cf25c9501c6b1da571cbeb704b5e"
+    },
+    {
+      "path": "data/derived/settlements.geojson",
+      "sha256": "sha256:90e4a3b01ae28dfe672bf21be7e388b45ddb538aa2f2e01dee22e011ebcc214b"
+    },
+    {
+      "path": "data/derived/threshold-sensitivity.csv",
+      "sha256": "sha256:588277ca2cfd6da15dd99ac0f70e720f2c8097ea11754f1e7e486e10a711d005"
+    },
+    {
+      "path": "delivery/dashboard-evidence.json",
+      "sha256": "sha256:08358241c1526a80297a47cd42f6ca729a42e82c898b92a137b76d906333771a"
+    },
+    {
+      "path": "findings.md",
+      "sha256": "sha256:50fad05901ca219e9471be200ff73ac1017242f6632e5fd2760ffcc4808dbf6d"
+    }
+  ]
+}
