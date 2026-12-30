@@ -177,9 +177,12 @@ Normal Pages builds use committed browser assets and skip raw Git LFS downloads.
 
 ## "Build this for my area" banner
 
-The Tartu school walk, Solar Atlas and Tallinn tram options pages load the
+The Tartu school walk, Solar Atlas, Tallinn tram options and Estonia satellite embeddings
+pages load the
 [OpenMapStack build banner](https://github.com/jaakla/openmapstack-skills/blob/main/docs/build-for-my-area.md):
-a corner button that opens a form and writes a prompt for the visitor's own agent and area.
+a card at the top of the page that opens a form and writes a prompt for the visitor's own agent
+and area. The Toompea atlas and the urban network audit have a prompt too, but the card would
+cover their header controls, so they are not listed yet.
 [shared/build-banner.mjs](shared/build-banner.mjs) adds the script line to the assembled
 pages during the Pages build, so the committed dashboards and run records do not change. To
 add a demo, first add its prompt to `site/build/prompts.json` in `openmapstack-skills`, then
