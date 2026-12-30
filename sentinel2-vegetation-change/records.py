@@ -164,9 +164,18 @@ def validate(project: dict, facts: dict, root: Path, run_id: str) -> dict:
     add("source_result_complete", not incomplete, incomplete=incomplete,
         requests_checked=sum(len(entry.get("layers") or [entry]) for entry in acquisition["sources"].values()))
 
-    unresolved = [key for key, source in project["sources"].items()
-                  if any(marker in source["license"]["name"].lower() for marker in ("not stated", "unknown", "unresolved"))]
-    add("source_licenses_resolved", "warning" if unresolved else "passed", unresolved=unresolved)
+    # A licence is resolved when the manifest names one. "The service declares no fees" is an access condition,
+    # not a licence, and does not count.
+    def names_a_licence(name: str) -> bool:
+        lowered = name.lower()
+        return (not any(marker in lowered for marker in ("not stated", "unknown", "unresolved"))
+                and any(token in lowered for token in ("licence", "license", "cc by", "cc-by", "cc0", "data terms")))
+
+    unresolved = [key for key, source in project["sources"].items() if not names_a_licence(source["license"]["name"])]
+    without_attribution = [key for key, source in project["sources"].items() if not source.get("attribution")]
+    add("source_licenses_resolved", "warning" if unresolved or without_attribution else "passed",
+        unresolved=unresolved, without_attribution=without_attribution,
+        licences={key: source["license"]["name"] for key, source in project["sources"].items()})
 
     # Every scene window was checked against its pinned hash by the loader; a mismatch stops the run.
     add("scene_windows_match_pins", len(facts["scene_rows"]) > 0,
@@ -251,7 +260,19 @@ def validate(project: dict, facts: dict, root: Path, run_id: str) -> dict:
         min_clear_observations=minimum, lowest_count_on_compared_cells=facts["cells"]["min_clear_count_on_compared"],
         no_data_pct_of_analysed_land=no_data_pct, accepted_no_data_pct=5,
         analysed_land_with_enough_clear_data_pct={str(row["year"]): row["analysed_land_with_enough_clear_data_pct"]
-                                                  for row in facts["year_rows"]})
+                                                  for row in facts["year_rows"]},
+        low_reflectance_rule={
+            "min_band_sum": facts["parameters"]["min_band_sum"],
+            "observations_without_ndvi_on_analysed_land": {
+                str(row["year"]): row["low_reflectance_excluded_observations"] for row in facts["year_rows"]},
+            "observations_without_ndvi_in_municipality": {
+                str(row["year"]): row["low_reflectance_excluded_observations_municipality"] for row in facts["year_rows"]},
+            "of_which_on_masked_water": {
+                str(row["year"]): row["low_reflectance_excluded_observations_on_masked_water"] for row in facts["year_rows"]},
+            "cells_no_data_only_by_this_rule": {
+                str(row["year"]): row["cells_no_data_only_by_low_reflectance_rule"] for row in facts["year_rows"]},
+            "note": "A clear-class observation whose red + nir reflectance is below min_band_sum has no NDVI and "
+                    "does not count as a clear observation."})
 
     cells = facts["cells"]
     area = facts["area"]
@@ -304,7 +325,8 @@ def validate(project: dict, facts: dict, root: Path, run_id: str) -> dict:
     add("cross_check_forest_loss_area", "passed" if forest["area_ok"] else "warning",
         **{key: forest[key] for key in (
             "product", "mapped_woody_loss_ha", "hansen_loss_ha_matched_years", "matched_years", "hansen_loss_ha_2022_2025",
-            "hansen_loss_ha_2023_2024", "area_difference", "area_difference_accepted", "area_ok")},
+            "hansen_loss_ha_2023_2024", "area_difference", "area_difference_accepted", "area_ok",
+            "mapped_to_hansen_matched_ratio", "hansen_matched_mapped_as_loss_ha", "hansen_matched_mapped_share")},
         mapped_share_by_loss_year_pct={str(row["loss_year"]): row["mapped_share_pct"] for row in forest["by_year"]},
         **({} if forest["area_ok"] else {
             "reason": "The mapped loss on forest and shrub land differs from the forest loss product by more than the "
@@ -344,6 +366,13 @@ def fmt(value: float, digits: int = 0) -> str:
     return f"{value:,.{digits}f}"
 
 
+def share_text(percent: float) -> str:
+    """A share for prose: a small share that is not zero is never printed as "0 %"."""
+    if percent == 0:
+        return "0 %"
+    return "under 1 %" if percent < 1 else f"{percent:.0f} %"
+
+
 def write_findings_artifact(project: dict, facts: dict, report: dict, root: Path) -> Path:
     total, threshold, masked = facts["total"], facts["threshold"], facts["masked"]
     year_a, year_b = facts["years"]
@@ -369,7 +398,8 @@ def write_findings_artifact(project: dict, facts: dict, report: dict, root: Path
             "evidence": ["change_patches", "threshold_sensitivity", "change_by_settlement"],
             "limitations": [
                 "A two-date NDVI difference shows where the ground was less green in the second summer. A clearing that "
-                "has regrown grass and shrubs by then is not counted as loss (METHOD-001).",
+                "has regrown grass and shrubs by then is not counted as loss, and loss on peat fields and wetland is not "
+                "felling, so the total is neither the area felled nor a bound on it (METHOD-001).",
                 "The threshold is a choice; the hectares move with it as the sensitivity table shows (METHOD-002).",
             ],
         },
@@ -411,9 +441,12 @@ def write_findings_artifact(project: dict, facts: dict, report: dict, root: Path
                 f"reports {fmt(forest['hansen_loss_ha_matched_years'])} ha of loss for {forest['matched_years'][0]}-"
                 f"{forest['matched_years'][-1]}, against {fmt(forest['mapped_woody_loss_ha'])} ha mapped here "
                 f"({100 * forest['area_difference']:+.0f} %; accepted -+{100 * forest['area_difference_accepted']:.0f} %). "
+                f"The two totals are not the same land: of the product's {fmt(forest['hansen_loss_ha_matched_years'])} ha, "
+                f"{fmt(forest['hansen_matched_mapped_as_loss_ha'])} ha "
+                f"({100 * forest['hansen_matched_mapped_share']:.0f} %) is mapped as loss here. "
                 f"{100 * forest['location_share']:.0f} % of the mapped loss lies on loss pixels of 2022-2025 "
                 f"(required {100 * forest['location_share_required']:.0f} %). By loss year the share mapped here is "
-                + ", ".join(f"{year}: {by_year[year]['mapped_share_pct']:.0f} %" for year in (2022, 2023, 2024, 2025))
+                + ", ".join(f"{year}: {share_text(by_year[year]['mapped_share_pct'])}" for year in (2022, 2023, 2024, 2025))
                 + f". {100 * notices['share_in_regeneration_clearing_or_sanitary']:.0f} % of the mapped loss lies inside a "
                 f"forest notice for regeneration felling, clearing or sanitary felling decided from 2021-06-01 to "
                 f"{notices['decided_until']} (expected at least {100 * notices['share_required']:.0f} %)."
@@ -436,6 +469,134 @@ def write_findings_artifact(project: dict, facts: dict, report: dict, root: Path
 
 def write_delivery_evidence(project: dict, root: Path) -> None:
     oms_delivery.write_evidence(root, project)
+
+
+# ----------------------------------------------------------------------------
+# README: the result numbers are written from the run, not typed by hand
+# ----------------------------------------------------------------------------
+def readme_blocks(facts: dict) -> dict[str, str]:
+    """Markdown for the marked blocks of README.md, from the facts of this run."""
+    total, threshold, masked = facts["total"], facts["threshold"], facts["masked"]
+    year_a, year_b = facts["years"]
+    rows_k = sorted(facts["sensitivity_rows"], key=lambda row: row["k"])
+    canonical = next(row for row in rows_k if row["canonical"])
+    forest, notices = facts["cross_check"]["forest_loss"], facts["cross_check"]["forest_notices"]
+    land = {row["class_code"]: row for row in facts["landcover_rows"]}
+    by_year = {row["loss_year"]: row for row in forest["by_year"]}
+    matched = f"{forest['matched_years'][0]}–{forest['matched_years'][-1]}"
+
+    def pct(part: float, whole: float, digits: int = 0) -> str:
+        return f"{100 * part / whole:.{digits}f} %"
+
+    def signed(value: float) -> str:
+        return f"{value:+,.0f}".replace("-", "−")
+
+    answer = (
+        f"**Answer.** On the {fmt(total['compared_ha'])} ha of land that could be compared, vegetation cover was "
+        f"**lost on {fmt(total['loss_ha'])} ha** and **gained on {fmt(total['gain_ha'])} ha**.\n"
+        f"These figures depend on the threshold: one half-step stricter or looser gives {fmt(rows_k[-1]['loss_ha'])} to "
+        f"{fmt(rows_k[0]['loss_ha'])} ha of loss and {fmt(rows_k[-1]['gain_ha'])} to {fmt(rows_k[0]['gain_ha'])} ha of gain.\n"
+        f"\"Lost\" means that the land was still clearly less green in summer {year_b} than in summer {year_a}. "
+        f"It is not the area of forest felled: clearings of {year_a} to {year_b - 1} that were green again by {year_b} are "
+        f"not counted, and {fmt(land[6]['loss_ha'])} ha of the loss is on peat fields and {fmt(land[5]['loss_ha'])} ha on "
+        "wetland (see [Cross-check](#cross-check)).")
+
+    other = {key: land[0][key] + land[8][key] for key in ("compared_ha", "loss_ha", "gain_ha")}
+    cover_rows = [("Forest", land[2]), ("Shrub", land[3]), ("Wetland", land[5]),
+                  ("Open land (grassland and other open areas)", land[4]), ("Peat field", land[6]), ("Yard", land[7]),
+                  ("Other and unmapped land", other)]
+    result = "\n".join([
+        "| | Hectares | Share of compared land |", "| --- | ---: | ---: |",
+        f"| Municipality (with its part of Lake Võrtsjärv) | {fmt(total['area_ha'])} | |",
+        f"| Arable land, masked | {fmt(total['arable_masked_ha'])} | |",
+        f"| Water, masked | {fmt(total['water_masked_ha'])} | |",
+        f"| 10 m guard band beside arable land and water, masked | {fmt(total['guard_masked_ha'])} | |",
+        f"| Analysed land | {fmt(total['analysed_ha'])} | |",
+        f"| No data: fewer than {facts['parameters']['min_clear_observations']} clear observations in a summer | "
+        f"{fmt(total['no_data_ha'])} | |",
+        f"| **Compared land** | **{fmt(total['compared_ha'])}** | 100 % |",
+        f"| **Vegetation cover lost** | **{fmt(total['loss_ha'])}** | {pct(total['loss_ha'], total['compared_ha'], 1)} |",
+        f"| **Vegetation cover gained** | **{fmt(total['gain_ha'])}** | {pct(total['gain_ha'], total['compared_ha'], 1)} |",
+        f"| Net | {signed(total['net_ha'])} | |", "",
+        "Where the change is, by land cover of the Estonian Topographic Database:", "",
+        "| Land cover | Compared ha | Loss ha | Gain ha |", "| --- | ---: | ---: | ---: |",
+        *[f"| {label} | {fmt(row['compared_ha'])} | {fmt(row['loss_ha'])} | {fmt(row['gain_ha'])} |"
+          for label, row in cover_rows], "",
+        f"{fmt(total['woody_loss_ha'])} ha of the loss ({pct(total['woody_loss_ha'], total['loss_ha'])}) is on forest and "
+        f"shrub land, {fmt(land[6]['loss_ha'])} ha ({pct(land[6]['loss_ha'], total['loss_ha'])}) on peat extraction fields "
+        f"and {fmt(land[5]['loss_ha'])} ha ({pct(land[5]['loss_ha'], total['loss_ha'])}) on wetland.",
+        f"Of the {fmt(forest['mapped_woody_gain_ha'])} ha gained on forest and shrub land, "
+        f"{fmt(forest['gain_on_hansen_2022_2025_ha'])} ha lies where the Global Forest Change product dates a loss to "
+        f"2022–2025 and {fmt(forest['gain_on_hansen_2001_2021_ha'])} ha where it dates one to 2001–2021: clearings that "
+        f"were bare in summer {year_a} and green again, with ground vegetation and young trees, in {year_b}.", "",
+        "### Threshold sensitivity", "",
+        "| k | Loss when NDVI falls by | Gain when NDVI rises by | Loss ha | Gain ha |", "| ---: | ---: | ---: | ---: | ---: |",
+        *[(f"| **{row['k']:.1f}** (accepted) | **{abs(row['loss_threshold_ndvi']):.3f}** | "
+           f"**{row['gain_threshold_ndvi']:.3f}** | **{fmt(row['loss_ha'])}** | **{fmt(row['gain_ha'])}** |")
+          if row["canonical"] else
+          (f"| {row['k']:.1f} | {abs(row['loss_threshold_ndvi']):.3f} | {row['gain_threshold_ndvi']:.3f} | "
+           f"{fmt(row['loss_ha'])} | {fmt(row['gain_ha'])} |") for row in rows_k], "",
+        f"The loss changes by {signed(100 * (rows_k[-1]['loss_ha'] / canonical['loss_ha'] - 1))} % and "
+        f"{signed(100 * (rows_k[0]['loss_ha'] / canonical['loss_ha'] - 1))} % around the accepted value, the gain by "
+        f"{signed(100 * (rows_k[-1]['gain_ha'] / canonical['gain_ha'] - 1))} % and "
+        f"{signed(100 * (rows_k[0]['gain_ha'] / canonical['gain_ha'] - 1))} %. The gain figure is the more fragile of the two.",
+    ])
+
+    def verdict(ok: bool) -> str:
+        return "met" if ok else "**not met**"
+
+    crosscheck = "\n".join([
+        f"Two independent sources check the mapped loss on forest and shrub land ({fmt(forest['mapped_woody_loss_ha'])} ha). "
+        "The accepted differences were fixed before the comparison was run. No independent source was found for gain.", "",
+        "| Check | Accepted | Found | Result |", "| --- | --- | --- | --- |",
+        f"| Share of the mapped loss that lies on loss pixels of 2022–2025 of the Global Forest Change product (v1.13) | "
+        f"at least {100 * forest['location_share_required']:.0f} % | {100 * forest['location_share']:.0f} % | "
+        f"{verdict(forest['location_ok'])} |",
+        f"| Total mapped loss against the total loss the product reports for {matched} on the same cells "
+        f"({fmt(forest['hansen_loss_ha_matched_years'])} ha) | within ±{100 * forest['area_difference_accepted']:.0f} % | "
+        f"{signed(100 * forest['area_difference'])} % | {verdict(forest['area_ok'])} |",
+        f"| Share of the mapped loss inside a forest notice for regeneration felling, clearing or sanitary felling, decided "
+        f"2021-06-01 to {notices['decided_until']} | at least {100 * notices['share_required']:.0f} % | "
+        f"{100 * notices['share_in_regeneration_clearing_or_sanitary']:.0f} % | {verdict(notices['share_ok'])} |", "",
+        f"The second row compares two totals: {fmt(forest['mapped_woody_loss_ha'])} ha is "
+        f"{100 * forest['mapped_to_hansen_matched_ratio']:.0f} % of {fmt(forest['hansen_loss_ha_matched_years'])} ha. "
+        f"It is not an overlap. The overlap is smaller: of the product's {fmt(forest['hansen_loss_ha_matched_years'])} ha "
+        f"of loss for {matched}, {fmt(forest['hansen_matched_mapped_as_loss_ha'])} ha "
+        f"({100 * forest['hansen_matched_mapped_share']:.1f} %) is mapped as loss here. By the product's loss year that "
+        "share is " + ", ".join(f"{share_text(by_year[year]['mapped_share_pct'])} for {year}" for year in (2025, 2024, 2023))
+        + f" and {share_text(by_year[2022]['mapped_share_pct'])} for 2022.",
+    ])
+
+    years = {row["year"]: row for row in facts["year_rows"]}
+    def both_years(field: str, noun: str) -> str:
+        return " and ".join(f"{fmt(years[year][field])} {noun} in {year}" for year in (year_a, year_b))
+
+    clearobs = (
+        "An observation counts as clear only when its NDVI is defined: a clear-class observation whose red + near infrared "
+        f"reflectance is below {facts['parameters']['min_band_sum']} is left out, because a ratio of two near-zero values "
+        "is noise. In this run the rule leaves out "
+        + both_years("low_reflectance_excluded_observations_municipality", "observations")
+        + " in the whole municipality, of which "
+        + both_years("low_reflectance_excluded_observations_on_masked_water", "observations")
+        + " are on masked water. On analysed land it leaves out "
+        + both_years("low_reflectance_excluded_observations", "observations")
+        + ", and " + both_years("cells_no_data_only_by_low_reflectance_rule", "cells")
+        + " are no data only because of it. The rule is kept because without it a few water cells of the NDVI "
+        "difference overview would hold noise instead of no data.")
+    return {"answer": answer, "result": result, "crosscheck": crosscheck, "clearobs": clearobs}
+
+
+def update_readme(facts: dict, root: Path) -> None:
+    """Rewrite the marked blocks of README.md. Text outside the markers is left alone."""
+    path = root / "README.md"
+    if not path.is_file():
+        return
+    text = path.read_text(encoding="utf-8")
+    for name, body in readme_blocks(facts).items():
+        start, end = f"<!-- generated:{name}:start -->", f"<!-- generated:{name}:end -->"
+        if start in text and end in text:
+            text = text[:text.index(start) + len(start)] + "\n" + body + "\n" + text[text.index(end):]
+    path.write_text(text, encoding="utf-8")
 
 
 # ----------------------------------------------------------------------------

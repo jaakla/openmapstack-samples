@@ -1,5 +1,5 @@
-min_patch_ha,canonical,loss_patches,loss_ha,gain_patches,gain_ha
-0.25,True,310,520.45,665,756.93
-0.5,False,165,471.23,364,652.73
-1.0,False,81,412.99,199,538.21
-2.0,False,46,361.92,98,399.66
+min_patch_ha,canonical,loss_patches,loss_ha,gain_patches,gain_ha,net_ha,woody_loss_ha,woody_gain_ha
+0.25,True,310,520.45,665,756.93,236.48,261.4,404.36
+0.5,False,165,471.23,364,652.73,181.5,235.74,366.57
+1.0,False,81,412.99,199,538.21,125.22,198.51,314.37
+2.0,False,46,361.92,98,399.66,37.74,161.18,238.63

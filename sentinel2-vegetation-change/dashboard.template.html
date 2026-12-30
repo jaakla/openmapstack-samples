@@ -165,7 +165,10 @@ function renderHeadline() {
   $("kpis").innerHTML = `
     <div class="kpi loss"><div class="v">${nf(row.loss_ha)} ha</div><div class="u">vegetation cover lost · ${nf(row.loss_patches)} patches</div></div>
     <div class="kpi gain"><div class="v">${nf(row.gain_ha)} ha</div><div class="u">vegetation cover gained · ${nf(row.gain_patches)} patches</div></div>`;
+  $("bysize").innerHTML = `${canonical ? "" : `<b>Patches of at least ${state.minPatch} ha only.</b> `}Of ${nf(T.compared_ha)} ha of land that could be compared.
+    Net change ${row.net_ha > 0 ? "+" : ""}${nf(row.net_ha)} ha. ${nf(row.woody_loss_ha)} ha of the loss and ${nf(row.woody_gain_ha)} ha of the gain are on forest and shrub land.`;
   $("minpatch-note").textContent = canonical ? "accepted result" : `patches of at least ${state.minPatch} ha only`;
+  document.querySelectorAll("[data-accepted-note]").forEach((e) => { e.hidden = canonical; });
 }
 const sens = [...F.sensitivity_rows].sort((a, b) => a.k - b.k);
 const groupsHtml = () => `<div class="layers" data-testid="legend" id="legend">` + P.layer_groups.map((g) => {
@@ -179,11 +182,11 @@ const groupsHtml = () => `<div class="layers" data-testid="legend" id="legend">`
 $("panel-result").innerHTML = `
   <h2>${esc(F.area.name)}, summer ${YA} to summer ${YB}</h2>
   <div class="kpis" id="kpis"></div>
-  <p>Of ${nf(T.compared_ha)} ha of land that could be compared. Net change ${T.net_ha > 0 ? "+" : ""}${nf(T.net_ha)} ha.
-  ${nf(T.woody_loss_ha)} ha of the loss and ${nf(T.woody_gain_ha)} ha of the gain are on forest and shrub land.</p>
-  <p class="small">Loss: the summer maximum NDVI fell by ${Math.abs(TH.loss_at_or_below).toFixed(3)} or more. Gain: it rose by ${TH.gain_at_or_above.toFixed(3)} or more
+  <p><b>“Lost” means still less green in summer ${YB}. It is not the area felled:</b> clearings of ${YA} to ${YB - 1} that are green again are not counted.</p>
+  <p id="bysize"></p>
+  <p class="small"><span data-accepted-note hidden><b>The rest of this page is the accepted result, with patches from ${canonicalPatch} ha.</b> </span>Loss: the summer maximum NDVI fell by ${Math.abs(TH.loss_at_or_below).toFixed(3)} or more. Gain: it rose by ${TH.gain_at_or_above.toFixed(3)} or more
   (median change ${TH.centre.toFixed(3)} ∓ ${TH.k} × ${TH.sigma.toFixed(3)}). Patches under ${canonicalPatch} ha are not mapped.
-  With the threshold at k = ${sens[0].k} the loss is ${nf(sens[0].loss_ha)} ha and the gain ${nf(sens[0].gain_ha)} ha; at k = ${sens[2].k}, ${nf(sens[2].loss_ha)} ha and ${nf(sens[2].gain_ha)} ha.</p>
+  For patches from ${canonicalPatch} ha, with the threshold at k = ${sens[0].k} the loss is ${nf(sens[0].loss_ha)} ha and the gain ${nf(sens[0].gain_ha)} ha; at k = ${sens[2].k}, ${nf(sens[2].loss_ha)} ha and ${nf(sens[2].gain_ha)} ha.</p>
   <h2>Map layers</h2>
   ${groupsHtml()}
   <h2>Selected patch</h2>
@@ -193,6 +196,7 @@ $("panel-result").innerHTML = `
   Water (${M.water_pct_of_municipality.toFixed(1)} %, mostly Lake Võrtsjärv) and a 10 m band beside both (${M.guard_pct_of_municipality.toFixed(1)} %) are left out too.
   ${M.no_data_pct_of_analysed.toFixed(2)} % of the remaining land had too few cloud-free observations and is shown as no data, not as “no change”.</p>
   <h2>Cross-check</h2>
+  <p class="small" data-accepted-note hidden>Figures of the accepted result, with patches from ${canonicalPatch} ha.</p>
   <div id="crosscheck"></div>
   <h2>Known limits</h2>
   <div id="warnings" data-testid="warnings"></div>`;
@@ -202,6 +206,7 @@ $("crosscheck").innerHTML = `
   <p><b>Global Forest Change loss year (Landsat, about 28 × 15 m pixels here).</b> On the same forest and shrub cells it reports ${nf(fl.hansen_loss_ha_matched_years)} ha of loss for
   ${fl.matched_years[0]}–${fl.matched_years[fl.matched_years.length - 1]}; this map has ${nf(fl.mapped_woody_loss_ha)} ha
   (${(100 * fl.area_difference).toFixed(0)} %, accepted ±${(100 * fl.area_difference_accepted).toFixed(0)} %): ${okText(fl.area_ok)}.
+  These are two totals, not an overlap: of the product's ${nf(fl.hansen_loss_ha_matched_years)} ha, ${nf(fl.hansen_matched_mapped_as_loss_ha)} ha (${(100 * fl.hansen_matched_mapped_share).toFixed(0)} %) is mapped as loss here.
   ${(100 * fl.location_share).toFixed(0)} % of the mapped loss lies on its loss pixels of 2022–2025 (required ${(100 * fl.location_share_required).toFixed(0)} %): ${okText(fl.location_ok)}.</p>
   <p><b>Forest notices of the forest register.</b> ${(100 * fn.share_in_regeneration_clearing_or_sanitary).toFixed(0)} % of the mapped loss on forest and shrub land lies inside a notice for
   regeneration felling, clearing or sanitary felling (expected at least ${(100 * fn.share_required).toFixed(0)} %): ${okText(fn.share_ok)}.</p>
@@ -232,7 +237,8 @@ function renderTables() {
     return settlementSort.descending ? -order : order;
   });
   $("panel-tables").innerHTML =
-    tableHtml("change_by_settlement", { rows, sortable: true, columns: ["settlement", "loss_ha", "gain_ha", "net_ha", "compared_ha", "loss_pct_of_compared", "gain_pct_of_compared", "arable_masked_ha"],
+    `<p class="small" data-accepted-note ${state.minPatch === canonicalPatch ? "hidden" : ""}><b>These tables are the accepted result, with patches from ${canonicalPatch} ha.</b> Only the “Smallest patch sensitivity” table shows other sizes.</p>`
+    + tableHtml("change_by_settlement", { rows, sortable: true, columns: ["settlement", "loss_ha", "gain_ha", "net_ha", "compared_ha", "loss_pct_of_compared", "gain_pct_of_compared", "arable_masked_ha"],
       rowAttr: (r) => `data-unit="${esc(r.ehak_code)}"` })
     + `<p class="small">Click a column to sort and a row to zoom. The file has all columns, including forest-only figures and masked areas.</p>`
     + tableHtml("change_by_land_cover", { columns: ["land_cover", "role", "area_ha", "compared_ha", "loss_ha", "gain_ha", "loss_pct_of_compared", "gain_pct_of_compared"] })

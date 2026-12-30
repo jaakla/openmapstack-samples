@@ -196,6 +196,7 @@ def load_scenes(grid: dict, masks: dict) -> dict:
     for year in (YEAR_A, YEAR_B):
         pins = read_json(SOURCE / f"sentinel2-scenes-{year}.json")
         composite = change.MaxComposite(grid["shape"])
+        undefined_count = np.zeros(grid["shape"], dtype=np.uint8)      # clear-class observations without an NDVI
         for scene in pins["scenes"]:
             red_asset, nir_asset, scl_asset = (scene["assets"][key] for key in ("red", "nir", "scl"))
             signature = (red_asset["origin_x"], red_asset["origin_y"], red_asset["pixel_m"],
@@ -218,9 +219,12 @@ def load_scenes(grid: dict, masks: dict) -> dict:
             red_c = change.reflectance_coefficients(scene["properties"], red_asset)
             nir_c = change.reflectance_coefficients(scene["properties"], nir_asset)
             scl10 = np.repeat(np.repeat(scl, 2, axis=0), 2, axis=1)       # each 20 m class on its four 10 m pixels
-            ndvi = change.scene_ndvi(red, nir, scl10, red_c, nir_c)[rows, cols]
-            del red, nir, scl, scl10
+            ndvi_native = change.scene_ndvi(red, nir, scl10, red_c, nir_c)
+            undefined = change.undefined_index_mask(red, nir, scl10, ndvi_native)[rows, cols]
+            ndvi = ndvi_native[rows, cols]
+            del red, nir, scl, scl10, ndvi_native
             composite.add(ndvi)
+            undefined_count += undefined
             declared = (red_asset.get("raster:bands") or [{}])[0]
             scene_rows.append({
                 "year": year, "scene_id": scene["id"], "date": scene["properties"]["datetime"][:10],
@@ -230,15 +234,16 @@ def load_scenes(grid: dict, masks: dict) -> dict:
                 "tile_cloud_cover_pct": r2(scene["properties"].get("eo:cloud_cover")),
                 "clear_share_municipality_pct": r2(100 * np.isfinite(ndvi[grid["municipality"]]).mean()),
                 "clear_share_analysed_land_pct": r2(100 * np.isfinite(ndvi[masks["analysed"]]).mean()),
+                "low_reflectance_excluded_cells": int(undefined[grid["municipality"]].sum()),
                 "declared_scale": declared.get("scale"), "declared_offset": declared.get("offset"),
                 "offset_already_applied": bool(scene["properties"].get("earthsearch:boa_offset_applied")),
                 "applied_scale": red_c[0], "applied_offset": red_c[1],
                 "product_uri": scene["properties"].get("s2:product_uri"),
             })
             log.info("%s clear on analysed land %.1f %%", scene["id"], scene_rows[-1]["clear_share_analysed_land_pct"])
-            del ndvi
+            del ndvi, undefined
         years[year] = {"ndvi": composite.result(), "count": composite.count, "scenes": len(pins["scenes"]),
-                       "pins": pins}
+                       "pins": pins, "undefined_count": undefined_count}
     return {"years": years, "scene_rows": scene_rows}
 
 
@@ -353,6 +358,12 @@ def cross_check(grid: dict, masks: dict, result: dict) -> dict:
         "product": "Global Forest Change 2000-2025 v1.13, loss year", "by_year": rows,
         "mapped_woody_loss_ha": r2(mapped_ha),
         "hansen_loss_ha_matched_years": r2(hansen_matched_ha), "matched_years": list(HANSEN_YEARS_MATCHED),
+        # Two different figures: the ratio of the two totals, and the part of the product's loss that is mapped here.
+        "mapped_to_hansen_matched_ratio": round(mapped_ha / hansen_matched_ha, 4) if hansen_matched_ha else float("nan"),
+        "hansen_matched_mapped_as_loss_ha": r2(ha((hansen_matched & woody_compared & loss).sum())),
+        "hansen_matched_mapped_share": (round(float((hansen_matched & woody_compared & loss).sum()
+                                                    / (hansen_matched & woody_compared).sum()), 4)
+                                        if hansen_matched_ha else float("nan")),
         "hansen_loss_ha_2022_2025": r2(ha((hansen_any & woody_compared).sum())),
         "hansen_loss_ha_2023_2024": r2(ha((np.isin(hansen, [23, 24]) & woody_compared).sum())),
         "mapped_on_hansen_2022_2025_ha": r2(ha((woody_loss & hansen_any).sum())),
@@ -468,6 +479,14 @@ def summarise(grid: dict, masks: dict, scenes: dict, result: dict, checks: dict)
             "median_clear_observations": float(np.median(block["count"][analysed])),
             "median_ndvi_analysed_land": round(float(np.median(block["ndvi"][enough])), 4),
             "median_ndvi_woody": round(float(np.median(block["ndvi"][enough & woody])), 4),
+            # Clear-class observations on analysed land that have no NDVI because red + nir is below MIN_BAND_SUM,
+            # and the cells that are no data only because of them.
+            "low_reflectance_excluded_observations": int(block["undefined_count"][analysed].sum()),
+            "low_reflectance_excluded_observations_municipality": int(block["undefined_count"][inside].sum()),
+            "low_reflectance_excluded_observations_on_masked_water": int(block["undefined_count"][masks["water"]].sum()),
+            "cells_no_data_only_by_low_reflectance_rule": int((
+                analysed & (block["count"] < change.MIN_CLEAR_OBSERVATIONS)
+                & (block["count"] + block["undefined_count"] >= change.MIN_CLEAR_OBSERVATIONS)).sum()),
         })
     return {"total": total, "settlement_rows": settlement_rows, "landcover_rows": landcover_rows,
             "sensitivity_rows": sensitivity_rows, "year_rows": year_rows,
@@ -520,6 +539,7 @@ def build_patches(grid: dict, masks: dict, scenes: dict, result: dict, checks: d
                 f"ndvi_{YEAR_B}": round(float(sum_b[label] / cells), 3),
                 "land_cover": change.LANDCOVER[int(land[label].argmax())].split(" (")[0],
                 "woody_share_pct": round(100 * float(woody_cells[label]) / cells, 1),
+                "_woody_cells": int(round(float(woody_cells[label]))),
                 "settlement": unit_names.get(int(units[label].argmax()), ""),
                 "hansen_loss_2022_2025_share_pct": round(100 * float(hansen_cells[label]) / cells, 1),
                 "forest_notice_share_pct": round(100 * float(notice_cells[label]) / cells, 1),
@@ -544,9 +564,11 @@ def patch_size_rows(patches: list[dict]) -> list[dict]:
     for minimum_ha in PATCH_SIZE_OPTIONS_HA:
         row = {"min_patch_ha": minimum_ha, "canonical": minimum_ha == change.MIN_PATCH_PIXELS / 100}
         for kind in ("loss", "gain"):
-            kept = [patch["cells"] for patch in patches if patch["kind"] == kind and patch["area_ha"] >= minimum_ha]
+            kept = [patch for patch in patches if patch["kind"] == kind and patch["area_ha"] >= minimum_ha]
             row[f"{kind}_patches"] = len(kept)
-            row[f"{kind}_ha"] = r2(change.hectares(sum(kept)))
+            row[f"{kind}_ha"] = r2(change.hectares(sum(patch["cells"] for patch in kept)))
+            row[f"woody_{kind}_ha"] = r2(change.hectares(sum(patch["_woody_cells"] for patch in kept)))
+        row["net_ha"] = r2(row["gain_ha"] - row["loss_ha"])
         rows.append(row)
     return rows
 
@@ -619,11 +641,13 @@ def export(grid: dict, masks: dict, scenes: dict, result: dict, checks: dict, su
                "woody_gain_ha", "loss_ha_before_minimum_patch", "gain_ha_before_minimum_patch"],
               summary["sensitivity_rows"])
     write_csv(OUT / "minimum-patch-sensitivity.csv",
-              ["min_patch_ha", "canonical", "loss_patches", "loss_ha", "gain_patches", "gain_ha"],
+              ["min_patch_ha", "canonical", "loss_patches", "loss_ha", "gain_patches", "gain_ha", "net_ha",
+               "woody_loss_ha", "woody_gain_ha"],
               summary["patch_size_rows"])
     write_csv(OUT / "scenes.csv",
               ["year", "scene_id", "date", "platform", "processing_baseline", "tile", "tile_cloud_cover_pct",
-               "clear_share_municipality_pct", "clear_share_analysed_land_pct", "declared_scale", "declared_offset",
+               "clear_share_municipality_pct", "clear_share_analysed_land_pct", "low_reflectance_excluded_cells",
+               "declared_scale", "declared_offset",
                "offset_already_applied", "applied_scale", "applied_offset", "product_uri"], scenes["scene_rows"])
     write_csv(OUT / "forest-loss-cross-check.csv",
               ["loss_year", "hansen_loss_ha", "of_which_mapped_as_loss_ha", "mapped_share_pct", "in_matched_period"],
@@ -714,6 +738,7 @@ def main() -> int:
         "proj": pyproj.proj_version_str, "shapely": shapely.__version__, "geos": shapely.geos_version_string,
         "pyyaml": yaml.__version__, "openmapstack": records.openmapstack_version(),
     })
+    records.update_readme(facts, ROOT)
     total = summary["total"]
     log.info("done %s: loss %.1f ha, gain %.1f ha on %.0f ha compared; status %s", run_id, total["loss_ha"],
              total["gain_ha"], total["compared_ha"], report["status"])

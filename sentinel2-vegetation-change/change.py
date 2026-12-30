@@ -32,7 +32,8 @@ SCL_LABELS = {
 # snow are masked as well because they are mostly undetected shadow and cloud edge.
 SCL_CLEAR = (4, 5, 6)
 
-MIN_BAND_SUM = 0.01                 # reflectance; NDVI is undefined where red + nir is below it
+MIN_BAND_SUM = 0.01                 # reflectance; an observation with red + nir below it has no NDVI
+                                    # (a ratio of two near-zero values is noise) and does not count as clear
 MIN_CLEAR_OBSERVATIONS = 3          # clear scenes a pixel needs in a year
 THRESHOLD_K = 4.0                   # change threshold in robust standard deviations
 THRESHOLD_K_STEP = 0.5              # sensitivity runs at k - step and k + step
@@ -120,12 +121,24 @@ def normalized_difference(a: np.ndarray, b: np.ndarray) -> np.ndarray:
 
 def scene_ndvi(red_dn: np.ndarray, nir_dn: np.ndarray, scl: np.ndarray,
                red_coefficients: tuple[float, float], nir_coefficients: tuple[float, float]) -> np.ndarray:
-    """NDVI of one scene on clear pixels; NaN where cloud, shadow or no data."""
+    """NDVI of one scene on clear pixels; NaN where cloud, shadow or no data.
+
+    An observation counts as clear only when its NDVI is defined: a clear-class pixel whose
+    red + nir reflectance is below MIN_BAND_SUM (or negative) is NaN as well.
+    """
     red = to_reflectance(red_dn, *red_coefficients)
     nir = to_reflectance(nir_dn, *nir_coefficients)
     ndvi = normalized_difference(nir, red)
     ndvi[~clear_mask(scl)] = np.nan
     return ndvi
+
+
+def undefined_index_mask(red_dn: np.ndarray, nir_dn: np.ndarray, scl: np.ndarray, ndvi: np.ndarray) -> np.ndarray:
+    """True where a clear-class observation with data in both bands still has no NDVI.
+
+    These are the observations the low-reflectance rule (MIN_BAND_SUM) or a negative band removes.
+    """
+    return clear_mask(scl) & (red_dn != 0) & (nir_dn != 0) & ~np.isfinite(ndvi)
 
 
 class MaxComposite:
@@ -168,13 +181,18 @@ def classify_change(difference: np.ndarray, analysed: np.ndarray, centre: float,
 
     Loss is difference <= centre - k * sigma, gain is difference >= centre + k * sigma.
     A pixel outside the analysed land or without a difference is no data, never "no change".
+    When the spread is zero (or k is not positive) there is no threshold to exceed: every valid
+    pixel is stable. Loss and gain never overlap, so one cannot overwrite the other.
     """
     out = np.full(difference.shape, NODATA_CHANGE, dtype=np.int8)
     valid = analysed & np.isfinite(difference)
     out[valid] = STABLE
+    margin = k * sigma
+    if not (np.isfinite(margin) and margin > 0):
+        return out
     with np.errstate(invalid="ignore"):
-        out[valid & (difference <= centre - k * sigma)] = LOSS
-        out[valid & (difference >= centre + k * sigma)] = GAIN
+        out[valid & (difference <= centre - margin)] = LOSS
+        out[valid & (difference >= centre + margin)] = GAIN
     return out
 
 

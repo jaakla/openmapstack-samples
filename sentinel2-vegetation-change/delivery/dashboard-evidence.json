@@ -26,8 +26,8 @@
           },
           {
             "id": "A4",
-            "statement": "A pixel observation is clear when the scene classification layer says vegetation, not vegetated or water (classes 4, 5 and 6) and the band is not no data. Cloud, cloud shadow, cirrus, saturated, dark area, unclassified and snow are masked.",
-            "rationale": "Classes 3, 8, 9 and 10 are the cloud and shadow classes. Dark area and unclassified pixels are mostly undetected shadow and cloud edge, so they are masked as well."
+            "statement": "A pixel observation is clear when the scene classification layer says vegetation, not vegetated or water (classes 4, 5 and 6), neither band is no data, and the red and near infrared reflectances together are at least 0.01. Cloud, cloud shadow, cirrus, saturated, dark area, unclassified and snow are masked.",
+            "rationale": "Classes 3, 8, 9 and 10 are the cloud and shadow classes. Dark area and unclassified pixels are mostly undetected shadow and cloud edge, so they are masked as well. Where red plus near infrared is below 0.01 the index is a ratio of two near-zero values, which is noise; such an observation has no NDVI and does not count towards the three clear observations."
           },
           {
             "id": "A5",
@@ -171,7 +171,7 @@
               "format": "GeoTIFF, uint8 class grid, 10 m (EPSG:3301)",
               "size_bytes": 630888
             },
-            "request_spec": "WFS 2.0.0 GetFeature with the frame as bbox, paged by startIndex and sorted by etak_id, for nine layers: e_301_muu_kolvik_a, e_302_ou_a, e_304_lage_a, e_306_margala_a, e_307_turbavali_a, e_305_puittaimestik_a, e_303_haritav_maa_a, e_203_vooluveekogu_a, e_202_seisuveekogu_a. Each cell takes the class of the polygon that covers its centre. The polygons are about 150 MB as served and are not kept; data/source/acquisition.json records every request, feature count and response hash. See acquire.py."
+            "request_spec": "WFS 2.0.0 GetFeature with the frame as bbox, paged by startIndex and sorted by etak_id, for nine layers: e_301_muu_kolvik_a, e_302_ou_a, e_304_lage_a, e_306_margala_a, e_307_turbavali_a, e_305_puittaimestik_a, e_303_haritav_maa_a, e_203_vooluveekogu_a, e_202_seisuveekogu_a. Each cell takes the class of the polygon that covers its centre. The polygons are about 45 MB of GeoJSON as served and are not kept; data/source/acquisition.json records every request, feature count and response hash. See acquire.py."
           },
           "version": {
             "identifier": "etak land cover layers, snapshot 2026-12-30",
@@ -366,7 +366,7 @@
           "provider": "Keskkonnaagentuur (Estonian Environment Agency), forest register",
           "dataset": "Forest notices (metsateatised), current and archived, decided from 2021-06-01",
           "source_url": "https://gsavalik.envir.ee/geoserver/ows?service=WFS&request=GetCapabilities",
-          "portal_page": "https://register.metsad.ee/",
+          "portal_page": "https://keskkonnaportaal.ee/et/avaandmed/metsaregistri-andmestikud",
           "access": {
             "method": "wfs",
             "retrieved_at": "2026-12-30T12:28:24+00:00",
@@ -412,10 +412,10 @@
             }
           },
           "license": {
-            "name": "Public forest register data on the public WFS of the Ministry of Climate's domain; the service declares Fees: NONE, AccessConstraints: NONE",
-            "url": "https://gsavalik.envir.ee/geoserver/ows?service=WFS&request=GetCapabilities"
+            "name": "CC BY 4.0",
+            "url": "https://creativecommons.org/licenses/by/4.0/"
           },
-          "attribution": "Keskkonnaagentuur, forest register, 2026",
+          "attribution": "Keskkonnaagentuur (Estonian Environment Agency), forest register (metsaregister), forest notices, 2026, CC BY 4.0",
           "schema": {
             "crs": "EPSG:3301",
             "key": "sys_id",
@@ -423,7 +423,8 @@
               "MultiPolygon"
             ]
           },
-          "rationale": "Felling needs a forest notice, so most real clearings lie inside one. The notices check where the mapped loss is; they are never an input of the result."
+          "rationale": "Felling needs a forest notice, so most real clearings lie inside one. The notices check where the mapped loss is; they are never an input of the result.",
+          "license_note": "The open data catalogue of the forest register lists both layers, current notices (metsaregister:teatis) and archived notices (metsaregister:teatis_arhiiv), under CC-BY 4.0; checked 2026-12-30."
         }
       },
       "overrides": [],
@@ -508,7 +509,7 @@
               "analysed_land"
             ],
             "crs": "EPSG:32635 resampled to EPSG:3301 by nearest neighbour",
-            "expression": "reflectance = (DN + offset / scale) * scale with scale and offset from the item, offset 0 when the catalogue has already applied it; NDVI = (nir - red) / (nir + red) where the scene classification is 4, 5 or 6",
+            "expression": "reflectance = (DN + offset / scale) * scale with scale and offset from the item, offset 0 when the catalogue has already applied it; NDVI = (nir - red) / (nir + red) where the scene classification is 4, 5 or 6, both bands have data and nir + red >= 0.01",
             "output": "scene_ndvi"
           },
           {
@@ -666,7 +667,7 @@
               "redraws": [
                 "change_patches"
               ],
-              "note": "Hides smaller patches on the map and shows the hectares the pipeline measured for patches of at least this size (minimum_patch_sensitivity). The accepted result is 0.25 ha."
+              "note": "Hides smaller patches on the map. The hectares, the net change, the forest and shrub subtotals and the patch counts beside the control are the figures the pipeline measured for patches of at least this size (minimum_patch_sensitivity). Everything else on the page is the accepted result, 0.25 ha."
             }
           ]
         },
@@ -1110,6 +1111,24 @@
                 "type": "number",
                 "unit": "ha",
                 "label": "Gain"
+              },
+              {
+                "name": "net_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Net"
+              },
+              {
+                "name": "woody_loss_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Loss on forest and shrub land"
+              },
+              {
+                "name": "woody_gain_ha",
+                "type": "number",
+                "unit": "ha",
+                "label": "Gain on forest and shrub land"
               }
             ]
           },
@@ -1174,6 +1193,11 @@
                 "type": "number",
                 "unit": "%",
                 "label": "Clear on analysed land"
+              },
+              {
+                "name": "low_reflectance_excluded_cells",
+                "type": "integer",
+                "label": "Clear-class cells without NDVI in the municipality"
               },
               {
                 "name": "declared_scale",
@@ -1262,8 +1286,8 @@
           "severity": "high",
           "layer": "change_patches",
           "issue": "two_date_difference_misses_regrown_clearings",
-          "statement": "The map compares two summers three years apart. A forest clearing of 2022 or 2023 is green again with grass and shrubs by 2025, so its NDVI is back near the level of forest and it is not counted as loss. The loss figure is the area still clearly less green in 2025, not the area felled.",
-          "mitigation": "Read the loss as a lower bound of felling, and see the cross-check by loss year. A yearly series or an index that uses the shortwave infrared would catch older clearings."
+          "statement": "The map compares two summers three years apart. A forest clearing of 2022 or 2023 is green again with grass and shrubs by 2025, so its NDVI is back near the level of forest and it is not counted as loss. The loss figure is the area still clearly less green in 2025. It is not the area felled, and not a bound on it either: part of the loss is on peat fields and wetland, where nothing was felled.",
+          "mitigation": "Read only the loss on forest and shrub land against felling, and expect it to be far below the felled area; see the cross-check by loss year. A yearly series or an index that uses the shortwave infrared would catch older clearings."
         },
         {
           "id": "METHOD-002",
@@ -1323,10 +1347,10 @@
       "change_by_settlement": "sha256:fd01b3463cfef930d4f3287c1d3c2fa12ac82aa791e5f3add4549f222ad9fadb",
       "change_by_land_cover": "sha256:b6b5d5a47a47191978584fef0bd32b5ccec29812b24f791ffe1d1e6791712d05",
       "threshold_sensitivity": "sha256:588277ca2cfd6da15dd99ac0f70e720f2c8097ea11754f1e7e486e10a711d005",
-      "minimum_patch_sensitivity": "sha256:a842b56dd236164e9475d0a750e46092dd902433acde2948b1a7a3bd2a31bd92",
-      "scenes": "sha256:462873beff31f0e2c4c118f0691b8c0af0b2cf25c9501c6b1da571cbeb704b5e",
+      "minimum_patch_sensitivity": "sha256:d4577ef431a8c0f33a5986fd1e8875bca1ece0766a8682b8e1ae9d0192ee5cca",
+      "scenes": "sha256:a3a02fa8fa8da3f5d9a0295203a800f0e51ec28bc573b994e2e97e474700dcaf",
       "forest_loss_cross_check": "sha256:af139ed0011fe49f4304ae39285d8985ace3a5a515daa55a4862c86d6d25f58d"
     }
   },
-  "view_sha256": "sha256:5ce2fe5ac295d3adb3fd13f7befcffca6cc6b5e047d272f66ad0a5d9c0659a3f"
+  "view_sha256": "sha256:075bedb8709ed197c38c5f0f52e6106e3d90d1abecde0ab88a36e92b3ef6decd"
 }

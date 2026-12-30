@@ -3,7 +3,7 @@ schema: openmapstack-findings/v1
 project_id: sentinel2-vegetation-change
 question: Where did vegetation cover in Elva municipality change between the summers
   of 2022 and 2025, and how many hectares were lost or gained?
-run_id: run-20261230-123246
+run_id: run-20261230-132435
 scope: Elva vald, Tartu maakond (73,203 ha including its part of Lake Võrtsjärv),
   summers of 2022 and 2025, 10 m cells in EPSG:3301
 validation:
@@ -50,7 +50,7 @@ validation:
   - id: manifest_report_parity
     status: passed
 validation_report: validation/latest-report.json
-context_sha256: sha256:dfa53da620040e19003f8c2ea5e1e96b38099225b1d0a9c39fee0360401ef1e0
+context_sha256: sha256:31125977bc976e752ee98c084287107ab2b9f9dd52fb8f0c2d8035ff03fc6499
 assumptions:
 - id: A1
   statement: The area is Elva municipality (Elva vald, Tartu county), 732 km² including
@@ -76,12 +76,14 @@ assumptions:
     pinned imagery near 600 MB.
 - id: A4
   statement: A pixel observation is clear when the scene classification layer says
-    vegetation, not vegetated or water (classes 4, 5 and 6) and the band is not no
-    data. Cloud, cloud shadow, cirrus, saturated, dark area, unclassified and snow
-    are masked.
+    vegetation, not vegetated or water (classes 4, 5 and 6), neither band is no data,
+    and the red and near infrared reflectances together are at least 0.01. Cloud,
+    cloud shadow, cirrus, saturated, dark area, unclassified and snow are masked.
   rationale: Classes 3, 8, 9 and 10 are the cloud and shadow classes. Dark area and
     unclassified pixels are mostly undetected shadow and cloud edge, so they are masked
-    as well.
+    as well. Where red plus near infrared is below 0.01 the index is a ratio of two
+    near-zero values, which is noise; such an observation has no NDVI and does not
+    count towards the three clear observations.
 - id: A5
   statement: The vegetation index is NDVI from the 10 m red (B04) and near infrared
     (B08) bands, on reflectance converted with the scale and offset of each scene's
@@ -128,13 +130,15 @@ warnings:
   severity: high
   layer: change_patches
   issue: two_date_difference_misses_regrown_clearings
-  statement: The map compares two summers three years apart. A forest clearing of
+  statement: 'The map compares two summers three years apart. A forest clearing of
     2022 or 2023 is green again with grass and shrubs by 2025, so its NDVI is back
     near the level of forest and it is not counted as loss. The loss figure is the
-    area still clearly less green in 2025, not the area felled.
-  mitigation: Read the loss as a lower bound of felling, and see the cross-check by
-    loss year. A yearly series or an index that uses the shortwave infrared would
-    catch older clearings.
+    area still clearly less green in 2025. It is not the area felled, and not a bound
+    on it either: part of the loss is on peat fields and wetland, where nothing was
+    felled.'
+  mitigation: Read only the loss on forest and shrub land against felling, and expect
+    it to be far below the felled area; see the cross-check by loss year. A yearly
+    series or an index that uses the shortwave infrared would catch older clearings.
 - id: METHOD-002
   severity: medium
   layer: change_patches
@@ -211,7 +215,8 @@ findings:
   limitations:
   - A two-date NDVI difference shows where the ground was less green in the second
     summer. A clearing that has regrown grass and shrubs by then is not counted as
-    loss (METHOD-001).
+    loss, and loss on peat fields and wetland is not felling, so the total is neither
+    the area felled nor a bound on it (METHOD-001).
   - The threshold is a choice; the hectares move with it as the sensitivity table
     shows (METHOD-002).
 - id: F2
@@ -243,11 +248,13 @@ findings:
 - id: F4
   statement: 'Cross-check with the Global Forest Change loss-year layer on the same
     forest and shrub cells: it reports 1,135 ha of loss for 2023-2025, against 261
-    ha mapped here (-77 %; accepted -+30 %). 79 % of the mapped loss lies on loss
-    pixels of 2022-2025 (required 70 %). By loss year the share mapped here is 2022:
-    0 %, 2023: 0 %, 2024: 14 %, 2025: 43 %. 84 % of the mapped loss lies inside a
-    forest notice for regeneration felling, clearing or sanitary felling decided from
-    2021-06-01 to 2025-08-31 (expected at least 75 %).'
+    ha mapped here (-77 %; accepted -+30 %). The two totals are not the same land:
+    of the product''s 1,135 ha, 205 ha (18 %) is mapped as loss here. 79 % of the
+    mapped loss lies on loss pixels of 2022-2025 (required 70 %). By loss year the
+    share mapped here is 2022: under 1 %, 2023: under 1 %, 2024: 14 %, 2025: 43 %.
+    84 % of the mapped loss lies inside a forest notice for regeneration felling,
+    clearing or sanitary felling decided from 2021-06-01 to 2025-08-31 (expected at
+    least 75 %).'
   evidence:
   - forest_loss_cross_check
   - change_patches
@@ -508,6 +515,9 @@ evidence:
           type: number
           unit: '%'
           label: Clear on analysed land
+        - name: low_reflectance_excluded_cells
+          type: integer
+          label: Clear-class cells without NDVI in the municipality
         - name: declared_scale
           type: number
           label: Declared scale
@@ -530,7 +540,7 @@ evidence:
       - csv
     files:
     - path: data/derived/scenes.csv
-      sha256: sha256:462873beff31f0e2c4c118f0691b8c0af0b2cf25c9501c6b1da571cbeb704b5e
+      sha256: sha256:a3a02fa8fa8da3f5d9a0295203a800f0e51ec28bc573b994e2e97e474700dcaf
   forest_loss_cross_check:
     definition:
       path: data/derived/forest-loss-cross-check.csv
@@ -569,7 +579,7 @@ evidence:
 
 Where did vegetation cover in Elva municipality change between the summers of 2022 and 2025, and how many hectares were lost or gained?
 
-Scope: Elva vald, Tartu maakond (73,203 ha including its part of Lake Võrtsjärv), summers of 2022 and 2025, 10 m cells in EPSG:3301. Run: `run-20261230-123246`. Validation: **warning**.
+Scope: Elva vald, Tartu maakond (73,203 ha including its part of Lake Võrtsjärv), summers of 2022 and 2025, 10 m cells in EPSG:3301. Run: `run-20261230-132435`. Validation: **warning**.
 
 ## F1
 
@@ -581,7 +591,7 @@ Evidence:
 - [threshold_sensitivity](data/derived/threshold-sensitivity.csv)
 - [change_by_settlement](data/derived/change-by-settlement.csv)
 
-Limitation: A two-date NDVI difference shows where the ground was less green in the second summer. A clearing that has regrown grass and shrubs by then is not counted as loss (METHOD-001).
+Limitation: A two-date NDVI difference shows where the ground was less green in the second summer. A clearing that has regrown grass and shrubs by then is not counted as loss, and loss on peat fields and wetland is not felling, so the total is neither the area felled nor a bound on it (METHOD-001).
 
 Limitation: The threshold is a choice; the hectares move with it as the sensitivity table shows (METHOD-002).
 
@@ -610,7 +620,7 @@ Limitation: Mown or grazed grassland outside mapped arable land stays in the ana
 
 ## F4
 
-Cross-check with the Global Forest Change loss-year layer on the same forest and shrub cells: it reports 1,135 ha of loss for 2023-2025, against 261 ha mapped here (-77 %; accepted -+30 %). 79 % of the mapped loss lies on loss pixels of 2022-2025 (required 70 %). By loss year the share mapped here is 2022: 0 %, 2023: 0 %, 2024: 14 %, 2025: 43 %. 84 % of the mapped loss lies inside a forest notice for regeneration felling, clearing or sanitary felling decided from 2021-06-01 to 2025-08-31 (expected at least 75 %).
+Cross-check with the Global Forest Change loss-year layer on the same forest and shrub cells: it reports 1,135 ha of loss for 2023-2025, against 261 ha mapped here (-77 %; accepted -+30 %). The two totals are not the same land: of the product's 1,135 ha, 205 ha (18 %) is mapped as loss here. 79 % of the mapped loss lies on loss pixels of 2022-2025 (required 70 %). By loss year the share mapped here is 2022: under 1 %, 2023: under 1 %, 2024: 14 %, 2025: 43 %. 84 % of the mapped loss lies inside a forest notice for regeneration felling, clearing or sanitary felling decided from 2021-06-01 to 2025-08-31 (expected at least 75 %).
 
 Evidence:
 
@@ -626,14 +636,14 @@ Limitation: A forest notice is a permission to fell, not a record of felling. No
 - The area is Elva municipality (Elva vald, Tartu county), 732 km² including its part of Lake Võrtsjärv, as drawn in the official register of administrative units. Results are reported for its 85 settlement units. A municipality of this size has enough forestry, farmland, wetland and water to meet every trap of the method, lies inside one Sentinel-2 tile (35VME), and is covered by two independent sources for loss, the Global Forest Change product and the forest notices of the forest register.
 - The two years are 2022 and 2025. The season window is 1 June to 31 August in both years. Both summers follow the Sentinel-2 processing baseline 04.00 of 25 January 2022, so no scene pair crosses the reflectance offset change; the Global Forest Change product covers loss up to 2025. Trees are in full leaf for the whole window, and the same window in both years keeps the season out of the difference.
 - A scene is used when at least 60 % of the municipality is clear in its scene classification layer. Of these, the two clearest scenes of each calendar month on different dates are taken, six at most per summer. A fixed rule chooses the scenes, not the analyst. Spreading them over the three months keeps the two composites comparable; two per month keeps the pinned imagery near 600 MB.
-- A pixel observation is clear when the scene classification layer says vegetation, not vegetated or water (classes 4, 5 and 6) and the band is not no data. Cloud, cloud shadow, cirrus, saturated, dark area, unclassified and snow are masked. Classes 3, 8, 9 and 10 are the cloud and shadow classes. Dark area and unclassified pixels are mostly undetected shadow and cloud edge, so they are masked as well.
+- A pixel observation is clear when the scene classification layer says vegetation, not vegetated or water (classes 4, 5 and 6), neither band is no data, and the red and near infrared reflectances together are at least 0.01. Cloud, cloud shadow, cirrus, saturated, dark area, unclassified and snow are masked. Classes 3, 8, 9 and 10 are the cloud and shadow classes. Dark area and unclassified pixels are mostly undetected shadow and cloud edge, so they are masked as well. Where red plus near infrared is below 0.01 the index is a ratio of two near-zero values, which is noise; such an observation has no NDVI and does not count towards the three clear observations.
 - The vegetation index is NDVI from the 10 m red (B04) and near infrared (B08) bands, on reflectance converted with the scale and offset of each scene's own metadata. The value of a summer is the highest NDVI among the clear observations of the pixel. NDVI is the standard measure of green vegetation cover and needs only 10 m bands. Cloud and shadow that escape the mask lower NDVI, so the maximum is the composite least affected by them; it also catches a meadow before it is mown.
 - A pixel needs at least three clear observations in each summer. Otherwise it is no data, not “no change”. With one or two observations a single bad one decides the value. Three of five or six scenes is at least half of them.
 - Loss is an NDVI difference (2025 minus 2022) at or below the median minus 4 robust standard deviations, gain at or above the median plus 4 (1.4826 × median absolute deviation), both taken over all compared pixels. The result is also given at 3.5 and 4.5. The median removes the difference between the two summers that all land shares, and the robust spread describes unchanged land without being stretched by the changed pixels. At 4 standard deviations chance alone would mark about 1 ha of 40,000 ha; at 3 it would mark about 50 ha, the size of the result itself.
 - Loss and gain are mapped in patches of at least 0.25 ha (25 cells that share sides). Smaller groups count as stable. Single pixels and thin strings along edges are mostly mixed pixels and small shifts between images. 0.25 ha keeps small clearings and removes most of that noise.
 - Arable land and water of the Estonian Topographic Database, and one cell (10 m) beside them, are left out of the analysis. All other land is analysed; forest and shrub land is also reported separately. A field is bare, green or yellow depending on the crop and the week, so its NDVI difference says nothing about vegetation cover. The guard cell removes pixels that mix field and non-field.
 - Scenes are resampled from their UTM grid (EPSG:32635) to the 10 m grid in EPSG:3301 by taking the source pixel that contains each cell centre. Every cell is 100 m² in EPSG:3301. Nearest-neighbour resampling blends no values, and all scenes share one tile grid, so every scene of both years is resampled in exactly the same way.
-- The map compares two summers three years apart. A forest clearing of 2022 or 2023 is green again with grass and shrubs by 2025, so its NDVI is back near the level of forest and it is not counted as loss. The loss figure is the area still clearly less green in 2025, not the area felled.
+- The map compares two summers three years apart. A forest clearing of 2022 or 2023 is green again with grass and shrubs by 2025, so its NDVI is back near the level of forest and it is not counted as loss. The loss figure is the area still clearly less green in 2025. It is not the area felled, and not a bound on it either: part of the loss is on peat fields and wetland, where nothing was felled.
 - The threshold of 4 robust standard deviations is a choice. At 3.5 and 4.5 the lost and gained hectares differ by ten to thirty per cent, as the sensitivity table shows.
 - A 10 m pixel on an edge mixes two covers, and scenes are aligned to within a few metres, so thin strips along forest edges, roads and shores can show as change. Cloud and shadow that the scene classification missed can remain. Grassland outside mapped arable land is analysed, and a meadow mown or ploughed in one summer can show as loss.
 - Both summers use 1 June to 31 August, but the clear scenes fall on different dates, mostly June and early July in 2025 and all three months in 2022. Vegetation that greens late, such as reed beds and bogs, can differ for that reason alone.

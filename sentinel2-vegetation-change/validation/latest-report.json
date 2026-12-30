@@ -1,5 +1,5 @@
 {
-  "run_id": "run-20261230-123246",
+  "run_id": "run-20261230-132435",
   "status": "warning",
   "checks": [
     {
@@ -17,7 +17,17 @@
     {
       "id": "source_licenses_resolved",
       "status": "passed",
-      "unresolved": []
+      "unresolved": [],
+      "without_attribution": [],
+      "licences": {
+        "municipality_boundary": "Maa- ja Ruumiamet open data licence (attribution); the public WFS declares Fees: NONE, AccessConstraints: NONE",
+        "settlement_units": "Maa- ja Ruumiamet open data licence (attribution); the public WFS declares Fees: NONE, AccessConstraints: NONE",
+        "land_cover": "Maa- ja Ruumiamet open data licence (attribution); the public WFS declares Fees: NONE, AccessConstraints: NONE",
+        "sentinel2_2022": "Copernicus Sentinel data terms (free, full and open; attribution required)",
+        "sentinel2_2025": "Copernicus Sentinel data terms (free, full and open; attribution required)",
+        "forest_loss": "CC BY 4.0",
+        "forest_notices": "CC BY 4.0"
+      }
     },
     {
       "id": "scene_windows_match_pins",
@@ -138,6 +148,26 @@
       "analysed_land_with_enough_clear_data_pct": {
         "2022": 99.99,
         "2025": 98.06
+      },
+      "low_reflectance_rule": {
+        "min_band_sum": 0.01,
+        "observations_without_ndvi_on_analysed_land": {
+          "2022": 0,
+          "2025": 0
+        },
+        "observations_without_ndvi_in_municipality": {
+          "2022": 2703,
+          "2025": 1098
+        },
+        "of_which_on_masked_water": {
+          "2022": 2703,
+          "2025": 1098
+        },
+        "cells_no_data_only_by_this_rule": {
+          "2022": 0,
+          "2025": 0
+        },
+        "note": "A clear-class observation whose red + nir reflectance is below min_band_sum has no NDVI and does not count as a clear observation."
       }
     },
     {
@@ -251,6 +281,9 @@
       "area_difference": -0.7696,
       "area_difference_accepted": 0.3,
       "area_ok": false,
+      "mapped_to_hansen_matched_ratio": 0.2304,
+      "hansen_matched_mapped_as_loss_ha": 204.9,
+      "hansen_matched_mapped_share": 0.1806,
       "mapped_share_by_loss_year_pct": {
         "2019": 0.4,
         "2020": 0.34,
@@ -322,6 +355,6 @@
       983.69
     ]
   },
-  "inputs_hash": "sha256:41f8358339259c565bc39cdea3cbab2361d24238716338ac98eb07a8d29c7cff",
-  "outputs_hash": "sha256:46a4514944db907afe17435f5c618dca4cf500d6d0c8b165fb9243e144ade5ce"
+  "inputs_hash": "sha256:599cdedb8308fffb9c6d1e62b6da241b81ff6a5fc1e603b92f2335510ef76e72",
+  "outputs_hash": "sha256:39d6c6d97de79e049147e5e12f4ae8064d5350b5e3c3d2defa9479177e2d9b88"
 }

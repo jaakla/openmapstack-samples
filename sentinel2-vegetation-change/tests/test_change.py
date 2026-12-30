@@ -146,15 +146,51 @@ def test_classes_and_inclusive_thresholds():
                        change.GAIN, change.NODATA_CHANGE, change.NODATA_CHANGE]
 
 
-def test_a_stricter_threshold_never_adds_change():
+def test_a_stricter_threshold_removes_change():
     rng = np.random.default_rng(3)
-    difference = rng.normal(0, 0.05, (200, 200))
+    difference = rng.normal(0, 0.1, (200, 200))             # twice the spread the thresholds use: many cells beyond each
     analysed = np.ones((200, 200), dtype=bool)
     counts = []
     for k in (3.5, 4.0, 4.5):
         classes = change.classify_change(difference, analysed, 0.0, 0.05, k)
-        counts.append(((classes == change.LOSS).sum(), (classes == change.GAIN).sum()))
-    assert counts[0][0] >= counts[1][0] >= counts[2][0] and counts[0][1] >= counts[1][1] >= counts[2][1]
+        counts.append((int((classes == change.LOSS).sum()), int((classes == change.GAIN).sum())))
+    # Strict: the test must fail if the threshold k were ignored.
+    assert counts[0][0] > counts[1][0] > counts[2][0] > 0
+    assert counts[0][1] > counts[1][1] > counts[2][1] > 0
+    # The counts are the cells beyond the thresholds, nothing else.
+    for k, (loss, gain) in zip((3.5, 4.0, 4.5), counts):
+        assert loss == int((difference <= -k * 0.05).sum()) and gain == int((difference >= k * 0.05).sum())
+
+
+def test_zero_spread_marks_no_change():
+    analysed = np.ones((5, 5), dtype=bool)
+    flat = np.zeros((5, 5))
+    classes = change.classify_change(flat, analysed, 0.0, 0.0, 4.0)
+    assert (classes == change.STABLE).all()                 # 25 identical cells are not a 0.25 ha gain patch
+    assert (change.apply_minimum_patch(classes) == change.STABLE).all()
+    # Even real differences cannot be classed without a spread to measure them against.
+    mixed = np.array([[-0.4, 0.0, 0.4]])
+    assert change.classify_change(mixed, np.ones((1, 3), dtype=bool), 0.0, 0.0, 4.0).tolist() == [[0, 0, 0]]
+    assert change.classify_change(mixed, np.ones((1, 3), dtype=bool), 0.0, 0.05, 0.0).tolist() == [[0, 0, 0]]
+    # With a spread, loss and gain are disjoint and neither overwrites the other.
+    assert change.classify_change(mixed, np.ones((1, 3), dtype=bool), 0.0, 0.05, 4.0).tolist() == [[-1, 0, 1]]
+
+
+def test_low_reflectance_observation_is_not_a_clear_observation():
+    # Class 4 (vegetation), valid digital numbers 40 and 50: red + nir = 0.009 < MIN_BAND_SUM.
+    red = np.array([[40, 400, 0]], dtype=np.uint16)
+    nir = np.array([[50, 4000, 50]], dtype=np.uint16)
+    scl = np.array([[4, 4, 4]], dtype=np.uint8)
+    ndvi = change.scene_ndvi(red, nir, scl, (1e-4, 0.0), (1e-4, 0.0))
+    assert np.isnan(ndvi[0, 0]) and np.isfinite(ndvi[0, 1]) and np.isnan(ndvi[0, 2])
+    excluded = change.undefined_index_mask(red, nir, scl, ndvi)
+    assert excluded.tolist() == [[True, False, False]]      # the band no data pixel is not counted here
+    # With two other clear observations the pixel has two, not three, and is no data.
+    composite = change.MaxComposite((1, 3))
+    for scene in (ndvi, np.full((1, 3), 0.8, dtype=np.float32), np.full((1, 3), 0.7, dtype=np.float32)):
+        composite.add(scene)
+    assert composite.count.tolist() == [[2, 3, 2]]
+    assert np.isnan(composite.result(min_observations=3)[0, 0])
 
 
 def test_minimum_mapped_patch():
@@ -264,12 +300,16 @@ def test_patch_polygons_carry_the_area_of_their_cells():
 
 
 def test_patch_size_table_sums_cells():
-    patches = [{"kind": "loss", "cells": 35, "area_ha": 0.35}, {"kind": "loss", "cells": 120, "area_ha": 1.2},
-               {"kind": "gain", "cells": 50, "area_ha": 0.5}]
+    patches = [{"kind": "loss", "cells": 35, "area_ha": 0.35, "_woody_cells": 35},
+               {"kind": "loss", "cells": 120, "area_ha": 1.2, "_woody_cells": 60},
+               {"kind": "gain", "cells": 50, "area_ha": 0.5, "_woody_cells": 10}]
     rows = {row["min_patch_ha"]: row for row in pipeline.patch_size_rows(patches)}
     assert rows[0.25]["loss_ha"] == 1.55 and rows[0.25]["loss_patches"] == 2 and rows[0.25]["canonical"] is True
-    assert rows[0.5]["loss_ha"] == 1.2 and rows[0.5]["gain_ha"] == 0.5
-    assert rows[1.0]["gain_patches"] == 0 and rows[2.0]["loss_ha"] == 0.0
+    assert rows[0.25]["net_ha"] == -1.05 and rows[0.25]["woody_loss_ha"] == 0.95 and rows[0.25]["woody_gain_ha"] == 0.1
+    assert rows[0.5]["loss_ha"] == 1.2 and rows[0.5]["gain_ha"] == 0.5 and rows[0.5]["net_ha"] == -0.7
+    assert rows[0.5]["woody_loss_ha"] == 0.6                 # every figure follows the size, none stays behind
+    assert rows[1.0]["gain_patches"] == 0 and rows[1.0]["net_ha"] == -1.2 and rows[1.0]["woody_gain_ha"] == 0.0
+    assert rows[2.0]["loss_ha"] == 0.0 and rows[2.0]["net_ha"] == 0.0
 
 
 def test_palette_png_round_trip(tmp_path):

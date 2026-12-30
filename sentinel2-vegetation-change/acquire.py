@@ -148,7 +148,7 @@ def acquire_boundary() -> tuple[object, dict, dict]:
 def acquire_landcover(frame: dict) -> dict:
     """Rasterise the topographic land cover polygons to the 10 m analysis grid.
 
-    The polygons themselves are some 150 MB as served, so the repository keeps
+    The polygons themselves are about 45 MB of GeoJSON as served, so the repository keeps
     this class grid: a cell takes the class of the polygon that covers its
     centre. The record lists, per layer, the request, the number of features
     and the hash of every response page.
