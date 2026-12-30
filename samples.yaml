@@ -381,6 +381,53 @@ samples:
         - id: semantic_coherence
           description: Gulf of Finland to Gulf of Riga similarity >= 0.95, Tallinn to Tartu >= 0.75, and Soomaa to Endla raised bog >= 0.85 across 64 curated prototypes.
 
+  - id: tallinn-building-footprints
+    title: Tallinn building footprints against the official map
+    kind: local
+    path: tallinn-building-footprints
+    project_file: tallinn-building-footprints/project.yaml
+    live_url: https://jaakla.github.io/openmapstack-samples/tallinn-building-footprints/
+    app_type: builtin-dashboard
+    tier: canary
+    skills:
+      created_with: "0.7.0"
+      created_at: "2026-12-30"
+      upgraded_to: null
+      upgraded_at: null
+      pinned_cli: "openmapstack[geo,visual]==0.7.0"
+      requirements_file: tallinn-building-footprints/requirements.txt
+    compat:
+      baseline_mode: committed_artifacts
+      rerun_eligible_ci: true
+      note: >-
+        Built with OpenMapStack 0.7.0. The run status is warning: the blind
+        photo review is below its thresholds, so validate reports one warning
+        and no failure, and validate --strict exits with an error by design.
+        verify --rerun passes with the pinned 0.7.0 and the packages in
+        requirements.txt. Also checked with 0.6.0 validate and verify --fast.
+    reanalyze:
+      prompt: >-
+        Find out how up to date the building footprints of OpenStreetMap and
+        Overture are in Tallinn, how much of them comes from the official
+        topographic map (ETAK), and where they disagree with it today. First
+        establish how far the datasets were imported from the reference. Then
+        match footprints by overlap in EPSG:3301, report matched, outdated,
+        missing and surplus buildings by district and 500 m cell with the
+        threshold sensitivity, show what Overture adds to OpenStreetMap, and
+        cross-check with a blind orthophoto review and the census count of
+        dwelling buildings.
+      pinned_sources_dir: tallinn-building-footprints/data/source
+      expected_crs: EPSG:3301
+      invariants:
+        - id: shared_origin_first
+          description: About 93 % of OpenStreetMap buildings in Tallinn carry the 2008 import id or an official-data tag and about 23 % have a shape copied from the official map; this is stated before any completeness figure.
+        - id: matched_share
+          description: OpenStreetMap matches about 96.7 % of 45,734 core official buildings at a 50 % cover threshold (97.7 % at 30 %, 93.4 % at 70 %); Overture about 97.6 %.
+        - id: trial_cell_regression
+          description: The matching code gives 817 of 841 for OpenStreetMap and 824 of 841 for Overture on the trial square kilometre.
+        - id: photo_review_honest
+          description: The blind orthophoto review is reported with its failure; the run status stays warning while a class is below its threshold.
+
   - id: tallinn-transit
     title: Tallinn liigub
     kind: external

@@ -1,0 +1,14 @@
+dataset,evidence,label,buildings,of_buildings,share_pct
+osm,import_2008_id,Way id from the September 2008 bulk import,32399,55260,58.6
+osm,etak_id_tag,Carries an official map id (maaamet:ETAK),44398,55260,80.3
+osm,official_tag,"Any official-data tag (id, or a source tag naming Maa-amet or ADS)",48601,55260,87.9
+osm,import_or_tag,2008 import id or any official-data tag,51226,55260,92.7
+osm,etak_id_tag_current,Official map id that exists in the official map today,43785,55260,79.2
+osm,shape_identical,Shape copied: at least 90 % of vertices within 0.3 m of an official vertex,12989,55260,23.5
+osm,any_evidence,Any of the above,51279,55260,92.8
+overture,source:Esri Community Maps,Footprints taken from Esri Community Maps,1004,58943,1.7
+overture,shape_identical:Esri Community Maps,Esri Community Maps: shape copied from the official map,901,1004,89.7
+overture,source:Microsoft ML Buildings,Footprints taken from Microsoft ML Buildings,2675,58943,4.5
+overture,shape_identical:Microsoft ML Buildings,Microsoft ML Buildings: shape copied from the official map,0,2675,0.0
+overture,source:OpenStreetMap,Footprints taken from OpenStreetMap,55264,58943,93.8
+overture,shape_identical:OpenStreetMap,OpenStreetMap: shape copied from the official map,12981,55264,23.5

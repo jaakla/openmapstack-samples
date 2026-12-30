@@ -1,0 +1,4 @@
+dataset,features,invalid_geometry,overlap_pairs,duplicate_pairs,features_in_overlap
+official_map,51329,0,0,0,0
+osm,55260,0,28,20,50
+overture,58943,0,30,22,51

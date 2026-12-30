@@ -1,0 +1,565 @@
+<!doctype html>
+<html lang="en" data-oms-state="canonical">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<!--__OMS_VIEW_META__-->
+<style>
+:root {
+  color-scheme: light;
+  --surface: #ffffff; --surface-2: #f4f3f0; --line: #dddcd6; --text: #191919; --text-2: #55544f; --text-3: #7a7973;
+  --accent: #1b64be; --official: #f47230; --dataset: #00b894; --track: #e6e5e0; --meter: #257de0;
+  --warn-bg: #fff4d6; --warn-line: #c98a00; --ok: #0a8a1f; --crit: #c93636;
+}
+:root[data-theme="dark"] {
+  color-scheme: dark;
+  --surface: #191919; --surface-2: #242423; --line: #3a3a37; --text: #efefef; --text-2: #c3c2b7; --text-3: #8f8e86;
+  --accent: #84b9f3; --official: #e76624; --dataset: #00a888; --track: #33332f; --meter: #338ced;
+  --warn-bg: #3a2f10; --warn-line: #fbb315; --ok: #0aac23; --crit: #eb6263;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; overflow: hidden; }
+body { font: 14px/1.45 system-ui, -apple-system, "Segoe UI", Roboto, sans-serif; color: var(--text); background: var(--surface); display: flex; flex-direction: column; }
+header { display: flex; align-items: center; gap: 6px 10px; padding: 8px 14px; border-bottom: 1px solid var(--line); flex-wrap: wrap; }
+header h1 { font-size: 15px; margin: 0; font-weight: 650; min-width: 0; }
+.badge { font-size: 12px; padding: 1px 8px; border-radius: 10px; border: 1px solid var(--line); color: var(--text-2); white-space: nowrap; }
+.badge.ok::before { content: "✓ "; color: var(--ok); } .badge.warning::before { content: "⚠ "; color: var(--warn-line); } .badge.failed::before { content: "✕ "; color: var(--crit); }
+#exploratory { background: var(--warn-bg); border: 1px solid var(--warn-line); border-radius: 6px; padding: 3px 8px; font-size: 12.5px; display: inline-flex; align-items: center; gap: 8px; flex-wrap: wrap; }
+#exploratory[hidden] { display: none; }
+button { font: inherit; color: inherit; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 4px 10px; cursor: pointer; }
+button:hover { border-color: var(--text-3); }
+button[aria-pressed="true"] { background: var(--accent); border-color: var(--accent); color: var(--surface); }
+main { flex: 1; display: flex; min-height: 0; }
+aside { width: 460px; max-width: 100%; display: flex; flex-direction: column; border-right: 1px solid var(--line); min-height: 0; min-width: 0; }
+#controls { padding: 8px 14px; border-bottom: 1px solid var(--line); display: grid; gap: 6px; background: var(--surface-2); }
+#controls .row { display: flex; align-items: center; gap: 4px 8px; flex-wrap: wrap; }
+#controls .lbl { font-size: 12px; color: var(--text-2); min-width: 86px; }
+.seg { display: inline-flex; gap: 4px; flex-wrap: wrap; }
+nav.tabs { display: flex; border-bottom: 1px solid var(--line); }
+nav.tabs button { flex: 1; border: 0; border-radius: 0; border-bottom: 2px solid transparent; padding: 8px 2px; background: none; color: var(--text-2); min-width: 0; }
+nav.tabs button[aria-selected="true"] { color: var(--text); border-bottom-color: var(--accent); font-weight: 600; }
+.panel { display: none; overflow: auto; padding: 4px 14px 24px; flex: 1; min-height: 0; }
+.panel.on { display: block; }
+details.sec { border-bottom: 1px solid var(--line); padding: 8px 0; }
+details.sec > summary { cursor: pointer; font-weight: 600; padding: 4px 0; }
+p { margin: 6px 0; }
+.lead { font-size: 14.5px; }
+.small { font-size: 12.5px; color: var(--text-2); }
+.tiles { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.tile { background: var(--surface-2); border-radius: 8px; padding: 8px 10px; min-width: 0; }
+.tile .v { font-size: 22px; font-weight: 650; }
+.tile .l { font-size: 12px; color: var(--text-2); }
+.tile .key { display: inline-block; width: 10px; height: 10px; border-radius: 2px; margin-right: 5px; }
+.meters { display: grid; gap: 7px; margin: 8px 0; }
+.meter .name { font-size: 12.5px; display: flex; justify-content: space-between; gap: 8px; }
+.meter .name b { font-variant-numeric: tabular-nums; white-space: nowrap; }
+.meter .track { height: 8px; background: var(--track); border-radius: 4px; overflow: hidden; margin-top: 2px; }
+.meter .fill { height: 100%; background: var(--meter); border-radius: 0 4px 4px 0; }
+ol.gaps { list-style: none; padding: 0; margin: 6px 0; }
+ol.gaps li { display: grid; grid-template-columns: 24px 1fr auto; gap: 8px; align-items: baseline; padding: 5px 4px; border-radius: 6px; cursor: pointer; }
+ol.gaps li:hover, ol.gaps li:focus { background: var(--surface-2); outline: none; }
+ol.gaps .n { color: var(--text-3); font-variant-numeric: tabular-nums; }
+ol.gaps .pct { font-weight: 600; font-variant-numeric: tabular-nums; }
+.tablewrap { max-height: 360px; overflow: auto; border: 1px solid var(--line); border-radius: 6px; margin-top: 6px; }
+table { border-collapse: collapse; width: 100%; font-size: 12.5px; }
+th, td { padding: 4px 8px; border-bottom: 1px solid var(--line); text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+th { position: sticky; top: 0; background: var(--surface-2); cursor: pointer; user-select: none; font-weight: 600; z-index: 2; white-space: normal; min-width: 70px; vertical-align: bottom; }
+th:first-child, td:first-child { text-align: left; position: sticky; left: 0; background: var(--surface); z-index: 1; }
+th:first-child { z-index: 3; background: var(--surface-2); }
+td.txt, th.txt { text-align: left; white-space: normal; min-width: 150px; }
+tr.current td { background: var(--warn-bg); }
+tr.total td { font-weight: 600; }
+tr.clickable { cursor: pointer; }
+.bar { display: inline-block; height: 8px; border-radius: 0 4px 4px 0; background: var(--meter); vertical-align: middle; margin-right: 6px; }
+.dl a { margin-right: 10px; }
+a { color: var(--accent); }
+.layer { display: flex; align-items: center; gap: 8px; padding: 5px 0; position: relative; }
+.sw { width: 18px; height: 12px; border-radius: 3px; flex: none; border: 1.5px solid transparent; }
+.legend-row { display: flex; align-items: center; gap: 8px; padding: 2px 0; font-size: 12.5px; }
+.ramp { display: flex; gap: 2px; margin: 4px 0 2px; }
+.ramp span { flex: 1; height: 10px; border-radius: 2px; }
+.ramp-labels { display: flex; font-size: 11px; color: var(--text-2); }
+.ramp-labels span { flex: 1; text-align: center; }
+.warn { background: var(--warn-bg); border-left: 3px solid var(--warn-line); padding: 6px 10px; margin: 6px 0; border-radius: 0 6px 6px 0; font-size: 12.5px; }
+.card { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px; margin: 6px 0; font-size: 12.5px; overflow-wrap: anywhere; }
+.card h4 { margin: 0 0 2px; font-size: 13px; }
+.kv { color: var(--text-2); }
+.check { display: grid; grid-template-columns: 18px 1fr; gap: 6px; padding: 3px 0; font-size: 12.5px; overflow-wrap: anywhere; }
+.check .s-passed { color: var(--ok); } .check .s-warning, .check .s-not_testable { color: var(--warn-line); } .check .s-failed { color: var(--crit); }
+.findings-md h2 { font-size: 14px; margin: 10px 0 4px; }
+.findings-md p { margin: 6px 0; font-size: 13px; }
+.findings-yaml { background: var(--surface-2); border: 1px solid var(--line); border-radius: 6px; padding: 8px; font-size: 11px; overflow: auto; max-height: 260px; white-space: pre-wrap; word-break: break-word; }
+.oms-footer { border-top: 1px solid var(--line); background: var(--surface-2); padding: 6px 14px; font-size: 11px; line-height: 1.4; color: var(--text-2); display: grid; gap: 3px; max-height: 26%; overflow: auto; }
+.oms-footer p { margin: 1px 0; }
+.oms-provenance { display: grid; gap: 2px; }
+.oms-provenance summary { cursor: pointer; }
+#mapwrap { flex: 1; position: relative; min-width: 0; }
+#map { position: absolute; inset: 0; }
+#legend { position: absolute; left: 10px; bottom: 34px; background: color-mix(in srgb, var(--surface) 94%, transparent); border: 1px solid var(--line); border-radius: 8px; padding: 7px 9px; font-size: 11.5px; width: 214px; max-width: calc(100% - 20px); }
+#legend .legend-row { font-size: 11.5px; padding: 1px 0; gap: 6px; }
+#legend .small { font-size: 11px; }
+#legend h5 { margin: 0 0 2px; font-size: 12px; }
+#tip { position: absolute; pointer-events: none; background: var(--surface); border: 1px solid var(--line); border-radius: 6px; padding: 6px 8px; font-size: 12px; max-width: 270px; display: none; box-shadow: 0 2px 8px rgba(0,0,0,.18); z-index: 5; }
+.maplibregl-popup-content { background: var(--surface); color: var(--text); font: 12.5px/1.4 system-ui, sans-serif; max-width: 290px; overflow-wrap: anywhere; }
+.maplibregl-popup-content h4 { margin: 0 0 4px; font-size: 13px; }
+.maplibregl-ctrl-attrib { font-size: 10px; }
+@media (max-width: 860px) {
+  /* Small screens: one scrolling page, map first. */
+  html, body { height: auto; overflow: visible; }
+  body { display: block; }
+  main { display: flex; flex-direction: column-reverse; }
+  #mapwrap { flex: none; height: 56vh; min-height: 280px; }
+  aside { width: 100%; border-right: 0; border-top: 1px solid var(--line); display: block; }
+  .panel { overflow: visible; }
+  .panel.on { display: block; }
+  #legend { display: none; }
+  header h1 { font-size: 13.5px; }
+  .oms-footer { max-height: none; }
+  .tablewrap { max-height: 320px; }
+}
+@media (max-width: 400px) {
+  header { padding: 6px 10px; } #controls, .panel { padding-left: 10px; padding-right: 10px; }
+  #controls .lbl { min-width: 100%; }
+  button { padding: 3px 8px; }
+  nav.tabs button { font-size: 12.5px; padding: 8px 0; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <span class="badge" id="status"></span>
+  <span class="badge" id="runbadge"></span>
+  <span id="exploratory" data-oms-exploratory hidden><span>Sensitivity view – not the accepted rule</span><button id="reset" type="button" data-oms-reset data-testid="canonical-reset">Reset to accepted rule</button></span>
+</header>
+<main>
+  <aside>
+    <div id="controls">
+      <div class="row"><span class="lbl" id="lbl-dataset"></span><div class="seg" role="group" aria-labelledby="lbl-dataset" data-oms-control="dataset" id="ctl-dataset"></div></div>
+      <div class="row"><span class="lbl" id="lbl-measure"></span><div class="seg" role="group" aria-labelledby="lbl-measure" data-oms-control="measure" id="ctl-measure"></div></div>
+      <div class="row"><span class="lbl" id="lbl-cover"></span><div class="seg" role="group" aria-labelledby="lbl-cover" data-oms-control="cover_threshold" id="ctl-cover"></div></div>
+    </div>
+    <nav class="tabs" role="tablist" id="tabs"></nav>
+    <section class="panel" role="tabpanel" id="tab-analysis"></section>
+    <section class="panel" role="tabpanel" id="tab-findings" data-testid="findings-panel"></section>
+    <section class="panel" role="tabpanel" id="tab-map"></section>
+    <section class="panel" role="tabpanel" id="tab-provenance"></section>
+    <footer class="oms-footer">
+      <!--__OMS_PROVENANCE__-->
+      <!--__OMS_CREDITS__-->
+    </footer>
+  </aside>
+  <div id="mapwrap"><div id="map" data-testid="map"></div><div id="legend"></div><div id="tip"></div></div>
+</main>
+<script src="vendor/maplibre-gl.js"></script>
+<script>
+"use strict";
+const P = /*__PAYLOAD__*/null;
+const $ = (id) => document.getElementById(id);
+const fmt = (n, d = 0) => n == null ? "–" : Number(n).toLocaleString("en-GB", { maximumFractionDigits: d, minimumFractionDigits: d });
+const esc = (s) => String(s ?? "").replace(/[&<>"]/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;" }[c]));
+const F = P.facts, D = F.dates;
+const NAME = { osm: "OpenStreetMap", overture: "Overture" };
+const DATE = { osm: D.osm, overture: `release ${D.overture_release}` };
+const CANON = { dataset: "osm", measure: "count", cover: 50 };
+const state = { ...CANON, groups: {} };
+const isCanonical = () => state.cover === CANON.cover;
+const rows = (key) => P.tables[key].rows;
+const districtRow = (ds, name) => rows("district_summary").find((r) => r.dataset === ds && r.district === name);
+const sensRow = (ds, cover) => rows("sensitivity").find((r) => r.dataset === ds && r.link_share_pct === 30 && r.cover_share_pct === cover);
+const sumRow = (measure) => rows("city_summary").find((r) => r.measure === measure);
+
+// ---------- header ----------
+$("title").textContent = P.project.title;
+const st = P.run.status;
+$("status").textContent = st === "passed" ? "Validated" : st === "warning" ? "Validated with warnings" : "Validation failed";
+$("status").classList.add(st === "passed" ? "ok" : st);
+$("runbadge").textContent = P.run.id;
+$("reset").onclick = () => { Object.assign(state, CANON); refresh(); };
+
+// ---------- controls: open at the accepted rule ----------
+const ctl = (kind, id) => P.controls[kind].find((c) => c.id === id);
+const OPTION_LABEL = { osm: "OpenStreetMap", overture: "Overture", count: "Buildings", area: "Footprint area", 30: "30 %", 50: "50 %", 70: "70 %" };
+function segmented(host, label, control, key, cast) {
+  $(label).textContent = control.label;
+  control.options.forEach((value) => {
+    const b = document.createElement("button");
+    b.type = "button"; b.textContent = OPTION_LABEL[value]; b.dataset.omsValue = String(value);
+    b.onclick = () => { state[key] = cast(value); refresh(); };
+    $(host).append(b);
+  });
+}
+segmented("ctl-dataset", "lbl-dataset", ctl("variants", "dataset"), "dataset", String);
+segmented("ctl-measure", "lbl-measure", ctl("variants", "measure"), "measure", String);
+segmented("ctl-cover", "lbl-cover", ctl("filters", "cover_threshold"), "cover", Number);
+
+// ---------- tabs ----------
+P.layout.sidebar.tabs.forEach((t, i) => {
+  const b = document.createElement("button");
+  b.type = "button"; b.setAttribute("role", "tab"); b.textContent = t.title; b.id = `tabbtn-${t.id}`;
+  b.setAttribute("aria-controls", `tab-${t.id}`); b.setAttribute("aria-selected", i === 0);
+  $(`tab-${t.id}`).setAttribute("aria-labelledby", b.id);
+  b.onclick = () => {
+    document.querySelectorAll("#tabs button").forEach((x) => x.setAttribute("aria-selected", x === b));
+    document.querySelectorAll(".panel").forEach((x) => x.classList.toggle("on", x.id === `tab-${t.id}`));
+  };
+  $("tabs").append(b);
+});
+$("tab-analysis").classList.add("on");
+const section = (id, title, open = true) => `<details class="sec" ${open ? "open" : ""} id="sec-${id}" data-testid="${id}"><summary>${esc(title)}</summary><div class="body"></div></details>`;
+const body = (id) => document.querySelector(`#sec-${id} .body`);
+$("tab-analysis").innerHTML = section("origin", "Read first: where this data comes from") + section("summary", "Answer")
+  + section("lag", "How up to date") + section("worst_gaps", "Worst gaps") + section("district_table", "By district")
+  + section("overture", "What Overture adds to OpenStreetMap", false) + section("quality", "Position, heights, attributes, validity", false)
+  + section("sensitivity", "Sensitivity to the thresholds", false) + section("cross_checks", "Cross-checks", false)
+  + section("assumptions", "Assumptions", false) + `<details class="sec" open id="sec-warnings" data-testid="warnings"><summary>Known limits</summary><div class="body"></div></details>`;
+$("tab-findings").innerHTML = section("findings_metadata", "Findings metadata") + section("findings_narrative", "Narrative")
+  + section("findings_evidence", "Bound evidence") + section("findings_frontmatter", "Raw YAML frontmatter", false);
+$("tab-map").innerHTML = section("layer_controls", "Layers") + section("legend", "Legend") + section("basemap", "Basemap");
+$("tab-provenance").innerHTML = section("credits", "Credits") + section("provenance", "Sources") + section("validation", "Validation")
+  + section("outputs", "Outputs and licences", false) + section("run_record", "Run record and processing steps", false);
+
+// ---------- origin: shown before any completeness figure ----------
+const origin = (evidence) => rows("origin").find((r) => r.evidence === evidence);
+const meter = (label, pct, note) => `<div class="meter"><div class="name"><span>${esc(label)}${note ? ` <span class="small">${esc(note)}</span>` : ""}</span><b>${fmt(pct, 1)} %</b></div><div class="track"><div class="fill" style="width:${Math.max(0, Math.min(100, pct))}%"></div></div></div>`;
+function renderOrigin() {
+  const o = (k) => origin(k).share_pct;
+  const sources = rows("overture_additions_table");
+  body("origin").innerHTML = `<p class="lead">Most of these footprints descend from the official map itself. So the shares below this section show how closely the datasets <b>follow</b> the official map, not how accurate they are on their own.</p>
+    <p class="small"><b>OpenStreetMap</b>, ${fmt(F.origin.osm_buildings_in_city)} buildings in Tallinn:</p>
+    <div class="meters">${meter("2008 import id or any official-data tag", o("import_or_tag"))}${meter("Carries an official map id", o("etak_id_tag"))}
+    ${meter("Way id from the September 2008 bulk import", o("import_2008_id"))}${meter("Shape copied from today's official map", o("shape_identical"), `(chance: ${fmt(F.origin.vertex_chance_level_pct, 1)} % per vertex)`)}</div>
+    <p class="small"><b>Overture</b>, ${fmt(F.counts.overture_in_city)} buildings, by origin:</p>
+    <div class="meters">${sources.map((s) => meter(s.source, s.share_pct, s.source === "OpenStreetMap" ? `(as of ${D.overture_osm_content})` : `(${fmt(s.shape_identical_pct, 0)} % copied from the official map)`)).join("")}</div>
+    <p class="small">An official id or address tag shows a link to official data, not that the shape was copied; the copied-shape share is the direct evidence on shape. ${fmt(F.heights.osm.equal_pct, 1)} % of the comparable OpenStreetMap heights equal the official height.</p>`;
+}
+
+// ---------- answer ----------
+const KEY = `<span class="key" style="background:var(--official)"></span>`, KEY2 = `<span class="key" style="background:var(--dataset)"></span>`;
+function renderSummary() {
+  const ds = state.dataset, city = districtRow(ds, "Tallinn"), s = sensRow(ds, state.cover), area = state.measure === "area";
+  const pct = area ? s.matched_area_pct : s.matched_pct;
+  const canon = isCanonical();
+  const sub = (count, m2) => canon && area ? `${fmt(m2)} m²` : fmt(count);
+  body("summary").innerHTML = `<p class="lead">${NAME[ds]} (${esc(DATE[ds])}) matches <b>${fmt(s.matched)}</b> of <b>${fmt(s.core_reference)}</b> core official buildings of ${esc(D.official_map_retrieved)}.</p>
+    <div class="tiles">
+      <div class="tile"><div class="v">${fmt(pct, 2)} %</div><div class="l">matched, by ${area ? "footprint area" : "number of buildings"}${canon ? "" : ` · cover threshold ${state.cover} %`}</div></div>
+      <div class="tile"><div class="v">${canon && area ? sub(city.missing, city.missing_area_m2) : fmt(s.missing)}</div><div class="l">${KEY}missing: nothing in ${NAME[ds]} overlaps</div></div>
+      <div class="tile"><div class="v">${canon && area ? sub(city.outdated_shape, city.outdated_shape_area_m2) : fmt(s.outdated_shape)}</div><div class="l">${KEY}outdated shape: linked, under ${state.cover} % covered</div></div>
+      <div class="tile"><div class="v">${sub(city.surplus, city.surplus_area_m2)}</div><div class="l">${KEY2}surplus: ${fmt(city.surplus_pct, 1)} % of comparable ${NAME[ds]} footprints have no official building${canon ? "" : " (accepted rule)"}</div></div>
+    </div>
+    <p class="small">Core official buildings are 20 m² or more, standing, and not listed as planned or under construction. Reported apart: ${fmt(F.counts.scope.under_20_m2)} under 20 m², ${fmt(F.counts.scope.planned_or_under_construction)} planned or under construction, ${fmt(F.counts.scope.not_a_standing_building)} ruins, foundations and building sites. ${fmt(city.surplus_on_other_official_structure)} of the surplus footprints lie on a canopy, greenhouse or underground building of the official map.</p>`;
+}
+
+// ---------- lag ----------
+function renderLag() {
+  const ds = state.dataset, f = F.freshness[ds];
+  body("lag").innerHTML = `<p>Of the ${fmt(f.last_12_months)} core official buildings whose geometry changed in the last 12 months, ${NAME[ds]} matches <b>${fmt(f.last_12_months_matched_pct, 1)} %</b>; of the ${fmt(f.last_24_months)} changed in 24 months, <b>${fmt(f.last_24_months_matched_pct, 1)} %</b>.</p><div id="lag-table"></div>
+    <p class="small">The year is the last change of the official geometry, not the year of construction. Overture's OpenStreetMap content is of ${esc(D.overture_osm_content)}.</p>`;
+  renderTable("lag_by_year", $("lag-table"), { columns: ["geometry_year", "core_reference", `${ds}_matched_pct`, `${ds}_missing`], bar: `${ds}_matched_pct`, barFrom: 70, sortDir: -1 });
+}
+
+// ---------- worst gaps ----------
+function renderGaps() {
+  body("worst_gaps").innerHTML = `<p class="small">500 m cells with at least ${F.parameters.min_cell_buildings} core official buildings where OpenStreetMap matches the smallest share (accepted rule). Click to zoom; the link opens the place on openstreetmap.org.</p>
+    <ol class="gaps">${rows("worst_cells").slice(0, 12).map((r) => `<li tabindex="0" data-id="${esc(r.cell_id)}"><span class="n">${r.rank}</span><span><b>${esc(r.district)}</b> · ${fmt(r.osm_missing)} missing, ${fmt(r.osm_outdated_shape)} outdated of ${fmt(r.core_reference)}<br>
+      <span class="small">${esc(r.cell_id)} · Overture ${fmt(r.overture_matched_pct, 1)} % · <a href="${esc(r.osm_map_url)}" target="_blank" rel="noopener">map</a></span></span><span class="pct">${fmt(r.osm_matched_pct, 1)} %</span></li>`).join("")}</ol><div id="gaps-table"></div>`;
+  body("worst_gaps").querySelectorAll("li[data-id]").forEach((li) => {
+    const go = (e) => { if (e.target.tagName === "A") return; const f = P.data.cells.features.find((x) => x.properties.cell_id === li.dataset.id); if (f) map.fitBounds(bboxOf(f.geometry), { padding: 80, maxZoom: 16 }); };
+    li.onclick = go; li.onkeydown = (e) => { if (e.key === "Enter") go(e); };
+  });
+  $("gaps-table").innerHTML = downloads("worst_cells");
+}
+
+// ---------- tables: rows come from the files the downloads link to ----------
+const downloads = (key) => `<div class="dl small">${esc(P.tables[key].title)} · ${P.tables[key].rows.length} rows · ${P.tables[key].downloads.map((d) => `<a href="${esc(d.href)}" download>${d.format.toUpperCase()}</a>`).join("")}</div>`;
+const sortState = {};
+function renderTable(key, target, opts = {}) {
+  const t = P.tables[key];
+  const cols = opts.columns ? opts.columns.map((n) => t.columns.find((c) => c.name === n)) : t.columns;
+  const s = sortState[key + (opts.id || "")] ??= { col: opts.sort || t.default_sort, dir: opts.sortDir || 1 };
+  let data = opts.filter ? t.rows.filter(opts.filter) : [...t.rows];
+  if (!opts.keepOrder) data.sort((a, b) => {
+    const x = a[s.col], y = b[s.col];
+    return (x == null) - (y == null) || (typeof x === "number" ? (x - y) : String(x).localeCompare(String(y))) * s.dir;
+  });
+  if (opts.last) data = [...data.filter((r) => !opts.last(r)), ...data.filter(opts.last)];
+  const head = cols.map((c) => `<th data-c="${c.name}" class="${c.type === "string" && c !== cols[0] ? "txt" : ""}" title="Sort">${esc(opts.labels?.[c.name] || c.label || c.name)}${c.unit ? ` <span class="small">${esc(c.unit)}</span>` : ""}${s.col === c.name && !opts.keepOrder ? (s.dir > 0 ? " ▲" : " ▼") : ""}</th>`).join("");
+  const cell = (r, c) => {
+    const v = r[c.name];
+    if (v == null || v === "") return "–";
+    if (c.type === "boolean") return v === true || v === "True" ? "✓" : "✕";
+    if (c.type === "string") return /^https?:\/\//.test(v) ? `<a href="${esc(v)}" target="_blank" rel="noopener">open</a>` : esc(opts.values?.[c.name]?.[v] ?? v);
+    const digits = c.type === "integer" ? 0 : c.unit === "%" ? (opts.digits ?? 1) : c.unit === "m" ? 2 : c.unit === "m²" ? 0 : Number.isInteger(v) ? 0 : 3;
+    const text = c.name.endsWith("_year") ? String(v) : fmt(v, digits);
+    if (c.name !== opts.bar) return text;
+    const from = opts.barFrom ?? 0;
+    return `<span class="bar" style="width:${Math.round(48 * Math.max(0, v - from) / (100 - from))}px"></span>${text}`;
+  };
+  const bodyRows = data.map((r) => `<tr class="${opts.current?.(r) ? "current" : ""} ${opts.total?.(r) ? "total" : ""} ${opts.onRow ? "clickable" : ""}" data-k="${esc(r[cols[0].name])}">${cols.map((c) => `<td class="${c.type === "string" && c !== cols[0] ? "txt" : ""}">${cell(r, c)}</td>`).join("")}</tr>`).join("");
+  target.innerHTML = `${opts.note ? `<p class="small">${opts.note}</p>` : ""}${downloads(key)}
+    <div class="tablewrap" style="${opts.maxHeight ? `max-height:${opts.maxHeight}px` : ""}"><table><thead><tr>${head}</tr></thead><tbody>${bodyRows}</tbody></table></div>`;
+  if (!opts.keepOrder) target.querySelectorAll("th").forEach((th) => th.onclick = () => {
+    s.dir = s.col === th.dataset.c ? -s.dir : (cols.find((c) => c.name === th.dataset.c).type === "string" ? 1 : -1);
+    s.col = th.dataset.c; renderTable(key, target, opts);
+  });
+  if (opts.onRow) target.querySelectorAll("tbody tr").forEach((tr) => tr.onclick = () => opts.onRow(tr.dataset.k));
+}
+function renderDistricts() {
+  const ds = state.dataset, area = state.measure === "area";
+  const columns = area ? ["district", "core_area_m2", "matched_area_pct", "outdated_shape_area_m2", "missing_area_m2", "surplus_area_m2"]
+    : ["district", "core_reference", "matched_pct", "outdated_shape", "missing", "surplus", "surplus_pct"];
+  renderTable("district_summary", body("district_table"), {
+    id: ds + state.measure, columns, filter: (r) => r.dataset === ds, sort: area ? "matched_area_pct" : "matched_pct", digits: 2,
+    last: (r) => r.district === "Tallinn", total: (r) => r.district === "Tallinn", bar: area ? "matched_area_pct" : "matched_pct", barFrom: 90,
+    note: `${NAME[ds]}, accepted rule, by ${area ? "footprint area" : "number of buildings"}${isCanonical() ? "" : " – this table does not follow the cover threshold"}. Click a row to zoom. The file holds every measure for both datasets.`,
+    onRow: (name) => { const f = P.data.districts.features.find((x) => x.properties.district === name); map.fitBounds(f ? bboxOf(f.geometry) : cityBounds, { padding: f ? 40 : cityPadding() }); },
+  });
+}
+function renderOverture() {
+  const t = rows("overture_additions_table"), extra = t.filter((r) => r.source !== "OpenStreetMap");
+  const sum = (k) => extra.reduce((a, r) => a + r[k], 0), O = F.overture, o = F.headline.osm, v = F.headline.overture;
+  body("overture").innerHTML = `<p>Overture is OpenStreetMap plus ${fmt(sum("buildings"))} footprints from other origins. They match <b>${fmt(sum("fills_osm_gap"))}</b> core official buildings that OpenStreetMap does not match, and <b>${fmt(sum("surplus"))}</b> comparable ones have no official building.</p>
+    <div id="overture-table"></div>
+    <p class="small">Overture as a whole matches ${fmt(v.matched_pct, 2)} % of the core official buildings (OpenStreetMap: ${fmt(o.matched_pct, 2)} %), although its OpenStreetMap content is of ${esc(D.overture_osm_content)}, ${D.days_overture_osm_content_to_official_map} days before the official snapshot. Of its ${fmt(O.osm_part)} OpenStreetMap footprints, ${fmt(O.osm_part_same_version)} are the same object version as in the OpenStreetMap snapshot of ${esc(D.osm)}.</p>`;
+  renderTable("overture_additions_table", $("overture-table"), { columns: ["source", "buildings", "median_area_m2", "comparable", "matched", "surplus", "fills_osm_gap", "shape_identical_pct", "with_height_pct"], digits: 0 });
+}
+function renderQuality() {
+  const keep = ["offset_identical_n", "offset_identical_median_m", "offset_other_n", "offset_other_median_m", "offset_other_p90_m", "iou_other_median",
+    "height_pct", "height_equal_pct", "levels_pct", "specific_use_pct", "invalid_geometry", "duplicate_pairs", "overlap_pairs"];
+  const line = (m) => { const r = sumRow(m), d = r.unit === "%" ? 1 : r.unit === "m" ? 2 : r.unit === "ratio" ? 3 : 0; return `<tr><td class="txt">${esc(r.label)} <span class="small">${esc(r.unit)}</span></td><td>${fmt(r.osm, d)}</td><td>${fmt(r.overture, d)}</td></tr>`; };
+  body("quality").innerHTML = `<p class="small">Position is only meaningful for shapes that are <b>not</b> copies of the official map. Heights are <b>largely imported</b> from official data.</p>
+    <div class="tablewrap"><table><thead><tr><th class="txt">Measure</th><th>OpenStreetMap</th><th>Overture</th></tr></thead><tbody>${keep.map(line).join("")}</tbody></table></div>
+    ${downloads("city_summary")}<div id="validity-table"></div>`;
+  renderTable("validity", $("validity-table"), { values: { dataset: { official_map: "Official map", osm: "OpenStreetMap", overture: "Overture" } }, keepOrder: true });
+}
+function renderSensitivity() {
+  renderTable("sensitivity", body("sensitivity"), {
+    id: state.dataset, columns: ["cover_share_pct", "link_share_pct", "matched", "outdated_shape", "missing", "matched_pct", "matched_area_pct"],
+    filter: (r) => r.dataset === state.dataset, digits: 2, keepOrder: true, current: (r) => r.link_share_pct === 30 && r.cover_share_pct === state.cover,
+    note: `${NAME[state.dataset]}. The accepted rule links footprints at 30 % of the smaller one and matches at 50 % cover. The cover threshold matters more than the link threshold.`,
+  });
+}
+function renderChecks() {
+  const photo = P.validation.checks.find((c) => c.id === "photo_review_confirms_official_map"), census = P.validation.checks.find((c) => c.id === "census_dwelling_buildings_agree");
+  const mark = (c) => `<span class="badge ${c.status === "passed" ? "ok" : c.status}">${esc(c.status)}</span>`;
+  body("cross_checks").innerHTML = `<p><b>1. Photo review</b> ${mark(photo)}<br><span class="small">${F.photo.cases} cases drawn at random by class, judged on the 2025 orthophoto (${esc(D.photo)}) by <b>one AI reader who did not see the class</b>. No person has checked the verdicts. The question: does the photo agree with the official map at this outline?${photo.reason ? ` ${esc(photo.reason)}` : ""}</span></p>
+    <div id="photo-table"></div>
+    <p class="small">Verdicts: ${Object.entries(P.verdict_text).map(([k, v]) => `<b>${esc(k.replaceAll("_", " "))}</b> – ${esc(v.toLowerCase())}`).join("; ")}.</p>
+    <details><summary class="small">All ${F.photo.cases} cases with verdicts and links, for spot checks</summary><div id="cases-table"></div></details>
+    <p><b>2. Dwelling buildings against the 2021 census</b> ${mark(census)}<br><span class="small">Reference buildings that the Building Register lists as existing dwellings, against the census count of residential buildings with dwellings. The census is register based, so this checks the register join, not the footprints.${census.reason ? ` ${esc(census.reason)}` : ""}</span></p>
+    <div id="census-table"></div>`;
+  const cls = { matched: "Matched", missing_or_outdated: "Missing or outdated", surplus_or_shape_differs: "Surplus or differing" };
+  renderTable("photo_check_summary", $("photo-table"), { columns: ["sample_class", "cases", "official_map_confirmed", "confirmed_pct", "ci95_low_pct", "ci95_high_pct", "required_pct", "passed", "confirmed_of_decided_pct", "building", "building_other_shape", "other_structure", "nothing", "unclear"], values: { sample_class: cls }, keepOrder: true, digits: 0 });
+  renderTable("photo_check_cases", $("cases-table"), { columns: ["case_id", "sample_class", "pipeline_result", "verdict", "official_map_confirmed", "district", "area_m2", "photo_url", "osm_map_url", "note"], values: { sample_class: cls }, maxHeight: 300 });
+  renderTable("census_check", $("census-table"), { columns: ["area", "census_2021_residential_buildings", "reference_existing_dwelling_buildings", "difference_pct", "within_tolerance"], keepOrder: true });
+}
+body("assumptions").innerHTML = `<p class="small"><b>Objective.</b> ${esc(P.interpretation.objective)}</p>` + P.interpretation.assumptions.map((a) =>
+  `<div class="card"><h4>${esc(a.id)}</h4>${esc(a.statement)}<div class="kv">Why: ${esc(a.rationale)}</div></div>`).join("");
+body("warnings").innerHTML = P.warnings.map((w) => `<div class="warn"><b>${esc(w.id)} · ${esc(w.severity)}</b> – ${esc(w.statement)}<br><span class="kv">What is done about it: ${esc(w.mitigation)}</span></div>`).join("");
+
+// ---------- findings tab ----------
+(function () {
+  const fd = P.findings;
+  if (!fd) { $("tab-findings").innerHTML = `<p class="small">No findings artifact.</p>`; return; }
+  const meta = fd.metadata, linkOf = (p) => `<a href="${esc(p)}">${esc(p)}</a>`;
+  body("findings_metadata").innerHTML = `<div class="card"><div class="kv">Schema: <code>${esc(meta.schema)}</code> · run <code>${esc(meta.run_id)}</code> · validation <b>${esc(meta.validation.status)}</b></div>
+    <div class="kv">Scope: ${esc(meta.scope)}</div><div class="kv">Artifact: ${linkOf(fd.path)} · ${linkOf(meta.validation_report)}</div></div>`;
+  body("findings_narrative").innerHTML = `<div class="findings-md"><p><b>${esc(meta.question)}</b></p>` + meta.findings.map((f) =>
+    `<h2>${esc(f.id)}</h2><p>${esc(f.statement)}</p>${(f.limitations || []).map((l) => `<p class="small">Limitation: ${esc(l)}</p>`).join("")}`).join("") + `</div>`;
+  body("findings_evidence").innerHTML = meta.findings.map((f) => `<div class="card"><h4>${esc(f.id)}</h4>${f.evidence.map((k) =>
+    (meta.evidence[k]?.files || []).map((x) => `<div class="kv"><b>${esc(k)}</b>: ${linkOf(x.path)}</div>`).join("")).join("")}</div>`).join("");
+  body("findings_frontmatter").innerHTML = `<pre class="findings-yaml">${esc(fd.frontmatter_yaml)}</pre>`;
+})();
+
+// ---------- provenance ----------
+const dt = new Date(P.run.completed_at), pad = (n) => String(n).padStart(2, "0");
+const au = P.project.author;
+body("credits").innerHTML = `<p>Made with AI using the free <a href="${esc(P.project.generated_with.url)}" target="_blank" rel="noopener">OpenMapStack toolkit</a>.</p>
+  <p>Analysis made: ${pad(dt.getUTCDate())}.${pad(dt.getUTCMonth() + 1)}.${dt.getUTCFullYear()} ${pad(dt.getUTCHours())}:${pad(dt.getUTCMinutes())} UTC</p>
+  <p>Author: ${esc(au.name)}, <a href="mailto:${esc(au.email)}">${esc(au.email)}</a></p>`;
+body("provenance").setAttribute("data-testid", "provenance");
+body("provenance").innerHTML = P.sources.map((s) => `<div class="card"><h4>${esc(s.dataset)}</h4>${esc(s.provider)}
+  <div class="kv">Version: ${esc(s.version)} · retrieved ${esc(s.retrieved_at.slice(0, 16).replace("T", " "))} UTC${s.rows ? ` · ${fmt(s.rows)} rows` : ""} · <code>${esc(s.file)}</code></div>
+  <div class="kv">Licence: ${s.license_url ? `<a href="${esc(s.license_url)}" target="_blank" rel="noopener">${esc(s.license)}</a>` : esc(s.license)}${s.attribution ? ` · ${esc(s.attribution)}` : ""}
+   · <a href="${esc(s.url.startsWith("s3://") ? "https://docs.overturemaps.org/" : s.url)}" target="_blank" rel="noopener">source</a></div>
+  <div class="kv">Why this source: ${esc(s.rationale)}</div></div>`).join("");
+const sym = { passed: "✓", warning: "⚠", not_testable: "?", failed: "✕" };
+body("validation").innerHTML = `<p class="small">Run status: <b>${esc(P.validation.status)}</b>. ${P.validation.checks.length} checks; a warning is never shown as a pass.</p>` +
+  P.validation.checks.map((c) => `<div class="check"><span class="s-${c.status}">${sym[c.status]}</span><span><b>${esc(c.id)}</b> – ${esc(c.status)}${c.reason ? `<br><span class="kv">${esc(c.reason)}</span>` : ""}${c.note ? `<br><span class="kv">${esc(c.note)}</span>` : ""}${c.problems?.length ? `<br><span class="kv">${esc(c.problems.join("; "))}</span>` : ""}</span></div>`).join("");
+body("outputs").innerHTML = P.outputs.filter((o) => o.kind !== "document" || o.key === "findings").map((o) => `<div class="check"><span></span><span><a href="${esc(o.path)}">${esc(o.path)}</a> – ${esc(o.format)}${o.license ? `<br><span class="kv">${esc(o.license)}</span>` : ""}</span></div>`).join("");
+body("run_record").innerHTML = `<div class="card"><h4>${esc(P.run.id)}</h4><div class="kv">Record: <a href="runs/${esc(P.run.id)}.json">runs/${esc(P.run.id)}.json</a> ·
+  report: <a href="validation/latest-report.json">validation/latest-report.json</a> · <a href="project.yaml">project.yaml</a></div>
+  <div class="kv">${fmt(F.counts.reference_in_city)} official buildings, ${fmt(F.counts.osm_in_city)} OpenStreetMap and ${fmt(F.counts.overture_in_city)} Overture footprints with their centroid in Tallinn; matched in ${esc(F.analysis_crs)}.</div></div>
+  <ol class="small">${P.steps.map((s) => `<li><code>${esc(s.id)}</code> – ${esc(s.operation.replaceAll("_", " "))}${s.crs ? ` (${esc(s.crs)})` : ""}</li>`).join("")}</ol>`;
+
+// ---------- map ----------
+const C = P.style;
+const dark = () => matchMedia("(prefers-color-scheme: dark)").matches;
+const pal = () => ({ gap: dark() ? C.gap_dark : C.gap_light, official: dark() ? C.official_dark : C.official_light, dataset: dark() ? C.candidate_dark : C.candidate_light });
+const styleUrl = () => (dark() ? P.basemap.dark_url : P.basemap.url);
+function bboxOf(geometry) {
+  let b = [180, 90, -180, -90];
+  const walk = (c) => typeof c[0] === "number" ? (b = [Math.min(b[0], c[0]), Math.min(b[1], c[1]), Math.max(b[2], c[0]), Math.max(b[3], c[1])]) : c.forEach(walk);
+  walk(geometry.coordinates); return [[b[0], b[1]], [b[2], b[3]]];
+}
+// Points for the small scales, where a footprint is smaller than a pixel: the middle of each footprint's bounding box.
+const POINTS = { type: "FeatureCollection", features: P.data.disagreements.features.map((f) => {
+  const b = bboxOf(f.geometry);
+  return { type: "Feature", properties: f.properties, geometry: { type: "Point", coordinates: [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2] } };
+}) };
+const cityBounds = bboxOf({ coordinates: P.data.districts.features.map((f) => f.geometry.coordinates) });
+// One label per district, in the middle of its largest part (a district may include islands).
+const LABELS = { type: "FeatureCollection", features: P.data.districts.features.map((f) => {
+  const parts = f.geometry.type === "MultiPolygon" ? f.geometry.coordinates : [f.geometry.coordinates];
+  const size = (part) => { const b = bboxOf({ coordinates: part }); return (b[1][0] - b[0][0]) * (b[1][1] - b[0][1]); };
+  const b = bboxOf({ coordinates: parts.reduce((a, c) => size(c) > size(a) ? c : a) });
+  return { type: "Feature", properties: { district: f.properties.district }, geometry: { type: "Point", coordinates: [(b[0][0] + b[1][0]) / 2, (b[0][1] + b[1][1]) / 2] } };
+}) };
+const wide = () => matchMedia("(min-width: 861px)").matches;
+document.documentElement.dataset.theme = dark() ? "dark" : "light";
+const cityPadding = () => (wide() ? { top: 24, right: 24, bottom: 30, left: 240 } : 16);
+const map = new maplibregl.Map({ container: "map", style: styleUrl(), bounds: cityBounds, fitBoundsOptions: { padding: cityPadding() }, attributionControl: false });
+map.addControl(new maplibregl.AttributionControl({ compact: !wide(), customAttribution: `${P.basemap.attribution} · Official map: Republic of Estonia Land and Spatial Development Board ${D.official_map_retrieved.split("-").reverse().join(".")} · Overture Maps Foundation` }));
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-right");
+map.addControl(new maplibregl.ScaleControl({ unit: "metric" }), "bottom-right");
+
+// Analysis overlays use their own "oms-" names so that a basemap style never collides with them.
+const GROUP_LAYERS = {
+  completeness: ["oms-cells", "oms-cells-line"],
+  official_only: ["oms-official-fill", "oms-official-line", "oms-official-dot"],
+  dataset_only: ["oms-dataset-fill", "oms-dataset-line", "oms-dataset-dot"],
+  context: ["oms-districts-line", "oms-districts-label"],
+};
+P.layer_groups.forEach((g) => state.groups[g.id] = g.default_open !== false);
+const cellField = () => `${state.dataset}_${state.measure === "area" ? "area_pct" : "pct"}_${state.cover}`;
+function cellColour() {
+  const gap = ["-", 100, ["get", cellField()]], p = pal().gap, b = C.gap_breaks;
+  return ["case", ["!", ["get", "enough_buildings"]], C.too_few, ["step", gap, p[0], b[0], p[1], b[1], p[2], b[2], p[3], b[3], p[4]]];
+}
+const officialFilter = (cls) => ["all", ["==", ["get", "layer"], "official"], ["==", ["get", state.dataset], cls]];
+// An OpenStreetMap footprint that Overture repeats with the same result is stored once and flagged.
+const datasetFilter = (cls) => state.dataset === "osm" ? ["all", ["==", ["get", "layer"], "osm"], ["==", ["get", "osm"], cls]]
+  : ["any", ["all", ["==", ["get", "layer"], "overture"], ["==", ["get", "overture"], cls]],
+     ["all", ["==", ["get", "layer"], "osm"], ["==", ["get", "also_in_overture"], true], ["==", ["get", "osm"], cls]]];
+function addOverlays() {
+  const fontLayer = map.getStyle().layers.find((l) => l.layout && l.layout["text-font"]);
+  const font = fontLayer ? fontLayer.layout["text-font"] : ["Noto Sans Regular"];
+  const ink = dark() ? "#efefef" : "#191919", halo = dark() ? "#191919" : "#ffffff", p = pal();
+  const src = (id, data) => { if (!map.getSource(id)) map.addSource(id, { type: "geojson", data }); };
+  src("oms-cells", P.data.cells); src("oms-districts", P.data.districts); src("oms-dis", P.data.disagreements); src("oms-dis-pt", POINTS);
+  src("oms-district-labels", LABELS);
+  const add = (layer) => { if (!map.getLayer(layer.id)) map.addLayer(layer); };
+  add({ id: "oms-cells", type: "fill", source: "oms-cells", paint: { "fill-color": cellColour(), "fill-opacity": ["interpolate", ["linear"], ["zoom"], 12, 0.78, 15, 0.3], "fill-outline-color": "rgba(0,0,0,0)" } });
+  add({ id: "oms-cells-line", type: "line", source: "oms-cells", minzoom: 11, paint: { "line-color": halo, "line-width": 1 } });
+  add({ id: "oms-districts-line", type: "line", source: "oms-districts", paint: { "line-color": dark() ? "#c3c2b7" : C.district_line, "line-width": 1.4, "line-opacity": 0.8 } });
+  add({ id: "oms-official-fill", type: "fill", source: "oms-dis", minzoom: 13, paint: { "fill-color": p.official, "fill-opacity": 0.85 } });
+  add({ id: "oms-official-line", type: "line", source: "oms-dis", minzoom: 13, paint: { "line-color": p.official, "line-width": 2 } });
+  add({ id: "oms-dataset-fill", type: "fill", source: "oms-dis", minzoom: 13, paint: { "fill-color": p.dataset, "fill-opacity": 0.85 } });
+  add({ id: "oms-dataset-line", type: "line", source: "oms-dis", minzoom: 13, paint: { "line-color": p.dataset, "line-width": 2 } });
+  const dot = { "circle-radius": ["interpolate", ["linear"], ["zoom"], 8, 0.7, 10, 1.3, 13, 3.4], "circle-stroke-color": halo, "circle-stroke-width": ["interpolate", ["linear"], ["zoom"], 11, 0, 12.5, 1] };
+  add({ id: "oms-dataset-dot", type: "circle", source: "oms-dis-pt", maxzoom: 13, paint: { ...dot, "circle-color": p.dataset } });
+  add({ id: "oms-official-dot", type: "circle", source: "oms-dis-pt", maxzoom: 13, paint: { ...dot, "circle-color": p.official } });
+  add({ id: "oms-districts-label", type: "symbol", source: "oms-district-labels", minzoom: 9.5, layout: { "text-field": ["get", "district"], "text-font": font, "text-size": 11, "text-letter-spacing": 0.05, "text-transform": "uppercase" },
+        paint: { "text-color": ink, "text-halo-color": halo, "text-halo-width": 1.6 } });
+  applyState();
+}
+function applyState() {
+  if (!map.getLayer("oms-cells")) return;
+  map.setPaintProperty("oms-cells", "fill-color", cellColour());
+  map.setFilter("oms-official-fill", officialFilter("missing"));
+  map.setFilter("oms-official-line", officialFilter("outdated_shape"));
+  map.setFilter("oms-official-dot", ["all", ["==", ["get", "layer"], "official"], ["!=", ["get", state.dataset], "matched"]]);
+  map.setFilter("oms-dataset-fill", datasetFilter("surplus"));
+  map.setFilter("oms-dataset-line", datasetFilter("shape_differs"));
+  map.setFilter("oms-dataset-dot", datasetFilter("surplus"));
+  for (const [group, ids] of Object.entries(GROUP_LAYERS)) ids.forEach((id) => map.setLayoutProperty(id, "visibility", state.groups[group] ? "visible" : "none"));
+}
+map.on("style.load", addOverlays);
+
+// ---------- hover + click ----------
+const tip = $("tip");
+const HOVER = ["oms-official-fill", "oms-official-line", "oms-dataset-fill", "oms-dataset-line", "oms-official-dot", "oms-dataset-dot", "oms-cells"];
+const RESULT = { missing: "Missing", outdated_shape: "Outdated shape", matched: "Matched", surplus: "Surplus", shape_differs: "Shape differs" };
+function describe(f) {
+  const q = f.properties, ds = state.dataset;
+  if (f.layer.id === "oms-cells") {
+    if (!q.enough_buildings) return { title: `Cell ${q.cell_id}`, lines: [`${q.core_reference} core official buildings: too few for a share (fewer than ${F.parameters.min_cell_buildings})`, q.district], source: "Derived: 500 m cell of the L-EST97 grid." };
+    return { title: `${fmt(q[cellField()], 1)} % matched · ${q.district}`, lines: [`${NAME[ds]}, by ${state.measure === "area" ? "footprint area" : "number of buildings"}, cover threshold ${state.cover} %`,
+      `${q.core_reference} core official buildings; accepted rule: ${q[`${ds}_missing`]} missing, ${q[`${ds}_outdated_shape`]} outdated shape, ${q[`${ds}_surplus`]} surplus`, `Cell ${q.cell_id}`], source: "Derived: 500 m cell of the L-EST97 grid, buildings counted by centroid." };
+  }
+  const id = q.feature_id.split(":")[1];
+  if (q.layer === "official") return { title: `${RESULT[q[ds]]} in ${NAME[ds]}`, lines: [`Official building ${id}: ${q.kind}`, `${fmt(q.area_m2)} m² · geometry last changed ${q.year}${q.status ? ` · register: ${q.status}` : ""}`, `OpenStreetMap: ${RESULT[q.osm].toLowerCase()} · Overture: ${RESULT[q.overture].toLowerCase()}`],
+    source: `Estonian Topographic Database, Republic of Estonia Land and Spatial Development Board, ${D.official_map_retrieved}; etak_id ${id}.` };
+  const osmId = q.layer === "osm" ? id : null, url = osmId ? `https://www.openstreetmap.org/${osmId[0] === "w" ? "way" : "relation"}/${osmId.slice(1)}` : null;
+  return { title: `${RESULT[q[q.layer]]}: no ${q[q.layer] === "surplus" ? "" : "matching "}official building`, lines: [q.layer === "osm" ? `OpenStreetMap ${osmId}, building=${q.kind}${q.also_in_overture ? " · also in Overture" : ""}` : `Overture footprint from ${q.kind}`, `${fmt(q.area_m2)} m²${q.year ? ` · last edited ${q.year}` : ""}`,
+      q.status ? `Lies on an official structure of another kind: ${q.status}` : "No official structure of another kind here"],
+    source: q.layer === "osm" ? `© OpenStreetMap contributors, state of ${D.osm}.` : `Overture Maps release ${D.overture_release}; id ${id}.`, url };
+}
+const pick = (point) => { const layers = HOVER.filter((id) => map.getLayer(id)); return layers.length ? map.queryRenderedFeatures([[point.x - 3, point.y - 3], [point.x + 3, point.y + 3]], { layers })[0] : null; };
+map.on("mousemove", (e) => {
+  const f = pick(e.point);
+  map.getCanvas().style.cursor = f ? "pointer" : "";
+  if (!f) { tip.style.display = "none"; return; }
+  const d = describe(f);
+  tip.innerHTML = `<b>${esc(d.title)}</b><br>${d.lines.map(esc).join("<br>")}`;
+  tip.style.display = "block";
+  tip.style.left = Math.max(4, Math.min(e.point.x + 14, $("mapwrap").clientWidth - 280)) + "px";
+  tip.style.top = (e.point.y + 14) + "px";
+});
+map.on("mouseout", () => tip.style.display = "none");
+map.on("click", (e) => {
+  const f = pick(e.point);
+  if (!f) return;
+  const d = describe(f);
+  new maplibregl.Popup({ maxWidth: "290px" }).setLngLat(e.lngLat).setHTML(
+    `<h4>${esc(d.title)}</h4>${d.lines.map(esc).join("<br>")}<div class="kv small" style="margin-top:6px">Source: ${esc(d.source)}${d.url ? ` <a href="${esc(d.url)}" target="_blank" rel="noopener">Open in OpenStreetMap</a>` : ""}</div>`).addTo(map);
+});
+
+// ---------- legend + layer controls ----------
+function legendHtml() {
+  const p = pal(), b = C.gap_breaks, ds = NAME[state.dataset];
+  return `<h5>Official buildings not matched in ${ds}, share by 500 m cell</h5>
+    <div class="ramp">${p.gap.map((c) => `<span style="background:${c}"></span>`).join("")}</div>
+    <div class="ramp-labels"><span>&lt;${b[0]} %</span><span>${b[0]}–${b[1]}</span><span>${b[1]}–${b[2]}</span><span>${b[2]}–${b[3]}</span><span>≥${b[3]} %</span></div>
+    <div class="legend-row"><span class="sw" style="background:${C.too_few}"></span>Under ${F.parameters.min_cell_buildings} buildings: no share</div>
+    <div class="legend-row"><span class="sw" style="background:${p.official}"></span>Official building, missing</div>
+    <div class="legend-row"><span class="sw" style="border-color:${p.official}"></span>Official building, outdated shape</div>
+    <div class="legend-row"><span class="sw" style="background:${p.dataset}"></span>${ds} only: surplus</div>
+    <div class="legend-row"><span class="sw" style="border-color:${p.dataset}"></span>${ds} only: shape differs</div>
+    <div class="small">By ${state.measure === "area" ? "footprint area" : "number of buildings"}; cover threshold ${state.cover} %. Dots become footprints from zoom 13.</div>`;
+}
+function renderLayerControls() {
+  const p = pal();
+  const sw = { completeness: `background:linear-gradient(90deg,${p.gap[1]} 50%,${p.gap[3]} 50%)`, official_only: `background:${p.official}`, dataset_only: `background:${p.dataset}`, context: `border-color:${C.district_line}` };
+  const roles = {}; P.layers.forEach((l) => (roles[l.group] ??= new Set()).add(l.semantic_role.replaceAll("_", " ")));
+  body("layer_controls").innerHTML = P.layer_groups.map((g) => `<label class="layer"><input type="checkbox" data-g="${g.id}" data-oms-layer-group="${g.id}" ${state.groups[g.id] ? "checked" : ""}>
+    <span class="sw" style="${sw[g.id]}"></span><span>${esc(g.title)}<br><span class="small">${[...roles[g.id]].join(", ")}</span></span></label>`).join("");
+  body("layer_controls").querySelectorAll("input[data-g]").forEach((i) => i.onchange = () => { state.groups[i.dataset.g] = i.checked; applyState(); });
+}
+body("basemap").innerHTML = `<p class="small">${esc(P.basemap.attribution)}. ${esc(P.basemap.note)} The map follows the light or dark setting of the device.</p>
+  <p class="small">Analysis data: official map and districts, Republic of Estonia Land and Spatial Development Board ${D.official_map_retrieved.split("-").reverse().join(".")}; © OpenStreetMap contributors (${esc(D.osm)}); Overture Maps Foundation release ${esc(D.overture_release)}.</p>`;
+matchMedia("(prefers-color-scheme: dark)").addEventListener("change", () => {
+  document.documentElement.dataset.theme = dark() ? "dark" : "light";
+  map.setStyle(styleUrl(), { diff: false }); map.once("idle", addOverlays); refresh();
+});
+
+// ---------- refresh ----------
+function refresh() {
+  for (const [host, value] of [["ctl-dataset", state.dataset], ["ctl-measure", state.measure], ["ctl-cover", String(state.cover)]])
+    $(host).querySelectorAll("button").forEach((b) => b.setAttribute("aria-pressed", b.dataset.omsValue === value));
+  document.documentElement.dataset.omsState = isCanonical() ? "canonical" : "exploratory";
+  $("exploratory").hidden = isCanonical();
+  renderSummary(); renderLag(); renderDistricts(); renderSensitivity();
+  $("legend").innerHTML = legendHtml(); body("legend").innerHTML = legendHtml();
+  renderLayerControls(); applyState();
+}
+body("legend").setAttribute("data-testid", "legend");
+renderOrigin(); renderGaps(); renderOverture(); renderQuality(); renderChecks();
+refresh();
+window.__oms = { state, map, isCanonical };
+</script>
+</body>
+</html>

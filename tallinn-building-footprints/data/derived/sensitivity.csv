@@ -1,0 +1,13 @@
+dataset,link_share_pct,cover_share_pct,accepted_rule,core_reference,matched,outdated_shape,missing,matched_pct,matched_area_pct
+osm,10,50,False,45734,44223,695,816,96.7,98.75
+osm,30,30,False,45734,44689,137,908,97.72,99.15
+osm,30,50,True,45734,44216,610,908,96.68,98.74
+osm,30,70,False,45734,42719,2107,908,93.41,97.59
+osm,50,50,False,45734,44194,445,1095,96.63,98.72
+osm,70,50,False,45734,43765,379,1590,95.69,98.36
+overture,10,50,False,45734,44652,713,369,97.63,98.83
+overture,30,30,False,45734,45132,136,466,98.68,99.27
+overture,30,50,True,45734,44644,624,466,97.62,98.82
+overture,30,70,False,45734,43127,2141,466,94.3,97.65
+overture,50,50,False,45734,44619,464,651,97.56,98.8
+overture,70,50,False,45734,44187,402,1145,96.62,98.44

@@ -1,0 +1,1953 @@
+schema: openmapstack-project/v1
+delivery:
+  schema: openmapstack-delivery/v1
+  targets:
+  - id: dashboard
+    kind: dashboard
+    mode: local
+    output: dashboard
+    inputs:
+    - reference_buildings
+    - osm_buildings
+    - overture_additions
+    - disagreements
+    - cells
+    - districts
+    - city_summary
+    - district_summary
+    - worst_cells
+    - sensitivity
+    - lag_by_year
+    - origin
+    - overture_additions_table
+    - validity
+    - photo_check_summary
+    - photo_check_cases
+    - census_check
+    evidence: dashboard_evidence
+findings:
+  schema: openmapstack-findings/v1
+  output: findings
+project:
+  id: tallinn-building-footprints
+  title: 'Tallinn building footprints: OpenStreetMap and Overture against the official map'
+  question: How up to date are the building footprints of OpenStreetMap and Overture in Tallinn, how much
+    of them comes from the official map, and where do they disagree with it today?
+  created_at: '2026-12-30T11:38:00+00:00'
+  updated_at: '2026-12-30T13:00:08.843665+00:00'
+  status: warning
+  aoi:
+    bbox:
+    - 24.54
+    - 59.35
+    - 24.93
+    - 59.6
+    crs: EPSG:4326
+  author:
+    name: Jaak Laineste
+    email: jaak.laineste@gmail.com
+    url: https://github.com/jaakla
+  generated_with:
+    tool: OpenMapStack
+    url: https://github.com/jaakla/openmapstack-skills
+interpretation:
+  objective: Compare every building footprint of OpenStreetMap and of Overture in Tallinn with the buildings
+    of the official topographic map (ETAK) of the same days. First establish how much of the two datasets
+    descends from the official map. Then report, by district and by 500 m cell, which official buildings
+    they match, draw with an outdated shape or miss, which of their footprints have no official building,
+    how fast new official buildings reach them, and what Overture adds to OpenStreetMap.
+  assumptions:
+  - id: A1
+    statement: The reference is the official topographic map (ETAK), not the Building Register. The register
+      only supplies status and main use, joined by etak_id.
+    rationale: ETAK holds the surveyed footprints; the register holds what was declared. Neither proves
+      that a building stands today, so the word used is 'official map', and the photo review reports how
+      often it is right.
+  - id: A2
+    statement: OpenStreetMap and Overture are not treated as independent of the reference. The shares
+      that descend from official data are reported before any completeness figure, and the matched share
+      is read as 'follows the official map', not as accuracy.
+    rationale: Most OpenStreetMap buildings in Tallinn were imported from official data in 2008 and later,
+      and the official map is the mappers' list of what to add. A high matched share is partly built in.
+  - id: A3
+    statement: Two footprints are linked when they overlap by at least 30 % of the smaller one and by
+      at least 2 m². Linked footprints form groups (1:1, 1:n, n:1, n:m). A footprint is matched when its
+      linked partners cover at least 50 % of it, has an outdated or different shape when linked but covered
+      less, and is missing or surplus when nothing is linked.
+    rationale: Measuring against the smaller footprint catches annexes and terrace houses, the 30 % share
+      ignores slivers along shared walls, and groups keep a terrace drawn as one polygon or as ten from
+      counting as an error. The headline is published for cover thresholds of 30, 50 and 70 %.
+  - id: A4
+    statement: Core reference buildings are official buildings of 20 m² or more that are not ruins, foundations
+      or buildings under construction, and that the register does not list as planned or under construction.
+      The other groups are matched too and reported separately.
+    rationale: The official map records buildings from 16 m², so 16 to 20 m² is at its own limit; ruins,
+      foundations and planned buildings are not something an open map should be expected to show.
+  - id: A5
+    statement: A footprint of OpenStreetMap or Overture counts as surplus only if it is 20 m² or more
+      and is not tagged as a greenhouse, roof, ruin, building site, carport, container, kiosk, tent or
+      shelter, and is not underground. Surplus that lies on a canopy, greenhouse or underground building
+      of the official map is counted and shown separately.
+    rationale: The official map does not record those kinds of structure as buildings, so their absence
+      from its building layer is not a disagreement.
+  - id: A6
+    statement: A building belongs to Tallinn, to a district and to a 500 m cell by its centroid. Footprints
+      up to 100 m outside the city are loaded so that buildings on the boundary find their partners.
+    rationale: The centroid gives every building exactly one place; the margin avoids false gaps at the
+      edge.
+  - id: A7
+    statement: A shape counts as copied from the official map when at least 90 % of its vertices lie within
+      0.3 m of a vertex of today's official map.
+    rationale: Independent drawing puts a vertex that close only by chance (the chance level is measured
+      by shifting the vertices 3 m and is reported). Centroid offsets are shown separately for copied
+      and other shapes, because the offset of a copy says nothing about positional accuracy.
+  - id: A8
+    statement: 'Overture is shown as what it adds to OpenStreetMap: its footprints from other origins,
+      what they match and what they add without an official counterpart.'
+    rationale: About 94 % of Overture's Tallinn buildings are OpenStreetMap objects of an earlier date,
+      so comparing the two as equals would count the same data twice.
+  - id: A9
+    statement: 'The photo review asks one question for every sampled case: does the 2025 orthophoto agree
+      with what the official map says at this place? Cases whose official geometry, or first OpenStreetMap
+      version, dates from 10 May 2025 or later are left out of the sample.'
+    rationale: A comparison with a reference is only as good as the reference, so the check measures how
+      often the official map is right in each class. The photo cannot judge what was built after it was
+      taken.
+sources:
+  districts:
+    role: context
+    provider: Maa- ja Ruumiamet (Estonian Land and Spatial Development Board)
+    dataset: 'Administrative and settlement units (EHAK), settlement units of Tallinn: the eight city
+      districts'
+    source_url: https://gsavalik.envir.ee/geoserver/ehak/wfs
+    portal_page: https://geoportaal.maaruum.ee/eng/spatial-data/administrative-and-settlement-units-p312.html
+    access:
+      method: OGC WFS 2.0 GetFeature (GeoJSON)
+      retrieved_at: '2026-12-30T11:38:41+00:00'
+      file:
+        name: data/source/tallinn-districts.parquet
+        format: GeoParquet (EPSG:3301)
+        size_bytes: 110803
+        row_count: 8
+        column_count: 12
+      request_spec: typeNames=ehak:asustusyksuste_piirid, cql_filter=omavalitsus='Tallinn', outputFormat=application/json;
+        stored as returned, sorted by ehak_kood
+    version:
+      identifier: ehak-asustusyksuste_piirid-2026-12-30
+      published_at: '2014-10-17'
+    pin:
+      class: local_snapshot
+      path: data/source/tallinn-districts.parquet
+      sha256: sha256:414fea477449544dd05b56e60bed7f8185e67e4dc3794e22b2dbde6470017926
+      captured_at: '2026-12-30T11:38:41+00:00'
+    selection:
+      filter: omavalitsus = 'Tallinn'
+      semantic_predicates:
+      - field: tyyp
+        domain_value: linnaosa = city district; all eight rows have it
+      completeness:
+        matched: 8
+        returned: 8
+        page_size: 5000
+        pages: 1
+    license:
+      name: Republic of Estonia Land and Spatial Development Board open data licence, 1 January 2025
+      url: https://geoportaal.maaruum.ee/opendata-licence
+      attribution: 'Administrative and settlement units: Republic of Estonia Land and Spatial Development
+        Board, 2026-12-30'
+    schema:
+      crs: EPSG:3301
+      key: ehak_kood
+      columns:
+      - fid
+      - ehak_kood
+      - asustusyksus
+      - tyyp
+      - omavalitsus_kood
+      - omavalitsus
+      - maakond_kood
+      - maakond
+      - vers_algus
+      - vers_lopp
+      - seaduslik_alus
+    rationale: The national register's own district polygons define Tallinn and the areas the answer is
+      reported by; they carry a stated open licence, unlike the city's own service.
+  etak_buildings:
+    role: authoritative_input
+    provider: Maa- ja Ruumiamet (Estonian Land and Spatial Development Board)
+    dataset: 'Estonian Topographic Database (ETAK), buildings, layer e_401_hoone_ka: the official map'
+    source_url: https://gsavalik.envir.ee/geoserver/etak/wfs
+    portal_page: https://geoportaal.maaruum.ee/eng/spatial-data/estonian-topographic-database-p305.html
+    access:
+      method: OGC WFS 2.0 GetFeature (GeoJSON), read by bbox tile
+      retrieved_at: '2026-12-30T11:47:05+00:00'
+      file:
+        name: data/source/etak-buildings-tallinn.parquet
+        format: GeoParquet (EPSG:3301)
+        size_bytes: 7159472
+        row_count: 52448
+        column_count: 20
+      request_spec: typeNames=etak:e_401_hoone_ka, bbox tiles of 4 km over the city plus 100 m, count=5000;
+        a tile that returns 5,000 features is split in four; duplicates between tiles removed by etak_id;
+        features that intersect the city plus 100 m kept
+    version:
+      identifier: etak-e_401_hoone_ka-2026-12-30
+      published_at: '2026-12-25'
+    pin:
+      class: local_snapshot
+      path: data/source/etak-buildings-tallinn.parquet
+      sha256: sha256:9059c0d4ff802ffc97b7f4b5258ef9503787443b703873998a1f1a3de4a44eb7
+      captured_at: '2026-12-30T11:47:05+00:00'
+    selection:
+      filter: intersects(Tallinn districts buffered by 100 m)
+      semantic_predicates:
+      - field: tyyp_tekst
+        domain_value: Elu- või ühiskondlik hoone = residential or public building; Kõrval- või tootmishoone
+          = ancillary or industrial building; Vare = ruin; Vundament = foundation; Ehitatav hoone = building
+          under construction. The last three are not core reference buildings.
+      - field: geom_muutmisaeg
+        domain_value: time of the last change of the geometry in the database, not the year of construction
+      completeness:
+        matched: 66499
+        returned: 66499
+        page_size: 5000
+        pages: 38
+    license:
+      name: Republic of Estonia Land and Spatial Development Board open data licence, 1 January 2025
+      url: https://geoportaal.maaruum.ee/opendata-licence
+      attribution: 'Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board,
+        2026-12-30'
+    schema:
+      crs: EPSG:3301
+      key: etak_id
+      columns:
+      - fid
+      - etak_id
+      - kood
+      - kood_tekst
+      - tyyp
+      - tyyp_tekst
+      - ehr_gid
+      - ads_oid
+      - ads_lahiaadress
+      - kov_id
+      - markused
+      - korgus_m
+      - vajalik
+      - vajalik_tekst
+      - andmeallika_id
+      - korgusallika_id
+      - ruumikujuallika_id
+      - muutmisaeg
+      - geom_muutmisaeg
+    rationale: The reference. The topographic database is updated continuously and its web service gives
+      the current state with a change date for every geometry; file copies of it were found to lag by
+      months.
+  etak_other_structures:
+    role: context
+    provider: Maa- ja Ruumiamet (Estonian Land and Spatial Development Board)
+    dataset: Estonian Topographic Database (ETAK), other structures and underground buildings, layers
+      e_403_muu_rajatis_ka and e_404_maaalune_hoone_ka
+    source_url: https://gsavalik.envir.ee/geoserver/etak/wfs
+    portal_page: https://geoportaal.maaruum.ee/eng/spatial-data/estonian-topographic-database-p305.html
+    access:
+      method: OGC WFS 2.0 GetFeature (GeoJSON), read by bbox tile
+      retrieved_at: '2026-12-30T11:47:28+00:00'
+      file:
+        name: data/source/etak-other-structures-tallinn.parquet
+        format: GeoParquet (EPSG:3301)
+        size_bytes: 966198
+        row_count: 10911
+        column_count: 6
+      request_spec: typeNames=etak:e_403_muu_rajatis_ka and etak:e_404_maaalune_hoone_ka, same tiling
+        as the buildings; columns etak_id, kood_tekst, tyyp_tekst, muutmisaeg, geom_muutmisaeg kept
+    version:
+      identifier: etak-e_403-e_404-2026-12-30
+      published_at: '2026-12-11'
+    pin:
+      class: local_snapshot
+      path: data/source/etak-other-structures-tallinn.parquet
+      sha256: sha256:0f7852a2797b196d5fabafa4614f4a33ae2819e1707c9fa4833e2f31e27fe3c3
+      captured_at: '2026-12-30T11:47:28+00:00'
+    selection:
+      filter: intersects(Tallinn districts buffered by 100 m)
+      semantic_predicates:
+      - field: tyyp_tekst
+        domain_value: Katusealune = canopy; Kasvuhoone = greenhouse; Garaaž = underground garage; Kelder
+          = cellar; Muu = other
+      completeness:
+        matched: 13257
+        returned: 13257
+        page_size: 5000
+        pages: 52
+    license:
+      name: Republic of Estonia Land and Spatial Development Board open data licence, 1 January 2025
+      url: https://geoportaal.maaruum.ee/opendata-licence
+      attribution: 'Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board,
+        2026-12-30'
+    schema:
+      crs: EPSG:3301
+      key: etak_id
+      columns:
+      - etak_id
+      - kood_tekst
+      - tyyp_tekst
+      - muutmisaeg
+      - geom_muutmisaeg
+    rationale: The official map records canopies, greenhouses and underground buildings in other layers.
+      A footprint that lies on one of them is not simply surplus, so these layers are used to label it.
+  ehr_attributes:
+    role: authoritative_input
+    provider: Maa- ja Ruumiamet (Estonian Land and Spatial Development Board)
+    dataset: 'ETAK buildings with Building Register attributes, national derived layer etak_ehr_hooned:
+      status and main use of the Tallinn buildings'
+    source_url: https://geoportaal.maaruum.ee/index.php?lang_id=2&plugin_act=otsing&andmetyyp=ETAK&dl=1&f=tuletiskihid-etak_ehr_hooned_gpkg.zip&page_id=618
+    portal_page: https://geoportaal.maaruum.ee/eng/spatial-data/estonian-topographic-database/download-topographic-data-p618.html
+    access:
+      method: http(s) download of the national GeoPackage (zip)
+      retrieved_at: '2026-12-30T11:47:32+00:00'
+      file:
+        name: data/source/ehr-attributes-tallinn.parquet
+        format: Parquet (no geometry)
+        size_bytes: 743510
+        row_count: 51183
+        column_count: 9
+      request_spec: Full file etak_ehr_hooned_gpkg.zip (143,536,834 bytes, sha256:cd77a6c1b5a42d160ac21bf82cab899c20bf01295f085d74709f717f1631c35a,
+        907,770 features); rows whose etak_id is in the ETAK snapshot kept, without geometry, columns
+        etak_id, ehr_gid, seisund, kaos_kood_peamine, kaos_nimetus_peamine, suletud_netopind, ehitisalune_pind,
+        max_korruste_arv, muutmisaeg
+    version:
+      identifier: etak_ehr_hooned-8f48b341c46e99344abaec322c23ed49-18
+      published_at: '2026-12-28'
+      etag: 8f48b341c46e99344abaec322c23ed49-18
+    pin:
+      class: local_snapshot
+      path: data/source/ehr-attributes-tallinn.parquet
+      sha256: sha256:6f90dc780115c789a21d6221eabe3bec127afd5984bd7c32b7a8b28a8ea889e2
+      captured_at: '2026-12-30T11:47:32+00:00'
+    selection:
+      filter: etak_id IN (ETAK snapshot)
+      semantic_predicates:
+      - field: seisund
+        domain_value: Olemas = existing; Kavandatav = planned; Püstitamisel = under construction; Lammutamisel
+          = being demolished; Lammutatud = demolished; empty = no register record
+      - field: kaos_kood_peamine
+        domain_value: main use; codes starting 111 are one-dwelling buildings, 112 buildings with two
+          or more dwellings
+      completeness:
+        matched: 51183
+        returned: 51183
+        page_size: 51183
+        pages: 1
+        note: 1,265 ETAK buildings of the snapshot are not in the national file and have no register attributes
+    license:
+      name: Republic of Estonia Land and Spatial Development Board open data licence, 1 January 2025
+      url: https://geoportaal.maaruum.ee/opendata-licence
+      attribution: 'ETAK buildings with Building Register attributes: Republic of Estonia Land and Spatial
+        Development Board, 28.12.2026'
+    schema:
+      crs: none (attribute table)
+      key: etak_id
+      columns:
+      - etak_id
+      - ehr_gid
+      - seisund
+      - kaos_kood_peamine
+      - kaos_nimetus_peamine
+      - suletud_netopind
+      - ehitisalune_pind
+      - max_korruste_arv
+      - muutmisaeg
+    rationale: The register says whether a building is planned, under construction or existing, and what
+      it is used for. Joined by etak_id, so no second matching is needed.
+  osm_buildings:
+    role: compared_dataset
+    provider: OpenStreetMap contributors
+    dataset: OpenStreetMap ways and multipolygon relations with a building tag, state of 30 December 2026
+      00:00 UTC
+    source_url: https://overpass-api.de/api/interpreter
+    portal_page: https://www.openstreetmap.org/
+    access:
+      method: Overpass query with a fixed [date:]
+      retrieved_at: '2026-12-30T11:48:35+00:00'
+      file:
+        name: data/source/osm-buildings-tallinn.parquet
+        format: GeoParquet (EPSG:4326)
+        size_bytes: 7618828
+        row_count: 56586
+        column_count: 8
+      request_spec: '[out:json][timeout:600][maxsize:1073741824][date:"2026-12-30T00:00:00Z"];(way["building"](BBOX);relation["building"](BBOX););out
+        meta geom qt; over nine bbox tiles of [24.54, 59.35, 24.93, 59.6]; polygons built from the returned
+        geometry; objects that intersect the city plus 100 m kept; editor names not stored'
+    version:
+      identifier: osm-2026-12-30T00:00:00Z
+      published_at: '2026-12-30'
+    pin:
+      class: local_snapshot
+      path: data/source/osm-buildings-tallinn.parquet
+      sha256: sha256:176b7f193d64d38a85dc45495a7a0df5fc596efc83ded2b7efade8800f7b6473
+      captured_at: '2026-12-30T11:48:35+00:00'
+    selection:
+      bbox:
+      - 24.54
+      - 59.35
+      - 24.93
+      - 59.6
+      filter: building=* (any value) AND intersects(Tallinn districts buffered by 100 m)
+      semantic_predicates:
+      - field: building
+        domain_value: any value selects the object; greenhouse, roof, ruins, construction, carport, container,
+          kiosk, tent and similar are not counted as surplus
+      - field: tags.maaamet:ETAK
+        domain_value: id of the official map building the object was linked to by an import
+      completeness:
+        matched: 79600
+        returned: 79600
+        page_size: 79600
+        pages: 9
+    license:
+      name: Open Database License (ODbL) 1.0
+      url: https://www.openstreetmap.org/copyright
+      attribution: © OpenStreetMap contributors
+    schema:
+      crs: EPSG:4326
+      key: osm_type, osm_id
+      columns:
+      - osm_type
+      - osm_id
+      - version
+      - timestamp
+      - changeset
+      - building
+      - tags
+    rationale: One of the two datasets under examination. A dated Overpass query can be repeated and returns
+      the same objects; a regional extract file would not stay available.
+  overture_buildings:
+    role: compared_dataset
+    provider: Overture Maps Foundation
+    dataset: Overture Maps buildings theme, type building, release 2026-12-16.0
+    source_url: s3://overturemaps-us-west-2/release/2026-12-16.0/theme=buildings/type=building/*
+    portal_page: https://docs.overturemaps.org/guides/buildings/
+    access:
+      method: anonymous S3 read of GeoParquet with bbox pushdown (DuckDB)
+      retrieved_at: '2026-12-30T11:49:02+00:00'
+      file:
+        name: data/source/overture-buildings-tallinn.parquet
+        format: GeoParquet (EPSG:4326)
+        size_bytes: 9169766
+        row_count: 60360
+        column_count: 13
+      request_spec: columns id, version, sources, height, num_floors, subtype, class, has_parts, is_underground,
+        geometry where the feature bbox intersects [24.5486, 59.3509, 24.928, 59.5924] (bbox extract sha256:8a37b83e20ee682b5ff3c70159fd50c932b7a9a2c820fb78376b05918a5cfded);
+        features that intersect the city plus 100 m kept; sources kept as JSON text and its first entry
+        as three columns
+    version:
+      identifier: overture-2026-12-16.0
+      published_at: '2026-12-16'
+    pin:
+      class: local_snapshot
+      path: data/source/overture-buildings-tallinn.parquet
+      sha256: sha256:4e3d300cffd57b03a87176e1d9a0f2c3ed93b6d81f3d292633a2600ddb031207
+      captured_at: '2026-12-30T11:49:02+00:00'
+    selection:
+      bbox:
+      - 24.54862
+      - 59.350903
+      - 24.928046
+      - 59.592382
+      filter: intersects(Tallinn districts buffered by 100 m)
+      semantic_predicates:
+      - field: sources[0].dataset
+        domain_value: 'OpenStreetMap, Microsoft ML Buildings or Esri Community Maps: where the footprint
+          came from'
+      - field: sources[0].update_time
+        domain_value: last edit of the OpenStreetMap object; the newest is 2026-11-28, which dates the
+          OpenStreetMap content of the release
+      completeness:
+        matched: 84600
+        returned: 84600
+        page_size: 84600
+        pages: 1
+    license:
+      name: ODbL 1.0 for the buildings theme (OpenStreetMap and Microsoft parts ODbL, Esri Community Maps
+        part CC BY 4.0)
+      url: https://docs.overturemaps.org/attribution/
+      attribution: © OpenStreetMap contributors, Overture Maps Foundation; includes Microsoft ML Buildings
+        and Esri Community Maps contributors
+    schema:
+      crs: EPSG:4326
+      key: id
+      columns:
+      - id
+      - version
+      - sources
+      - height
+      - num_floors
+      - subtype
+      - class
+      - has_parts
+      - is_underground
+      - source_dataset
+      - source_record_id
+      - source_update_time
+    rationale: The second dataset under examination. Each footprint names its origin, so what Overture
+      adds to OpenStreetMap can be separated from what it repeats.
+  census_dwelling_buildings:
+    role: validation_reference
+    provider: Statistics Estonia
+    dataset: 'Population and housing census 2021, table RL21202: buildings containing conventional dwellings
+      by type and location, 31 December 2021'
+    source_url: https://andmed.stat.ee/api/v1/en/stat/rahvaloendus/rel2021/eluruumid/RL21202.px
+    portal_page: https://andmed.stat.ee/en/stat/rahvaloendus__rel2021__eluruumid/RL21202
+    access:
+      method: PxWeb query (JSON-stat 2)
+      retrieved_at: '2026-12-30T11:39:16+00:00'
+      file:
+        name: data/source/census-2021-rl21202-tallinn.json
+        format: JSON-stat 2
+        size_bytes: 2755
+        row_count: 45
+        column_count: 5
+      request_spec: Year 2021; Tallinn and its eight city districts; time of construction total; indicator
+        number of buildings; all five building types
+    version:
+      identifier: RL21202-2021-12-31
+      published_at: '2025-10-17'
+    pin:
+      class: local_snapshot
+      path: data/source/census-2021-rl21202-tallinn.json
+      sha256: sha256:5d9e7f934087c951b9e2b64489885589746b830a4e4b368c2814293f2e901950
+      captured_at: '2026-12-30T11:39:16+00:00'
+    selection:
+      filter: Asukoht IN (Tallinn, 8 city districts) AND Näitaja = number of buildings
+      semantic_predicates:
+      - field: Hoone tüüp
+        domain_value: the three residential types are summed; non-residential buildings with dwellings
+          are left out
+      completeness:
+        matched: 45
+        returned: 45
+        page_size: 45
+        pages: 1
+    license:
+      name: CC BY-SA 4.0 (Statistics Estonia open data)
+      url: https://www.stat.ee/en/statistics-estonia/about-us/strategy/principles-dissemination-official-statistics
+      attribution: 'Source: Statistics Estonia'
+    schema:
+      crs: none (statistical table)
+      key: Asukoht, Hoone tüüp
+      columns:
+      - Aasta
+      - Asukoht
+      - Ehitusaeg
+      - Näitaja
+      - Hoone tüüp
+      - value
+    rationale: The only published count of buildings by city district that was found. It is register based,
+      so it checks the register join of the reference, not the footprints.
+  photo_review:
+    role: validation_reference
+    provider: 'This project: one AI reader (Claude) on the 2025 orthophoto of Maa- ja Ruumiamet'
+    dataset: Verdicts of the blind review of 300 sampled cases on the 2025 orthophoto (layer of2025asulad)
+    source_url: https://kaart.maaamet.ee/wms/ajalooline
+    portal_page: https://geoportaal.maaruum.ee/eng/spatial-data/orthophotos-p309.html
+    access:
+      method: manual review of WMS GetMap crops
+      retrieved_at: '2026-12-30T12:25:00+00:00'
+      file:
+        name: data/source/photo-check-verdicts.csv
+        format: CSV
+        size_bytes: 12218
+        row_count: 300
+        column_count: 3
+      request_spec: For every sampled case one crop of layer of2025asulad around the footprint, with only
+        the outline under review drawn on it; cases shuffled and shown without their class (photo_check.py).
+        One verdict per case from a fixed list. Flight dates 10 to 19 May 2025, from the download index
+        of the national orthophoto for the 16 map sheets that hold a case; the WMS layer itself states
+        no date.
+    version:
+      identifier: photo-review-2026-12-30
+      published_at: '2026-12-30'
+    pin:
+      class: local_snapshot
+      path: data/source/photo-check-verdicts.csv
+      sha256: sha256:db63b0207f7b4ba665938774927bfeda9932b5d054c7dd8bfacae2022ed0fcbc
+      captured_at: '2026-12-30T12:25:00+00:00'
+    selection:
+      filter: the cases drawn by pipeline step draw_photo_sample
+      semantic_predicates:
+      - field: verdict
+        domain_value: building; building_other_shape; other_structure; nothing; unclear
+    license:
+      name: CC BY 4.0 for the verdicts; orthophoto under the Republic of Estonia Land and Spatial Development
+        Board open data licence
+      url: https://geoportaal.maaruum.ee/opendata-licence
+      attribution: Orthophoto 10.05.2025–19.05.2025, Republic of Estonia Land and Spatial Development
+        Board
+    schema:
+      crs: none (table)
+      key: case_id
+      columns:
+      - case_id
+      - verdict
+      - note
+    rationale: The orthophoto is the only evidence at hand that does not descend from the official map's
+      vector data or from OpenStreetMap. It is from the same agency, but it is a photograph, not a map.
+overrides: []
+processing:
+  analysis_crs: EPSG:3301
+  storage_crs: EPSG:4326
+  parameters:
+    link_share: 0.3
+    min_overlap_m2: 2.0
+    cover_share: 0.5
+    cover_shares_sensitivity:
+    - 0.3
+    - 0.5
+    - 0.7
+    link_shares_sensitivity:
+    - 0.1
+    - 0.3
+    - 0.5
+    - 0.7
+    min_area_m2: 20.0
+    official_min_area_m2: 16.0
+    official_types_not_standing:
+    - Ehitatav hoone
+    - Kelder
+    - Vare
+    - Vundament
+    register_statuses_not_built:
+    - Kavandatav
+    - Püstitamisel
+    kinds_not_compared:
+    - carport
+    - collapsed
+    - construction
+    - container
+    - demolished
+    - greenhouse
+    - kiosk
+    - 'no'
+    - proposed
+    - roof
+    - ruins
+    - shelter
+    - tent
+    cell_m: 500.0
+    min_cell_buildings: 20
+    vertex_tolerance_m: 0.3
+    identical_vertex_share: 0.9
+    duplicate_share: 0.9
+    self_overlap_m2: 2.0
+    height_equal_m: 0.5
+    import_2008_way_ids:
+    - 26700000
+    - 26930000
+    photo_per_class: 100
+    photo_seed: 30
+    photo_cutoff: '2025-05-10'
+    photo_pass_shares:
+      matched: 0.95
+      missing_or_outdated: 0.8
+      surplus_or_shape_differs: 0.8
+    census_tolerance_pct: 5.0
+    dwelling_use_prefixes:
+    - '111'
+    - '112'
+  steps:
+  - id: load_districts
+    operation: read
+    source: districts
+    crs: EPSG:3301
+    output: district_areas
+  - id: load_reference
+    operation: read_join
+    inputs:
+    - etak_buildings
+    - ehr_attributes
+    - district_areas
+    crs: EPSG:3301
+    join: etak_id (one to one, left)
+    expression: scope = not_a_standing_building if tyyp_tekst IN (Vare, Vundament, Ehitatav hoone, Kelder);
+      else planned_or_under_construction if seisund IN (Kavandatav, Püstitamisel); else under_20_m2 if
+      area < 20; else core
+    reference_geometry: building centroid for city, district and cell
+    output: reference_frame
+  - id: load_other_structures
+    operation: read
+    source: etak_other_structures
+    crs: EPSG:3301
+    output: other_structures
+  - id: load_osm
+    operation: read_reproject
+    inputs:
+    - osm_buildings
+    - district_areas
+    crs: EPSG:3301
+    expression: scope = other_kind_of_structure if building IN kinds_not_compared OR amenity = shelter
+      OR location = underground OR layer < 0; else under_20_m2 if area < 20; else comparable
+    note: EPSG:4326 lon,lat reprojected to EPSG:3301; zero-width buffer applied to every geometry
+    output: osm_frame
+  - id: load_overture
+    operation: read_reproject
+    inputs:
+    - overture_buildings
+    - district_areas
+    crs: EPSG:3301
+    expression: scope = other_kind_of_structure if class IN kinds_not_compared OR is_underground; else
+      under_20_m2 if area < 20; else comparable
+    output: overture_frame
+  - id: match_osm
+    operation: footprint_overlap_match
+    inputs:
+    - reference_frame
+    - osm_frame
+    - other_structures
+    crs: EPSG:3301
+    expression: link when overlap >= 30 % of the smaller footprint AND overlap >= 2 m2; groups = connected
+      links; matched when linked partners cover >= cover_threshold = 50 % of the footprint; linked and
+      covered less = outdated_shape (reference) or shape_differs (candidate); no link = missing or surplus
+    sensitivity: cover_threshold 30, 50, 70 at link 30; link 10, 30, 50, 70 at cover 50
+    output: osm_comparison
+  - id: match_overture
+    operation: footprint_overlap_match
+    inputs:
+    - reference_frame
+    - overture_frame
+    - other_structures
+    crs: EPSG:3301
+    expression: same rule as match_osm; cover_threshold = 50
+    output: overture_comparison
+  - id: summarise
+    operation: aggregate
+    inputs:
+    - reference_frame
+    - osm_frame
+    - overture_frame
+    - osm_comparison
+    - overture_comparison
+    - district_areas
+    crs: EPSG:3301
+    cell_m: 500
+    min_cell_buildings: 20
+    note: by city, district, 500 m cell and year of the last official geometry change; by count and by
+      area
+    output: summaries
+  - id: trace_origin
+    operation: provenance_evidence
+    inputs:
+    - reference_frame
+    - osm_frame
+    - overture_frame
+    - osm_comparison
+    - overture_comparison
+    crs: EPSG:3301
+    expression: copied shape = share of vertices within 0.3 m of an official vertex >= 0.9; 2008 import
+      = way id in 26,700,000 to 26,930,000; official tag = maaamet:ETAK, maaamet:orig_tunnus or a source
+      tag that names Maa-amet, Maa- ja Ruumiamet, ADS or ETAK
+    output: origin_evidence
+  - id: draw_photo_sample
+    operation: stratified_random_sample
+    inputs:
+    - reference_frame
+    - osm_frame
+    - osm_comparison
+    seed: 30
+    per_class: 100
+    expression: classes matched, missing_or_outdated (core reference buildings) and surplus_or_shape_differs
+      (comparable OpenStreetMap footprints); cases dated 2025-05-10 or later excluded
+    output: photo_sample
+  - id: cross_check_photo
+    operation: join_review_verdicts
+    inputs:
+    - photo_sample
+    - photo_review
+    expression: 'photo agrees with the official map: matched or missing = building or building_other_shape;
+      outdated_shape = building; surplus = nothing or other_structure; shape_differs = nothing, other_structure
+      or building_other_shape. Pass at 95 %, 80 % and 80 %.'
+    output: photo_result
+  - id: cross_check_census
+    operation: compare_counts
+    inputs:
+    - reference_frame
+    - census_dwelling_buildings
+    expression: reference buildings with seisund = Olemas AND use code starting 111 or 112, against residential
+      buildings with dwellings of the 2021 census; tolerance 5 % for the city and each district
+    output: census_result
+  - id: export
+    operation: export
+    inputs:
+    - reference_frame
+    - osm_frame
+    - overture_frame
+    - osm_comparison
+    - overture_comparison
+    - summaries
+    - origin_evidence
+    - photo_result
+    - census_result
+    crs: EPSG:3301 for GeoParquet, EPSG:4326 for GeoJSON
+    output: exports
+  - id: render_findings
+    operation: summarize
+    inputs:
+    - exports
+    output: findings_doc
+  - id: render_delivery
+    operation: render_dashboard
+    inputs:
+    - exports
+    - findings_doc
+    output: delivery_views
+outputs:
+  reference_buildings:
+    path: data/derived/reference-buildings.parquet
+    format: Parquet (table keyed by etak_id; geometry is in data/source/etak-buildings-tallinn.parquet)
+    kind: table
+    generated_by: export
+    table:
+      key:
+      - etak_id
+      columns:
+      - name: etak_id
+        type: integer
+        label: Official map id
+      - name: tyyp_tekst
+        type: string
+        label: Official building type
+      - name: ehr_gid
+        type: string
+        label: Building Register id
+      - name: ehr_status
+        type: string
+        label: Register status
+      - name: use_code
+        type: string
+        label: Main use code
+      - name: korgus_m
+        type: number
+        unit: m
+        label: Official height
+      - name: geom_muutmisaeg
+        type: datetime
+        label: Last change of the official geometry
+      - name: area_m2
+        type: number
+        unit: m²
+        label: Footprint
+      - name: district
+        type: string
+        label: District
+      - name: cell_id
+        type: string
+        label: Cell (500 m)
+      - name: in_city
+        type: boolean
+        label: Centroid in Tallinn
+      - name: scope
+        type: string
+        label: Scope
+      - name: osm_result
+        type: string
+        label: Result in OpenStreetMap
+      - name: osm_cover
+        type: number
+        label: Share covered by OpenStreetMap
+      - name: osm_group
+        type: string
+        label: Group kind, OpenStreetMap
+      - name: overture_result
+        type: string
+        label: Result in Overture
+      - name: overture_cover
+        type: number
+        label: Share covered by Overture
+      - name: overture_group
+        type: string
+        label: Group kind, Overture
+    license: 'Official attributes: Republic of Estonia Land and Spatial Development Board open data licence
+      (Estonian Topographic Database, 30.12.2026). Result columns: ODbL 1.0, because they are derived
+      from OpenStreetMap and Overture'
+  osm_buildings:
+    path: data/derived/osm-buildings.parquet
+    format: Parquet (table keyed by feature_id; geometry is in data/source/osm-buildings-tallinn.parquet)
+    kind: table
+    generated_by: export
+    table:
+      key:
+      - feature_id
+      columns:
+      - name: feature_id
+        type: string
+        label: OpenStreetMap id (w = way, r = relation)
+      - name: version
+        type: integer
+        label: Object version
+      - name: timestamp
+        type: datetime
+        label: Last edit
+      - name: building
+        type: string
+        label: building=* value
+      - name: height_m
+        type: number
+        unit: m
+        label: Height
+      - name: levels
+        type: number
+        label: Floors
+      - name: etak_tag
+        type: integer
+        label: Official map id in the tags
+      - name: has_official_tag
+        type: boolean
+        label: Has an official-data tag
+      - name: import_2008_id
+        type: boolean
+        label: Way id of the 2008 import
+      - name: area_m2
+        type: number
+        unit: m²
+        label: Footprint
+      - name: district
+        type: string
+        label: District
+      - name: cell_id
+        type: string
+        label: Cell (500 m)
+      - name: in_city
+        type: boolean
+        label: Centroid in Tallinn
+      - name: scope
+        type: string
+        label: Scope
+      - name: result
+        type: string
+        label: Result
+      - name: cover
+        type: number
+        label: Share covered by official buildings
+      - name: group
+        type: string
+        label: Group kind
+      - name: vertex_share
+        type: number
+        label: Share of vertices on official vertices
+      - name: on_other_official_structure
+        type: boolean
+        label: Lies on another official structure
+    license: ODbL 1.0; contains OpenStreetMap data (© OpenStreetMap contributors) matched against the
+      Estonian Topographic Database (Republic of Estonia Land and Spatial Development Board, 30.12.2026)
+  overture_additions:
+    path: data/derived/overture-additions.parquet
+    format: GeoParquet (EPSG:3301)
+    kind: geodata
+    generated_by: export
+    license: ODbL 1.0; Overture Maps Foundation release 2026-12-16.0 (Microsoft ML Buildings ODbL, Esri
+      Community Maps CC BY 4.0), matched against the Estonian Topographic Database (Republic of Estonia
+      Land and Spatial Development Board, 30.12.2026)
+  disagreements:
+    path: data/derived/disagreements.geojson
+    format: GeoJSON (EPSG:4326)
+    kind: geodata
+    generated_by: export
+    license: ODbL 1.0; contains OpenStreetMap data (© OpenStreetMap contributors) matched against the
+      Estonian Topographic Database (Republic of Estonia Land and Spatial Development Board, 30.12.2026);
+      official footprints under the Land and Spatial Development Board open data licence
+  cells:
+    path: data/derived/cells.geojson
+    format: GeoJSON (EPSG:4326)
+    kind: geodata
+    generated_by: export
+    license: ODbL 1.0; contains OpenStreetMap data (© OpenStreetMap contributors) matched against the
+      Estonian Topographic Database (Republic of Estonia Land and Spatial Development Board, 30.12.2026)
+  districts:
+    path: data/derived/districts.geojson
+    format: GeoJSON (EPSG:4326)
+    kind: geodata
+    generated_by: export
+    license: 'ODbL 1.0; contains OpenStreetMap data (© OpenStreetMap contributors) matched against the
+      Estonian Topographic Database (Republic of Estonia Land and Spatial Development Board, 30.12.2026);
+      district boundaries: administrative and settlement units, same licensor'
+  city_summary:
+    path: data/derived/city-summary.csv
+    format: CSV
+    kind: table
+    generated_by: summarise
+    table:
+      key:
+      - measure
+      columns:
+      - name: measure
+        type: string
+        label: Measure
+      - name: label
+        type: string
+        label: Meaning
+      - name: unit
+        type: string
+        label: Unit
+      - name: osm
+        type: number
+        label: OpenStreetMap
+      - name: overture
+        type: number
+        label: Overture
+    downloads:
+    - csv
+  district_summary:
+    path: data/derived/district-summary.csv
+    format: CSV
+    kind: table
+    generated_by: summarise
+    table:
+      key:
+      - dataset
+      - district
+      columns:
+      - name: dataset
+        type: string
+        label: Dataset
+      - name: district
+        type: string
+        label: District
+      - name: core_reference
+        type: integer
+        label: Core official buildings
+      - name: core_area_m2
+        type: integer
+        unit: m²
+        label: Core footprint area
+      - name: matched
+        type: integer
+        label: Matched
+      - name: matched_area_m2
+        type: integer
+        unit: m²
+        label: Matched area
+      - name: outdated_shape
+        type: integer
+        label: Outdated shape
+      - name: outdated_shape_area_m2
+        type: integer
+        unit: m²
+        label: Outdated shape area
+      - name: missing
+        type: integer
+        label: Missing
+      - name: missing_area_m2
+        type: integer
+        unit: m²
+        label: Missing area
+      - name: matched_pct
+        type: number
+        unit: '%'
+        label: Matched
+      - name: matched_area_pct
+        type: number
+        unit: '%'
+        label: Matched by area
+      - name: candidates
+        type: integer
+        label: Footprints
+      - name: comparable_candidates
+        type: integer
+        label: Comparable footprints
+      - name: surplus
+        type: integer
+        label: Surplus
+      - name: surplus_area_m2
+        type: integer
+        unit: m²
+        label: Surplus area
+      - name: surplus_pct
+        type: number
+        unit: '%'
+        label: Surplus
+      - name: surplus_on_other_official_structure
+        type: integer
+        label: Surplus on another official structure
+      - name: shape_differs
+        type: integer
+        label: Shape differs
+      - name: shape_differs_area_m2
+        type: integer
+        unit: m²
+        label: Shape differs area
+      - name: offset_identical_n
+        type: integer
+        label: 1:1 pairs, copied shape
+      - name: offset_identical_median_m
+        type: number
+        unit: m
+        label: Offset median, copied shape
+      - name: offset_identical_p90_m
+        type: number
+        unit: m
+        label: Offset 90th pct, copied shape
+      - name: iou_identical_median
+        type: number
+        label: IoU median, copied shape
+      - name: offset_other_n
+        type: integer
+        label: 1:1 pairs, other shape
+      - name: offset_other_median_m
+        type: number
+        unit: m
+        label: Offset median, other shape
+      - name: offset_other_p90_m
+        type: number
+        unit: m
+        label: Offset 90th pct, other shape
+      - name: iou_other_median
+        type: number
+        label: IoU median, other shape
+      - name: height_pct
+        type: number
+        unit: '%'
+        label: With height (largely imported)
+      - name: levels_pct
+        type: number
+        unit: '%'
+        label: With floors
+      - name: height_or_levels_pct
+        type: number
+        unit: '%'
+        label: With height or floors
+      - name: specific_use_pct
+        type: number
+        unit: '%'
+        label: With a specific use
+      - name: invalid_geometry
+        type: integer
+        label: Invalid geometries
+      - name: duplicate_pairs
+        type: integer
+        label: Near-duplicate pairs
+      - name: overlap_pairs
+        type: integer
+        label: Overlapping pairs
+    downloads:
+    - csv
+  worst_cells:
+    path: data/derived/worst-cells.csv
+    format: CSV
+    kind: table
+    generated_by: summarise
+    table:
+      key:
+      - rank
+      columns:
+      - name: rank
+        type: integer
+        label: Rank
+      - name: cell_id
+        type: string
+        label: Cell (500 m)
+      - name: district
+        type: string
+        label: District
+      - name: core_reference
+        type: integer
+        label: Core official buildings
+      - name: osm_matched
+        type: integer
+        label: OSM matched
+      - name: osm_outdated_shape
+        type: integer
+        label: OSM outdated shape
+      - name: osm_missing
+        type: integer
+        label: OSM missing
+      - name: osm_matched_pct
+        type: number
+        unit: '%'
+        label: OSM matched
+      - name: overture_matched_pct
+        type: number
+        unit: '%'
+        label: Overture matched
+      - name: osm_surplus
+        type: integer
+        label: OSM surplus
+      - name: lon
+        type: number
+        label: Longitude
+      - name: lat
+        type: number
+        label: Latitude
+      - name: osm_map_url
+        type: string
+        label: OpenStreetMap link
+    downloads:
+    - csv
+  sensitivity:
+    path: data/derived/sensitivity.csv
+    format: CSV
+    kind: table
+    generated_by: summarise
+    table:
+      key:
+      - dataset
+      - link_share_pct
+      - cover_share_pct
+      columns:
+      - name: dataset
+        type: string
+        label: Dataset
+      - name: link_share_pct
+        type: integer
+        unit: '%'
+        label: Link threshold
+      - name: cover_share_pct
+        type: integer
+        unit: '%'
+        label: Cover threshold
+      - name: accepted_rule
+        type: boolean
+        label: Accepted rule
+      - name: core_reference
+        type: integer
+        label: Core official buildings
+      - name: matched
+        type: integer
+        label: Matched
+      - name: outdated_shape
+        type: integer
+        label: Outdated shape
+      - name: missing
+        type: integer
+        label: Missing
+      - name: matched_pct
+        type: number
+        unit: '%'
+        label: Matched
+      - name: matched_area_pct
+        type: number
+        unit: '%'
+        label: Matched by area
+    downloads:
+    - csv
+  lag_by_year:
+    path: data/derived/lag-by-year.csv
+    format: CSV
+    kind: table
+    generated_by: summarise
+    table:
+      key:
+      - geometry_year
+      columns:
+      - name: geometry_year
+        type: integer
+        label: Year of last official geometry change
+      - name: core_reference
+        type: integer
+        label: Core official buildings
+      - name: osm_matched
+        type: integer
+        label: OSM matched
+      - name: osm_matched_pct
+        type: number
+        unit: '%'
+        label: OSM matched
+      - name: osm_missing
+        type: integer
+        label: OSM missing
+      - name: overture_matched
+        type: integer
+        label: Overture matched
+      - name: overture_matched_pct
+        type: number
+        unit: '%'
+        label: Overture matched
+      - name: overture_missing
+        type: integer
+        label: Overture missing
+    downloads:
+    - csv
+  origin:
+    path: data/derived/origin.csv
+    format: CSV
+    kind: table
+    generated_by: trace_origin
+    table:
+      key:
+      - dataset
+      - evidence
+      columns:
+      - name: dataset
+        type: string
+        label: Dataset
+      - name: evidence
+        type: string
+        label: Evidence
+      - name: label
+        type: string
+        label: Meaning
+      - name: buildings
+        type: integer
+        label: Buildings
+      - name: of_buildings
+        type: integer
+        label: Of buildings
+      - name: share_pct
+        type: number
+        unit: '%'
+        label: Share
+    downloads:
+    - csv
+  overture_additions_table:
+    path: data/derived/overture-additions.csv
+    format: CSV
+    kind: table
+    generated_by: trace_origin
+    table:
+      key:
+      - source
+      columns:
+      - name: source
+        type: string
+        label: Origin in Overture
+      - name: buildings
+        type: integer
+        label: Buildings
+      - name: share_pct
+        type: number
+        unit: '%'
+        label: Share
+      - name: median_area_m2
+        type: number
+        unit: m²
+        label: Median footprint
+      - name: comparable
+        type: integer
+        label: Comparable
+      - name: matched
+        type: integer
+        label: Matched
+      - name: shape_differs
+        type: integer
+        label: Shape differs
+      - name: surplus
+        type: integer
+        label: Surplus
+      - name: shape_identical_pct
+        type: number
+        unit: '%'
+        label: Shape copied from the official map
+      - name: with_height_pct
+        type: number
+        unit: '%'
+        label: With height
+      - name: fills_osm_gap
+        type: integer
+        label: Official buildings matched that OSM does not match
+    downloads:
+    - csv
+  validity:
+    path: data/derived/validity.csv
+    format: CSV
+    kind: table
+    generated_by: summarise
+    table:
+      key:
+      - dataset
+      columns:
+      - name: dataset
+        type: string
+        label: Dataset
+      - name: features
+        type: integer
+        label: Footprints
+      - name: invalid_geometry
+        type: integer
+        label: Invalid geometries
+      - name: overlap_pairs
+        type: integer
+        label: Overlapping pairs
+      - name: duplicate_pairs
+        type: integer
+        label: Near-duplicate pairs
+      - name: features_in_overlap
+        type: integer
+        label: Footprints in an overlap
+    downloads:
+    - csv
+  photo_check_summary:
+    path: data/derived/photo-check-summary.csv
+    format: CSV
+    kind: table
+    generated_by: cross_check_photo
+    table:
+      key:
+      - sample_class
+      columns:
+      - name: sample_class
+        type: string
+        label: Sample class
+      - name: frame_size
+        type: integer
+        label: Cases the sample was drawn from
+      - name: cases
+        type: integer
+        label: Cases
+      - name: building
+        type: integer
+        label: Building
+      - name: building_other_shape
+        type: integer
+        label: Building, other shape
+      - name: other_structure
+        type: integer
+        label: Other structure
+      - name: nothing
+        type: integer
+        label: Nothing
+      - name: unclear
+        type: integer
+        label: Unclear
+      - name: not_reviewed
+        type: integer
+        label: Not reviewed
+      - name: official_map_confirmed
+        type: integer
+        label: Photo agrees with the official map
+      - name: confirmed_pct
+        type: number
+        unit: '%'
+        label: Agrees
+      - name: decided
+        type: integer
+        label: Cases with a clear verdict
+      - name: confirmed_of_decided_pct
+        type: number
+        unit: '%'
+        label: Agrees, of clear verdicts
+      - name: ci95_low_pct
+        type: number
+        unit: '%'
+        label: 95 % interval, low
+      - name: ci95_high_pct
+        type: number
+        unit: '%'
+        label: 95 % interval, high
+      - name: required_pct
+        type: number
+        unit: '%'
+        label: Required
+      - name: passed
+        type: boolean
+        label: Passed
+    downloads:
+    - csv
+  photo_check_cases:
+    path: data/derived/photo-check-cases.csv
+    format: CSV
+    kind: table
+    generated_by: cross_check_photo
+    table:
+      key:
+      - case_id
+      columns:
+      - name: case_id
+        type: string
+        label: Case
+      - name: sample_class
+        type: string
+        label: Sample class
+      - name: pipeline_result
+        type: string
+        label: Pipeline result
+      - name: outline_from
+        type: string
+        label: Outline shown
+      - name: frame_size
+        type: integer
+        label: Cases the sample was drawn from
+      - name: area_m2
+        type: number
+        unit: m²
+        label: Footprint
+      - name: district
+        type: string
+        label: District
+      - name: x_3301
+        type: number
+        label: Easting (L-EST97)
+      - name: y_3301
+        type: number
+        label: Northing (L-EST97)
+      - name: lon
+        type: number
+        label: Longitude
+      - name: lat
+        type: number
+        label: Latitude
+      - name: photo_url
+        type: string
+        label: Orthophoto link
+      - name: osm_map_url
+        type: string
+        label: OpenStreetMap link
+      - name: verdict
+        type: string
+        label: Verdict
+      - name: note
+        type: string
+        label: Note
+      - name: official_map_confirmed
+        type: boolean
+        label: Photo agrees with the official map
+    downloads:
+    - csv
+  census_check:
+    path: data/derived/census-check.csv
+    format: CSV
+    kind: table
+    generated_by: cross_check_census
+    table:
+      key:
+      - area
+      columns:
+      - name: area
+        type: string
+        label: Area
+      - name: census_2021_residential_buildings
+        type: integer
+        label: 'Census 2021: residential buildings with dwellings'
+      - name: census_2021_all_buildings_with_dwellings
+        type: integer
+        label: 'Census 2021: all buildings with dwellings'
+      - name: reference_existing_dwelling_buildings
+        type: integer
+        label: 'Reference: existing dwelling buildings'
+      - name: difference_pct
+        type: number
+        unit: '%'
+        label: Difference
+      - name: tolerance_pct
+        type: number
+        unit: '%'
+        label: Tolerance
+      - name: within_tolerance
+        type: boolean
+        label: Within tolerance
+    downloads:
+    - csv
+  dashboard:
+    path: dashboard.html
+    format: HTML
+    kind: document
+    generated_by: render_delivery
+  dashboard_evidence:
+    path: delivery/dashboard-evidence.json
+    format: JSON
+    kind: document
+    generated_by: render_delivery
+  findings:
+    path: findings.md
+    format: Markdown
+    kind: document
+    generated_by: render_findings
+validation:
+  required:
+  - geometry_valid
+  - crs_known
+  - row_count_gt_zero
+  - no_duplicate_feature_id
+  - no_null_feature_id
+  - source_semantics_verified
+  - source_result_complete
+  - source_dates_within_14_days
+  - overrides_applied
+  - manifest_graph_resolves
+  - view_controls_match_pipeline
+  - manifest_report_parity
+  domain_checks:
+  - name: classes_partition
+    expression: matched + outdated_shape + missing = core reference buildings, for every district and
+      dataset
+  - name: totals_consistent
+    expression: district rows and 500 m cells add up to the city row
+  - name: sensitivity_monotonic
+    expression: matched(cover 30 %) >= matched(cover 50 %) >= matched(cover 70 %)
+  - name: official_id_tag_agrees_with_matching
+    expression: share of OpenStreetMap footprints with a current official id that are linked to the building
+      the id names >= 0.90
+  - name: register_join_consistent
+    expression: share of joined rows with the same register id in the official map service and the national
+      file >= 0.99
+  - name: trial_cell_regression
+    expression: 'on the trial square kilometre: core = 841, OpenStreetMap matched = 817, Overture matched
+      = 824'
+  - name: photo_review_confirms_official_map
+    expression: photo agrees with the official map for >= 95 % of matched, >= 80 % of missing or outdated
+      and >= 80 % of surplus or differing cases; every case reviewed
+  - name: census_dwelling_buildings_agree
+    expression: abs(reference existing dwelling buildings - census 2021 residential buildings) <= 5 %
+      for Tallinn and each district
+  expectations: []
+  metamorphic: []
+presentation:
+  design_language: openmapstack-views/0.1
+  intent: analytical_workspace
+  primary_view: map
+  language: en
+  layout:
+    type: map_with_sidebar
+    sidebar:
+      position: left
+      width: large
+      organization: tabs
+      section_state: collapsible
+      tabs:
+      - id: analysis
+        title: Analysis
+        sections:
+        - origin
+        - summary
+        - lag
+        - worst_gaps
+        - district_table
+        - overture
+        - quality
+        - sensitivity
+        - cross_checks
+        - assumptions
+        - warnings
+      - id: findings
+        title: Findings
+        sections:
+        - findings_metadata
+        - findings_narrative
+        - findings_evidence
+        - findings_frontmatter
+      - id: map
+        title: Map
+        sections:
+        - layer_controls
+        - legend
+        - basemap
+      - id: provenance
+        title: Provenance
+        sections:
+        - credits
+        - provenance
+        - validation
+        - outputs
+        - run_record
+  tables:
+  - output: district_summary
+    title: By district
+    downloads:
+    - csv
+    default_sort: district
+  - output: worst_cells
+    title: 'Worst gaps: 500 m cells where OpenStreetMap matches least'
+    downloads:
+    - csv
+    default_sort: rank
+  - output: lag_by_year
+    title: Matched share by year of the last official geometry change
+    downloads:
+    - csv
+    default_sort: geometry_year
+  - output: origin
+    title: Where the footprints come from
+    downloads:
+    - csv
+    default_sort: dataset
+  - output: overture_additions_table
+    title: What Overture adds to OpenStreetMap
+    downloads:
+    - csv
+    default_sort: source
+  - output: city_summary
+    title: Every measure for the city
+    downloads:
+    - csv
+    default_sort: measure
+  - output: sensitivity
+    title: Sensitivity to the two thresholds
+    downloads:
+    - csv
+    default_sort: dataset
+  - output: validity
+    title: Geometry validity, duplicates and overlaps
+    downloads:
+    - csv
+    default_sort: dataset
+  - output: photo_check_summary
+    title: Photo review by class
+    downloads:
+    - csv
+    default_sort: sample_class
+  - output: photo_check_cases
+    title: 'Photo review: every case with its verdict'
+    downloads:
+    - csv
+    default_sort: case_id
+  - output: census_check
+    title: Dwelling buildings against the 2021 census
+    downloads:
+    - csv
+    default_sort: area
+  controls:
+    reconfigurable: true
+    canonical_reset: true
+    off_canonical_labelling: required
+    filters:
+    - id: cover_threshold
+      label: Matched from a covered share of
+      type: choice
+      field: cover_threshold
+      unit: '%'
+      canonical: 50
+      options:
+      - 30
+      - 50
+      - 70
+      redraws:
+      - cells
+      note: The accepted rule is 50 %. 30 and 70 % are the published sensitivity; the building-level layers
+        and the tables stay at the accepted rule.
+    scenarios: []
+    variants:
+    - id: dataset
+      label: Dataset
+      options:
+      - osm
+      - overture
+      canonical: osm
+      effect: published
+      output: district_summary
+      fields:
+        osm:
+        - matched
+        - matched_pct
+        - matched_area_pct
+        - outdated_shape
+        - missing
+        - surplus
+        overture:
+        - matched
+        - matched_pct
+        - matched_area_pct
+        - outdated_shape
+        - missing
+        - surplus
+    - id: measure
+      label: Counted by
+      options:
+      - count
+      - area
+      canonical: count
+      effect: published
+      output: district_summary
+      fields:
+        count:
+        - matched
+        - outdated_shape
+        - missing
+        - surplus
+        - matched_pct
+        area:
+        - matched_area_m2
+        - outdated_shape_area_m2
+        - missing_area_m2
+        - surplus_area_m2
+        - matched_area_pct
+  map:
+    engine_preference: maplibre
+    interaction:
+      feature_select: true
+      hover_tooltip: true
+      zoom_to_selection: true
+    basemap:
+      id: goplex-protomaps
+      kind: vector-style
+      url: https://tiles.goplex.ee/styles/5.7.2/white.json
+      dark_url: https://tiles.goplex.ee/styles/5.7.2/dark.json
+      tilejson: https://tiles.goplex.ee/planet-20261006.json
+      attribution: © OpenStreetMap contributors, Protomaps tiles by goplex.ee
+      default_visible: true
+      note: Reference background only, not an analysis input. It is itself drawn from OpenStreetMap, so
+        its buildings are not evidence for or against anything shown on top.
+    layer_groups:
+    - id: completeness
+      title: Share not matched, by 500 m cell
+      default_open: true
+    - id: official_only
+      title: Official buildings the dataset lacks
+      default_open: true
+    - id: dataset_only
+      title: Footprints with no official building
+      default_open: true
+    - id: context
+      title: City districts
+      default_open: true
+    layers:
+    - source: districts
+      group: context
+      semantic_role: context
+      geometry: polygon
+      style:
+        visual_priority: muted
+        outline: solid
+    - source: cells
+      group: completeness
+      semantic_role: primary_result
+      geometry: polygon
+      note: Cells with fewer than 20 core official buildings are grey.
+      style:
+        visual_priority: primary
+        classes: 'share not matched: under 2, 2-5, 5-10, 10-20, 20 % or more'
+    - source: disagreements
+      group: official_only
+      semantic_role: secondary_result
+      geometry: polygon
+      filter: layer = 'official'
+      style:
+        visual_priority: secondary
+        classes: missing (filled), outdated shape (outline)
+    - source: disagreements
+      group: dataset_only
+      semantic_role: secondary_result
+      geometry: polygon
+      filter: layer = selected dataset
+      style:
+        visual_priority: secondary
+        classes: surplus (filled), shape differs (outline)
+  legend:
+    visible: true
+    mode: semantic
+  provenance_ui:
+    feature_source_on_click: true
+    show_source_timestamp: true
+    show_override_badge: false
+    show_assumptions: true
+    credits:
+      generated_with: true
+      analysis_timestamp: runs.latest.completed_at
+      author: true
+  editing:
+    allow_draw_geometry: false
+    allow_attribute_override: false
+    allow_hide_source_feature: false
+    allow_add_annotation: false
+warnings:
+- id: DATA-001
+  severity: high
+  layer: osm_buildings
+  issue: shared_origin
+  statement: OpenStreetMap buildings in Tallinn largely descend from official data, and Overture largely
+    from OpenStreetMap. The matched share shows how closely they follow the official map, not how accurate
+    they are on their own.
+  mitigation: The shares of imported and copied footprints are shown before any completeness figure; position
+    is reported separately for copied shapes; heights are labelled as largely imported.
+- id: DATA-002
+  severity: medium
+  layer: overture_buildings
+  issue: different_dates
+  statement: The official map and OpenStreetMap are of 30 December 2026. Overture is release 2026-12-16.0,
+    and the OpenStreetMap content inside it dates from 28 November 2026, 32 days earlier than the official
+    snapshot.
+  mitigation: All dates are stated on the page. Overture's result is read as what the release offers today,
+    not as a like-for-like comparison with OpenStreetMap.
+- id: DATA-003
+  severity: medium
+  layer: etak_buildings
+  issue: reference_limits
+  statement: The official map is not ground truth. Its newest geometry in Tallinn is of 11 December 2026
+    and most shapes are years old; it records buildings only from 16 m², greenhouses and canopies in other
+    layers, and no temporary structures; and the photo review finds official buildings that do not stand
+    and standing buildings it lacks.
+  mitigation: Buildings under 20 m² are reported separately; surplus on official canopies, greenhouses
+    and underground buildings is counted separately; the photo review reports how often the official map
+    is right.
+- id: DATA-004
+  severity: low
+  layer: ehr_attributes
+  issue: register_status_missing
+  statement: About a third of the official buildings in Tallinn, mostly ancillary ones, have no Building
+    Register record, and 1,265 buildings of the snapshot are not in the national combined file at all.
+    Their status is unknown.
+  mitigation: Buildings without a status stay in the core set; only a stated planned or under-construction
+    status moves a building out of it.
+- id: METHOD-001
+  severity: medium
+  layer: osm_buildings
+  issue: not_comparable_structures
+  statement: Sheds, greenhouses, canopies and buildings under construction are compared only as far as
+    their tags and the official layers allow. An untagged glasshouse or a shed the official map does not
+    record counts as surplus although nobody is wrong.
+  mitigation: Footprints under 20 m² and tagged greenhouses, roofs, building sites and similar are left
+    out of the surplus count; the photo review lists what the remaining surplus looks like.
+- id: METHOD-002
+  severity: medium
+  layer: photo_review
+  issue: single_ai_reader
+  statement: The photo review was done by one AI reader. No person has checked the verdicts. The photo
+    is of 10 to 19 May 2025, with leaves on the trees, so a fifth of the outlines could not be judged,
+    and cases newer than the photo were left out of the sample.
+  mitigation: Every case is published with its verdict, a link to the same photo and a link to the map,
+    so that a person can spot-check; the review counts as a warning, not a pass, if a class is below its
+    threshold.
+- id: METHOD-003
+  severity: low
+  layer: reference_buildings
+  issue: threshold_dependence
+  statement: 'The matched share depends on the cover threshold: it is about one point higher at 30 % and
+    about three points lower at 70 %.'
+  mitigation: The headline is published for 30, 50 and 70 %, and the map can be switched between them.
+- id: LICENCE-001
+  severity: low
+  layer: osm_buildings
+  issue: licence_reading
+  statement: Outputs that hold OpenStreetMap or Overture footprints, or results derived from them, are
+    published under ODbL 1.0 with the official map's attribution and date kept. This is a reading of the
+    licences, not legal advice.
+  mitigation: Every output names its licence and attribution in project.yaml and on the page.
+runtime:
+  implementation:
+    preferred_engine: geopandas + shapely (GEOS) + scipy
+    pipeline: pipeline.py
+    dependencies:
+    - matching.py
+    - classes.py
+    - report.py
+    - dashboard.template.html
+    - requirements.txt
+    - vendor/maplibre-gl.js
+    - vendor/maplibre-gl.css
+    - tests/fixtures/trial-cell-etak.parquet
+    - tests/fixtures/trial-cell-osm.parquet
+    - tests/fixtures/trial-cell-overture.parquet
+  environment:
+    python: '3.12'
+    gdal: bundled with pyogrio wheels
+    proj: bundled with pyproj wheels
+    packages:
+    - geopandas==1.2.1
+    - shapely==2.2.0
+    - pyproj==3.8.0
+    - pyogrio==0.13.0
+    - pyarrow==27.0.0
+    - scipy==1.18.1
+    - numpy==2.6.0
+    - pandas==3.1.2
+    - PyYAML==6.0.3
+    - openmapstack[geo]==0.7.0
+runs:
+  latest:
+    id: run-20261230-125934
+    started_at: '2026-12-30T12:59:34.255072+00:00'
+    completed_at: '2026-12-30T13:00:08.843665+00:00'
+    status: warning
+    inputs_hash: sha256:d74d26c262f27731aeaf4a4d76ad5aaa4bb380ecf545cc4c4d35d7a4a4ef3674
+    outputs_hash: sha256:b81dd2069da5f1175f6ae51661a5569a6c9633a1ff53be9171facd4ed52fd4ba
+    record:
+      path: runs/run-20261230-125934.json
+    validation_report:
+      path: validation/latest-report.json

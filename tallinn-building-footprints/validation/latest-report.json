@@ -1,0 +1,346 @@
+{
+  "run_id": "run-20261230-125934",
+  "status": "warning",
+  "checks": [
+    {
+      "id": "geometry_valid",
+      "status": "passed",
+      "features_checked": 10910,
+      "invalid_or_empty": {
+        "overture_additions": 0,
+        "disagreements": 0,
+        "cells": 0,
+        "districts": 0
+      },
+      "note": "Outputs hold geometry after a zero-width buffer; invalid source geometries are counted in the validity table."
+    },
+    {
+      "id": "crs_known",
+      "status": "passed",
+      "analysis_crs": "EPSG:3301",
+      "storage_crs": "EPSG:4326 (GeoJSON, RFC 7946)",
+      "files": {
+        "overture-additions.parquet": "EPSG:3301",
+        "disagreements.geojson": "EPSG:4326",
+        "cells.geojson": "EPSG:4326",
+        "districts.geojson": "EPSG:4326"
+      },
+      "known_location": {
+        "feature": "Tallinn Town Hall (Raekoda)",
+        "lon": 24.7453,
+        "lat": 59.437,
+        "official_buildings_within_30_m": 9,
+        "matches_reference": true
+      },
+      "city_buildings_within_expected_frame": true
+    },
+    {
+      "id": "row_count_gt_zero",
+      "status": "passed",
+      "rows": {
+        "overture_additions": 3,
+        "disagreements": 6624,
+        "cells": 599,
+        "districts": 8,
+        "reference_buildings": 52448,
+        "osm_buildings": 56586,
+        "city_summary": 30,
+        "district_summary": 18,
+        "worst_cells": 20,
+        "sensitivity": 12,
+        "lag_by_year": 18,
+        "origin": 13,
+        "validity": 3,
+        "photo_check_cases": 300,
+        "photo_check_summary": 3,
+        "census_check": 9
+      }
+    },
+    {
+      "id": "no_duplicate_feature_id",
+      "status": "passed",
+      "duplicates": {
+        "official_map.etak_id": 0,
+        "osm.feature_id": 0,
+        "overture.feature_id": 0
+      }
+    },
+    {
+      "id": "no_null_feature_id",
+      "status": "passed",
+      "nulls": {
+        "official_map.etak_id": 0,
+        "osm.feature_id": 0,
+        "overture.feature_id": 0
+      }
+    },
+    {
+      "id": "source_semantics_verified",
+      "status": "passed",
+      "official_building_types_seen": [
+        "Ehitatav hoone",
+        "Elu- või ühiskondlik hoone",
+        "Kõrval- või tootmishoone",
+        "Vare",
+        "Vundament"
+      ],
+      "register_statuses_seen": [
+        "Kavandatav",
+        "Lammutamisel",
+        "Lammutatud",
+        "Olemas",
+        "Püstitamisel"
+      ],
+      "register_status_missing": 18111,
+      "overture_sources_seen": [
+        "Esri Community Maps",
+        "Microsoft ML Buildings",
+        "OpenStreetMap"
+      ],
+      "other_official_structures_seen": [
+        "Maa-alune hoone",
+        "Muu rajatis"
+      ],
+      "unknown_values_are_never_defaulted": "a building without register status stays in the core set and is counted in the limits"
+    },
+    {
+      "id": "source_result_complete",
+      "status": "passed",
+      "sources": {
+        "districts": {
+          "matched": 8,
+          "returned": 8,
+          "requests": 1
+        },
+        "etak_buildings": {
+          "matched": 66499,
+          "returned": 66499,
+          "requests": 38
+        },
+        "census_dwelling_buildings": {
+          "matched": 45,
+          "returned": 45,
+          "requests": 1
+        },
+        "etak_other_structures": {
+          "matched": 13257,
+          "returned": 13257,
+          "requests": 52
+        },
+        "ehr_attributes": {
+          "matched": 51183,
+          "returned": 51183,
+          "requests": 1
+        },
+        "osm_buildings": {
+          "matched": 79600,
+          "returned": 79600,
+          "requests": 9
+        },
+        "overture_buildings": {
+          "matched": 84600,
+          "returned": 84600,
+          "requests": 1
+        }
+      },
+      "incomplete": [],
+      "hash_mismatch": []
+    },
+    {
+      "id": "source_dates_within_14_days",
+      "status": "passed",
+      "official_map_retrieved": "2026-12-30",
+      "osm_date": "2026-12-30",
+      "overture_release": "2026-12-16.0",
+      "days_osm_to_official_map": 0,
+      "days_overture_release_to_official_map": 14,
+      "overture_osm_content_date": "2026-11-28",
+      "days_overture_osm_content_to_official_map": 32,
+      "note": "The rule is applied to the retrieval and release dates. The OpenStreetMap content inside the Overture release is older; that gap is declared as warning DATA-002."
+    },
+    {
+      "id": "overrides_applied",
+      "status": "passed",
+      "declared": 0,
+      "results": [],
+      "note": "No source record is overridden in this project."
+    },
+    {
+      "id": "manifest_graph_resolves",
+      "status": "passed",
+      "steps": 15,
+      "problems": []
+    },
+    {
+      "id": "view_controls_match_pipeline",
+      "status": "passed",
+      "canonical": {
+        "dataset": "osm",
+        "measure": "count",
+        "cover_threshold": 50
+      },
+      "variants_materialised": 12,
+      "problems": []
+    },
+    {
+      "id": "classes_partition",
+      "status": "passed",
+      "rows_checked": 18,
+      "problems": []
+    },
+    {
+      "id": "totals_consistent",
+      "status": "passed",
+      "note": "District rows and 500 m cells add up to the city row for both datasets.",
+      "problems": []
+    },
+    {
+      "id": "sensitivity_monotonic",
+      "status": "passed",
+      "matched_pct_by_cover_share": {
+        "osm": {
+          "30": 97.72,
+          "50": 96.68,
+          "70": 93.41
+        },
+        "overture": {
+          "30": 98.68,
+          "50": 97.62,
+          "70": 94.3
+        }
+      },
+      "note": "A stricter cover threshold never matches more buildings."
+    },
+    {
+      "id": "official_id_tag_agrees_with_matching",
+      "status": "passed",
+      "footprints_with_current_official_id_and_a_link": 43715,
+      "linked_to_the_building_the_id_names": 43615,
+      "share": 0.9977,
+      "required_share": 0.9,
+      "with_current_official_id_but_no_link": 70
+    },
+    {
+      "id": "register_join_consistent",
+      "status": "passed",
+      "buildings_with_register_id_in_both_files": 34419,
+      "same_register_id": 34419,
+      "share": 1.0,
+      "required_share": 0.99,
+      "official_buildings_absent_from_the_register_file": 1265
+    },
+    {
+      "id": "trial_cell_regression",
+      "status": "passed",
+      "expected": {
+        "core_reference": 841,
+        "osm_matched": 817,
+        "overture_matched": 824
+      },
+      "computed": {
+        "core_reference": 841,
+        "osm_matched": 817,
+        "overture_matched": 824
+      },
+      "note": "One square kilometre in Kristiine on the scoping snapshot of 25 December 2026; expected numbers come from an earlier, separate implementation of the same rule."
+    },
+    {
+      "id": "photo_review_confirms_official_map",
+      "status": "warning",
+      "cases": 300,
+      "reviewed": 300,
+      "stale_verdicts": 0,
+      "by_class": {
+        "matched": {
+          "confirmed": 94,
+          "cases": 100,
+          "confirmed_pct": 94.0,
+          "ci95_pct": [
+            87.5,
+            97.2
+          ],
+          "required_pct": 95.0,
+          "unclear": 5,
+          "passed": false
+        },
+        "missing_or_outdated": {
+          "confirmed": 55,
+          "cases": 100,
+          "confirmed_pct": 55.0,
+          "ci95_pct": [
+            45.2,
+            64.4
+          ],
+          "required_pct": 80.0,
+          "unclear": 37,
+          "passed": false
+        },
+        "surplus_or_shape_differs": {
+          "confirmed": 48,
+          "cases": 100,
+          "confirmed_pct": 48.0,
+          "ci95_pct": [
+            38.5,
+            57.7
+          ],
+          "required_pct": 80.0,
+          "unclear": 21,
+          "passed": false
+        }
+      },
+      "reason": "Below the required share: matched: 94.0 % < 95.0 %; missing_or_outdated: 55.0 % < 80.0 %; surplus_or_shape_differs: 48.0 % < 80.0 %.",
+      "note": "One AI reader judged the 2025 orthophoto without seeing the class; no person has checked the verdicts."
+    },
+    {
+      "id": "census_dwelling_buildings_agree",
+      "status": "passed",
+      "tolerance_pct": 5.0,
+      "difference_pct": {
+        "Tallinn": -1.6,
+        "Haabersti": -3.1,
+        "Kesklinn": 0.8,
+        "Kristiine": -1.1,
+        "Lasnamäe": 1.3,
+        "Mustamäe": 2.0,
+        "Nõmme": -2.7,
+        "Pirita": -2.5,
+        "Põhja-Tallinn": 0.4
+      },
+      "note": "The census is register based, so this checks the register join of the reference, not the footprints."
+    },
+    {
+      "id": "manifest_report_parity",
+      "status": "passed",
+      "declared": 20,
+      "reported": 20,
+      "missing_or_repeated": [],
+      "undeclared": []
+    }
+  ],
+  "headline": {
+    "osm": {
+      "core_reference": 45734,
+      "matched": 44216,
+      "outdated_shape": 610,
+      "missing": 908,
+      "matched_pct": 96.68,
+      "matched_area_pct": 98.74,
+      "comparable_candidates": 47490,
+      "surplus": 2930,
+      "surplus_pct": 6.17
+    },
+    "overture": {
+      "core_reference": 45734,
+      "matched": 44644,
+      "outdated_shape": 624,
+      "missing": 466,
+      "matched_pct": 97.62,
+      "matched_area_pct": 98.82,
+      "comparable_candidates": 49923,
+      "surplus": 4644,
+      "surplus_pct": 9.3
+    }
+  },
+  "inputs_hash": "sha256:d74d26c262f27731aeaf4a4d76ad5aaa4bb380ecf545cc4c4d35d7a4a4ef3674",
+  "outputs_hash": "sha256:b81dd2069da5f1175f6ae51661a5569a6c9633a1ff53be9171facd4ed52fd4ba"
+}

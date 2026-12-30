@@ -98,6 +98,15 @@ Explore two satellite embedding models across Estonia in a pure static browser d
 - [Open the dashboard](https://jaakla.github.io/openmapstack-samples/estonia-embeddings-browser/)
 - [Architecture, optimal-n study, sources and reproducible pipeline](estonia-embeddings-browser/README.md)
 
+## Tallinn building footprints against the official map
+
+How up to date are the building footprints of OpenStreetMap and Overture in Tallinn, how much of them comes from the official map, and where do they disagree with it today? First the origin: about 93 % of OpenStreetMap's Tallinn buildings carry the id of the 2008 bulk import or an official-data tag, 23 % have a shape copied from today's official map, and Overture takes 94 % of its buildings from OpenStreetMap. So the result shows how closely the datasets follow the official map, not how accurate they are on their own. OpenStreetMap matches 96.7 % of 45,734 official buildings (97.7 % or 93.4 % with a looser or stricter rule), but only 78 % of those whose official shape changed in the last year, and about 2,900 of its footprints have no official building. Overture adds 3,679 small footprints from other origins: they match 435 official buildings that OpenStreetMap does not match, and 1,645 have no official building. A blind review of 300 cases on the 2025 orthophoto, done by one AI reader and not yet checked by a person, is below its thresholds and is reported as a warning: at 31 of 100 footprints that only OpenStreetMap has, a building does stand.
+
+[![Map of Tallinn with 500 m cells shaded by the share of official buildings that OpenStreetMap does not match, and dots for missing and surplus footprints](gallery/tallinn-building-footprints-preview.png)](https://jaakla.github.io/openmapstack-samples/tallinn-building-footprints/)
+
+- [Open the dashboard](https://jaakla.github.io/openmapstack-samples/tallinn-building-footprints/)
+- [Method, cross-checks, limits, sources and reproducible pipeline](tallinn-building-footprints/README.md)
+
 ## Solar Atlas
 
 Choose an area on Estonian land, load official terrain and imagery, then draw a hypothetical PV site. The pinned Tartu scenario remains the reproducible baseline. Compare clear-sky, weather-adjusted and locally shaded production; add day/night consumption or an Enefit historical CSV for on-site use and grid economics. Model battery capacity, AC power limits, efficiency and historical price arbitrage, then export a scenario PDF with maps, charts, assumptions and sources. Storage-enabled reports include a fourth comparison page.
