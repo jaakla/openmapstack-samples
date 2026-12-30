@@ -1,10 +1,10 @@
 {
-  "run_id": "run-20261230-131629",
-  "started_at": "2026-12-30T13:16:29.377565+00:00",
-  "completed_at": "2026-12-30T13:16:46.832039+00:00",
+  "run_id": "run-20261230-135424",
+  "started_at": "2026-12-30T13:54:24.051663+00:00",
+  "completed_at": "2026-12-30T13:54:40.286802+00:00",
   "status": "warning",
-  "inputs_hash": "sha256:d74d26c262f27731aeaf4a4d76ad5aaa4bb380ecf545cc4c4d35d7a4a4ef3674",
-  "outputs_hash": "sha256:e44da6d4c4e2b9d6b01bb6e1f54eb6ac3d9ab1eb70cd659d841c05f44233f51b",
+  "inputs_hash": "sha256:e9ca8a12451012b3c4e44a0315be690ef94efbb567f6f186c36d78ddacada58e",
+  "outputs_hash": "sha256:847700d8670241396d0397e7b2e611dd91eb4a09b10c77188182d86b3e797cf1",
   "validation_report": "validation/latest-report.json",
   "environment": {
     "python": "3.12.14",
@@ -49,11 +49,11 @@
     },
     {
       "path": "dashboard.template.html",
-      "sha256": "sha256:e60773965a558951f81df9ad74b400be0295367738de896e7c59f82fc6800bdf"
+      "sha256": "sha256:9e93349d58eb05603a3f95f9e8f1443f31dab4973cee614eb483ac0a1d6b07c5"
     },
     {
       "path": "data/source/acquisition.json",
-      "sha256": "sha256:8c425ad912918eaf2b7dfd5a0c59232c65520c30a27bf6c91457ecb40070c0fe"
+      "sha256": "sha256:0aed0410dea2041f856084554322f05be3cd57462cdae777edcf472a4a3083b9"
     },
     {
       "path": "data/source/census-2021-rl21202-tallinn.json",
@@ -73,7 +73,7 @@
     },
     {
       "path": "data/source/osm-buildings-tallinn.parquet",
-      "sha256": "sha256:176b7f193d64d38a85dc45495a7a0df5fc596efc83ded2b7efade8800f7b6473"
+      "sha256": "sha256:a22a2096f7be1c08169cb41d98a1f6ac53d69822937a6933f3fdab045bfed5fc"
     },
     {
       "path": "data/source/overture-buildings-tallinn.parquet",
@@ -89,15 +89,15 @@
     },
     {
       "path": "matching.py",
-      "sha256": "sha256:ba5c72ee2582fc757e69648418bc124067ca5324e14641621b347b18aff0a47f"
+      "sha256": "sha256:b7609fb3f6172a4e8236901f077fa90da5215e0911001b17aeb746010113ed8b"
     },
     {
       "path": "pipeline.py",
-      "sha256": "sha256:c631e40d6a698f574bcbcb32f43eb42a9d59a1da4b6062735e20ca3b5a131f42"
+      "sha256": "sha256:c71c8acc379e4136be5b0510199fb0f3811fde7174ee58df780d482c6980f4c8"
     },
     {
       "path": "report.py",
-      "sha256": "sha256:474dca0b0e94e0aae9e37e81158381db06d5b63652c08da04e793828dc85b450"
+      "sha256": "sha256:85c7aebec37617679544722b9edfbe4b92cc77166dcc5613b418515c3a337786"
     },
     {
       "path": "requirements.txt",
@@ -127,11 +127,11 @@
   "outputs": [
     {
       "path": "dashboard.html",
-      "sha256": "sha256:d19a6309ac1173bf6ef2b0e38a230e36336f324288d3828a55bc840059df5cd8"
+      "sha256": "sha256:78a4d7a77d06ede722a847309710d087b5b24b85104ad10c475e46f3ca4fafca"
     },
     {
       "path": "data/derived/cells.geojson",
-      "sha256": "sha256:2ab46fcc6fa1ac7afae7f550efbb1d43b799d6fab387a25e1a599565253c6d2d"
+      "sha256": "sha256:5cd90d4bb04bd50c87a200b33a4609e6ea06e55bd49bff2cd063a54e5e0bb874"
     },
     {
       "path": "data/derived/census-check.csv",
@@ -139,15 +139,15 @@
     },
     {
       "path": "data/derived/city-summary.csv",
-      "sha256": "sha256:6975689d2855b60f13ae43cb1f1a7e34e601b7a3cbf3a88b2e4f5783715c22b3"
+      "sha256": "sha256:21ca1d3f04dc27ce6251dade382629512cdcc96106e446b9c8e7550268343ad3"
     },
     {
       "path": "data/derived/disagreements.geojson",
-      "sha256": "sha256:2c990196a0f8fefa8842690b8843599ded3737890fa999a5ce0ada37edef7683"
+      "sha256": "sha256:965bc7ae9fdd453e44a8c0671c17181b0ca45cdcabb164e196ebf72c604c2480"
     },
     {
       "path": "data/derived/district-summary.csv",
-      "sha256": "sha256:6b96314fce3f543000e2a46af87f248fcebee5eda654710843f525a7ae854dc7"
+      "sha256": "sha256:d82e03540153e9c5a426cc2d92309a3af52535ddca23e3257e54e4ba678aa793"
     },
     {
       "path": "data/derived/districts.geojson",
@@ -159,23 +159,27 @@
     },
     {
       "path": "data/derived/origin.csv",
-      "sha256": "sha256:5595ec2900df19d01fc972ec6e07fec6b546f979d070150ed6dac1c177828532"
+      "sha256": "sha256:b55cb356c4db92d4c377216d51c95842c57e381c15d76944c45e3edd2d7a2494"
     },
     {
       "path": "data/derived/osm-buildings.parquet",
-      "sha256": "sha256:a441be4c0bb39c7098e196ab3721fe8d344dc59fe460619bf161b0dade9d577f"
+      "sha256": "sha256:d8e6bf846ae047a679630ed99a09db187d2a0805cc2bfb1b5fca13105440466d"
     },
     {
       "path": "data/derived/overture-additions.csv",
-      "sha256": "sha256:86f7999fd8f8ac8b8d1b66ef4f80a2620f29275ebeec6ed6c71f21caadbb55fd"
+      "sha256": "sha256:f96c0db087881820b88f3175b2867cc1ff990fa11c616db011a5c4b3bf878361"
     },
     {
       "path": "data/derived/overture-additions.parquet",
-      "sha256": "sha256:c47781ebb4e8b77734e59bbc04372f41408d3ab1507119768dc7361290ac8d7e"
+      "sha256": "sha256:63a34e03e68b1a7f49da27f2d11c7fc5493f7035f81e8e4b83c95b00a54de838"
+    },
+    {
+      "path": "data/derived/photo-check-by-result.csv",
+      "sha256": "sha256:83ce64f41b467b42d431f11723a68c0b5849c4960b203ba200a434d95fab58f2"
     },
     {
       "path": "data/derived/photo-check-cases.csv",
-      "sha256": "sha256:0eca74926fd7c6ef200a837b3f0d2b65326a8028ad2bc9ba9aa1e75c87b9a0c6"
+      "sha256": "sha256:b81c14ec5db14b160670414a0285a4b77f04124d7518698b9d001765baa2647e"
     },
     {
       "path": "data/derived/photo-check-summary.csv",
@@ -183,7 +187,7 @@
     },
     {
       "path": "data/derived/reference-buildings.parquet",
-      "sha256": "sha256:5d1f9ea4ea03ea98e1e15cc30414ba296d4c2ee73ce42650f9808ec9c947c9bf"
+      "sha256": "sha256:9ae7d84cb424dce2a77f6012b79235f4d3df1a673158b3ef4292168b7232ca05"
     },
     {
       "path": "data/derived/sensitivity.csv",
@@ -199,11 +203,11 @@
     },
     {
       "path": "delivery/dashboard-evidence.json",
-      "sha256": "sha256:374f73de610f2d3d67e136c23a5f3d10a7a2c61a435acc235b23cfbd29e2a7e8"
+      "sha256": "sha256:4fe38fceca0c0687f1d70e30263c5532d24767fba978d41d029ed837b8208cea"
     },
     {
       "path": "findings.md",
-      "sha256": "sha256:c2105f76d8e4d2639d5b42d26da5d4d1ae60a7bc19928be4f7d43f0b708d0245"
+      "sha256": "sha256:5ade6038a5900d695a10118ead1602c14903330f4d6b093cc46eeba2ec5277c3"
     }
   ]
 }

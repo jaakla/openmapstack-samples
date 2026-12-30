@@ -230,7 +230,7 @@ function renderOrigin() {
   body("origin").innerHTML = `<p class="lead">Most of these footprints descend from the official map itself. So the shares below this section show how closely the datasets <b>follow</b> the official map, not how accurate they are on their own.</p>
     <p class="small"><b>OpenStreetMap</b>, ${fmt(F.origin.osm_buildings_in_city)} buildings in Tallinn:</p>
     <div class="meters">${meter("2008 import id or any official-data tag", o("import_or_tag"))}${meter("Carries an official map id", o("etak_id_tag"))}
-    ${meter("Way id from the September 2008 bulk import", o("import_2008_id"))}${meter("Shape copied from today's official map", o("shape_identical"), `(chance: ${fmt(F.origin.vertex_chance_level_pct, 1)} % per vertex)`)}</div>
+    ${meter("Way id from the September 2008 bulk import", o("import_2008_id"))}${meter("Shape copied from today's official map", o("shape_identical"), `(chance: ${fmt(F.origin.vertex_chance_level_pct, 2)} % per vertex)`)}</div>
     <p class="small"><b>Overture</b>, ${fmt(F.counts.overture_in_city)} buildings, by origin:</p>
     <div class="meters">${sources.map((s) => meter(s.source, s.share_pct, s.source === "OpenStreetMap" ? `(as of ${D.overture_osm_content})` : `(${fmt(s.shape_identical_pct, 0)} % copied from the official map)`)).join("")}</div>
     <p class="small">An official id or address tag shows a link to official data, not that the shape was copied; the copied-shape share is the direct evidence on shape. ${fmt(F.heights.osm.equal_pct, 1)} % of the comparable OpenStreetMap heights equal the official height.</p>`;
@@ -246,11 +246,11 @@ function renderSummary() {
   body("summary").innerHTML = `<p class="lead">${NAME[ds]} (${esc(DATE[ds])}) matches <b>${fmt(s.matched)}</b> of <b>${fmt(s.core_reference)}</b> core official buildings of ${esc(D.official_map_retrieved)}.</p>
     <div class="tiles">
       <div class="tile"><div class="v">${fmt(pct, 2)} %</div><div class="l">matched, by ${area ? "footprint area" : "number of buildings"}${canon ? "" : ` · cover threshold ${state.cover} %`}</div></div>
-      <div class="tile"><div class="v">${canon && area ? sub(city.missing, city.missing_area_m2) : fmt(s.missing)}</div><div class="l">${KEY}missing: nothing in ${NAME[ds]} overlaps</div></div>
+      <div class="tile"><div class="v">${canon && area ? sub(city.missing, city.missing_area_m2) : fmt(s.missing)}</div><div class="l">${KEY}missing: no ${NAME[ds]} footprint is linked</div></div>
       <div class="tile"><div class="v">${canon && area ? sub(city.outdated_shape, city.outdated_shape_area_m2) : fmt(s.outdated_shape)}</div><div class="l">${KEY}outdated shape: linked, under ${state.cover} % covered</div></div>
-      <div class="tile"><div class="v">${sub(city.surplus, city.surplus_area_m2)}</div><div class="l">${KEY2}surplus: ${fmt(city.surplus_pct, 1)} % of comparable ${NAME[ds]} footprints have no official building${canon ? "" : " (accepted rule)"}</div></div>
+      <div class="tile"><div class="v">${sub(city.surplus, city.surplus_area_m2)}</div><div class="l">${KEY2}surplus: ${fmt(city.surplus_pct, 1)} % of comparable ${NAME[ds]} footprints have no linked official building${canon ? "" : " (accepted rule)"}</div></div>
     </div>
-    <p class="small">Core official buildings are 20 m² or more, standing, and not listed as planned or under construction. Reported apart: ${fmt(F.counts.scope.under_20_m2)} under 20 m², ${fmt(F.counts.scope.planned_or_under_construction)} planned or under construction, ${fmt(F.counts.scope.not_a_standing_building)} ruins, foundations and building sites. ${fmt(city.surplus_on_other_official_structure)} of the surplus footprints lie on a canopy, greenhouse or underground building of the official map.</p>`;
+    <p class="small">Core official buildings are 20 m² or more, standing, and not listed as planned or under construction. Reported apart: ${fmt(F.counts.scope.under_20_m2)} under 20 m², ${fmt(F.counts.scope.planned_or_under_construction)} planned or under construction, ${fmt(F.counts.scope.not_a_standing_building)} ruins, foundations and building sites. Two footprints are linked when they overlap by at least 30 % of the smaller one and by at least 2 m²; a smaller overlap does not count. ${fmt(city.surplus_on_other_official_structure)} of the surplus footprints lie on something the official map records in another layer: ${fmt(city.surplus_on_canopy)} on a canopy, ${fmt(city.surplus_on_greenhouse)} on a greenhouse, ${fmt(city.surplus_on_other_structure)} on another structure, ${fmt(city.surplus_on_underground_garage + city.surplus_on_underground_cellar + city.surplus_on_underground_building_other)} on an underground building.</p>`;
 }
 
 // ---------- lag ----------
@@ -321,10 +321,10 @@ function renderDistricts() {
 function renderOverture() {
   const t = rows("overture_additions_table"), extra = t.filter((r) => r.source !== "OpenStreetMap");
   const sum = (k) => extra.reduce((a, r) => a + r[k], 0), O = F.overture, o = F.headline.osm, v = F.headline.overture;
-  body("overture").innerHTML = `<p>Overture is OpenStreetMap plus ${fmt(sum("buildings"))} footprints from other origins. They match <b>${fmt(sum("fills_osm_gap"))}</b> core official buildings that OpenStreetMap does not match, and <b>${fmt(sum("surplus"))}</b> comparable ones have no official building.</p>
+  body("overture").innerHTML = `<p>Overture is OpenStreetMap plus ${fmt(sum("buildings"))} footprints from other origins. Of the ${fmt(O.osm_gap)} core official buildings that OpenStreetMap does not match, they match <b>${fmt(O.additions_fill_osm_gap_alone)}</b> on their own and help to match ${fmt(O.additions_fill_osm_gap_jointly)} more together with Overture's OpenStreetMap part. <b>${fmt(O.additions_comparable_surplus)}</b> comparable ones have no linked official building.</p>
     <div id="overture-table"></div>
     <p class="small">Overture as a whole matches ${fmt(v.matched_pct, 2)} % of the core official buildings (OpenStreetMap: ${fmt(o.matched_pct, 2)} %), although its OpenStreetMap content is of ${esc(D.overture_osm_content)}, ${D.days_overture_osm_content_to_official_map} days before the official snapshot. Of its ${fmt(O.osm_part)} OpenStreetMap footprints, ${fmt(O.osm_part_same_version)} are the same object version as in the OpenStreetMap snapshot of ${esc(D.osm)}.</p>`;
-  renderTable("overture_additions_table", $("overture-table"), { columns: ["source", "buildings", "median_area_m2", "comparable", "matched", "surplus", "fills_osm_gap", "shape_identical_pct", "with_height_pct"], digits: 0 });
+  renderTable("overture_additions_table", $("overture-table"), { columns: ["source", "buildings", "median_area_m2", "comparable", "matched", "surplus", "fills_osm_gap_alone", "fills_osm_gap_jointly", "shape_identical_pct", "with_height_pct"], digits: 0 });
 }
 function renderQuality() {
   const keep = ["offset_identical_n", "offset_identical_median_m", "offset_other_n", "offset_other_median_m", "offset_other_p90_m", "iou_other_median",
@@ -345,15 +345,20 @@ function renderSensitivity() {
 function renderChecks() {
   const photo = P.validation.checks.find((c) => c.id === "photo_review_confirms_official_map"), census = P.validation.checks.find((c) => c.id === "census_dwelling_buildings_agree");
   const mark = (c) => `<span class="badge ${c.status === "passed" ? "ok" : c.status}">${esc(c.status)}</span>`;
-  body("cross_checks").innerHTML = `<p><b>1. Photo review</b> ${mark(photo)}<br><span class="small">${F.photo.cases} cases drawn at random by class, judged on the 2025 orthophoto (${esc(D.photo)}) by <b>one AI reader who did not see the class</b>. No person has checked the verdicts. The question: does the photo agree with the official map at this outline?${photo.reason ? ` ${esc(photo.reason)}` : ""}</span></p>
+  body("cross_checks").innerHTML = `<p><b>1. Photo review</b> ${mark(photo)}<br><span class="small">${F.photo.cases} cases drawn at random by class, judged on the 2025 orthophoto (${esc(D.photo)}) by <b>one AI reader who did not see the class</b>. No person has checked the verdicts. The question: does the photo agree with the official map at this outline? ${F.photo.unclear} outlines could not be judged and count as no agreement; the reader's notes name trees or shadow for ${F.photo.unclear_notes_naming_trees_or_shadow} of them.${photo.reason ? ` ${esc(photo.reason)}` : ""}</span></p>
     <div id="photo-table"></div>
+    <p class="small">The thresholds apply to the three sample classes above. The third class mixes two results, so statements about surplus footprints must use the table below, by what the pipeline said about each case.</p>
+    <div id="photo-result-table"></div>
+    <p class="small">Left out of the sample: official buildings whose geometry changed on or after 10 May 2025, and OpenStreetMap footprints whose only version is that recent. ${F.photo.osm_cases_edited_after_photo} of the 100 sampled OpenStreetMap footprints were last edited after the flight; the snapshot does not say whether their outline existed on that day.</p>
     <p class="small">Verdicts: ${Object.entries(P.verdict_text).map(([k, v]) => `<b>${esc(k.replaceAll("_", " "))}</b> – ${esc(v.toLowerCase())}`).join("; ")}.</p>
     <details><summary class="small">All ${F.photo.cases} cases with verdicts and links, for spot checks</summary><div id="cases-table"></div></details>
     <p><b>2. Dwelling buildings against the 2021 census</b> ${mark(census)}<br><span class="small">Reference buildings that the Building Register lists as existing dwellings, against the census count of residential buildings with dwellings. The census is register based, so this checks the register join, not the footprints.${census.reason ? ` ${esc(census.reason)}` : ""}</span></p>
     <div id="census-table"></div>`;
   const cls = { matched: "Matched", missing_or_outdated: "Missing or outdated", surplus_or_shape_differs: "Surplus or differing" };
   renderTable("photo_check_summary", $("photo-table"), { columns: ["sample_class", "cases", "official_map_confirmed", "confirmed_pct", "ci95_low_pct", "ci95_high_pct", "required_pct", "passed", "confirmed_of_decided_pct", "building", "building_other_shape", "other_structure", "nothing", "unclear"], values: { sample_class: cls }, keepOrder: true, digits: 0 });
-  renderTable("photo_check_cases", $("cases-table"), { columns: ["case_id", "sample_class", "pipeline_result", "verdict", "official_map_confirmed", "district", "area_m2", "photo_url", "osm_map_url", "note"], values: { sample_class: cls }, maxHeight: 300 });
+  const res = { matched: "Matched", missing: "Missing", outdated_shape: "Outdated shape", surplus: "Surplus", shape_differs: "Shape differs" };
+  renderTable("photo_check_by_result", $("photo-result-table"), { columns: ["pipeline_result", "cases", "official_map_confirmed", "confirmed_pct", "confirmed_of_decided_pct", "building", "building_other_shape", "other_structure", "nothing", "unclear"], values: { pipeline_result: res }, keepOrder: true, digits: 0 });
+  renderTable("photo_check_cases", $("cases-table"), { columns: ["case_id", "sample_class", "pipeline_result", "verdict", "official_map_confirmed", "district", "area_m2", "last_change", "changed_after_photo", "photo_url", "osm_map_url", "note"], values: { sample_class: cls, pipeline_result: res }, maxHeight: 300 });
   renderTable("census_check", $("census-table"), { columns: ["area", "census_2021_residential_buildings", "reference_existing_dwelling_buildings", "difference_pct", "within_tolerance"], keepOrder: true });
 }
 body("assumptions").innerHTML = `<p class="small"><b>Objective.</b> ${esc(P.interpretation.objective)}</p>` + P.interpretation.assumptions.map((a) =>
@@ -486,7 +491,7 @@ const RESULT = { missing: "Missing", outdated_shape: "Outdated shape", matched: 
 function describe(f) {
   const q = f.properties, ds = state.dataset;
   if (f.layer.id === "oms-cells") {
-    if (!q.enough_buildings) return { title: `Cell ${q.cell_id}`, lines: [`${q.core_reference} core official buildings: too few for a share (fewer than ${F.parameters.min_cell_buildings})`, q.district], source: "Derived: 500 m cell of the L-EST97 grid." };
+    if (!q.enough_buildings) return { title: `Cell ${q.cell_id}`, lines: [`${q.core_reference} core official buildings: too few for a share (fewer than ${F.parameters.min_cell_buildings})`, `${q[`${ds}_surplus`]} surplus ${NAME[ds]} footprints · ${q.district}`], source: "Derived: 500 m cell of the L-EST97 grid." };
     return { title: `${fmt(q[cellField()], 1)} % matched · ${q.district}`, lines: [`${NAME[ds]}, by ${state.measure === "area" ? "footprint area" : "number of buildings"}, cover threshold ${state.cover} %`,
       `${q.core_reference} core official buildings; accepted rule: ${q[`${ds}_missing`]} missing, ${q[`${ds}_outdated_shape`]} outdated shape, ${q[`${ds}_surplus`]} surplus`, `Cell ${q.cell_id}`], source: "Derived: 500 m cell of the L-EST97 grid, buildings counted by centroid." };
   }

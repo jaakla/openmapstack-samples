@@ -22,6 +22,7 @@ delivery:
     - overture_additions_table
     - validity
     - photo_check_summary
+    - photo_check_by_result
     - photo_check_cases
     - census_check
     evidence: dashboard_evidence
@@ -34,7 +35,7 @@ project:
   question: How up to date are the building footprints of OpenStreetMap and Overture in Tallinn, how much
     of them comes from the official map, and where do they disagree with it today?
   created_at: '2026-12-30T11:38:00+00:00'
-  updated_at: '2026-12-30T13:16:46.832039+00:00'
+  updated_at: '2026-12-30T13:54:40.286802+00:00'
   status: warning
   aoi:
     bbox:
@@ -72,8 +73,9 @@ interpretation:
   - id: A3
     statement: Two footprints are linked when they overlap by at least 30 % of the smaller one and by
       at least 2 m². Linked footprints form groups (1:1, 1:n, n:1, n:m). A footprint is matched when its
-      linked partners cover at least 50 % of it, has an outdated or different shape when linked but covered
-      less, and is missing or surplus when nothing is linked.
+      linked partners together (their union) cover at least 50 % of it, has an outdated or different shape
+      when linked but covered less, and is missing or surplus when nothing is linked. A footprint with
+      a smaller overlap than the link rule asks is not linked.
     rationale: Measuring against the smaller footprint catches annexes and terrace houses, the 30 % share
       ignores slivers along shared walls, and groups keep a terrace drawn as one polygon or as ten from
       counting as an error. The headline is published for cover thresholds of 30, 50 and 70 %.
@@ -87,8 +89,9 @@ interpretation:
   - id: A5
     statement: A footprint of OpenStreetMap or Overture counts as surplus only if it is 20 m² or more
       and is not tagged as a greenhouse, roof, ruin, building site, carport, container, kiosk, tent or
-      shelter, and is not underground. Surplus that lies on a canopy, greenhouse or underground building
-      of the official map is counted and shown separately.
+      shelter, and is not underground. Surplus that lies on something the official map records in another
+      layer (a canopy, a greenhouse, another structure or an underground building) is counted and shown
+      separately, by kind.
     rationale: The official map does not record those kinds of structure as buildings, so their absence
       from its building layer is not a disagreement.
   - id: A6
@@ -99,9 +102,10 @@ interpretation:
   - id: A7
     statement: A shape counts as copied from the official map when at least 90 % of its vertices lie within
       0.3 m of a vertex of today's official map.
-    rationale: Independent drawing puts a vertex that close only by chance (the chance level is measured
-      by shifting the vertices 3 m and is reported). Centroid offsets are shown separately for copied
-      and other shapes, because the offset of a copy says nothing about positional accuracy.
+    rationale: Every vertex counts once; the coordinate that closes a ring is not a second vertex. Independent
+      drawing puts a vertex that close only by chance (the chance level is measured by moving the vertices
+      3 m east and is reported). Centroid offsets are shown separately for copied and other shapes, because
+      the offset of a copy says nothing about positional accuracy.
   - id: A8
     statement: 'Overture is shown as what it adds to OpenStreetMap: its footprints from other origins,
       what they match and what they add without an official counterpart.'
@@ -109,11 +113,14 @@ interpretation:
       so comparing the two as equals would count the same data twice.
   - id: A9
     statement: 'The photo review asks one question for every sampled case: does the 2025 orthophoto agree
-      with what the official map says at this place? Cases whose official geometry, or first OpenStreetMap
-      version, dates from 10 May 2025 or later are left out of the sample.'
+      with what the official map says at this place? Left out of the sample are official buildings whose
+      geometry last changed on or after 10 May 2025, the first flight day, and OpenStreetMap footprints
+      whose only version dates from that day or later. An OpenStreetMap footprint that was edited after
+      the flight stays in and is flagged.'
     rationale: A comparison with a reference is only as good as the reference, so the check measures how
       often the official map is right in each class. The photo cannot judge what was built after it was
-      taken.
+      taken; for an edited OpenStreetMap footprint the snapshot does not say what the edit changed, so
+      it cannot be excluded on that ground.
 sources:
   districts:
     role: context
@@ -370,24 +377,27 @@ sources:
     portal_page: https://www.openstreetmap.org/
     access:
       method: Overpass query with a fixed [date:]
-      retrieved_at: '2026-12-30T11:48:35+00:00'
+      retrieved_at: '2026-12-30T13:39:17+00:00'
       file:
         name: data/source/osm-buildings-tallinn.parquet
         format: GeoParquet (EPSG:4326)
-        size_bytes: 7618828
+        size_bytes: 6828469
         row_count: 56586
-        column_count: 8
+        column_count: 7
       request_spec: '[out:json][timeout:600][maxsize:1073741824][date:"2026-12-30T00:00:00Z"];(way["building"](BBOX);relation["building"](BBOX););out
         meta geom qt; over nine bbox tiles of [24.54, 59.35, 24.93, 59.6]; polygons built from the returned
-        geometry; objects that intersect the city plus 100 m kept; editor names not stored'
+        geometry; objects that intersect the city plus 100 m kept. Only these tags are stored: building,
+        height, building:levels, maaamet:ETAK, maaamet:orig_tunnus, source, source:addr, source:geometry,
+        amenity, location, layer. Every other tag (names, contact details, operators and the like) is
+        dropped, and so are the name and id of the last editor and the changeset id.'
     version:
       identifier: osm-2026-12-30T00:00:00Z
       published_at: '2026-12-30'
     pin:
       class: local_snapshot
       path: data/source/osm-buildings-tallinn.parquet
-      sha256: sha256:176b7f193d64d38a85dc45495a7a0df5fc596efc83ded2b7efade8800f7b6473
-      captured_at: '2026-12-30T11:48:35+00:00'
+      sha256: sha256:a22a2096f7be1c08169cb41d98a1f6ac53d69822937a6933f3fdab045bfed5fc
+      captured_at: '2026-12-30T13:39:17+00:00'
     selection:
       bbox:
       - 24.54
@@ -418,7 +428,6 @@ sources:
       - osm_id
       - version
       - timestamp
-      - changeset
       - building
       - tags
     rationale: One of the two datasets under examination. A dated Overpass query can be repeated and returns
@@ -639,6 +648,8 @@ processing:
     min_cell_buildings: 20
     vertex_tolerance_m: 0.3
     identical_vertex_share: 0.9
+    chance_shift_m_east: 3.0
+    same_shape_m2: 0.1
     duplicate_share: 0.9
     self_overlap_m2: 2.0
     height_equal_m: 0.5
@@ -707,8 +718,10 @@ processing:
     - other_structures
     crs: EPSG:3301
     expression: link when overlap >= 30 % of the smaller footprint AND overlap >= 2 m2; groups = connected
-      links; matched when linked partners cover >= cover_threshold = 50 % of the footprint; linked and
-      covered less = outdated_shape (reference) or shape_differs (candidate); no link = missing or surplus
+      links; matched when the union of the linked partners covers >= cover_threshold = 50 % of the footprint;
+      linked and covered less = outdated_shape (reference) or shape_differs (candidate); no link = missing
+      or surplus; surplus linked to a feature of the other official layers takes the kind of the one with
+      the largest overlap
     sensitivity: cover_threshold 30, 50, 70 at link 30; link 10, 30, 50, 70 at cover 50
     output: osm_comparison
   - id: match_overture
@@ -744,7 +757,9 @@ processing:
     - osm_comparison
     - overture_comparison
     crs: EPSG:3301
-    expression: copied shape = share of vertices within 0.3 m of an official vertex >= 0.9; 2008 import
+    expression: copied shape = share of vertices (each once, ring closure not repeated) within 0.3 m of
+      an official vertex >= 0.9; chance level = the same share for single vertices moved 3 m east; an
+      addition fills a gap alone when the union of footprints of that origin covers >= 50 %; 2008 import
       = way id in 26,700,000 to 26,930,000; official tag = maaamet:ETAK, maaamet:orig_tunnus or a source
       tag that names Maa-amet, Maa- ja Ruumiamet, ADS or ETAK
     output: origin_evidence
@@ -756,8 +771,9 @@ processing:
     - osm_comparison
     seed: 30
     per_class: 100
-    expression: classes matched, missing_or_outdated (core reference buildings) and surplus_or_shape_differs
-      (comparable OpenStreetMap footprints); cases dated 2025-05-10 or later excluded
+    expression: 'classes matched, missing_or_outdated (core reference buildings) and surplus_or_shape_differs
+      (comparable OpenStreetMap footprints); excluded: official buildings with geometry changed on or
+      after 2025-05-10, and OpenStreetMap footprints with version = 1 dated 2025-05-10 or later'
     output: photo_sample
   - id: cross_check_photo
     operation: join_review_verdicts
@@ -997,6 +1013,9 @@ outputs:
         label: Overture
     downloads:
     - csv
+    license: 'ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture
+      Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic
+      Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026'
   district_summary:
     path: data/derived/district-summary.csv
     format: CSV
@@ -1068,7 +1087,25 @@ outputs:
         label: Surplus
       - name: surplus_on_other_official_structure
         type: integer
-        label: Surplus on another official structure
+        label: Surplus on a structure of the official map's other layers
+      - name: surplus_on_canopy
+        type: integer
+        label: Surplus on an official canopy
+      - name: surplus_on_greenhouse
+        type: integer
+        label: Surplus on an official greenhouse
+      - name: surplus_on_other_structure
+        type: integer
+        label: Surplus on an official structure of the type 'other'
+      - name: surplus_on_underground_garage
+        type: integer
+        label: Surplus on an official underground garage
+      - name: surplus_on_underground_cellar
+        type: integer
+        label: Surplus on an official underground cellar
+      - name: surplus_on_underground_building_other
+        type: integer
+        label: Surplus on another official underground building
       - name: shape_differs
         type: integer
         label: Shape differs
@@ -1131,6 +1168,9 @@ outputs:
         label: Overlapping pairs
     downloads:
     - csv
+    license: 'ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture
+      Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic
+      Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026'
   worst_cells:
     path: data/derived/worst-cells.csv
     format: CSV
@@ -1183,6 +1223,9 @@ outputs:
         label: OpenStreetMap link
     downloads:
     - csv
+    license: 'ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture
+      Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic
+      Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026'
   sensitivity:
     path: data/derived/sensitivity.csv
     format: CSV
@@ -1230,6 +1273,9 @@ outputs:
         label: Matched by area
     downloads:
     - csv
+    license: 'ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture
+      Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic
+      Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026'
   lag_by_year:
     path: data/derived/lag-by-year.csv
     format: CSV
@@ -1267,6 +1313,9 @@ outputs:
         label: Overture missing
     downloads:
     - csv
+    license: 'ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture
+      Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic
+      Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026'
   origin:
     path: data/derived/origin.csv
     format: CSV
@@ -1298,6 +1347,9 @@ outputs:
         label: Share
     downloads:
     - csv
+    license: 'ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture
+      Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic
+      Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026'
   overture_additions_table:
     path: data/derived/overture-additions.csv
     format: CSV
@@ -1341,11 +1393,17 @@ outputs:
         type: number
         unit: '%'
         label: With height
-      - name: fills_osm_gap
+      - name: fills_osm_gap_alone
         type: integer
-        label: Official buildings matched that OSM does not match
+        label: 'Official buildings OSM does not match: matched by this origin alone'
+      - name: fills_osm_gap_jointly
+        type: integer
+        label: 'Official buildings OSM does not match: matched only together with other Overture footprints'
     downloads:
     - csv
+    license: 'ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture
+      Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic
+      Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026'
   validity:
     path: data/derived/validity.csv
     format: CSV
@@ -1375,6 +1433,9 @@ outputs:
         label: Footprints in an overlap
     downloads:
     - csv
+    license: 'ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture
+      Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic
+      Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026'
   photo_check_summary:
     path: data/derived/photo-check-summary.csv
     format: CSV
@@ -1442,6 +1503,74 @@ outputs:
         label: Passed
     downloads:
     - csv
+    license: 'ODbL 1.0 for the case list and results, which are derived from OpenStreetMap (© OpenStreetMap
+      contributors) and the Estonian Topographic Database: Republic of Estonia Land and Spatial Development
+      Board, 30.12.2026. Verdicts: this project, CC BY 4.0. Judged on Orthophoto 10.05.2025–19.05.2025,
+      Republic of Estonia Land and Spatial Development Board'
+  photo_check_by_result:
+    path: data/derived/photo-check-by-result.csv
+    format: CSV
+    kind: table
+    generated_by: cross_check_photo
+    table:
+      key:
+      - pipeline_result
+      columns:
+      - name: pipeline_result
+        type: string
+        label: Pipeline result
+      - name: sample_class
+        type: string
+        label: Sample class
+      - name: cases
+        type: integer
+        label: Cases
+      - name: building
+        type: integer
+        label: Building
+      - name: building_other_shape
+        type: integer
+        label: Building, other shape
+      - name: other_structure
+        type: integer
+        label: Other structure
+      - name: nothing
+        type: integer
+        label: Nothing
+      - name: unclear
+        type: integer
+        label: Unclear
+      - name: not_reviewed
+        type: integer
+        label: Not reviewed
+      - name: official_map_confirmed
+        type: integer
+        label: Photo agrees with the official map
+      - name: confirmed_pct
+        type: number
+        unit: '%'
+        label: Agrees
+      - name: decided
+        type: integer
+        label: Cases with a clear verdict
+      - name: confirmed_of_decided_pct
+        type: number
+        unit: '%'
+        label: Agrees, of clear verdicts
+      - name: ci95_low_pct
+        type: number
+        unit: '%'
+        label: 95 % interval, low
+      - name: ci95_high_pct
+        type: number
+        unit: '%'
+        label: 95 % interval, high
+    downloads:
+    - csv
+    license: 'ODbL 1.0 for the case list and results, which are derived from OpenStreetMap (© OpenStreetMap
+      contributors) and the Estonian Topographic Database: Republic of Estonia Land and Spatial Development
+      Board, 30.12.2026. Verdicts: this project, CC BY 4.0. Judged on Orthophoto 10.05.2025–19.05.2025,
+      Republic of Estonia Land and Spatial Development Board'
   photo_check_cases:
     path: data/derived/photo-check-cases.csv
     format: CSV
@@ -1485,6 +1614,15 @@ outputs:
       - name: lat
         type: number
         label: Latitude
+      - name: last_change
+        type: string
+        label: Last change (official geometry, or last OpenStreetMap edit)
+      - name: osm_version
+        type: number
+        label: OpenStreetMap version
+      - name: changed_after_photo
+        type: boolean
+        label: Changed on or after the first flight day
       - name: photo_url
         type: string
         label: Orthophoto link
@@ -1502,6 +1640,10 @@ outputs:
         label: Photo agrees with the official map
     downloads:
     - csv
+    license: 'ODbL 1.0 for the case list and results, which are derived from OpenStreetMap (© OpenStreetMap
+      contributors) and the Estonian Topographic Database: Republic of Estonia Land and Spatial Development
+      Board, 30.12.2026. Verdicts: this project, CC BY 4.0. Judged on Orthophoto 10.05.2025–19.05.2025,
+      Republic of Estonia Land and Spatial Development Board'
   census_check:
     path: data/derived/census-check.csv
     format: CSV
@@ -1536,21 +1678,33 @@ outputs:
         label: Within tolerance
     downloads:
     - csv
+    license: 'CC BY-SA 4.0. Contains counts of Statistics Estonia, census 2021, table RL21202 (Source:
+      Statistics Estonia). Reference counts from ETAK buildings with Building Register attributes: Republic
+      of Estonia Land and Spatial Development Board, 28.12.2026'
   dashboard:
     path: dashboard.html
     format: HTML
     kind: document
     generated_by: render_delivery
+    license: 'No separate licence for the text. The figures and data it holds are under the licences of
+      the outputs they come from: ODbL 1.0, and CC BY-SA 4.0 for the census comparison; attribution as
+      stated there. MapLibre GL JS: BSD 3-Clause (vendor/LICENSE.txt)'
   dashboard_evidence:
     path: delivery/dashboard-evidence.json
     format: JSON
     kind: document
     generated_by: render_delivery
+    license: 'No separate licence for the text. The figures and data it holds are under the licences of
+      the outputs they come from: ODbL 1.0, and CC BY-SA 4.0 for the census comparison; attribution as
+      stated there'
   findings:
     path: findings.md
     format: Markdown
     kind: document
     generated_by: render_findings
+    license: 'No separate licence for the text. The figures and data it holds are under the licences of
+      the outputs they come from: ODbL 1.0, and CC BY-SA 4.0 for the census comparison; attribution as
+      stated there'
 validation:
   required:
   - geometry_valid
@@ -1568,14 +1722,15 @@ validation:
   domain_checks:
   - name: classes_partition
     expression: matched + outdated_shape + missing = core reference buildings, for every district and
-      dataset
+      dataset; every result label is one of the three permitted for its side
   - name: totals_consistent
-    expression: district rows and 500 m cells add up to the city row
+    expression: 'district rows and 500 m cells add up to the city row: core, matched, outdated_shape,
+      missing and surplus; surplus by kind of other structure adds up to its total'
   - name: sensitivity_monotonic
     expression: matched(cover 30 %) >= matched(cover 50 %) >= matched(cover 70 %)
   - name: official_id_tag_agrees_with_matching
-    expression: share of OpenStreetMap footprints with a current official id that are linked to the building
-      the id names >= 0.90
+    expression: of all OpenStreetMap footprints in Tallinn whose official id exists today, the share linked
+      to the building the id names >= 0.90; a footprint linked to nothing counts against it
   - name: register_join_consistent
     expression: share of joined rows with the same register id in the official map service and the national
       file >= 0.99
@@ -1680,10 +1835,15 @@ presentation:
     - csv
     default_sort: dataset
   - output: photo_check_summary
-    title: Photo review by class
+    title: Photo review by sample class
     downloads:
     - csv
     default_sort: sample_class
+  - output: photo_check_by_result
+    title: Photo review by pipeline result
+    downloads:
+    - csv
+    default_sort: pipeline_result
   - output: photo_check_cases
     title: 'Photo review: every case with its verdict'
     downloads:
@@ -1864,9 +2024,9 @@ warnings:
     and most shapes are years old; its guide sets 16 m² as the lower limit for a building, puts greenhouses
     and canopies in other layers and leaves out temporary structures; and the photo review finds official
     buildings that do not stand and standing buildings it lacks.
-  mitigation: Buildings under 20 m² are reported separately; surplus on official canopies, greenhouses
-    and underground buildings is counted separately; the photo review reports how often the official map
-    is right.
+  mitigation: Buildings under 20 m² are reported separately; surplus on structures of the official map's
+    other layers is counted separately, by kind; the photo review reports how often the official map is
+    right.
 - id: DATA-004
   severity: low
   layer: ehr_attributes
@@ -1890,8 +2050,10 @@ warnings:
   layer: photo_review
   issue: single_ai_reader
   statement: The photo review was done by one AI reader. No person has checked the verdicts. The photo
-    is of 10 to 19 May 2025, with leaves on the trees, so a fifth of the outlines could not be judged,
-    and cases newer than the photo were left out of the sample.
+    is of 10 to 19 May 2025, with leaves on the trees; a fifth of the outlines could not be judged. Official
+    buildings changed since the first flight day were left out of the sample, but an OpenStreetMap footprint
+    was left out only if its single version is that recent, so a few sampled footprints were edited after
+    the flight.
   mitigation: Every case is published with its verdict, a link to the same photo and a link to the map,
     so that a person can spot-check; the review counts as a warning, not a pass, if a class is below its
     threshold.
@@ -1942,13 +2104,13 @@ runtime:
     - openmapstack[geo]==0.7.0
 runs:
   latest:
-    id: run-20261230-131629
-    started_at: '2026-12-30T13:16:29.377565+00:00'
-    completed_at: '2026-12-30T13:16:46.832039+00:00'
+    id: run-20261230-135424
+    started_at: '2026-12-30T13:54:24.051663+00:00'
+    completed_at: '2026-12-30T13:54:40.286802+00:00'
     status: warning
-    inputs_hash: sha256:d74d26c262f27731aeaf4a4d76ad5aaa4bb380ecf545cc4c4d35d7a4a4ef3674
-    outputs_hash: sha256:e44da6d4c4e2b9d6b01bb6e1f54eb6ac3d9ab1eb70cd659d841c05f44233f51b
+    inputs_hash: sha256:e9ca8a12451012b3c4e44a0315be690ef94efbb567f6f186c36d78ddacada58e
+    outputs_hash: sha256:847700d8670241396d0397e7b2e611dd91eb4a09b10c77188182d86b3e797cf1
     record:
-      path: runs/run-20261230-131629.json
+      path: runs/run-20261230-135424.json
     validation_report:
       path: validation/latest-report.json

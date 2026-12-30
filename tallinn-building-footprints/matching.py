@@ -14,9 +14,13 @@ The rule, in three steps:
    reference with several candidates (1:n), several references with one
    candidate (n:1), or several with several (n:m).  A terrace drawn as one
    polygon in one dataset and as ten in the other is one group, not an error.
-3. Class.  A footprint is ``matched`` when its linked partners cover at
-   least ``cover_share`` of its area, ``partial`` when it is linked but
-   covered less, and ``unlinked`` when nothing is linked to it.
+3. Class.  A footprint is ``matched`` when its linked partners together
+   cover at least ``cover_share`` of its area, ``partial`` when it is linked
+   but covered less, and ``unlinked`` when nothing is linked to it.  "Together"
+   is the union of the partners: where two partners overlap each other, the
+   shared part counts once, so the covered share never exceeds 1.  A footprint
+   can overlap another one and still be unlinked, when the overlap is below
+   the link rule.
 """
 
 from __future__ import annotations
@@ -116,6 +120,29 @@ def group_kind(n_ref: int, n_cand: int) -> str:
     return "n:m"
 
 
+def union_cover(target: np.ndarray, partners: np.ndarray, target_index: np.ndarray, partner_index: np.ndarray,
+                overlap: np.ndarray) -> np.ndarray:
+    """Area of every target footprint that the union of its linked partners covers.
+
+    With one partner that is the overlap of the link. With several, the partners are merged first,
+    so that a part covered by two partners is counted once.
+    """
+    covered = np.zeros(len(target))
+    if len(target_index) == 0:
+        return covered
+    links = np.bincount(target_index, minlength=len(target))
+    single = links[target_index] == 1
+    covered[target_index[single]] = overlap[single]
+    if (~single).any():
+        order = np.argsort(target_index[~single], kind="stable")
+        t, p = target_index[~single][order], partner_index[~single][order]
+        starts = np.flatnonzero(np.r_[True, t[1:] != t[:-1]])
+        ends = np.r_[starts[1:], len(t)]
+        merged = np.array([shapely.union_all(partners[p[a:b]]) for a, b in zip(starts, ends)], dtype=object)
+        covered[t[starts]] = shapely.area(shapely.intersection(target[t[starts]], merged))
+    return covered
+
+
 def match(ref, cand, link_share: float = 0.30, min_overlap_m2: float = 2.0, cover_share: float = 0.50,
           pairs=None) -> Match:
     """Link, group and measure two sets of footprints (see the module text)."""
@@ -123,9 +150,8 @@ def match(ref, cand, link_share: float = 0.30, min_overlap_m2: float = 2.0, cove
     n, m = len(ref), len(cand)
     i, j, overlap = link_pairs(ref, cand, link_share, min_overlap_m2, pairs)
     ref_area, cand_area = shapely.area(ref) if n else np.zeros(0), shapely.area(cand) if m else np.zeros(0)
-    ref_sum, cand_sum = np.zeros(n), np.zeros(m)
-    np.add.at(ref_sum, i, overlap)
-    np.add.at(cand_sum, j, overlap)
+    ref_sum = union_cover(ref, cand, i, j, overlap)
+    cand_sum = union_cover(cand, ref, j, i, overlap)
     with np.errstate(divide="ignore", invalid="ignore"):
         ref_cover = np.where(ref_area > 0, ref_sum / ref_area, 0.0)
         cand_cover = np.where(cand_area > 0, cand_sum / cand_area, 0.0)
@@ -186,14 +212,32 @@ def self_overlaps(geometries, min_overlap_m2: float = 2.0, duplicate_share: floa
             "in_overlap": flagged_overlap, "in_duplicate": flagged_duplicate}
 
 
+def ring_vertices(geometries) -> tuple[np.ndarray, np.ndarray]:
+    """Vertices of polygon footprints, each one once: the coordinate that closes a ring is left out.
+
+    Returns the coordinates and, for each, the index of the footprint it belongs to.
+    """
+    geometries = np.asarray(geometries, dtype=object)
+    # get_rings skips multipolygons, so they are taken apart first.
+    parts, part_owner = shapely.get_parts(geometries, return_index=True)
+    rings, ring_part = shapely.get_rings(parts, return_index=True)
+    ring_owner = part_owner[ring_part]
+    coordinates, ring_index = shapely.get_coordinates(rings, return_index=True)
+    if len(coordinates) == 0:
+        return coordinates, np.zeros(0, dtype=int)
+    closing = np.r_[ring_index[1:] != ring_index[:-1], True]
+    return coordinates[~closing], ring_owner[ring_index[~closing]]
+
+
 def vertex_coincidence(geometries, reference_vertices_tree, tolerance_m: float = 0.30) -> np.ndarray:
     """Share of each footprint's vertices that lie within ``tolerance_m`` of a reference vertex.
 
     ``reference_vertices_tree`` is a scipy cKDTree of the reference vertices. A share near 1 means
     the shape was copied from the reference; independent drawing gives a share near the chance level.
+    Every vertex counts once (see ``ring_vertices``).
     """
     geometries = np.asarray(geometries, dtype=object)
-    coordinates, index = shapely.get_coordinates(geometries, return_index=True)
+    coordinates, index = ring_vertices(geometries)
     if len(coordinates) == 0:
         return np.zeros(len(geometries))
     near = reference_vertices_tree.query(coordinates)[0] <= tolerance_m

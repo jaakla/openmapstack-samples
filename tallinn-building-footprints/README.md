@@ -18,10 +18,11 @@ be on their own.
 | Carries an official map id (`maaamet:ETAK`) | 80.3 % |
 | Any official-data tag (the id, or a source tag that names Maa-amet or the address register) | 87.9 % |
 | The 2008 import id or any official-data tag | **92.7 %** |
-| Shape copied from today's official map: at least 90 % of vertices within 0.3 m of an official vertex | 23.5 % |
+| Shape copied from today's official map: at least 90 % of vertices within 0.3 m of an official vertex | 23.4 % |
 
 An official id or an address tag shows a link to official data, not that the shape was copied. The last row is
-the direct evidence on shape; by chance alone a vertex lands that close in 0.4 % of cases. Heights are imported
+the direct evidence on shape; every vertex counts once, and by chance alone a vertex lands that close in
+0.54 % of cases (measured by moving the vertices 3 m east). Heights are imported
 too: 98.7 % of the OpenStreetMap heights that can be compared equal the official height.
 
 Overture release 2026-12-16.0 takes **93.8 %** of its 58,943 Tallinn buildings from
@@ -36,12 +37,17 @@ footprints, 90 % are copies of the official map. Only the Microsoft part is inde
 | Core official buildings (20 m² or more, standing, not planned) | 45,734 | 45,734 |
 | **Matched** | **44,216 (96.68 %)** | **44,644 (97.62 %)** |
 | Matched, by footprint area | 98.74 % | 98.82 % |
-| Outdated shape: something overlaps, but covers less than half | 610 | 624 |
-| Missing: nothing overlaps | 908 | 466 |
+| Outdated shape: footprints are linked, but together cover less than half | 610 | 624 |
+| Missing: no footprint is linked | 908 | 466 |
 | Comparable footprints of the dataset | 47,490 | 49,923 |
-| **Surplus**: no official building overlaps | **2,930 (6.17 %)** | **4,644 (9.30 %)** |
-| of which on an official canopy, greenhouse or underground building | 956 | 1,633 |
-| Shape differs: an official building overlaps, but covers less than half | 438 | 451 |
+| **Surplus**: no official building is linked | **2,930 (6.17 %)** | **4,644 (9.30 %)** |
+| of which on something the official map records in another layer | 956 | 1,633 |
+| … a canopy / a greenhouse / another structure / an underground building | 765 / 29 / 116 / 46 | 1,301 / 113 / 152 / 67 |
+| Shape differs: official buildings are linked, but together cover less than half | 438 | 451 |
+
+"Linked" has a fixed meaning here: two footprints overlap by at least 30 % of the smaller one and by at least
+2 m². A missing building or a surplus footprint can still touch or slightly overlap something in the other
+dataset; that overlap is below the rule.
 
 **How up to date.** OpenStreetMap follows old official buildings well and recent changes poorly. Of the 2,105
 core official buildings whose geometry changed in the 12 months before the snapshot it matches
@@ -58,8 +64,8 @@ core official buildings whose geometry changed in the 12 months before the snaps
 | 2026 | 2,105 | 78.4 % | 82.1 % |
 
 The year is the last change of the official geometry, not the year of construction: a resurveyed old building
-counts as changed. In the other direction, part of the surplus is old data: the photo review found nothing, or
-no building, at about four in ten of the footprints that only OpenStreetMap has.
+counts as changed. In the other direction, part of the surplus is old data: at 40 of the 87 surplus
+footprints in the photo review there was nothing, or no building.
 
 **The share depends on the threshold.** A building counts as matched when its partners cover at least half of
 it. With 30 % the OpenStreetMap share is 97.72 %, with the accepted 50 % it is 96.68 %, with 70 % it is 93.41 %
@@ -91,25 +97,30 @@ The worst 500 m cells with at least 20 core official buildings (the links open o
 | 7 | [E540500N6582500](https://www.openstreetmap.org/#map=17/59.38077/24.71694) | Nõmme | 212 | 89.2 % | 12 | 11 | 91.0 % |
 | 8 | [E547500N6587000](https://www.openstreetmap.org/#map=17/59.42043/24.84107) | Lasnamäe | 37 | 89.2 % | 3 | 1 | 91.9 % |
 
-`data/derived/worst-cells.csv` lists 20 cells; `data/derived/cells.geojson` has all 599, of which
+`data/derived/worst-cells.csv` lists 20 cells; `data/derived/cells.geojson` has all 622, of which
 427 have enough buildings for a share.
 
 **What Overture adds to OpenStreetMap.** 3,679 footprints from other origins:
 
-| Origin | Footprints | Median size | Comparable | Matched | Surplus | Official buildings matched that OpenStreetMap does not match | Shape copied from the official map |
-|---|---:|---:|---:|---:|---:|---:|---:|
-| Esri Community Maps | 1,004 | 21 m² | 548 | 511 | 35 | 380 | 90 % |
-| Microsoft ML Buildings | 2,675 | 24 m² | 1,673 | 58 | 1,610 | 55 | 0 % |
+| Origin | Footprints | Median size | Comparable | Matched | Surplus | Matches alone an official building that OpenStreetMap does not match | Helps to match one | Shape copied from the official map |
+|---|---:|---:|---:|---:|---:|---:|---:|---:|
+| Esri Community Maps | 1,004 | 21 m² | 548 | 511 | 35 | 376 | 4 | 90 % |
+| Microsoft ML Buildings | 2,675 | 24 m² | 1,673 | 58 | 1,610 | 54 | 1 | 0 % |
+
+"Alone" means that the footprints of that origin cover at least half of the official building by themselves;
+"helps" means they are linked to it but reach the threshold only together with other Overture footprints.
+Taken together, the additions match 430 of the 1,518 core official buildings that OpenStreetMap does not match
+on their own and help with 5 more.
 
 So Overture matches about one point more of the official map than OpenStreetMap, although its OpenStreetMap
 content is a month older. That gain comes mostly from the Esri footprints, which are official shapes again.
-The Microsoft footprints are small and almost all without an official counterpart; that is why Overture's
+The Microsoft footprints are small and almost all without a linked official building; that is why Overture's
 surplus is higher.
 
 **Position, heights, attributes, validity** (OpenStreetMap unless stated):
 
-- Position can only be judged on shapes that are not copies. For the 11,817 one-to-one pairs with a copied
-  shape the median centroid offset is 0.00 m, which says nothing. For the other 27,103 pairs
+- Position can only be judged on shapes that are not copies of today's official map. For the 11,753 one-to-one pairs with a copied
+  shape the median centroid offset is 0.00 m, which says nothing. For the other 27,167 pairs
   the median is **0.39 m**, the 90th percentile 1.41 m and the median overlap ratio (IoU) 0.876.
 - 68.9 % have a height, **largely imported** (see above); 20.7 % have a number of floors;
   31.1 % have a use more specific than "building". Overture: 75.2 %, 19.3 % and 30.3 %.
@@ -137,16 +148,37 @@ table is `CONFIRMS` in `report.py`, written before the review.
 | Surplus or differing shape | 100 | 31 | 5 | 11 | 32 | 21 | **48** (48 %, 95 % interval 38–58 %) | 80 % | 60.8 % |
 
 By the rule set before the review, an unclear case does not count as agreement, and all three classes are
-below their thresholds. The photo is of 10 to 19 May 2025, with leaves out: 63 of the 300 outlines were under trees or in
-deep shadow. Counting only the clear verdicts, the first two classes would be above their thresholds and the
-third still far below. What this means:
+below their thresholds. 63 of the 300 outlines could not be judged. The reader's notes name trees or shadow for
+47 of them (the photo is of 10 to 19 May 2025, with leaves out); the others are cases such as a pale rectangle
+that may be a shed or a glasshouse. Counting only the clear verdicts, the first two classes would be above their
+thresholds and the third still far below.
+
+The thresholds apply to the three sample classes. The third class mixes two results of the pipeline, so what
+the review says about each must be read from the cases with that result:
+
+| Pipeline result | Cases | Building | Building, outline does not fit | Other structure | Nothing | Unclear | Photo agrees with the official map |
+|---|---:|---:|---:|---:|---:|---:|---:|
+| Matched | 100 | 94 | 0 | 1 | 0 | 5 | 94 (94 %) |
+| Missing | 66 | 36 | 0 | 0 | 2 | 28 | 36 (54 %) |
+| Outdated shape | 34 | 19 | 1 | 2 | 3 | 9 | 19 (56 %) |
+| Surplus | 87 | 27 | 0 | 8 | 32 | 20 | 40 (46 %) |
+| Shape differs | 13 | 4 | 5 | 3 | 0 | 1 | 8 (62 %) |
+
+What this means:
 
 - Where OpenStreetMap matches the official map, a building stands there.
-- Where OpenStreetMap lacks an official building, the building is usually real when it can be seen at all, but
-  more than a third of these cases could not be judged: they are small buildings under trees.
-- Where only OpenStreetMap has a footprint, the official map is right in about half of the cases. In
-  31 of 100 a building does stand at the OpenStreetMap outline and the official map lacks it; in
-  43 there is nothing or no building. So "surplus" is not the same as "error in OpenStreetMap".
+- Where OpenStreetMap has no linked footprint for an official building, the building is usually real when it
+  can be seen at all, but 28 of the 66 missing cases could not be judged.
+- Of the 87 sampled surplus footprints, **27** show a building that fits the OpenStreetMap outline, so
+  the official map lacks it; 40 show nothing or no building; 0 show a building that the outline does not
+  fit and 20 are unclear. So "surplus" is not the same as "error in OpenStreetMap".
+- The 13 cases whose shape differs already overlap a linked official building; they say which outline
+  fits better, not whether a building exists.
+
+What the sample leaves out: official buildings whose geometry changed on or after 10 May 2025, the first flight
+day, and OpenStreetMap footprints whose only version is that recent. An OpenStreetMap footprint that was edited
+later stayed in. 5 of the 100 sampled were last edited after the flight; the snapshot does not say whether their
+outline existed on that day (`changed_after_photo` in the case list).
 
 Every case, with its verdict, a link to the same photo and a link to the map, is in
 `data/derived/photo-check-cases.csv` and in the dashboard, for spot checks.
@@ -170,9 +202,10 @@ RL21202. Tolerance ±5 % for the city and each district: **passed**.
 The census is register based and five years older. This checks that the register join of the reference is
 sound. It does not check the footprints, and no independent count of all buildings was found.
 
-**Also checked in every run:** the official id that OpenStreetMap carries is independent of the geometry, and
-99.8 % of the 43,715 footprints with a current id are linked by the geometric rule to the building the
-id names; the matching code reproduces a hand-checked square kilometre (841 core official buildings, 817 matched by
+**Also checked in every run:** the official id that OpenStreetMap carries is independent of the geometry. Of the
+43,785 footprints in Tallinn whose id exists in the official map today, 43,615 (99.6 %) are linked by the
+geometric rule to the building the id names; 70 are linked to nothing and 100 only to other buildings.
+Also, the matching code reproduces a hand-checked square kilometre (841 core official buildings, 817 matched by
 OpenStreetMap, 824 by Overture).
 
 ## Open it
@@ -208,12 +241,14 @@ both with tests.
    shared walls.
 5. **Group.** Linked footprints form groups: one to one, one to many, many to one, many to many. A terrace drawn
    as one polygon in one dataset and as ten in the other is one group, not ten errors.
-6. **Class.** An official building is *matched* when its partners cover at least 50 % of it, has an *outdated
-   shape* when linked but covered less, and is *missing* when nothing is linked. The mirror rule gives
-   *matched*, *shape differs* and *surplus* for the candidates. Surplus that lies on a canopy, greenhouse or
-   underground building of the official map (layers `e_403`, `e_404`) is counted separately.
+6. **Class.** An official building is *matched* when its linked partners together cover at least 50 % of it
+   (their union: a part covered by two partners counts once), has an *outdated shape* when linked but covered
+   less, and is *missing* when nothing is linked. The mirror rule gives *matched*, *shape differs* and
+   *surplus* for the candidates. Surplus that is linked to something in the official map's other two structure
+   layers (`e_403`: canopies, greenhouses, other structures; `e_404`: underground buildings) is counted
+   separately, by kind.
 7. **Origin.** A shape counts as copied when at least 90 % of its vertices lie within 0.3 m of an official
-   vertex. The 2008 import is recognised by its way ids (26.70–26.93 million), as described on the
+   vertex; each vertex counts once. The 2008 import is recognised by its way ids (26.70–26.93 million), as described on the
    [OpenStreetMap wiki](https://wiki.openstreetmap.org/wiki/Maa-amet_building_geometry_update).
 8. **Offset.** Centroid distance and overlap ratio for one-to-one groups, separately for copied and other shapes.
 9. **Reporting.** By district and by 500 m cell, by count and by area. Cells with fewer than 20 core official
@@ -237,12 +272,14 @@ both with tests.
 - **Register gaps.** 17,773 official buildings in Tallinn have no register status (mostly ancillary buildings), and
   1,265 of the snapshot are not in the national combined file at all. They stay in the core set.
 - **The photo review** is the work of one AI reader, on a photo with leaves on the trees, and nobody has
-  checked it. Cases dated 10 May 2025 or later were left out of the sample, because the photo cannot show
-  them; so the review says nothing about the newest buildings.
+  checked it. Official buildings changed since the first flight day were left out of the sample, so the review
+  says nothing about the newest official buildings. For OpenStreetMap only footprints whose single version is
+  that recent were left out; 5 sampled footprints were edited after the flight.
 - **Per-building tables have no geometry.** To stay small, `reference-buildings.parquet` and
   `osm-buildings.parquet` carry the source id and the results; the shapes are in `data/source/`.
 - **Licences.** Outputs that hold OpenStreetMap or Overture footprints, or results derived from them, are
-  published under ODbL 1.0, with the official map's attribution and date kept. This is a reading of the
+  published under ODbL 1.0, with the official map's attribution and date kept; the census comparison is
+  CC BY-SA 4.0. Every output's licence is listed below and in `project.yaml`. This is a reading of the
   licences, not legal advice.
 
 ## Rerun
@@ -256,7 +293,7 @@ python -m venv .venv && .venv/bin/pip install -r requirements.txt
 ```
 
 `pipeline.py` reads only `data/source/` (and the trial-cell fixture for its regression check) and writes
-everything else. Committed run: `run-20261230-131629`, status
+everything else. Committed run: `run-20261230-135424`, status
 **warning** (photo_review_confirms_official_map). With OpenMapStack 0.7.0, `validate` reports no failure and one
 warning, which is that status; `validate --strict` therefore exits with an error by design. `verify --rerun`
 rebuilds the project in a clean folder and compares every output.
@@ -300,10 +337,15 @@ sheets, and `photo_check.py record` turns a list of verdicts into `data/source/p
 | Estonian Topographic Database (ETAK), buildings `e_401_hoone_ka`: the official map | 30 Dec 2026 (newest geometry 11 Dec 2026) | `etak-buildings-tallinn.parquet` | 52,448 | `9059c0d4ff80…` | Maa- ja Ruumiamet open data licence |
 | ETAK other structures and underground buildings, `e_403`, `e_404` | 30 Dec 2026 | `etak-other-structures-tallinn.parquet` | 10,911 | `0f7852a2797b…` | Maa- ja Ruumiamet open data licence |
 | ETAK buildings with Building Register attributes (status, main use), national file | file of 28 Dec 2026 | `ehr-attributes-tallinn.parquet` | 51,183 | `6f90dc780115…` | Maa- ja Ruumiamet open data licence |
-| OpenStreetMap objects with a `building` tag, Overpass API | 30 Dec 2026 00:00 UTC | `osm-buildings-tallinn.parquet` | 56,586 | `176b7f193d64…` | ODbL 1.0, © OpenStreetMap contributors |
+| OpenStreetMap objects with a `building` tag, Overpass API | 30 Dec 2026 00:00 UTC | `osm-buildings-tallinn.parquet` | 56,586 | `a22a2096f7be…` | ODbL 1.0, © OpenStreetMap contributors |
 | Overture Maps buildings, release 2026-12-16.0 | release of 16 Dec 2026; OpenStreetMap content of 28 Nov 2026 | `overture-buildings-tallinn.parquet` | 60,360 | `4e3d300cffd5…` | ODbL 1.0 (Esri Community Maps part CC BY 4.0) |
 | Statistics Estonia, census 2021, table RL21202 | 31 Dec 2021 | `census-2021-rl21202-tallinn.json` | 45 | `5d9e7f934087…` | CC BY-SA 4.0 |
 | Photo review verdicts (this project), on the orthophoto of Maa- ja Ruumiamet, WMS layer `of2025asulad` | photo of 10–19 May 2025 | `photo-check-verdicts.csv` | 300 | `db63b0207f7b…` | CC BY 4.0; orthophoto under the Maa- ja Ruumiamet open data licence |
+
+The OpenStreetMap snapshot keeps only the tags the analysis reads: `building`, `height`, `building:levels`, `maaamet:ETAK`, `maaamet:orig_tunnus`, `source`, `source:addr`, `source:geometry`, `amenity`, `location`, `layer`.
+Every other tag is dropped when the snapshot is made, so it holds no names, contact details, operators or
+architects; the name and id of the last editor and the changeset id are not stored either. The Overture
+snapshot holds ids, origin, height, floors, class and geometry, and no names.
 
 The flight dates of the orthophoto come from the download index of the national orthophoto, for the 16 map
 sheets that hold a reviewed case; the WMS layer itself states no date.
@@ -319,5 +361,31 @@ Attribution:
   ([attribution](https://docs.overturemaps.org/attribution/)).
 - Source: Statistics Estonia, table RL21202.
 - Basemap of the dashboard: © OpenStreetMap contributors, Protomaps tiles by goplex.ee.
+
+Licence of each output:
+
+| Output | Licence and attribution |
+|---|---|
+| `data/derived/reference-buildings.parquet` | Official attributes: Republic of Estonia Land and Spatial Development Board open data licence (Estonian Topographic Database, 30.12.2026). Result columns: ODbL 1.0, because they are derived from OpenStreetMap and Overture |
+| `data/derived/osm-buildings.parquet` | ODbL 1.0; contains OpenStreetMap data (© OpenStreetMap contributors) matched against the Estonian Topographic Database (Republic of Estonia Land and Spatial Development Board, 30.12.2026) |
+| `data/derived/overture-additions.parquet` | ODbL 1.0; Overture Maps Foundation release 2026-12-16.0 (Microsoft ML Buildings ODbL, Esri Community Maps CC BY 4.0), matched against the Estonian Topographic Database (Republic of Estonia Land and Spatial Development Board, 30.12.2026) |
+| `data/derived/disagreements.geojson` | ODbL 1.0; contains OpenStreetMap data (© OpenStreetMap contributors) matched against the Estonian Topographic Database (Republic of Estonia Land and Spatial Development Board, 30.12.2026); official footprints under the Land and Spatial Development Board open data licence |
+| `data/derived/cells.geojson` | ODbL 1.0; contains OpenStreetMap data (© OpenStreetMap contributors) matched against the Estonian Topographic Database (Republic of Estonia Land and Spatial Development Board, 30.12.2026) |
+| `data/derived/districts.geojson` | ODbL 1.0; contains OpenStreetMap data (© OpenStreetMap contributors) matched against the Estonian Topographic Database (Republic of Estonia Land and Spatial Development Board, 30.12.2026); district boundaries: administrative and settlement units, same licensor |
+| `data/derived/city-summary.csv` | ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026 |
+| `data/derived/district-summary.csv` | ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026 |
+| `data/derived/worst-cells.csv` | ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026 |
+| `data/derived/sensitivity.csv` | ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026 |
+| `data/derived/lag-by-year.csv` | ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026 |
+| `data/derived/origin.csv` | ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026 |
+| `data/derived/overture-additions.csv` | ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026 |
+| `data/derived/validity.csv` | ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026 |
+| `data/derived/photo-check-summary.csv` | ODbL 1.0 for the case list and results, which are derived from OpenStreetMap (© OpenStreetMap contributors) and the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026. Verdicts: this project, CC BY 4.0. Judged on Orthophoto 10.05.2025–19.05.2025, Republic of Estonia Land and Spatial Development Board |
+| `data/derived/photo-check-by-result.csv` | ODbL 1.0 for the case list and results, which are derived from OpenStreetMap (© OpenStreetMap contributors) and the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026. Verdicts: this project, CC BY 4.0. Judged on Orthophoto 10.05.2025–19.05.2025, Republic of Estonia Land and Spatial Development Board |
+| `data/derived/photo-check-cases.csv` | ODbL 1.0 for the case list and results, which are derived from OpenStreetMap (© OpenStreetMap contributors) and the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026. Verdicts: this project, CC BY 4.0. Judged on Orthophoto 10.05.2025–19.05.2025, Republic of Estonia Land and Spatial Development Board |
+| `data/derived/census-check.csv` | CC BY-SA 4.0. Contains counts of Statistics Estonia, census 2021, table RL21202 (Source: Statistics Estonia). Reference counts from ETAK buildings with Building Register attributes: Republic of Estonia Land and Spatial Development Board, 28.12.2026 |
+| `dashboard.html` | No separate licence for the text. The figures and data it holds are under the licences of the outputs they come from: ODbL 1.0, and CC BY-SA 4.0 for the census comparison; attribution as stated there. MapLibre GL JS: BSD 3-Clause (vendor/LICENSE.txt) |
+| `delivery/dashboard-evidence.json` | No separate licence for the text. The figures and data it holds are under the licences of the outputs they come from: ODbL 1.0, and CC BY-SA 4.0 for the census comparison; attribution as stated there |
+| `findings.md` | No separate licence for the text. The figures and data it holds are under the licences of the outputs they come from: ODbL 1.0, and CC BY-SA 4.0 for the census comparison; attribution as stated there |
 
 Made with AI using the free [OpenMapStack](https://github.com/jaakla/openmapstack-skills) toolkit (CLI 0.7.0).

@@ -1,11 +1,11 @@
 {
-  "run_id": "run-20261230-131629",
+  "run_id": "run-20261230-135424",
   "status": "warning",
   "checks": [
     {
       "id": "geometry_valid",
       "status": "passed",
-      "features_checked": 10910,
+      "features_checked": 10938,
       "invalid_or_empty": {
         "overture_additions": 0,
         "disagreements": 0,
@@ -39,12 +39,12 @@
       "status": "passed",
       "rows": {
         "overture_additions": 3,
-        "disagreements": 6624,
-        "cells": 599,
+        "disagreements": 6629,
+        "cells": 622,
         "districts": 8,
         "reference_buildings": 52448,
         "osm_buildings": 56586,
-        "city_summary": 30,
+        "city_summary": 36,
         "district_summary": 18,
         "worst_cells": 20,
         "sensitivity": 12,
@@ -53,6 +53,7 @@
         "validity": 3,
         "photo_check_cases": 300,
         "photo_check_summary": 3,
+        "photo_check_by_result": 5,
         "census_check": 9
       }
     },
@@ -98,9 +99,14 @@
         "OpenStreetMap"
       ],
       "other_official_structures_seen": [
-        "Maa-alune hoone",
-        "Muu rajatis"
+        "Maa-alune hoone / Garaaž",
+        "Maa-alune hoone / Kelder",
+        "Maa-alune hoone / Muu",
+        "Muu rajatis / Kasvuhoone",
+        "Muu rajatis / Katusealune",
+        "Muu rajatis / Muu"
       ],
+      "other_official_structures_without_a_known_kind": 0,
       "unknown_values_are_never_defaulted": "a building without register status stays in the core set and is counted in the limits"
     },
     {
@@ -186,12 +192,34 @@
       "id": "classes_partition",
       "status": "passed",
       "rows_checked": 18,
+      "result_labels": {
+        "osm.reference": {
+          "matched": 49940,
+          "missing": 1739,
+          "outdated_shape": 769
+        },
+        "osm.candidate": {
+          "matched": 48365,
+          "surplus": 7696,
+          "shape_differs": 525
+        },
+        "overture.reference": {
+          "matched": 50957,
+          "outdated_shape": 785,
+          "missing": 706
+        },
+        "overture.candidate": {
+          "matched": 49420,
+          "surplus": 10406,
+          "shape_differs": 534
+        }
+      },
       "problems": []
     },
     {
       "id": "totals_consistent",
       "status": "passed",
-      "note": "District rows and 500 m cells add up to the city row for both datasets.",
+      "note": "District rows and 500 m cells add up to the city row for both datasets: core, matched, outdated shape, missing and surplus.",
       "problems": []
     },
     {
@@ -214,11 +242,12 @@
     {
       "id": "official_id_tag_agrees_with_matching",
       "status": "passed",
-      "footprints_with_current_official_id_and_a_link": 43715,
+      "footprints_with_current_official_id": 43785,
       "linked_to_the_building_the_id_names": 43615,
-      "share": 0.9977,
+      "share": 0.9961,
       "required_share": 0.9,
-      "with_current_official_id_but_no_link": 70
+      "linked_only_to_other_buildings": 100,
+      "linked_to_nothing": 70
     },
     {
       "id": "register_join_consistent",
@@ -341,6 +370,6 @@
       "surplus_pct": 9.3
     }
   },
-  "inputs_hash": "sha256:d74d26c262f27731aeaf4a4d76ad5aaa4bb380ecf545cc4c4d35d7a4a4ef3674",
-  "outputs_hash": "sha256:e44da6d4c4e2b9d6b01bb6e1f54eb6ac3d9ab1eb70cd659d841c05f44233f51b"
+  "inputs_hash": "sha256:e9ca8a12451012b3c4e44a0315be690ef94efbb567f6f186c36d78ddacada58e",
+  "outputs_hash": "sha256:847700d8670241396d0397e7b2e611dd91eb4a09b10c77188182d86b3e797cf1"
 }

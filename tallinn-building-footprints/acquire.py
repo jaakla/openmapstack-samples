@@ -56,6 +56,11 @@ NATIONAL_FIELDS = ["etak_id", "ehr_gid", "seisund", "kaos_kood_peamine", "kaos_n
 OVERPASS = ["https://overpass-api.de/api/interpreter", "https://overpass.private.coffee/api/interpreter"]
 # One fixed moment for OpenStreetMap, so that the same query returns the same data later.
 OSM_DATE = "2026-12-30T00:00:00Z"
+# The only OpenStreetMap tags that are stored: the ones pipeline.py reads. Every other tag is dropped
+# here, so the snapshot holds no names, contact details, operators or architects. The name and id of
+# the last editor and the changeset id are not stored either.
+OSM_TAGS_KEPT = ["building", "height", "building:levels", "maaamet:ETAK", "maaamet:orig_tunnus",
+                 "source", "source:addr", "source:geometry", "amenity", "location", "layer"]
 OVERTURE_RELEASE = "2026-12-16.0"
 OVERTURE_PATH = "s3://overturemaps-us-west-2/release/{release}/theme=buildings/type=building/*"
 STAT_TABLE = "https://andmed.stat.ee/api/v1/en/stat/rahvaloendus/rel2021/eluruumid/RL21202.px"
@@ -319,10 +324,10 @@ def osm_buildings(name: str, work: Path) -> dict:
         if geometry is None or geometry.is_empty:
             skipped.append(f"{kind}/{ident}")
             continue
-        tags = element.get("tags") or {}
+        all_tags = element.get("tags") or {}
+        tags = {key: all_tags[key] for key in OSM_TAGS_KEPT if key in all_tags}
         records.append({"osm_type": kind, "osm_id": ident, "version": element["version"],
-                        "timestamp": element["timestamp"], "changeset": element["changeset"],
-                        "building": tags.get("building"),
+                        "timestamp": element["timestamp"], "building": tags.get("building"),
                         "tags": json.dumps(tags, ensure_ascii=False, sort_keys=True), "geometry": geometry})
     frame = gpd.GeoDataFrame(records, crs="EPSG:4326")
     metric = frame.geometry.to_crs(3301)
@@ -345,7 +350,8 @@ def osm_buildings(name: str, work: Path) -> dict:
             "centroid_in_city": int(shapely.within(metric[keep].centroid.values, city).sum()),
             "ways": int((kept["osm_type"] == "way").sum()), "relations": int((kept["osm_type"] == "relation").sum()),
             "latest_object_timestamp": kept["timestamp"].max().isoformat(),
-            "dropped_fields": "user and uid of the last editor are not stored",
+            "tags_kept": OSM_TAGS_KEPT,
+            "dropped_fields": "every other tag; user, uid and changeset of the last edit",
             "out_sr": "EPSG:4326 (as published)", "size_bytes": path.stat().st_size, "sha256": sha256(path)}
 
 

@@ -21,7 +21,7 @@
           },
           {
             "id": "A3",
-            "statement": "Two footprints are linked when they overlap by at least 30 % of the smaller one and by at least 2 m². Linked footprints form groups (1:1, 1:n, n:1, n:m). A footprint is matched when its linked partners cover at least 50 % of it, has an outdated or different shape when linked but covered less, and is missing or surplus when nothing is linked.",
+            "statement": "Two footprints are linked when they overlap by at least 30 % of the smaller one and by at least 2 m². Linked footprints form groups (1:1, 1:n, n:1, n:m). A footprint is matched when its linked partners together (their union) cover at least 50 % of it, has an outdated or different shape when linked but covered less, and is missing or surplus when nothing is linked. A footprint with a smaller overlap than the link rule asks is not linked.",
             "rationale": "Measuring against the smaller footprint catches annexes and terrace houses, the 30 % share ignores slivers along shared walls, and groups keep a terrace drawn as one polygon or as ten from counting as an error. The headline is published for cover thresholds of 30, 50 and 70 %."
           },
           {
@@ -31,7 +31,7 @@
           },
           {
             "id": "A5",
-            "statement": "A footprint of OpenStreetMap or Overture counts as surplus only if it is 20 m² or more and is not tagged as a greenhouse, roof, ruin, building site, carport, container, kiosk, tent or shelter, and is not underground. Surplus that lies on a canopy, greenhouse or underground building of the official map is counted and shown separately.",
+            "statement": "A footprint of OpenStreetMap or Overture counts as surplus only if it is 20 m² or more and is not tagged as a greenhouse, roof, ruin, building site, carport, container, kiosk, tent or shelter, and is not underground. Surplus that lies on something the official map records in another layer (a canopy, a greenhouse, another structure or an underground building) is counted and shown separately, by kind.",
             "rationale": "The official map does not record those kinds of structure as buildings, so their absence from its building layer is not a disagreement."
           },
           {
@@ -42,7 +42,7 @@
           {
             "id": "A7",
             "statement": "A shape counts as copied from the official map when at least 90 % of its vertices lie within 0.3 m of a vertex of today's official map.",
-            "rationale": "Independent drawing puts a vertex that close only by chance (the chance level is measured by shifting the vertices 3 m and is reported). Centroid offsets are shown separately for copied and other shapes, because the offset of a copy says nothing about positional accuracy."
+            "rationale": "Every vertex counts once; the coordinate that closes a ring is not a second vertex. Independent drawing puts a vertex that close only by chance (the chance level is measured by moving the vertices 3 m east and is reported). Centroid offsets are shown separately for copied and other shapes, because the offset of a copy says nothing about positional accuracy."
           },
           {
             "id": "A8",
@@ -51,8 +51,8 @@
           },
           {
             "id": "A9",
-            "statement": "The photo review asks one question for every sampled case: does the 2025 orthophoto agree with what the official map says at this place? Cases whose official geometry, or first OpenStreetMap version, dates from 10 May 2025 or later are left out of the sample.",
-            "rationale": "A comparison with a reference is only as good as the reference, so the check measures how often the official map is right in each class. The photo cannot judge what was built after it was taken."
+            "statement": "The photo review asks one question for every sampled case: does the 2025 orthophoto agree with what the official map says at this place? Left out of the sample are official buildings whose geometry last changed on or after 10 May 2025, the first flight day, and OpenStreetMap footprints whose only version dates from that day or later. An OpenStreetMap footprint that was edited after the flight stays in and is flagged.",
+            "rationale": "A comparison with a reference is only as good as the reference, so the check measures how often the official map is right in each class. The photo cannot judge what was built after it was taken; for an edited OpenStreetMap footprint the snapshot does not say what the edit changed, so it cannot be excluded on that ground."
           }
         ]
       },
@@ -343,15 +343,15 @@
           "portal_page": "https://www.openstreetmap.org/",
           "access": {
             "method": "Overpass query with a fixed [date:]",
-            "retrieved_at": "2026-12-30T11:48:35+00:00",
+            "retrieved_at": "2026-12-30T13:39:17+00:00",
             "file": {
               "name": "data/source/osm-buildings-tallinn.parquet",
               "format": "GeoParquet (EPSG:4326)",
-              "size_bytes": 7618828,
+              "size_bytes": 6828469,
               "row_count": 56586,
-              "column_count": 8
+              "column_count": 7
             },
-            "request_spec": "[out:json][timeout:600][maxsize:1073741824][date:\"2026-12-30T00:00:00Z\"];(way[\"building\"](BBOX);relation[\"building\"](BBOX););out meta geom qt; over nine bbox tiles of [24.54, 59.35, 24.93, 59.6]; polygons built from the returned geometry; objects that intersect the city plus 100 m kept; editor names not stored"
+            "request_spec": "[out:json][timeout:600][maxsize:1073741824][date:\"2026-12-30T00:00:00Z\"];(way[\"building\"](BBOX);relation[\"building\"](BBOX););out meta geom qt; over nine bbox tiles of [24.54, 59.35, 24.93, 59.6]; polygons built from the returned geometry; objects that intersect the city plus 100 m kept. Only these tags are stored: building, height, building:levels, maaamet:ETAK, maaamet:orig_tunnus, source, source:addr, source:geometry, amenity, location, layer. Every other tag (names, contact details, operators and the like) is dropped, and so are the name and id of the last editor and the changeset id."
           },
           "version": {
             "identifier": "osm-2026-12-30T00:00:00Z",
@@ -360,8 +360,8 @@
           "pin": {
             "class": "local_snapshot",
             "path": "data/source/osm-buildings-tallinn.parquet",
-            "sha256": "sha256:176b7f193d64d38a85dc45495a7a0df5fc596efc83ded2b7efade8800f7b6473",
-            "captured_at": "2026-12-30T11:48:35+00:00"
+            "sha256": "sha256:a22a2096f7be1c08169cb41d98a1f6ac53d69822937a6933f3fdab045bfed5fc",
+            "captured_at": "2026-12-30T13:39:17+00:00"
           },
           "selection": {
             "bbox": [
@@ -401,7 +401,6 @@
               "osm_id",
               "version",
               "timestamp",
-              "changeset",
               "building",
               "tags"
             ]
@@ -652,6 +651,8 @@
           "min_cell_buildings": 20,
           "vertex_tolerance_m": 0.3,
           "identical_vertex_share": 0.9,
+          "chance_shift_m_east": 3.0,
+          "same_shape_m2": 0.1,
           "duplicate_share": 0.9,
           "self_overlap_m2": 2.0,
           "height_equal_m": 0.5,
@@ -734,7 +735,7 @@
               "other_structures"
             ],
             "crs": "EPSG:3301",
-            "expression": "link when overlap >= 30 % of the smaller footprint AND overlap >= 2 m2; groups = connected links; matched when linked partners cover >= cover_threshold = 50 % of the footprint; linked and covered less = outdated_shape (reference) or shape_differs (candidate); no link = missing or surplus",
+            "expression": "link when overlap >= 30 % of the smaller footprint AND overlap >= 2 m2; groups = connected links; matched when the union of the linked partners covers >= cover_threshold = 50 % of the footprint; linked and covered less = outdated_shape (reference) or shape_differs (candidate); no link = missing or surplus; surplus linked to a feature of the other official layers takes the kind of the one with the largest overlap",
             "sensitivity": "cover_threshold 30, 50, 70 at link 30; link 10, 30, 50, 70 at cover 50",
             "output": "osm_comparison"
           },
@@ -778,7 +779,7 @@
               "overture_comparison"
             ],
             "crs": "EPSG:3301",
-            "expression": "copied shape = share of vertices within 0.3 m of an official vertex >= 0.9; 2008 import = way id in 26,700,000 to 26,930,000; official tag = maaamet:ETAK, maaamet:orig_tunnus or a source tag that names Maa-amet, Maa- ja Ruumiamet, ADS or ETAK",
+            "expression": "copied shape = share of vertices (each once, ring closure not repeated) within 0.3 m of an official vertex >= 0.9; chance level = the same share for single vertices moved 3 m east; an addition fills a gap alone when the union of footprints of that origin covers >= 50 %; 2008 import = way id in 26,700,000 to 26,930,000; official tag = maaamet:ETAK, maaamet:orig_tunnus or a source tag that names Maa-amet, Maa- ja Ruumiamet, ADS or ETAK",
             "output": "origin_evidence"
           },
           {
@@ -791,7 +792,7 @@
             ],
             "seed": 30,
             "per_class": 100,
-            "expression": "classes matched, missing_or_outdated (core reference buildings) and surplus_or_shape_differs (comparable OpenStreetMap footprints); cases dated 2025-05-10 or later excluded",
+            "expression": "classes matched, missing_or_outdated (core reference buildings) and surplus_or_shape_differs (comparable OpenStreetMap footprints); excluded: official buildings with geometry changed on or after 2025-05-10, and OpenStreetMap footprints with version = 1 dated 2025-05-10 or later",
             "output": "photo_sample"
           },
           {
@@ -922,11 +923,19 @@
           },
           {
             "output": "photo_check_summary",
-            "title": "Photo review by class",
+            "title": "Photo review by sample class",
             "downloads": [
               "csv"
             ],
             "default_sort": "sample_class"
+          },
+          {
+            "output": "photo_check_by_result",
+            "title": "Photo review by pipeline result",
+            "downloads": [
+              "csv"
+            ],
+            "default_sort": "pipeline_result"
           },
           {
             "output": "photo_check_cases",
@@ -1397,7 +1406,8 @@
           },
           "downloads": [
             "csv"
-          ]
+          ],
+          "license": "ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026"
         },
         "district_summary": {
           "path": "data/derived/district-summary.csv",
@@ -1506,7 +1516,37 @@
               {
                 "name": "surplus_on_other_official_structure",
                 "type": "integer",
-                "label": "Surplus on another official structure"
+                "label": "Surplus on a structure of the official map's other layers"
+              },
+              {
+                "name": "surplus_on_canopy",
+                "type": "integer",
+                "label": "Surplus on an official canopy"
+              },
+              {
+                "name": "surplus_on_greenhouse",
+                "type": "integer",
+                "label": "Surplus on an official greenhouse"
+              },
+              {
+                "name": "surplus_on_other_structure",
+                "type": "integer",
+                "label": "Surplus on an official structure of the type 'other'"
+              },
+              {
+                "name": "surplus_on_underground_garage",
+                "type": "integer",
+                "label": "Surplus on an official underground garage"
+              },
+              {
+                "name": "surplus_on_underground_cellar",
+                "type": "integer",
+                "label": "Surplus on an official underground cellar"
+              },
+              {
+                "name": "surplus_on_underground_building_other",
+                "type": "integer",
+                "label": "Surplus on another official underground building"
               },
               {
                 "name": "shape_differs",
@@ -1606,7 +1646,8 @@
           },
           "downloads": [
             "csv"
-          ]
+          ],
+          "license": "ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026"
         },
         "worst_cells": {
           "path": "data/derived/worst-cells.csv",
@@ -1689,7 +1730,8 @@
           },
           "downloads": [
             "csv"
-          ]
+          ],
+          "license": "ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026"
         },
         "sensitivity": {
           "path": "data/derived/sensitivity.csv",
@@ -1761,7 +1803,8 @@
           },
           "downloads": [
             "csv"
-          ]
+          ],
+          "license": "ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026"
         },
         "lag_by_year": {
           "path": "data/derived/lag-by-year.csv",
@@ -1819,7 +1862,8 @@
           },
           "downloads": [
             "csv"
-          ]
+          ],
+          "license": "ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026"
         },
         "origin": {
           "path": "data/derived/origin.csv",
@@ -1867,7 +1911,8 @@
           },
           "downloads": [
             "csv"
-          ]
+          ],
+          "license": "ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026"
         },
         "overture_additions_table": {
           "path": "data/derived/overture-additions.csv",
@@ -1934,15 +1979,21 @@
                 "label": "With height"
               },
               {
-                "name": "fills_osm_gap",
+                "name": "fills_osm_gap_alone",
                 "type": "integer",
-                "label": "Official buildings matched that OSM does not match"
+                "label": "Official buildings OSM does not match: matched by this origin alone"
+              },
+              {
+                "name": "fills_osm_gap_jointly",
+                "type": "integer",
+                "label": "Official buildings OSM does not match: matched only together with other Overture footprints"
               }
             ]
           },
           "downloads": [
             "csv"
-          ]
+          ],
+          "license": "ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026"
         },
         "validity": {
           "path": "data/derived/validity.csv",
@@ -1988,7 +2039,8 @@
           },
           "downloads": [
             "csv"
-          ]
+          ],
+          "license": "ODbL 1.0. Figures derived from OpenStreetMap (© OpenStreetMap contributors) and Overture Maps (Overture Maps Foundation, release 2026-12-16.0), matched against the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026"
         },
         "photo_check_summary": {
           "path": "data/derived/photo-check-summary.csv",
@@ -2094,7 +2146,104 @@
           },
           "downloads": [
             "csv"
-          ]
+          ],
+          "license": "ODbL 1.0 for the case list and results, which are derived from OpenStreetMap (© OpenStreetMap contributors) and the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026. Verdicts: this project, CC BY 4.0. Judged on Orthophoto 10.05.2025–19.05.2025, Republic of Estonia Land and Spatial Development Board"
+        },
+        "photo_check_by_result": {
+          "path": "data/derived/photo-check-by-result.csv",
+          "format": "CSV",
+          "kind": "table",
+          "generated_by": "cross_check_photo",
+          "table": {
+            "key": [
+              "pipeline_result"
+            ],
+            "columns": [
+              {
+                "name": "pipeline_result",
+                "type": "string",
+                "label": "Pipeline result"
+              },
+              {
+                "name": "sample_class",
+                "type": "string",
+                "label": "Sample class"
+              },
+              {
+                "name": "cases",
+                "type": "integer",
+                "label": "Cases"
+              },
+              {
+                "name": "building",
+                "type": "integer",
+                "label": "Building"
+              },
+              {
+                "name": "building_other_shape",
+                "type": "integer",
+                "label": "Building, other shape"
+              },
+              {
+                "name": "other_structure",
+                "type": "integer",
+                "label": "Other structure"
+              },
+              {
+                "name": "nothing",
+                "type": "integer",
+                "label": "Nothing"
+              },
+              {
+                "name": "unclear",
+                "type": "integer",
+                "label": "Unclear"
+              },
+              {
+                "name": "not_reviewed",
+                "type": "integer",
+                "label": "Not reviewed"
+              },
+              {
+                "name": "official_map_confirmed",
+                "type": "integer",
+                "label": "Photo agrees with the official map"
+              },
+              {
+                "name": "confirmed_pct",
+                "type": "number",
+                "unit": "%",
+                "label": "Agrees"
+              },
+              {
+                "name": "decided",
+                "type": "integer",
+                "label": "Cases with a clear verdict"
+              },
+              {
+                "name": "confirmed_of_decided_pct",
+                "type": "number",
+                "unit": "%",
+                "label": "Agrees, of clear verdicts"
+              },
+              {
+                "name": "ci95_low_pct",
+                "type": "number",
+                "unit": "%",
+                "label": "95 % interval, low"
+              },
+              {
+                "name": "ci95_high_pct",
+                "type": "number",
+                "unit": "%",
+                "label": "95 % interval, high"
+              }
+            ]
+          },
+          "downloads": [
+            "csv"
+          ],
+          "license": "ODbL 1.0 for the case list and results, which are derived from OpenStreetMap (© OpenStreetMap contributors) and the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026. Verdicts: this project, CC BY 4.0. Judged on Orthophoto 10.05.2025–19.05.2025, Republic of Estonia Land and Spatial Development Board"
         },
         "photo_check_cases": {
           "path": "data/derived/photo-check-cases.csv",
@@ -2163,6 +2312,21 @@
                 "label": "Latitude"
               },
               {
+                "name": "last_change",
+                "type": "string",
+                "label": "Last change (official geometry, or last OpenStreetMap edit)"
+              },
+              {
+                "name": "osm_version",
+                "type": "number",
+                "label": "OpenStreetMap version"
+              },
+              {
+                "name": "changed_after_photo",
+                "type": "boolean",
+                "label": "Changed on or after the first flight day"
+              },
+              {
                 "name": "photo_url",
                 "type": "string",
                 "label": "Orthophoto link"
@@ -2191,7 +2355,8 @@
           },
           "downloads": [
             "csv"
-          ]
+          ],
+          "license": "ODbL 1.0 for the case list and results, which are derived from OpenStreetMap (© OpenStreetMap contributors) and the Estonian Topographic Database: Republic of Estonia Land and Spatial Development Board, 30.12.2026. Verdicts: this project, CC BY 4.0. Judged on Orthophoto 10.05.2025–19.05.2025, Republic of Estonia Land and Spatial Development Board"
         },
         "census_check": {
           "path": "data/derived/census-check.csv",
@@ -2244,7 +2409,8 @@
           },
           "downloads": [
             "csv"
-          ]
+          ],
+          "license": "CC BY-SA 4.0. Contains counts of Statistics Estonia, census 2021, table RL21202 (Source: Statistics Estonia). Reference counts from ETAK buildings with Building Register attributes: Republic of Estonia Land and Spatial Development Board, 28.12.2026"
         }
       },
       "warnings": [
@@ -2270,7 +2436,7 @@
           "layer": "etak_buildings",
           "issue": "reference_limits",
           "statement": "The official map is not ground truth. Its newest geometry in Tallinn is of 11 December 2026 and most shapes are years old; its guide sets 16 m² as the lower limit for a building, puts greenhouses and canopies in other layers and leaves out temporary structures; and the photo review finds official buildings that do not stand and standing buildings it lacks.",
-          "mitigation": "Buildings under 20 m² are reported separately; surplus on official canopies, greenhouses and underground buildings is counted separately; the photo review reports how often the official map is right."
+          "mitigation": "Buildings under 20 m² are reported separately; surplus on structures of the official map's other layers is counted separately, by kind; the photo review reports how often the official map is right."
         },
         {
           "id": "DATA-004",
@@ -2293,7 +2459,7 @@
           "severity": "medium",
           "layer": "photo_review",
           "issue": "single_ai_reader",
-          "statement": "The photo review was done by one AI reader. No person has checked the verdicts. The photo is of 10 to 19 May 2025, with leaves on the trees, so a fifth of the outlines could not be judged, and cases newer than the photo were left out of the sample.",
+          "statement": "The photo review was done by one AI reader. No person has checked the verdicts. The photo is of 10 to 19 May 2025, with leaves on the trees; a fifth of the outlines could not be judged. Official buildings changed since the first flight day were left out of the sample, but an OpenStreetMap footprint was left out only if its single version is that recent, so a few sampled footprints were edited after the flight.",
           "mitigation": "Every case is published with its verdict, a link to the same photo and a link to the map, so that a person can spot-check; the review counts as a warning, not a pass, if a class is below its threshold."
         },
         {
@@ -2315,24 +2481,25 @@
       ]
     },
     "analytical_outputs": {
-      "reference_buildings": "sha256:5d1f9ea4ea03ea98e1e15cc30414ba296d4c2ee73ce42650f9808ec9c947c9bf",
-      "osm_buildings": "sha256:a441be4c0bb39c7098e196ab3721fe8d344dc59fe460619bf161b0dade9d577f",
-      "overture_additions": "sha256:c47781ebb4e8b77734e59bbc04372f41408d3ab1507119768dc7361290ac8d7e",
-      "disagreements": "sha256:2c990196a0f8fefa8842690b8843599ded3737890fa999a5ce0ada37edef7683",
-      "cells": "sha256:2ab46fcc6fa1ac7afae7f550efbb1d43b799d6fab387a25e1a599565253c6d2d",
+      "reference_buildings": "sha256:9ae7d84cb424dce2a77f6012b79235f4d3df1a673158b3ef4292168b7232ca05",
+      "osm_buildings": "sha256:d8e6bf846ae047a679630ed99a09db187d2a0805cc2bfb1b5fca13105440466d",
+      "overture_additions": "sha256:63a34e03e68b1a7f49da27f2d11c7fc5493f7035f81e8e4b83c95b00a54de838",
+      "disagreements": "sha256:965bc7ae9fdd453e44a8c0671c17181b0ca45cdcabb164e196ebf72c604c2480",
+      "cells": "sha256:5cd90d4bb04bd50c87a200b33a4609e6ea06e55bd49bff2cd063a54e5e0bb874",
       "districts": "sha256:94f70cc414c403b7a188af40998f74b7d3e663f57fca5c487a67d39014be5de3",
-      "city_summary": "sha256:6975689d2855b60f13ae43cb1f1a7e34e601b7a3cbf3a88b2e4f5783715c22b3",
-      "district_summary": "sha256:6b96314fce3f543000e2a46af87f248fcebee5eda654710843f525a7ae854dc7",
+      "city_summary": "sha256:21ca1d3f04dc27ce6251dade382629512cdcc96106e446b9c8e7550268343ad3",
+      "district_summary": "sha256:d82e03540153e9c5a426cc2d92309a3af52535ddca23e3257e54e4ba678aa793",
       "worst_cells": "sha256:dd7cba628f26c932f947f25e328b0ebbea7b6b6e78e74d3d8e13fa56dd73c642",
       "sensitivity": "sha256:30f90fca9faa352ae7e5ade5472bee901fbe5c73f85ad1fbbece9efce830bef3",
       "lag_by_year": "sha256:e82b02a319169b7976e9d43f3ce2292c53cf3b7c9b6f17088ac7b055ca4edc5d",
-      "origin": "sha256:5595ec2900df19d01fc972ec6e07fec6b546f979d070150ed6dac1c177828532",
-      "overture_additions_table": "sha256:86f7999fd8f8ac8b8d1b66ef4f80a2620f29275ebeec6ed6c71f21caadbb55fd",
+      "origin": "sha256:b55cb356c4db92d4c377216d51c95842c57e381c15d76944c45e3edd2d7a2494",
+      "overture_additions_table": "sha256:f96c0db087881820b88f3175b2867cc1ff990fa11c616db011a5c4b3bf878361",
       "validity": "sha256:4a18eac6048b18e8dc8dce3ee77dc7e360215d4e697755f6d4301de9ee0e6bf3",
       "photo_check_summary": "sha256:3ade2ea502f2994ee8e40b0f5d9018cc3c786b15b1c79a6ecba838d1d57d485e",
-      "photo_check_cases": "sha256:0eca74926fd7c6ef200a837b3f0d2b65326a8028ad2bc9ba9aa1e75c87b9a0c6",
+      "photo_check_by_result": "sha256:83ce64f41b467b42d431f11723a68c0b5849c4960b203ba200a434d95fab58f2",
+      "photo_check_cases": "sha256:b81c14ec5db14b160670414a0285a4b77f04124d7518698b9d001765baa2647e",
       "census_check": "sha256:094500fbffab78fd9b26ea5e40af8bc59890b354b9d1173fc0c366a28a7c3b5c"
     }
   },
-  "view_sha256": "sha256:d19a6309ac1173bf6ef2b0e38a230e36336f324288d3828a55bc840059df5cd8"
+  "view_sha256": "sha256:78a4d7a77d06ede722a847309710d087b5b24b85104ad10c475e46f3ca4fafca"
 }

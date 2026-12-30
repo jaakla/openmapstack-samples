@@ -57,7 +57,8 @@ CELL_M = 500.0               # grid cell for the map
 MIN_CELL_BUILDINGS = 20      # cells with fewer core reference buildings are greyed out
 VERTEX_TOLERANCE_M = 0.30    # a vertex "on" an official vertex
 IDENTICAL_VERTEX_SHARE = 0.90  # a shape counts as copied from the official map from this share of vertices
-CHANCE_SHIFT_M = 3.0         # shift used to measure how often vertices coincide by chance
+CHANCE_SHIFT_M = 3.0         # the vertices are moved this far east to measure how often they coincide by chance
+SAME_SHAPE_M2 = 0.1          # two copies of one footprint count as the same shape below this difference in area
 DUPLICATE_SHARE = 0.90
 SELF_OVERLAP_M2 = 2.0
 HEIGHT_EQUAL_M = 0.5         # OSM height and official height are "the same" within this
@@ -68,6 +69,7 @@ WORST_CELLS = 20
 PHOTO_SEED = 30
 PHOTO_PER_CLASS = 100
 PHOTO_CUTOFF = "2025-05-10"  # first flight day of the 2025 orthophoto over Tallinn
+PHOTO_UNCLEAR_WORDS = ("tree", "shadow", "shade", "forest", "pine", "crown", "shrub")   # reasons named in the notes
 PHOTO_PASS = {"matched": 0.95, "missing_or_outdated": 0.80, "surplus_or_shape_differs": 0.80}
 # Census (cross-check 2)
 CENSUS_TOLERANCE_PCT = 5.0
@@ -76,6 +78,12 @@ DWELLING_USE_PREFIXES = ("111", "112")     # one-dwelling, and two-or-more-dwell
 
 DATASETS = ["osm", "overture"]
 DATASET_LABEL = {"osm": "OpenStreetMap", "overture": "Overture"}
+# The structures the official map records in other layers, by (layer, type) as published.
+OTHER_STRUCTURE_KIND = {
+    ("Muu rajatis", "Katusealune"): "canopy", ("Muu rajatis", "Kasvuhoone"): "greenhouse",
+    ("Muu rajatis", "Muu"): "other structure", ("Maa-alune hoone", "Garaaž"): "underground garage",
+    ("Maa-alune hoone", "Kelder"): "underground cellar", ("Maa-alune hoone", "Muu"): "underground building, other"}
+OTHER_STRUCTURE_KINDS = list(OTHER_STRUCTURE_KIND.values())
 OFFICIAL_TAG_PATTERN = re.compile(r"maa-?\s?amet|maa- ja ruumiamet|\bADS\b|\bETAK\b", re.IGNORECASE)
 
 log = logging.getLogger("pipeline")
@@ -143,11 +151,14 @@ def load_reference(districts: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
 
 
 def load_other_structures() -> gpd.GeoDataFrame:
-    """Canopies, greenhouses and underground buildings of the official map: not buildings, but not nothing."""
+    """What the official map records in its other two structure layers: canopies, greenhouses, other
+    structures and underground buildings. Not buildings, but not nothing."""
     frame = gpd.read_parquet(SOURCE / "etak-other-structures-tallinn.parquet")
     assert frame.crs.to_epsg() == 3301
     frame = frame.sort_values("etak_id").reset_index(drop=True)
     frame["geometry"] = matching.clean(frame.geometry.values)
+    # An unknown (layer, type) pair stays None and fails the semantics check; it is never guessed.
+    frame["kind"] = [OTHER_STRUCTURE_KIND.get(pair) for pair in zip(frame["kood_tekst"], frame["tyyp_tekst"])]
     return frame[~frame.geometry.is_empty].reset_index(drop=True)
 
 
@@ -187,8 +198,6 @@ def load_osm(districts: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     osm["levels"] = [_number(t.get("building:levels")) for t in tags]
     osm["has_height"] = [("height" in t) for t in tags]
     osm["has_levels"] = [("building:levels" in t) for t in tags]
-    osm["has_roof_shape"] = [("roof:shape" in t) for t in tags]
-    osm["has_start_date"] = [("start_date" in t) for t in tags]
     osm["specific_use"] = osm["building"].ne("yes")
     etak_tag = [t.get("maaamet:ETAK") for t in tags]
     osm["etak_tag"] = pd.array([int(v) if v is not None and str(v).isdigit() else pd.NA for v in etak_tag], dtype="Int64")
@@ -201,7 +210,7 @@ def load_osm(districts: gpd.GeoDataFrame) -> gpd.GeoDataFrame:
     osm["edit_year"] = osm["timestamp"].dt.year
     underground = np.array([t.get("location") == "underground" or str(t.get("layer", "")).startswith("-") for t in tags])
     keep = ["feature_id", "osm_type", "osm_id", "version", "timestamp", "edit_year", "building", "height_m", "levels",
-            "has_height", "has_levels", "has_roof_shape", "has_start_date", "specific_use", "etak_tag", "has_etak_tag",
+            "has_height", "has_levels", "specific_use", "etak_tag", "has_etak_tag",
             "has_official_tag", "import_2008_id", "geometry"]
     # A bus or picnic shelter is a canopy for the official map, whatever its building=* value.
     kind = np.where([t.get("amenity") == "shelter" for t in tags], "shelter", osm["building"].values)
@@ -247,13 +256,16 @@ def compare(ref: gpd.GeoDataFrame, cand: gpd.GeoDataFrame, other: gpd.GeoDataFra
     out["cand_result"] = cand_result
     out["cand_cover"] = result.cand_cover
     out["cand_group_kind"] = result.kind_of(result.cand_group)
-    # A candidate without an official building may still lie on a structure the official map
-    # records as something else (canopy, greenhouse, underground building).
-    oi, oj, _ = matching.link_pairs(cand_geom, other.geometry.values, LINK_SHARE, MIN_OVERLAP_M2)
+    # A candidate without an official building may still lie on something the official map records
+    # in another layer (canopy, greenhouse, other structure, underground building).
+    oi, oj, oarea = matching.link_pairs(cand_geom, other.geometry.values, LINK_SHARE, MIN_OVERLAP_M2)
     on_other = np.zeros(len(cand), dtype=bool)
     on_other[oi] = True
+    # Where several structures are linked, the one with the largest overlap names the kind.
+    order = np.lexsort((oj, -oarea, oi))
+    first = np.r_[True, oi[order][1:] != oi[order][:-1]] if len(oi) else np.zeros(0, dtype=bool)
     other_kind = np.full(len(cand), None, dtype=object)
-    other_kind[oi[::-1]] = other["tyyp_tekst"].values[oj[::-1]]
+    other_kind[oi[order][first]] = other["kind"].values[oj[order][first]]
     out["cand_on_other_structure"] = on_other & (cand_result != classes.C_MATCHED)
     out["cand_other_structure_kind"] = np.where(out["cand_on_other_structure"], other_kind, None)
 
@@ -306,10 +318,13 @@ def candidate_counts(cand: gpd.GeoDataFrame, comparison: dict, mask: np.ndarray)
     comparable = mask & (cand["scope"].values == classes.COMPARABLE)
     surplus = comparable & (result == classes.C_SURPLUS)
     differs = comparable & (result == classes.C_DIFFERS)
+    kinds = pd.Series(comparison["cand_other_structure_kind"][surplus & comparison["cand_on_other_structure"]])
     return {"candidates": int(mask.sum()), "comparable_candidates": int(comparable.sum()),
             "surplus": int(surplus.sum()), "surplus_area_m2": round(float(area[surplus].sum())),
             "surplus_pct": pct(surplus.sum(), comparable.sum()),
             "surplus_on_other_official_structure": int((surplus & comparison["cand_on_other_structure"]).sum()),
+            **{"surplus_on_" + kind.replace(",", "").replace(" ", "_"): int((kinds == kind).sum())
+               for kind in OTHER_STRUCTURE_KINDS},
             "shape_differs": int(differs.sum()), "shape_differs_area_m2": round(float(area[differs].sum()))}
 
 
@@ -364,28 +379,45 @@ def district_table(ref, frames, comparisons, districts) -> pd.DataFrame:
 
 
 def cell_frame(ref, frames, comparisons, districts, city) -> gpd.GeoDataFrame:
-    """One 500 m cell per row: core reference buildings and how each dataset covers them."""
+    """One 500 m cell per row: core reference buildings and how each dataset covers them.
+
+    A cell exists when it holds a core reference building or a comparable footprint of either dataset,
+    so that the surplus footprints of all cells add up to the city total. A cell without core reference
+    buildings has no share.
+    """
     core = ref["in_city"].values & (ref["scope"].values == classes.CORE)
     area = ref["area_m2"].values
     base = pd.DataFrame({"cell_id": ref["cell_id"].values[core], "area": area[core], "district": ref["district"].values[core]})
-    cells = base.groupby("cell_id").agg(core_reference=("area", "size"), core_area_m2=("area", "sum"),
-                                        district=("district", lambda s: s.value_counts().index[0])).reset_index()
+    comparable = {d: frames[d]["in_city"].values & (frames[d]["scope"].values == classes.COMPARABLE) for d in DATASETS}
+    extra = pd.concat([pd.DataFrame({"cell_id": frames[d]["cell_id"].values[comparable[d]],
+                                     "district": frames[d]["district"].values[comparable[d]]}) for d in DATASETS])
+    extra = extra[~extra["cell_id"].isin(set(base["cell_id"]))]
+
+    def majority(values):
+        counts = values.value_counts()
+        return sorted(counts.index[counts == counts.max()])[0]
+
+    with_core = base.groupby("cell_id").agg(core_reference=("area", "size"), core_area_m2=("area", "sum"),
+                                            district=("district", majority)).reset_index()
+    without_core = extra.groupby("cell_id").agg(district=("district", majority)).reset_index()
+    without_core["core_reference"], without_core["core_area_m2"] = 0, 0.0
+    cells = pd.concat([with_core, without_core], ignore_index=True)
+    has_core = cells["core_reference"] > 0
     for dataset in DATASETS:
         cand, comparison = frames[dataset], comparisons[dataset]
         for cover in COVER_SHARES:
             key = int(round(cover * 100))
             hit = comparison["ref_matched_at"][cover][core]
             counted = base.assign(hit=hit, hit_area=np.where(hit, base["area"], 0.0)).groupby("cell_id")[["hit", "hit_area"]].sum()
-            cells[f"{dataset}_matched_{key}"] = cells["cell_id"].map(counted["hit"]).astype(int)
-            cells[f"{dataset}_matched_area_{key}"] = cells["cell_id"].map(counted["hit_area"])
-            cells[f"{dataset}_pct_{key}"] = (100 * cells[f"{dataset}_matched_{key}"] / cells["core_reference"]).round(1)
-            cells[f"{dataset}_area_pct_{key}"] = (100 * cells[f"{dataset}_matched_area_{key}"] / cells["core_area_m2"]).round(1)
-            cells = cells.drop(columns=f"{dataset}_matched_area_{key}")
+            cells[f"{dataset}_matched_{key}"] = cells["cell_id"].map(counted["hit"]).fillna(0).astype(int)
+            matched_area = cells["cell_id"].map(counted["hit_area"]).fillna(0.0)
+            cells[f"{dataset}_pct_{key}"] = (100 * cells[f"{dataset}_matched_{key}"] / cells["core_reference"].where(has_core)).round(1)
+            cells[f"{dataset}_area_pct_{key}"] = (100 * matched_area / cells["core_area_m2"].where(has_core)).round(1)
         result = comparison["ref_result"][core]
         for name in (classes.R_OUTDATED, classes.R_MISSING):
-            cells[f"{dataset}_{name}"] = cells["cell_id"].map(base.assign(hit=result == name).groupby("cell_id")["hit"].sum()).astype(int)
-        surplus = (cand["in_city"].values & (cand["scope"].values == classes.COMPARABLE)
-                   & (comparison["cand_result"] == classes.C_SURPLUS))
+            per_cell = base.assign(hit=result == name).groupby("cell_id")["hit"].sum()
+            cells[f"{dataset}_{name}"] = cells["cell_id"].map(per_cell).fillna(0).astype(int)
+        surplus = comparable[dataset] & (comparison["cand_result"] == classes.C_SURPLUS)
         per_cell = pd.Series(cand["cell_id"].values[surplus]).value_counts()
         cells[f"{dataset}_surplus"] = cells["cell_id"].map(per_cell).fillna(0).astype(int)
     cells["core_area_m2"] = cells["core_area_m2"].round().astype(int)
@@ -437,9 +469,9 @@ def origin_table(osm, overture, comparisons, ref, vertex_tree) -> tuple[pd.DataF
     n = int(inside.sum())
     identical = comparisons["osm"]["cand_identical"]
     tag_known = osm["etak_tag"].isin(set(ref["etak_id"])).values
-    # Chance level: the same vertices moved 3 m, so that no real correspondence is left.
-    moved = shapely.transform(osm.geometry.values[inside], lambda xy: xy + CHANCE_SHIFT_M)
-    coordinates = shapely.get_coordinates(moved)
+    # Chance level: the same vertices, each once, moved 3 m east, so that no real correspondence is left.
+    coordinates, _ = matching.ring_vertices(osm.geometry.values[inside])
+    coordinates = coordinates + np.array([CHANCE_SHIFT_M, 0.0])
     chance = float((vertex_tree.query(coordinates)[0] <= VERTEX_TOLERANCE_M).mean())
     rows = []
 
@@ -487,18 +519,27 @@ def overture_additions(ref, osm, overture, comparisons) -> tuple[pd.DataFrame, d
     inside = overture["in_city"].values
     result, comparison = comparisons["overture"]["cand_result"], comparisons["overture"]
     core = ref["in_city"].values & (ref["scope"].values == classes.CORE)
-    osm_result = comparisons["osm"]["ref_result"]
-    # Reference buildings that OpenStreetMap does not match and a non-OSM Overture footprint is linked to.
-    i, j, _ = matching.link_pairs(ref.geometry.values, overture.geometry.values, LINK_SHARE, MIN_OVERLAP_M2,
-                                  pairs=comparison["pairs"])
+    gap = core & (comparisons["osm"]["ref_result"] != classes.R_MATCHED)       # not matched by pinned OpenStreetMap
+    ref_geom, ov_geom, ref_area = ref.geometry.values, overture.geometry.values, ref["area_m2"].values
+    i, j, overlap = matching.link_pairs(ref_geom, ov_geom, LINK_SHARE, MIN_OVERLAP_M2, pairs=comparison["pairs"])
+    source_of = overture["source_dataset"].values
+
+    def gap_fill(from_source: np.ndarray) -> tuple[int, int]:
+        """Gap buildings that footprints of these origins match on their own, and those they only help
+        to match: linked, below the cover threshold alone, matched by Overture as a whole."""
+        keep = from_source[j]
+        linked = np.zeros(len(ref), dtype=bool)
+        linked[i[keep]] = True
+        covered = matching.union_cover(ref_geom, ov_geom, i[keep], j[keep], overlap[keep])
+        alone = linked & (covered / ref_area >= COVER_SHARE)
+        jointly = linked & ~alone & (comparison["ref_result"] == classes.R_MATCHED)
+        return int((gap & alone).sum()), int((gap & jointly).sum())
+
     rows = []
     for source in sorted(overture["source_dataset"].unique()):
-        mask = inside & (overture["source_dataset"].values == source)
+        mask = inside & (source_of == source)
         comparable = mask & (overture["scope"].values == classes.COMPARABLE)
-        linked_gap = np.zeros(len(ref), dtype=bool)
-        from_source = mask[j]
-        linked_gap[i[from_source]] = True
-        fills = core & (osm_result != classes.R_MATCHED) & linked_gap & (comparison["ref_result"] == classes.R_MATCHED)
+        alone, jointly = gap_fill(source_of == source) if source != "OpenStreetMap" else (0, 0)
         rows.append({
             "source": source, "buildings": int(mask.sum()), "share_pct": pct(mask.sum(), inside.sum(), 1),
             "median_area_m2": round(float(np.median(overture["area_m2"].values[mask])), 1) if mask.any() else None,
@@ -508,16 +549,23 @@ def overture_additions(ref, osm, overture, comparisons) -> tuple[pd.DataFrame, d
             "surplus": int((comparable & (result == classes.C_SURPLUS)).sum()),
             "shape_identical_pct": pct((mask & comparison["cand_identical"]).sum(), mask.sum(), 1),
             "with_height_pct": pct((mask & overture["has_height"].values).sum(), mask.sum(), 1),
-            "fills_osm_gap": int(fills.sum()) if source != "OpenStreetMap" else 0,
+            "fills_osm_gap_alone": alone, "fills_osm_gap_jointly": jointly,
         })
     table = pd.DataFrame(rows)
+    all_alone, all_jointly = gap_fill(source_of != "OpenStreetMap")
     # The OpenStreetMap part of Overture is an older copy of OpenStreetMap: how old, and how different?
     part = overture[inside & overture["from_osm"].values]
     pinned = osm.set_index("feature_id")["version"]
     known = part["osm_feature_id"].isin(pinned.index)
     same_version = known & (part["osm_feature_id"].map(pinned) == part["osm_version"])
     osm_ids_in_city = set(osm.loc[osm["in_city"].values, "feature_id"])
+    additions = inside & ~overture["from_osm"].values
     facts = {
+        "additions": int(additions.sum()),
+        "additions_comparable_surplus": int((additions & (overture["scope"].values == classes.COMPARABLE)
+                                             & (result == classes.C_SURPLUS)).sum()),
+        "additions_fill_osm_gap_alone": all_alone, "additions_fill_osm_gap_jointly": all_jointly,
+        "osm_gap": int(gap.sum()),
         "osm_part": int(len(part)), "osm_part_id_in_pinned_osm": int(known.sum()),
         "osm_part_same_version": int(same_version.sum()),
         "osm_part_latest_update": str(pd.to_datetime(part["source_update_time"], utc=True).max().date()),
@@ -533,6 +581,15 @@ PHOTO_CLASSES = ["matched", "missing_or_outdated", "surplus_or_shape_differs"]
 
 
 def photo_sample(ref, osm, comparison) -> pd.DataFrame:
+    """Draw the cases. What is left out because the photo cannot show it:
+
+    - official buildings whose geometry last changed on or after the first flight day;
+    - OpenStreetMap footprints whose only version dates from that day or later.
+
+    An OpenStreetMap footprint with an earlier first version stays in, also when it was edited after
+    the flight: the snapshot does not say what that edit changed. Such cases are flagged
+    (changed_after_photo), not removed.
+    """
     cutoff = pd.Timestamp(PHOTO_CUTOFF, tz="UTC")
     core = ref["in_city"].values & (ref["scope"].values == classes.CORE) & (ref["geom_muutmisaeg"] < cutoff).values
     result = comparison["ref_result"]
@@ -555,22 +612,43 @@ def photo_sample(ref, osm, comparison) -> pd.DataFrame:
         lonlat = gpd.GeoSeries(gpd.points_from_xy(chosen["cx"], chosen["cy"]), crs=ANALYSIS_CRS).to_crs(STORAGE_CRS)
         detail = (comparison["ref_result"][chosen.index.values] if is_ref
                   else comparison["cand_result"][chosen.index.values])
+        changed = chosen["geom_muutmisaeg"] if is_ref else chosen["timestamp"]
         for k, (_, row) in enumerate(chosen.iterrows()):
             rows.append({
                 "case_id": f"{'etak' if is_ref else 'osm'}:{row['etak_id'] if is_ref else row['feature_id']}",
                 "sample_class": name, "pipeline_result": detail[k], "outline_from": "official map" if is_ref else "OpenStreetMap",
                 "frame_size": int(len(frame)), "area_m2": round(float(row["area_m2"]), 1),
                 "district": row["district"], "x_3301": round(float(row["cx"]), 1), "y_3301": round(float(row["cy"]), 1),
-                "lon": round(float(lonlat.iloc[k].x), 6), "lat": round(float(lonlat.iloc[k].y), 6)})
+                "lon": round(float(lonlat.iloc[k].x), 6), "lat": round(float(lonlat.iloc[k].y), 6),
+                "last_change": changed.iloc[k].strftime("%Y-%m-%d"),
+                "osm_version": None if is_ref else int(row["version"]),
+                "changed_after_photo": bool(changed.iloc[k] >= cutoff)})
     cases = pd.DataFrame(rows)
+    cases["osm_version"] = cases["osm_version"].astype("Int64")
     half = np.maximum(20.0, np.sqrt(cases["area_m2"]) * 1.6).round()
     cases["photo_url"] = [report.photo_url(x, y, h) for x, y, h in zip(cases["x_3301"], cases["y_3301"], half)]
     cases["osm_map_url"] = [f"https://www.openstreetmap.org/#map=19/{lat}/{lon}" for lon, lat in zip(cases["lon"], cases["lat"])]
     return cases
 
 
-def photo_check(cases: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
-    """Join the recorded verdicts to the sample and count, per class, how often the official map was right."""
+def _verdict_counts(part: pd.DataFrame) -> dict:
+    n = int(len(part))
+    row = {"cases": n}
+    for verdict in report.VERDICTS + ["not_reviewed"]:
+        row[verdict] = int((part["verdict"] == verdict).sum())
+    confirmed = int(part["official_map_confirmed"].sum())
+    decided = n - row["unclear"] - row["not_reviewed"]
+    low, high = report.wilson(confirmed, n)
+    row.update({"official_map_confirmed": confirmed, "confirmed_pct": pct(confirmed, n, 1), "decided": decided,
+                "confirmed_of_decided_pct": pct(confirmed, decided, 1),
+                "ci95_low_pct": round(100 * low, 1), "ci95_high_pct": round(100 * high, 1)})
+    return row
+
+
+def photo_check(cases: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, pd.DataFrame, dict]:
+    """Join the recorded verdicts to the sample and count how often the photo agrees with the official map:
+    by sample class (the unit the thresholds apply to) and by the pipeline's result (the population a
+    statement about, say, surplus footprints must be made for)."""
     path = SOURCE / "photo-check-verdicts.csv"
     verdicts = pd.read_csv(path, dtype=str, keep_default_na=False) if path.exists() else pd.DataFrame(
         columns=["case_id", "verdict", "note"])
@@ -581,24 +659,29 @@ def photo_check(cases: pd.DataFrame) -> tuple[pd.DataFrame, pd.DataFrame, dict]:
     # (report.CONFIRMS); "unclear" and unreviewed cases never count as agreement.
     merged["official_map_confirmed"] = [verdict in report.CONFIRMS[result] for verdict, result in
                                         zip(merged["verdict"], merged["pipeline_result"])]
-    rows, facts = [], {"reviewed": int((merged["verdict"] != "not_reviewed").sum()), "cases": int(len(merged)),
-                       "verdict_file_present": path.exists(), "stale_verdicts": int((~verdicts["case_id"].isin(cases["case_id"])).sum())}
+    unclear = merged[merged["verdict"] == "unclear"]
+    named = unclear["note"].str.lower().apply(lambda text: any(word in text for word in PHOTO_UNCLEAR_WORDS))
+    osm_cases = merged[merged["sample_class"] == "surplus_or_shape_differs"]
+    facts = {"reviewed": int((merged["verdict"] != "not_reviewed").sum()), "cases": int(len(merged)),
+             "verdict_file_present": path.exists(),
+             "stale_verdicts": int((~verdicts["case_id"].isin(cases["case_id"])).sum()),
+             "unclear": int(len(unclear)), "unclear_notes_naming_trees_or_shadow": int(named.sum()),
+             "osm_cases_edited_after_photo": int(osm_cases["changed_after_photo"].sum())}
+    rows = []
     for name in PHOTO_CLASSES:
         part = merged[merged["sample_class"] == name]
-        confirmed = int(part["official_map_confirmed"].sum())
-        n = int(len(part))
-        share = confirmed / n if n else 0.0
-        low, high = report.wilson(confirmed, n)
-        row = {"sample_class": name, "frame_size": int(part["frame_size"].iloc[0]) if n else 0, "cases": n}
-        for verdict in report.VERDICTS + ["not_reviewed"]:
-            row[verdict] = int((part["verdict"] == verdict).sum())
-        decided = n - int((part["verdict"].isin(["unclear", "not_reviewed"])).sum())
-        row.update({"official_map_confirmed": confirmed, "confirmed_pct": round(100 * share, 1),
-                    "decided": decided, "confirmed_of_decided_pct": pct(confirmed, decided, 1),
-                    "ci95_low_pct": round(100 * low, 1), "ci95_high_pct": round(100 * high, 1),
-                    "required_pct": round(100 * PHOTO_PASS[name], 1), "passed": bool(share >= PHOTO_PASS[name])})
+        row = {"sample_class": name, "frame_size": int(part["frame_size"].iloc[0]) if len(part) else 0}
+        row.update(_verdict_counts(part))
+        row.update({"required_pct": round(100 * PHOTO_PASS[name], 1),
+                    "passed": bool(len(part) > 0 and row["official_map_confirmed"] / len(part) >= PHOTO_PASS[name])})
         rows.append(row)
-    return merged, pd.DataFrame(rows), facts
+    by_result = []
+    for result in (classes.R_MATCHED, classes.R_MISSING, classes.R_OUTDATED, classes.C_SURPLUS, classes.C_DIFFERS):
+        for name in PHOTO_CLASSES:
+            part = merged[(merged["sample_class"] == name) & (merged["pipeline_result"] == result)]
+            if len(part):
+                by_result.append({"pipeline_result": result, "sample_class": name, **_verdict_counts(part)})
+    return merged, pd.DataFrame(rows), pd.DataFrame(by_result), facts
 
 
 # Cross-check 2: dwellings. Census 2021 buildings with dwellings against the
@@ -622,11 +705,12 @@ def census_check(ref: gpd.GeoDataFrame) -> pd.DataFrame:
         mask = dwelling if name == "Tallinn" else dwelling & (ref["district"].values == name)
         census = int(table[k, residential].sum())
         ours = int(mask.sum())
-        diff = pct(ours - census, census, 1)
+        # The tolerance is tested on the exact difference; the table shows it rounded.
+        exact = 100.0 * (ours - census) / census
         rows.append({"area": name, "census_2021_residential_buildings": census,
                      "census_2021_all_buildings_with_dwellings": int(table[k, types.index("All types of building")]),
-                     "reference_existing_dwelling_buildings": ours, "difference_pct": diff,
-                     "tolerance_pct": CENSUS_TOLERANCE_PCT, "within_tolerance": bool(abs(diff) <= CENSUS_TOLERANCE_PCT)})
+                     "reference_existing_dwelling_buildings": ours, "difference_pct": round(exact, 1),
+                     "tolerance_pct": CENSUS_TOLERANCE_PCT, "within_tolerance": bool(abs(exact) <= CENSUS_TOLERANCE_PCT)})
     return pd.DataFrame(rows)
 
 
@@ -662,14 +746,21 @@ def disagreement_frame(ref, frames, comparisons) -> gpd.GeoDataFrame:
         return (cand["in_city"].values & (cand["scope"].values == classes.COMPARABLE)
                 & (comparison["cand_result"] != classes.C_MATCHED))
 
-    # Overture repeats most OpenStreetMap footprints. One that is unmatched in both with the same result
-    # is written once, from OpenStreetMap, and flagged as also being in Overture.
+    # Overture repeats most OpenStreetMap footprints. One that is unmatched in both, with the same result
+    # and the same shape, is written once, from OpenStreetMap, and flagged as also being in Overture.
+    # Where Overture holds an older version with another shape, its own geometry is written.
     osm, overture = frames["osm"], frames["overture"]
     osm_mask, ov_mask = unmatched("osm"), unmatched("overture")
     osm_result = pd.Series(comparisons["osm"]["cand_result"][osm_mask], index=osm["feature_id"].values[osm_mask])
+    osm_shape = pd.Series(osm.geometry.values[osm_mask], index=osm["feature_id"].values[osm_mask])
     ov_ids = overture["osm_feature_id"].values
     ov_result = comparisons["overture"]["cand_result"]
-    repeated = ov_mask & overture["from_osm"].values & (pd.Series(ov_ids).map(osm_result).values == ov_result)
+    same_result = np.flatnonzero(ov_mask & overture["from_osm"].values
+                                 & (pd.Series(ov_ids).map(osm_result).values == ov_result))
+    difference = shapely.area(shapely.symmetric_difference(overture.geometry.values[same_result],
+                                                           osm_shape.loc[ov_ids[same_result]].values))
+    repeated = np.zeros(len(overture), dtype=bool)
+    repeated[same_result[difference <= SAME_SHAPE_M2]] = True
     also_overture = osm["feature_id"].isin(set(ov_ids[repeated])).values
     for dataset, mask in (("osm", osm_mask), ("overture", ov_mask & ~repeated)):
         cand, comparison = frames[dataset], comparisons[dataset]
@@ -723,7 +814,7 @@ def main() -> None:
 
     log.info("step 6: cross-checks")
     cases = photo_sample(ref, frames["osm"], comparisons["osm"])
-    reviewed, photo_summary, photo_facts = photo_check(cases)
+    reviewed, photo_summary, photo_by_result, photo_facts = photo_check(cases)
     census = census_check(ref)
 
     log.info("step 7: export")
@@ -731,7 +822,7 @@ def main() -> None:
                     for s in (classes.CORE, classes.UNDER_MIN_AREA, classes.NOT_BUILT, classes.NOT_STANDING)}
     facts = report.build_facts(run_id, ref, frames, comparisons, by_district, sensitivity, origin_facts, addition_facts,
                                heights, scope_counts, photo_facts, sys.modules[__name__])
-    summary = report.city_summary(ref, frames, comparisons, by_district, facts)
+    summary = report.city_summary(ref, frames, comparisons, by_district, facts, sys.modules[__name__])
 
     ref_out = ref[["etak_id", "tyyp_tekst", "ehr_gid", "ehr_status", "use_code", "korgus_m", "geom_muutmisaeg",
                    "area_m2", "district", "cell_id", "in_city", "scope"]].copy()
@@ -771,7 +862,8 @@ def main() -> None:
                OUT / "districts.geojson")
     tables = {"city-summary": summary, "district-summary": by_district, "worst-cells": worst, "sensitivity": sensitivity,
               "lag-by-year": lag, "origin": origin, "overture-additions": additions, "validity": validity,
-              "photo-check-cases": reviewed, "photo-check-summary": photo_summary, "census-check": census}
+              "photo-check-cases": reviewed, "photo-check-summary": photo_summary,
+              "photo-check-by-result": photo_by_result, "census-check": census}
     for name, table in tables.items():
         write_table(table, OUT / f"{name}.csv")
 

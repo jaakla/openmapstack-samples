@@ -4,24 +4,30 @@ matched,Matched,buildings,44216.0,44644.0
 matched_pct,"Matched, share of buildings",%,96.68,97.62
 matched_area_pct,"Matched, share of footprint area",%,98.74,98.82
 outdated_shape,"Outdated shape (linked, less than half covered)",buildings,610.0,624.0
-missing,Missing (nothing linked),buildings,908.0,466.0
+missing,Missing (no footprint linked under the link rule),buildings,908.0,466.0
 missing_area_m2,"Missing, footprint area",m²,90888.0,69049.0
 under_20_m2_matched,"Official buildings under 20 m²: matched of 2,876",buildings,2262.0,2666.0
 planned_or_under_construction_matched,"Official buildings the register lists as planned or under construction: matched of 1,910",buildings,1874.0,1875.0
 not_a_standing_building_matched,"Official ruins, foundations and buildings under construction: matched of 809",buildings,513.0,675.0
 candidates,Footprints in Tallinn,buildings,55260.0,58943.0
 comparable_candidates,"Comparable footprints (20 m² or more, a kind the official map records)",buildings,47490.0,49923.0
-surplus,Surplus (no official building linked),buildings,2930.0,4644.0
+surplus,Surplus (no official building linked under the link rule),buildings,2930.0,4644.0
 surplus_pct,"Surplus, share of comparable footprints",%,6.17,9.3
 surplus_area_m2,"Surplus, footprint area",m²,307488.0,458588.0
-surplus_on_other_official_structure,"Surplus that lies on an official canopy, greenhouse or underground building",buildings,956.0,1633.0
+surplus_on_other_official_structure,Surplus that lies on a structure the official map records as something else,buildings,956.0,1633.0
+surplus_on_canopy,of which on: canopy,buildings,765.0,1301.0
+surplus_on_greenhouse,of which on: greenhouse,buildings,29.0,113.0
+surplus_on_other_structure,of which on: other structure,buildings,116.0,152.0
+surplus_on_underground_garage,of which on: underground garage,buildings,30.0,50.0
+surplus_on_underground_cellar,of which on: underground cellar,buildings,9.0,10.0
+surplus_on_underground_building_other,"of which on: underground building, other",buildings,7.0,7.0
 shape_differs,"Shape differs (linked, less than half covered)",buildings,438.0,451.0
-offset_identical_n,1:1 pairs whose shape is copied from the official map,pairs,11817.0,12159.0
+offset_identical_n,1:1 pairs whose shape is copied from the official map,pairs,11753.0,12126.0
 offset_identical_median_m,Their median centroid offset,m,0.0,0.0
-offset_other_n,1:1 pairs drawn independently or changed since,pairs,27103.0,27169.0
+offset_other_n,1:1 pairs drawn independently or changed since,pairs,27167.0,27202.0
 offset_other_median_m,Their median centroid offset,m,0.39,0.39
 offset_other_p90_m,Their 90th percentile centroid offset,m,1.41,1.41
-iou_other_median,Their median overlap ratio (IoU),ratio,0.876,0.875
+iou_other_median,Their median overlap ratio (IoU),ratio,0.876,0.876
 height_pct,Footprints with a height (largely imported from official data),%,68.9,75.2
 levels_pct,Footprints with a number of floors,%,20.7,19.3
 specific_use_pct,Footprints with a use more specific than 'building',%,31.1,30.3

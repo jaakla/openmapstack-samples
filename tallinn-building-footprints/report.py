@@ -147,6 +147,7 @@ def build_facts(run_id, ref, frames, comparisons, by_district, sensitivity, orig
             "cover_shares": p.COVER_SHARES, "link_shares": p.LINK_SHARES, "min_area_m2": classes.MIN_AREA_M2,
             "cell_m": p.CELL_M, "min_cell_buildings": p.MIN_CELL_BUILDINGS,
             "vertex_tolerance_m": p.VERTEX_TOLERANCE_M, "identical_vertex_share": p.IDENTICAL_VERTEX_SHARE,
+            "chance_shift_m": p.CHANCE_SHIFT_M, "same_shape_m2": p.SAME_SHAPE_M2,
             "duplicate_share": p.DUPLICATE_SHARE, "self_overlap_m2": p.SELF_OVERLAP_M2,
             "height_equal_m": p.HEIGHT_EQUAL_M, "import_2008_way_ids": list(p.IMPORT_2008_WAY_IDS),
             "photo_per_class": p.PHOTO_PER_CLASS, "photo_seed": p.PHOTO_SEED, "photo_cutoff": p.PHOTO_CUTOFF,
@@ -179,7 +180,7 @@ def build_facts(run_id, ref, frames, comparisons, by_district, sensitivity, orig
     }
 
 
-def city_summary(ref, frames, comparisons, by_district, facts) -> pd.DataFrame:
+def city_summary(ref, frames, comparisons, by_district, facts, p) -> pd.DataFrame:
     """One row per measure, one column per dataset."""
     head, counts = facts["headline"], facts["counts"]
     rows = []
@@ -193,7 +194,7 @@ def city_summary(ref, frames, comparisons, by_district, facts) -> pd.DataFrame:
     add("matched_pct", "Matched, share of buildings", "%", "matched_pct")
     add("matched_area_pct", "Matched, share of footprint area", "%", "matched_area_pct")
     add("outdated_shape", "Outdated shape (linked, less than half covered)", "buildings", "outdated_shape")
-    add("missing", "Missing (nothing linked)", "buildings", "missing")
+    add("missing", "Missing (no footprint linked under the link rule)", "buildings", "missing")
     add("missing_area_m2", "Missing, footprint area", "m²", "missing_area_m2")
     for scope, label in ((classes.UNDER_MIN_AREA, "Official buildings under 20 m²"),
                          (classes.NOT_BUILT, "Official buildings the register lists as planned or under construction"),
@@ -204,11 +205,15 @@ def city_summary(ref, frames, comparisons, by_district, facts) -> pd.DataFrame:
     add("candidates", "Footprints in Tallinn", "buildings", "candidates")
     add("comparable_candidates", "Comparable footprints (20 m² or more, a kind the official map records)", "buildings",
         "comparable_candidates")
-    add("surplus", "Surplus (no official building linked)", "buildings", "surplus")
+    add("surplus", "Surplus (no official building linked under the link rule)", "buildings", "surplus")
     add("surplus_pct", "Surplus, share of comparable footprints", "%", "surplus_pct")
     add("surplus_area_m2", "Surplus, footprint area", "m²", "surplus_area_m2")
-    add("surplus_on_other_official_structure", "Surplus that lies on an official canopy, greenhouse or underground building",
-        "buildings", "surplus_on_other_official_structure")
+    add("surplus_on_other_official_structure",
+        "Surplus that lies on a structure the official map records as something else", "buildings",
+        "surplus_on_other_official_structure")
+    for kind in p.OTHER_STRUCTURE_KINDS:
+        add("surplus_on_" + kind.replace(",", "").replace(" ", "_"), f"of which on: {kind}", "buildings",
+            "surplus_on_" + kind.replace(",", "").replace(" ", "_"))
     add("shape_differs", "Shape differs (linked, less than half covered)", "buildings", "shape_differs")
     add("offset_identical_n", "1:1 pairs whose shape is copied from the official map", "pairs", "offset_identical_n")
     add("offset_identical_median_m", "Their median centroid offset", "m", "offset_identical_median_m")
@@ -315,14 +320,16 @@ def validate(project: dict, facts: dict, frames: dict, root: Path, run_id: str, 
     known_statuses = {"Olemas", "Lammutamisel", "Lammutatud"} | set(classes.EHR_NOT_BUILT)
     sources_seen = set(cands["overture"]["source_dataset"].unique())
     known_sources = {"OpenStreetMap", "Microsoft ML Buildings", "Esri Community Maps", "Google Open Buildings"}
-    other_kinds = set(frames["other"]["kood_tekst"].unique())
+    other = frames["other"]
+    other_kinds = sorted({f"{a} / {b}" for a, b in zip(other["kood_tekst"], other["tyyp_tekst"])})
     semantics_ok = (etak_types <= known_types and statuses <= known_statuses and sources_seen <= known_sources
-                    and set(ref["kood_tekst"].unique()) == {"Hoone"} and other_kinds <= {"Muu rajatis", "Maa-alune hoone"}
+                    and set(ref["kood_tekst"].unique()) == {"Hoone"} and bool(other["kind"].notna().all())
                     and cands["osm"]["building"].notna().all())
     checks.append({"id": "source_semantics_verified", "status": "passed" if semantics_ok else "failed",
                    "official_building_types_seen": sorted(etak_types), "register_statuses_seen": sorted(statuses),
                    "register_status_missing": int(ref["ehr_status"].isna().sum()),
-                   "overture_sources_seen": sorted(sources_seen), "other_official_structures_seen": sorted(other_kinds),
+                   "overture_sources_seen": sorted(sources_seen), "other_official_structures_seen": other_kinds,
+                   "other_official_structures_without_a_known_kind": int(other["kind"].isna().sum()),
                    "unknown_values_are_never_defaulted": "a building without register status stays in the core set and is counted in the limits"})
 
     acquisition = json.loads((source_dir / "acquisition.json").read_text(encoding="utf-8"))["sources"]
@@ -381,6 +388,7 @@ def validate(project: dict, facts: dict, frames: dict, root: Path, run_id: str, 
                         ("vertex_tolerance_m", p.VERTEX_TOLERANCE_M), ("identical_vertex_share", p.IDENTICAL_VERTEX_SHARE),
                         ("duplicate_share", p.DUPLICATE_SHARE), ("self_overlap_m2", p.SELF_OVERLAP_M2),
                         ("height_equal_m", p.HEIGHT_EQUAL_M), ("import_2008_way_ids", list(p.IMPORT_2008_WAY_IDS)),
+                        ("chance_shift_m_east", p.CHANCE_SHIFT_M), ("same_shape_m2", p.SAME_SHAPE_M2),
                         ("official_types_not_standing", sorted(classes.ETAK_NOT_STANDING)),
                         ("register_statuses_not_built", sorted(classes.EHR_NOT_BUILT)),
                         ("kinds_not_compared", sorted(classes.NOT_COMPARABLE_KINDS)),
@@ -405,12 +413,20 @@ def validate(project: dict, facts: dict, frames: dict, root: Path, run_id: str, 
     for row in by_district.itertuples():
         if row.matched + row.outdated_shape + row.missing != row.core_reference:
             partition_problems.append(f"{row.dataset}/{row.district}: classes do not add up to the core set")
+    allowed = {"reference": {classes.R_MATCHED, classes.R_OUTDATED, classes.R_MISSING},
+               "candidate": {classes.C_MATCHED, classes.C_DIFFERS, classes.C_SURPLUS}}
+    labels_seen = {}
     for d in p.DATASETS:
-        results = pd.Series(comparisons[d]["cand_result"]).value_counts().to_dict()
-        if sum(results.values()) != len(cands[d]):
-            partition_problems.append(f"{d}: candidate classes do not cover every footprint")
+        for side, values in (("reference", comparisons[d]["ref_result"]), ("candidate", comparisons[d]["cand_result"])):
+            seen = pd.Series(values).value_counts(dropna=False).to_dict()
+            labels_seen[f"{d}.{side}"] = {str(k): int(v) for k, v in seen.items()}
+            unknown = sorted(str(k) for k in seen if k not in allowed[side])
+            if unknown:
+                partition_problems.append(f"{d}: {side} result labels outside the permitted three: {unknown}")
+        if len(comparisons[d]["cand_result"]) != len(cands[d]) or len(comparisons[d]["ref_result"]) != len(ref):
+            partition_problems.append(f"{d}: not every footprint has a result")
     checks.append({"id": "classes_partition", "status": "failed" if partition_problems else "passed",
-                   "rows_checked": int(len(by_district)), "problems": partition_problems})
+                   "rows_checked": int(len(by_district)), "result_labels": labels_seen, "problems": partition_problems})
 
     totals_problems = []
     for d in p.DATASETS:
@@ -420,11 +436,18 @@ def validate(project: dict, facts: dict, frames: dict, root: Path, run_id: str, 
             if int(parts[column].sum()) != int(city[column]):
                 totals_problems.append(f"{d}.{column}: districts {int(parts[column].sum())} != city {int(city[column])}")
         key = int(round(p.COVER_SHARE * 100))
-        if int(frames["cells"][f"{d}_matched_{key}"].sum()) != int(city["matched"]) or \
-                int(frames["cells"]["core_reference"].sum()) != int(city["core_reference"]):
-            totals_problems.append(f"{d}: cells do not add up to the city")
+        cells = frames["cells"]
+        for cell_column, city_column in ((f"{d}_matched_{key}", "matched"), ("core_reference", "core_reference"),
+                                         (f"{d}_outdated_shape", "outdated_shape"), (f"{d}_missing", "missing"),
+                                         (f"{d}_surplus", "surplus")):
+            if int(cells[cell_column].sum()) != int(city[city_column]):
+                totals_problems.append(f"{d}.{city_column}: cells {int(cells[cell_column].sum())} != city {int(city[city_column])}")
+        kind_columns = [c for c in by_district.columns if c.startswith("surplus_on_") and c != "surplus_on_other_official_structure"]
+        if int(city[kind_columns].sum()) != int(city["surplus_on_other_official_structure"]):
+            totals_problems.append(f"{d}: surplus by kind of other structure does not add up")
     checks.append({"id": "totals_consistent", "status": "failed" if totals_problems else "passed",
-                   "note": "District rows and 500 m cells add up to the city row for both datasets.", "problems": totals_problems})
+                   "note": "District rows and 500 m cells add up to the city row for both datasets: core, matched, "
+                           "outdated shape, missing and surplus.", "problems": totals_problems})
 
     sens = tables["sensitivity"]
     monotonic = True
@@ -446,13 +469,15 @@ def validate(project: dict, facts: dict, frames: dict, root: Path, run_id: str, 
     linked[result.pair_cand] = True
     same = ref_ids[result.pair_ref] == tag[result.pair_cand]
     agree[result.pair_cand[same]] = True
-    checked = int((known & linked).sum())
+    # Every footprint with a current id counts; one that is linked to nothing is a disagreement too.
+    checked = int(known.sum())
     share = float((known & agree).sum() / checked) if checked else 0.0
     checks.append({"id": "official_id_tag_agrees_with_matching", "status": "passed" if share >= 0.90 else "failed",
-                   "footprints_with_current_official_id_and_a_link": checked,
+                   "footprints_with_current_official_id": checked,
                    "linked_to_the_building_the_id_names": int((known & agree).sum()),
                    "share": round(share, 4), "required_share": 0.90,
-                   "with_current_official_id_but_no_link": int((known & ~linked).sum())})
+                   "linked_only_to_other_buildings": int((known & linked & ~agree).sum()),
+                   "linked_to_nothing": int((known & ~linked).sum())})
 
     both = ref["ehr_gid"].notna() & ref["ehr_gid_national"].notna()
     same_gid = (ref.loc[both, "ehr_gid"].astype(str) == ref.loc[both, "ehr_gid_national"].astype(str))
@@ -513,9 +538,16 @@ def write_findings_artifact(project: dict, facts: dict, frames: dict, report: di
     origin = tables["origin"].set_index("evidence")
     additions = tables["overture-additions"].set_index("source")
     photo = tables["photo-check-summary"].set_index("sample_class")
+    by_result = tables["photo-check-by-result"].set_index("pipeline_result")
     census = tables["census-check"].set_index("area")
     worst = tables["worst-cells"]
     o, v = head["osm"], head["overture"]
+    ov, ph = facts["overture"], facts["photo"]
+    kinds = [(o["surplus_on_canopy"], "a canopy"), (o["surplus_on_greenhouse"], "a greenhouse"),
+             (o["surplus_on_other_structure"], "another structure"),
+             (o["surplus_on_underground_garage"] + o["surplus_on_underground_cellar"]
+              + o["surplus_on_underground_building_other"], "an underground building")]
+    kinds_text = ", ".join(f"{count:,} on {label}" for count, label in kinds)
 
     def share(key):
         return f"{origin.loc[key, 'share_pct']:.1f} %"
@@ -529,9 +561,10 @@ def write_findings_artifact(project: dict, facts: dict, frames: dict, report: di
          "statement": (
              f"OpenStreetMap's building footprints in Tallinn are not independent of the official map. Of "
              f"{facts['origin']['osm_buildings_in_city']:,} OpenStreetMap buildings, {share('import_2008_id')} still have a way id "
-             f"from the bulk import of September 2008, {share('etak_id_tag')} carry an official map id, {share('import_or_tag')} "
-             f"show one or the other, and {share('shape_identical')} have a shape copied from today's official map "
-             f"(chance level {facts['origin']['vertex_chance_level_pct']} % per vertex). Overture takes "
+             f"from the bulk import of September 2008, {share('etak_id_tag')} carry an official map id, {share('official_tag')} "
+             f"carry any official-data tag (that id, or a source tag that names the mapping agency or the address register), "
+             f"{share('import_or_tag')} have the import id or any official-data tag, and {share('shape_identical')} have a shape "
+             f"copied from today's official map (chance level {facts['origin']['vertex_chance_level_pct']} % per vertex). Overture takes "
              f"{additions.loc['OpenStreetMap', 'share_pct']:.1f} % of its Tallinn buildings from OpenStreetMap."),
          "evidence": ["origin", "osm_buildings", "overture_additions_table"],
          "limitations": ["An official id or address tag shows a link to official data, not that the shape was copied; "
@@ -542,23 +575,25 @@ def write_findings_artifact(project: dict, facts: dict, frames: dict, report: di
          "statement": (
              f"Against the official map of {dates['official_map_retrieved']}, OpenStreetMap ({dates['osm']}) matches "
              f"{o['matched']:,} of {o['core_reference']:,} core official buildings ({o['matched_pct']:.2f} %; "
-             f"{o['matched_area_pct']:.2f} % by footprint area), has an outdated shape for {o['outdated_shape']:,} and misses "
-             f"{o['missing']:,}. The share depends on the cover threshold: {sens['osm']['30']:.2f} % at 30 %, "
+             f"{o['matched_area_pct']:.2f} % by footprint area), has an outdated shape for {o['outdated_shape']:,} and has no "
+             f"linked footprint for {o['missing']:,}. The share depends on the cover threshold: {sens['osm']['30']:.2f} % at 30 %, "
              f"{sens['osm']['50']:.2f} % at the accepted 50 % and {sens['osm']['70']:.2f} % at 70 %. Because of F1 this "
              f"measures how well OpenStreetMap follows the official map, not how accurate it is on its own."),
          "evidence": ["district_summary", "sensitivity", "reference_buildings", "cells"],
          "limitations": ["Core official buildings are 20 m² or larger, standing, and not listed as planned or under "
                          "construction in the Building Register; the other groups are reported separately.",
                          f"{facts['counts']['reference_without_register_status']:,} official buildings in Tallinn have no "
-                         "register status and stay in the core set."]},
+                         "register status and stay in the core set.",
+                         "Linked means an overlap of at least 30 % of the smaller footprint and at least 2 m²; a missing "
+                         "building may still be touched by a footprint below that rule."]},
         {"id": "F3",
          "statement": (
              f"OpenStreetMap lags on recent changes. Of the {fresh['osm']['last_12_months']:,} core official buildings whose "
              f"geometry changed in the 12 months before the snapshot it matches {fresh['osm']['last_12_months_matched_pct']:.1f} %, "
              f"and {fresh['osm']['last_24_months_matched_pct']:.1f} % of the {fresh['osm']['last_24_months']:,} changed in 24 months. "
              f"In the other direction {o['surplus']:,} comparable OpenStreetMap footprints ({o['surplus_pct']:.2f} %) have no "
-             f"official building; {o['surplus_on_other_official_structure']:,} of them lie on a canopy, greenhouse or underground "
-             f"building of the official map."),
+             f"linked official building; {o['surplus_on_other_official_structure']:,} of them lie on something the official map "
+             f"records in another layer ({kinds_text})."),
          "evidence": ["lag_by_year", "district_summary", "disagreements", "worst_cells"],
          "limitations": ["The date is the last change of the official geometry, not the year of construction.",
                          f"The worst cell is {worst.iloc[0]['cell_id']} in {worst.iloc[0]['district']} "
@@ -569,8 +604,10 @@ def write_findings_artifact(project: dict, facts: dict, frames: dict, report: di
              f"OpenStreetMap part: " + "; ".join(f"{int(r.buildings):,} from {name} (median {r.median_area_m2:.0f} m², "
                                                f"{r.shape_identical_pct:.0f} % with a shape copied from the official map)"
                                                for name, r in extra.iterrows())
-             + f". They match {int(extra['fills_osm_gap'].sum()):,} core official buildings that OpenStreetMap does not match, and "
-               f"{int(extra['surplus'].sum()):,} comparable ones have no official building. Overture as a whole matches "
+             + f". Of the {ov['osm_gap']:,} core official buildings that OpenStreetMap does not match, these footprints match "
+               f"{ov['additions_fill_osm_gap_alone']:,} on their own and help to match {ov['additions_fill_osm_gap_jointly']:,} more "
+               f"together with Overture's OpenStreetMap part; {ov['additions_comparable_surplus']:,} comparable ones have no "
+               f"linked official building. Overture as a whole matches "
                f"{v['matched_pct']:.2f} % of the core official buildings, although its OpenStreetMap content dates from "
                f"{dates['overture_osm_content']}, {dates['days_overture_osm_content_to_official_map']} days before the official snapshot."),
          "evidence": ["overture_additions_table", "overture_additions", "district_summary"],
@@ -588,18 +625,26 @@ def write_findings_artifact(project: dict, facts: dict, frames: dict, report: di
                          "changed in the official map since."]},
         {"id": "F6",
          "statement": (
-             f"Cross-checks. A blind review of {facts['photo']['cases']} sampled cases on the 2025 orthophoto asked whether the "
-             f"photo agrees with the official map: {photo_text}. {int(photo['unclear'].sum())} outlines were under trees or in shadow and "
-             f"count as no agreement; of the clear verdicts the shares are "
-             f"{', '.join(f'{r.confirmed_of_decided_pct:.1f} %' for _, r in photo.iterrows())}. At "
-             f"{int(photo.loc['surplus_or_shape_differs', 'building'])} of the 100 footprints that only OpenStreetMap has, a building does "
-             f"stand and the official map lacks it. Dwelling buildings of the reference differ from the 2021 census by "
+             f"Cross-checks. A blind review of {ph['cases']} sampled cases on the 2025 orthophoto asked whether the "
+             f"photo agrees with the official map: {photo_text}. {ph['unclear']} outlines could not be judged and count as no "
+             f"agreement (the reader's notes name trees or shadow for {ph['unclear_notes_naming_trees_or_shadow']} of them); of the "
+             f"clear verdicts the shares are {', '.join(f'{r.confirmed_of_decided_pct:.1f} %' for _, r in photo.iterrows())}. "
+             f"The third class holds {int(by_result.loc['surplus', 'cases'])} surplus footprints and "
+             f"{int(by_result.loc['shape_differs', 'cases'])} whose shape differs from a linked official building. At "
+             f"{int(by_result.loc['surplus', 'building'])} of the {int(by_result.loc['surplus', 'cases'])} surplus footprints a "
+             f"building stands that fits the OpenStreetMap outline; at "
+             f"{int(by_result.loc['surplus', 'nothing'] + by_result.loc['surplus', 'other_structure'])} there is nothing or no "
+             f"building. Dwelling buildings of the reference differ from the 2021 census by "
              f"{census.loc['Tallinn', 'difference_pct']:+.1f} % for the city and by {districts_range.min():+.1f} % to "
              f"{districts_range.max():+.1f} % by district (tolerance ±{facts['parameters']['census_tolerance_pct']:.0f} %)."),
-         "evidence": ["photo_check_summary", "photo_check_cases", "census_check"],
+         "evidence": ["photo_check_summary", "photo_check_by_result", "photo_check_cases", "census_check"],
          "limitations": ["One AI reader judged the photos and no person has checked the verdicts; the case list is published "
                          "for spot checks.",
-                         "Cases newer than the photo were left out of the sample, so the review says nothing about the newest buildings.",
+                         "Official buildings whose geometry changed on or after the first flight day (10 May 2025) were left "
+                         "out of the sample, and so were OpenStreetMap footprints whose only version is that recent. An "
+                         f"OpenStreetMap footprint that was edited later stayed in: {ph['osm_cases_edited_after_photo']} of the "
+                         "100 sampled were last edited after the flight, and the snapshot does not say whether their outline "
+                         "existed on that day.",
                          "The census is register based and five years older than the reference."]},
     ]
     scope = (f"Tallinn (8 city districts, {facts['counts']['reference_in_city']:,} official buildings, "

@@ -203,7 +203,7 @@
     "osm_buildings": {
       "file": "osm-buildings-tallinn.parquet",
       "url": "https://overpass-api.de/api/interpreter",
-      "retrieved_at": "2026-12-30T11:48:35+00:00",
+      "retrieved_at": "2026-12-30T13:39:17+00:00",
       "osm_date": "2026-12-30T00:00:00Z",
       "query": "[out:json][timeout:600][maxsize:1073741824][date:\"2026-12-30T00:00:00Z\"];(way[\"building\"](BBOX);relation[\"building\"](BBOX););out meta geom qt;",
       "bbox_lon_lat": [
@@ -260,19 +260,19 @@
         }
       ],
       "raw_response_sha256": [
-        "sha256:f9384590af1dccc76071e21800f6b58324bc32dfa2b32df5b56d305df2819cbf",
-        "sha256:db1dcf59e34f9a3f4f91237c23a17b321451053ea655f64c5ff6355a0f0631ca",
-        "sha256:61ff4f112eb6708c638aeb67684983af0f7d60032b6ac1bd73a22ddbd2937f16",
-        "sha256:8ad92e347e07434bfbcf0db0f3365749d94f2bd029adef82980ada86cf5e87ea",
-        "sha256:47fef5578b307c9963c59b11731a898969091547c1b95730760e837f9bc0ed95",
-        "sha256:5996e6b2a5ce1aadf53e04de783b077ffdf0d3f835452f28e714a9c1186eec8a",
-        "sha256:92ad15202b870cab4a491bb1eea27b1a60df3fc859cd3da61756d3638f93c021",
-        "sha256:fb4571a861c356484432ed449656bcb08a1dec014f7a89ec951f1641c3d986bf",
-        "sha256:641b776666a98addcacebf559aa1c8a5d3060d121f8c94540c5210069e26ef5f"
+        "sha256:d9ae40548edd398d9f1348c74f2604dda8817f048ab6a5429fc87dd167d532db",
+        "sha256:534c761754530065cfbc0b881637ce05dfe447bf0115d833c16b1a274e7125b0",
+        "sha256:ffc8da6a6cb4d670b1ab4288696e4238d2b5f0d42a9f38ac158904382cba9320",
+        "sha256:c3a7792227a4b277bfdc0ee67f9f8d62c0394a741408d93f24820e836de29acf",
+        "sha256:e7c8fea190a27be5e083ffdfd45ea358441a9e255943f649243b29c7b7cc74d6",
+        "sha256:a9bf7ea9dee1f9d638a5351eb65ef4646708a5a24828b08b4f5328e2503f066f",
+        "sha256:20a4164b6fe175fa67a4cbacf9ddd756c92c9ea6d91aec361d76e742d3816338",
+        "sha256:36abfbf2616899f6fcf81c46eb8b1967013988ca9a77bd67604be50224a5ddfa",
+        "sha256:c1c8299b53d18c2a725d4ba9e35c5a4434661191528dbcc0050643c9f2f34aca"
       ],
       "timestamp_osm_base": [
-        "2026-12-30T11:45:46Z",
-        "2026-12-30T11:46:48Z"
+        "2026-12-30T13:36:36Z",
+        "2026-12-30T13:37:37Z"
       ],
       "matched": 79600,
       "returned": 79600,
@@ -286,10 +286,23 @@
       "ways": 56426,
       "relations": 160,
       "latest_object_timestamp": "2026-12-29T19:47:16+00:00",
-      "dropped_fields": "user and uid of the last editor are not stored",
+      "tags_kept": [
+        "building",
+        "height",
+        "building:levels",
+        "maaamet:ETAK",
+        "maaamet:orig_tunnus",
+        "source",
+        "source:addr",
+        "source:geometry",
+        "amenity",
+        "location",
+        "layer"
+      ],
+      "dropped_fields": "every other tag; user, uid and changeset of the last edit",
       "out_sr": "EPSG:4326 (as published)",
-      "size_bytes": 7618828,
-      "sha256": "sha256:176b7f193d64d38a85dc45495a7a0df5fc596efc83ded2b7efade8800f7b6473"
+      "size_bytes": 6828469,
+      "sha256": "sha256:a22a2096f7be1c08169cb41d98a1f6ac53d69822937a6933f3fdab045bfed5fc"
     },
     "overture_buildings": {
       "file": "overture-buildings-tallinn.parquet",
@@ -322,6 +335,6 @@
       "sha256": "sha256:4e3d300cffd57b03a87176e1d9a0f2c3ed93b6d81f3d292633a2600ddb031207"
     }
   },
-  "acquired_at": "2026-12-30T11:49:03+00:00",
+  "acquired_at": "2026-12-30T13:39:18+00:00",
   "margin_m": 100.0
 }

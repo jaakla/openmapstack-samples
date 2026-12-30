@@ -132,6 +132,39 @@ def test_cover_adds_up_over_several_partners():
     assert list(result.ref_class) == [MATCHED]
 
 
+def test_overlapping_partners_are_not_counted_twice():
+    ref = [box(0, 0, 10, 20)]                          # 200 m2
+    same = box(0, 0, 10, 6.5)                          # 65 m2 on the reference, 32.5 %
+    result = matching.match(ref, [same, same])         # two identical partners
+    assert list(result.ref_links) == [2]
+    assert result.ref_cover[0] == pytest.approx(0.325)
+    assert list(result.ref_class) == [PARTIAL]         # a sum would give 65 % and a false match
+
+
+def test_cover_never_exceeds_one():
+    ref = [square(0, 0)]
+    cand = [square(0, 0), box(-1, -1, 11, 11), box(0, 0, 10, 6)]
+    result = matching.match(ref, cand)
+    assert result.ref_cover[0] == pytest.approx(1.0)
+    assert (result.cand_cover <= 1.0 + 1e-9).all()
+
+
+def test_partly_overlapping_partners_cover_their_union():
+    ref = [box(0, 0, 10, 10)]
+    cand = [box(0, 0, 6, 10), box(4, 0, 10, 10)]       # 60 + 60 m2, sharing 20 m2
+    result = matching.match(ref, cand)
+    assert result.ref_cover[0] == pytest.approx(1.0)
+    half = [box(0, 0, 4, 10), box(2, 0, 6, 10)]        # 40 + 40 m2, sharing 20 m2: union 60 m2
+    assert matching.match(ref, half).ref_cover[0] == pytest.approx(0.6)
+
+
+def test_overlap_below_the_link_rule_is_unlinked():
+    left, right = [square(0, 0)], [box(9.8, 0, 19.8, 10)]      # 2 m2 shared by two 100 m2 footprints
+    result = matching.match(left, right)
+    assert matching.overlap_pairs(left, right)[2][0] == pytest.approx(2.0)
+    assert list(result.ref_class) == [UNLINKED] and list(result.cand_class) == [UNLINKED]
+
+
 # ---------------------------------------------------------------- offset and overlap measures
 def test_one_to_one_offset_and_iou():
     ref, cand = [square(0, 0)], [square(1, 0)]
@@ -168,6 +201,30 @@ def test_vertex_coincidence():
     copied, shifted = square(0.1, 0.1), square(3, 3)
     share = matching.vertex_coincidence([copied, shifted], tree, tolerance_m=0.3)
     assert share[0] == pytest.approx(1.0) and share[1] == pytest.approx(0.0)
+
+
+def test_vertex_coincidence_counts_the_closing_vertex_once():
+    from scipy.spatial import cKDTree
+    import shapely
+    from shapely.geometry import Polygon
+
+    # Nine distinct vertices; eight lie on reference vertices, the ninth does not.
+    ring = [(0, 0), (10, 0), (20, 0), (20, 10), (20, 20), (10, 20), (0, 20), (0, 10), (5, 5)]
+    reference = Polygon(ring[:8])
+    tree = cKDTree(shapely.get_coordinates(np.array([reference], dtype=object)))
+    share = matching.vertex_coincidence([Polygon(ring)], tree, tolerance_m=0.3)
+    assert share[0] == pytest.approx(8 / 9)            # not 9 / 10, which would pass a 90 % threshold
+    coordinates, owner = matching.ring_vertices([Polygon(ring), square(0, 0)])
+    assert len(coordinates) == 9 + 4 and list(np.bincount(owner)) == [9, 4]
+
+
+def test_ring_vertices_handle_holes_and_multipolygons():
+    from shapely.geometry import MultiPolygon, Polygon
+
+    holed = Polygon([(0, 0), (10, 0), (10, 10), (0, 10)], [[(2, 2), (4, 2), (4, 4), (2, 4)]])
+    multi = MultiPolygon([square(20, 0), square(40, 0)])
+    coordinates, owner = matching.ring_vertices([holed, multi])
+    assert list(np.bincount(owner)) == [8, 8]
 
 
 # ---------------------------------------------------------------- class rules
