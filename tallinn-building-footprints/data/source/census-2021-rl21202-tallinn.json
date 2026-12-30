@@ -1,0 +1,170 @@
+{
+ "class": "dataset",
+ "dimension": {
+  "Aasta": {
+   "category": {
+    "index": {
+     "2021": 0
+    },
+    "label": {
+     "2021": "2021"
+    }
+   },
+   "extension": {
+    "show": "value"
+   },
+   "label": "Year"
+  },
+  "Asukoht": {
+   "category": {
+    "index": {
+     "003707840000L4": 0,
+     "003707840176L6": 1,
+     "003707840298L6": 2,
+     "003707840339L6": 3,
+     "003707840387L6": 4,
+     "003707840482L6": 5,
+     "003707840524L6": 6,
+     "003707840596L6": 7,
+     "003707840614L6": 8
+    },
+    "label": {
+     "003707840000L4": "..Tallinn",
+     "003707840176L6": "....Haabersti city district",
+     "003707840298L6": "....Kesklinn city district",
+     "003707840339L6": "....Kristiine city district",
+     "003707840387L6": "....Lasnamäe city district",
+     "003707840482L6": "....Mustamäe city district",
+     "003707840524L6": "....Nõmme city district",
+     "003707840596L6": "....Pirita city district",
+     "003707840614L6": "....Põhja-Tallinn city district"
+    }
+   },
+   "extension": {
+    "show": "value"
+   },
+   "label": "Location"
+  },
+  "Ehitusaeg": {
+   "category": {
+    "index": {
+     "1": 0
+    },
+    "label": {
+     "1": "Time of construction total"
+    }
+   },
+   "extension": {
+    "show": "value"
+   },
+   "label": "Time of construction"
+  },
+  "Hoone tüüp": {
+   "category": {
+    "index": {
+     "1": 0,
+     "2": 1,
+     "3": 2,
+     "4": 3,
+     "5": 4
+    },
+    "label": {
+     "1": "All types of building",
+     "2": "Residential building with 1 flat (private house)",
+     "3": "Residential building with 2 flats",
+     "4": "Residential building with 3 or more flats",
+     "5": "Non-residential building"
+    }
+   },
+   "extension": {
+    "show": "value"
+   },
+   "label": "Type of building"
+  },
+  "Näitaja": {
+   "category": {
+    "index": {
+     "1": 0
+    },
+    "label": {
+     "1": "Number of buildings"
+    }
+   },
+   "extension": {
+    "show": "value"
+   },
+   "label": "Indicator"
+  }
+ },
+ "extension": {
+  "px": {
+   "decimals": 0
+  }
+ },
+ "id": [
+  "Aasta",
+  "Asukoht",
+  "Ehitusaeg",
+  "Näitaja",
+  "Hoone tüüp"
+ ],
+ "label": "RL21202: BUILDINGS CONTAINING CONVENTIONAL DWELLINGS, DWELLINGS AND AREA OF DWELLINGS, 31 DECEMBER 2021 by Year, Location, Time of construction, Indicator and Type of building",
+ "role": {},
+ "size": [
+  1,
+  9,
+  1,
+  1,
+  5
+ ],
+ "source": "Statistics Estonia",
+ "updated": "9999-12-31T21:59:59Z",
+ "value": [
+  23657,
+  14275,
+  1683,
+  7329,
+  370,
+  3346,
+  2636,
+  210,
+  490,
+  10,
+  2828,
+  545,
+  133,
+  1953,
+  197,
+  2456,
+  1562,
+  187,
+  689,
+  18,
+  889,
+  49,
+  4,
+  822,
+  14,
+  552,
+  80,
+  2,
+  462,
+  8,
+  7060,
+  5255,
+  812,
+  945,
+  48,
+  4372,
+  3825,
+  239,
+  277,
+  31,
+  2154,
+  323,
+  96,
+  1691,
+  44
+ ],
+ "version": "2.0"
+}

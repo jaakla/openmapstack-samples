@@ -1,0 +1,213 @@
+{
+  "run_id": "run-20261230-142047",
+  "started_at": "2026-12-30T14:20:47.125182+00:00",
+  "completed_at": "2026-12-30T14:21:38.431213+00:00",
+  "status": "warning",
+  "inputs_hash": "sha256:98ed3c09220291ce8fb72b3120980c6d809c0118ac2a5b2a38c05c3c11716c94",
+  "outputs_hash": "sha256:22a64c0e30b21789589e8b0fdfedf2b83516f1472de1c6fc13f6b944edf02b74",
+  "validation_report": "validation/latest-report.json",
+  "environment": {
+    "python": "3.12.14",
+    "geopandas": "1.2.1",
+    "shapely": "2.2.0",
+    "geos": "3.14.1",
+    "pyproj": "3.8.0",
+    "proj": "9.8.1",
+    "scipy": "1.18.1",
+    "numpy": "2.6.0",
+    "pandas": "3.1.2",
+    "openmapstack": "0.7.0"
+  },
+  "headline": {
+    "osm": {
+      "core_reference": 45734,
+      "matched": 44216,
+      "outdated_shape": 610,
+      "missing": 908,
+      "matched_pct": 96.68,
+      "matched_area_pct": 98.74,
+      "comparable_candidates": 47490,
+      "surplus": 2930,
+      "surplus_pct": 6.17
+    },
+    "overture": {
+      "core_reference": 45734,
+      "matched": 44644,
+      "outdated_shape": 624,
+      "missing": 466,
+      "matched_pct": 97.62,
+      "matched_area_pct": 98.82,
+      "comparable_candidates": 49923,
+      "surplus": 4644,
+      "surplus_pct": 9.3
+    }
+  },
+  "inputs": [
+    {
+      "path": "classes.py",
+      "sha256": "sha256:1bc6e5f4d11cad3abe989b4b87fb325381cd98df855046f90344c9fcbea20351"
+    },
+    {
+      "path": "dashboard.template.html",
+      "sha256": "sha256:e21c3b7901b4de87e333be9e4947bc74159df86c865736a6c1a1417f70829c1c"
+    },
+    {
+      "path": "data/source/acquisition.json",
+      "sha256": "sha256:0aed0410dea2041f856084554322f05be3cd57462cdae777edcf472a4a3083b9"
+    },
+    {
+      "path": "data/source/census-2021-rl21202-tallinn.json",
+      "sha256": "sha256:5d9e7f934087c951b9e2b64489885589746b830a4e4b368c2814293f2e901950"
+    },
+    {
+      "path": "data/source/ehr-attributes-tallinn.parquet",
+      "sha256": "sha256:6f90dc780115c789a21d6221eabe3bec127afd5984bd7c32b7a8b28a8ea889e2"
+    },
+    {
+      "path": "data/source/etak-buildings-tallinn.parquet",
+      "sha256": "sha256:9059c0d4ff802ffc97b7f4b5258ef9503787443b703873998a1f1a3de4a44eb7"
+    },
+    {
+      "path": "data/source/etak-other-structures-tallinn.parquet",
+      "sha256": "sha256:0f7852a2797b196d5fabafa4614f4a33ae2819e1707c9fa4833e2f31e27fe3c3"
+    },
+    {
+      "path": "data/source/osm-buildings-tallinn.parquet",
+      "sha256": "sha256:a22a2096f7be1c08169cb41d98a1f6ac53d69822937a6933f3fdab045bfed5fc"
+    },
+    {
+      "path": "data/source/overture-buildings-tallinn.parquet",
+      "sha256": "sha256:4e3d300cffd57b03a87176e1d9a0f2c3ed93b6d81f3d292633a2600ddb031207"
+    },
+    {
+      "path": "data/source/photo-check-verdicts.csv",
+      "sha256": "sha256:db63b0207f7b4ba665938774927bfeda9932b5d054c7dd8bfacae2022ed0fcbc"
+    },
+    {
+      "path": "data/source/tallinn-districts.parquet",
+      "sha256": "sha256:414fea477449544dd05b56e60bed7f8185e67e4dc3794e22b2dbde6470017926"
+    },
+    {
+      "path": "matching.py",
+      "sha256": "sha256:b7609fb3f6172a4e8236901f077fa90da5215e0911001b17aeb746010113ed8b"
+    },
+    {
+      "path": "pipeline.py",
+      "sha256": "sha256:5fd41c302be8054b0fcb4981791ad6aa15260d3aa5373e6ff78ed2ce0c8a5ae7"
+    },
+    {
+      "path": "report.py",
+      "sha256": "sha256:55c39709674853579c1a6aee3c55035967bf59d6d6e2a4c99e84751b8c27b870"
+    },
+    {
+      "path": "requirements.txt",
+      "sha256": "sha256:2095617120815040d75a39f3386912763123913de552a70eadabaa4b375e531a"
+    },
+    {
+      "path": "tests/fixtures/trial-cell-etak.parquet",
+      "sha256": "sha256:fb57f9c09fd4e52b5f79b1ee938f85e50a3aee50b894da6648e2160a8bcb1d82"
+    },
+    {
+      "path": "tests/fixtures/trial-cell-osm.parquet",
+      "sha256": "sha256:c668cb937d3007a5341849aaa72a87b66e813796cd0e837837e3d8a046d0eaca"
+    },
+    {
+      "path": "tests/fixtures/trial-cell-overture.parquet",
+      "sha256": "sha256:8126eb70f32882980caa5aa65e9013164b801305fe3b8dae7d03319acfd0c971"
+    },
+    {
+      "path": "vendor/maplibre-gl.css",
+      "sha256": "sha256:792ac997dcf6ae6f643eb4e2dee4630c85e7056526bd8fb85ffe83c67d6c41b4"
+    },
+    {
+      "path": "vendor/maplibre-gl.js",
+      "sha256": "sha256:07e6ca71a5b6d835a7c3803fb484f0a6e5f0dcbfa131407666edb9e9316564f9"
+    }
+  ],
+  "outputs": [
+    {
+      "path": "dashboard.html",
+      "sha256": "sha256:98433c9be8aa95f7d48df9d4b24f56a0eaaf75d63bde86d9e48eb69cd8cf4a82"
+    },
+    {
+      "path": "data/derived/cells.geojson",
+      "sha256": "sha256:8a111f95e6f614c24b8aaf12155e0358160ac133fe19966f2a18fb6c379d10fb"
+    },
+    {
+      "path": "data/derived/census-check.csv",
+      "sha256": "sha256:094500fbffab78fd9b26ea5e40af8bc59890b354b9d1173fc0c366a28a7c3b5c"
+    },
+    {
+      "path": "data/derived/city-summary.csv",
+      "sha256": "sha256:1058fc1085881700af54859a9fc35fbe5448c582f25c80b34e68f97a382f4598"
+    },
+    {
+      "path": "data/derived/disagreements.geojson",
+      "sha256": "sha256:965bc7ae9fdd453e44a8c0671c17181b0ca45cdcabb164e196ebf72c604c2480"
+    },
+    {
+      "path": "data/derived/district-summary.csv",
+      "sha256": "sha256:d82e03540153e9c5a426cc2d92309a3af52535ddca23e3257e54e4ba678aa793"
+    },
+    {
+      "path": "data/derived/districts.geojson",
+      "sha256": "sha256:94f70cc414c403b7a188af40998f74b7d3e663f57fca5c487a67d39014be5de3"
+    },
+    {
+      "path": "data/derived/lag-by-year.csv",
+      "sha256": "sha256:e82b02a319169b7976e9d43f3ce2292c53cf3b7c9b6f17088ac7b055ca4edc5d"
+    },
+    {
+      "path": "data/derived/origin.csv",
+      "sha256": "sha256:b55cb356c4db92d4c377216d51c95842c57e381c15d76944c45e3edd2d7a2494"
+    },
+    {
+      "path": "data/derived/osm-buildings.parquet",
+      "sha256": "sha256:2d32c3c8656ae26fd76825d1373ff25c913ead771d8c83d43b1468f6a1fa65d6"
+    },
+    {
+      "path": "data/derived/overture-additions.csv",
+      "sha256": "sha256:f96c0db087881820b88f3175b2867cc1ff990fa11c616db011a5c4b3bf878361"
+    },
+    {
+      "path": "data/derived/overture-additions.parquet",
+      "sha256": "sha256:41cfc9bdaffdfabb45c3366cf793428d7dfcd0588700d8cc282741133bfaba26"
+    },
+    {
+      "path": "data/derived/photo-check-by-result.csv",
+      "sha256": "sha256:83ce64f41b467b42d431f11723a68c0b5849c4960b203ba200a434d95fab58f2"
+    },
+    {
+      "path": "data/derived/photo-check-cases.csv",
+      "sha256": "sha256:b81c14ec5db14b160670414a0285a4b77f04124d7518698b9d001765baa2647e"
+    },
+    {
+      "path": "data/derived/photo-check-summary.csv",
+      "sha256": "sha256:3ade2ea502f2994ee8e40b0f5d9018cc3c786b15b1c79a6ecba838d1d57d485e"
+    },
+    {
+      "path": "data/derived/reference-buildings.parquet",
+      "sha256": "sha256:3a9e2eaf1dc178483dff05907eabb3ad5e62ecfcbe134d37b51c99e87d43a445"
+    },
+    {
+      "path": "data/derived/sensitivity.csv",
+      "sha256": "sha256:30f90fca9faa352ae7e5ade5472bee901fbe5c73f85ad1fbbece9efce830bef3"
+    },
+    {
+      "path": "data/derived/validity.csv",
+      "sha256": "sha256:4a18eac6048b18e8dc8dce3ee77dc7e360215d4e697755f6d4301de9ee0e6bf3"
+    },
+    {
+      "path": "data/derived/worst-cells.csv",
+      "sha256": "sha256:dd7cba628f26c932f947f25e328b0ebbea7b6b6e78e74d3d8e13fa56dd73c642"
+    },
+    {
+      "path": "delivery/dashboard-evidence.json",
+      "sha256": "sha256:bcf4d1a6202d798eace4504782661683ff909f8c521c46a97a7df5db16436de5"
+    },
+    {
+      "path": "findings.md",
+      "sha256": "sha256:c9732f3dc679fdfbc44a169555f74708941b47e03c36f1dd0633ef112e1eac7c"
+    }
+  ]
+}

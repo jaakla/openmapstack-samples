@@ -1,0 +1,4 @@
+sample_class,frame_size,cases,building,building_other_shape,other_structure,nothing,unclear,not_reviewed,official_map_confirmed,confirmed_pct,decided,confirmed_of_decided_pct,ci95_low_pct,ci95_high_pct,required_pct,passed
+matched,41452,100,94,0,1,0,5,0,94,94.0,95,98.9,87.5,97.2,95.0,False
+missing_or_outdated,975,100,55,1,2,5,37,0,55,55.0,63,87.3,45.2,64.4,80.0,False
+surplus_or_shape_differs,3292,100,31,5,11,32,21,0,48,48.0,79,60.8,38.5,57.7,80.0,False

@@ -107,6 +107,11 @@ jobs:
           python3 -m venv /tmp/estonia-embeddings-env
           /tmp/estonia-embeddings-env/bin/pip install 'openmapstack==0.6.0'
           /tmp/estonia-embeddings-env/bin/openmapstack validate estonia-embeddings-browser/project.yaml --strict
+      - name: Verify the committed Tallinn building footprints run
+        run: |
+          python3 -m venv /tmp/tallinn-buildings-env
+          /tmp/tallinn-buildings-env/bin/pip install 'openmapstack==0.7.0'
+          /tmp/tallinn-buildings-env/bin/openmapstack validate tallinn-building-footprints/project.yaml
       - name: Verify the committed Lembitu sunlight and noise run
         run: |
           python3 -m venv /tmp/lembitu-env
@@ -150,6 +155,11 @@ jobs:
           cp estonia-embeddings-browser/findings.md estonia-embeddings-browser/project.yaml _site/estonia-embeddings-browser/
           cp -a estonia-embeddings-browser/web estonia-embeddings-browser/runs estonia-embeddings-browser/validation estonia-embeddings-browser/delivery _site/estonia-embeddings-browser/
           cp -a estonia-embeddings-browser/data/derived _site/estonia-embeddings-browser/data/
+          mkdir -p _site/tallinn-building-footprints/data
+          cp tallinn-building-footprints/dashboard.html _site/tallinn-building-footprints/index.html
+          cp tallinn-building-footprints/findings.md tallinn-building-footprints/project.yaml _site/tallinn-building-footprints/
+          cp -a tallinn-building-footprints/vendor tallinn-building-footprints/runs tallinn-building-footprints/validation tallinn-building-footprints/delivery _site/tallinn-building-footprints/
+          cp -a tallinn-building-footprints/data/derived _site/tallinn-building-footprints/data/
           mkdir -p _site/lembitu-insolatsioon/data
           cp lembitu-insolatsioon/dashboard.html _site/lembitu-insolatsioon/index.html
           cp lembitu-insolatsioon/findings.md lembitu-insolatsioon/project.yaml _site/lembitu-insolatsioon/

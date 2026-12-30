@@ -1,0 +1,4 @@
+source,buildings,share_pct,median_area_m2,comparable,matched,shape_differs,surplus,shape_identical_pct,with_height_pct,fills_osm_gap_alone,fills_osm_gap_jointly
+Esri Community Maps,1004,1.7,20.8,548,511,2,35,89.6,13.5,376,4
+Microsoft ML Buildings,2675,4.5,24.4,1673,58,5,1610,0.0,97.5,54,1
+OpenStreetMap,55264,93.8,112.0,47702,44259,444,2999,23.4,75.2,0,0

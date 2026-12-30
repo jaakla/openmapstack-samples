@@ -1,0 +1,16 @@
+geopandas==1.2.1
+shapely==2.2.0
+pyproj==3.8.0
+pyogrio==0.13.0
+pyarrow==27.0.0
+scipy==1.18.1
+numpy==2.6.0
+pandas==3.1.2
+PyYAML==6.0.3
+openmapstack[geo,visual]==0.7.0
+# acquire.py and photo_check.py only
+requests>=2.32
+duckdb>=1.5.3
+pillow>=11
+# tests
+pytest>=8

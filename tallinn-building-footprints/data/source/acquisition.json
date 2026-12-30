@@ -1,0 +1,340 @@
+{
+  "sources": {
+    "districts": {
+      "file": "tallinn-districts.parquet",
+      "url": "https://gsavalik.envir.ee/geoserver/ehak/wfs",
+      "layer": "ehak:asustusyksuste_piirid",
+      "filter": "omavalitsus='Tallinn'",
+      "retrieved_at": "2026-12-30T11:38:41+00:00",
+      "matched": 8,
+      "returned": 8,
+      "page_size": 5000,
+      "pages": 1,
+      "out_sr": "EPSG:3301 (as published)",
+      "latest_version_start": "2014-10-17T17:10:43Z",
+      "size_bytes": 110803,
+      "sha256": "sha256:414fea477449544dd05b56e60bed7f8185e67e4dc3794e22b2dbde6470017926"
+    },
+    "etak_buildings": {
+      "file": "etak-buildings-tallinn.parquet",
+      "url": "https://gsavalik.envir.ee/geoserver/etak/wfs",
+      "layers": [
+        "etak:e_401_hoone_ka"
+      ],
+      "retrieved_at": "2026-12-30T11:47:05+00:00",
+      "request": "GetFeature by bbox tile, outputFormat application/json, count 5000; tiles that return 5000 are split in four",
+      "tiles": 38,
+      "tile_features_with_duplicates": 66499,
+      "distinct_in_tiles": 65703,
+      "matched": 66499,
+      "returned": 66499,
+      "page_size": 5000,
+      "pages": 38,
+      "max_tile_returned": 4336,
+      "kept_intersecting_city_plus_margin": 52448,
+      "margin_m": 100.0,
+      "centroid_in_city": 51329,
+      "by_type": {
+        "Hoone / Ehitatav hoone": 133,
+        "Hoone / Elu- või ühiskondlik hoone": 28452,
+        "Hoone / Kõrval- või tootmishoone": 23164,
+        "Hoone / Vare": 422,
+        "Hoone / Vundament": 277
+      },
+      "latest_geometry_change": "2026-12-11T13:40:21+00:00",
+      "latest_change": "2026-12-25T18:30:04+00:00",
+      "out_sr": "EPSG:3301 (as published)",
+      "size_bytes": 7159472,
+      "sha256": "sha256:9059c0d4ff802ffc97b7f4b5258ef9503787443b703873998a1f1a3de4a44eb7"
+    },
+    "census_dwelling_buildings": {
+      "file": "census-2021-rl21202-tallinn.json",
+      "url": "https://andmed.stat.ee/api/v1/en/stat/rahvaloendus/rel2021/eluruumid/RL21202.px",
+      "table": "RL21202",
+      "title": "RL21202: BUILDINGS CONTAINING CONVENTIONAL DWELLINGS, DWELLINGS AND AREA OF DWELLINGS BY TYPE, TIME OF CONSTRUCTION OF BUILDING AND LOCATION (ADMINISTRATIVE UNIT), 31 DECEMBER 2021",
+      "retrieved_at": "2026-12-30T11:39:16+00:00",
+      "query": {
+        "query": [
+          {
+            "code": "Aasta",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "2021"
+              ]
+            }
+          },
+          {
+            "code": "Asukoht",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "003707840000L4",
+                "003707840176L6",
+                "003707840298L6",
+                "003707840339L6",
+                "003707840387L6",
+                "003707840482L6",
+                "003707840524L6",
+                "003707840596L6",
+                "003707840614L6"
+              ]
+            }
+          },
+          {
+            "code": "Ehitusaeg",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "1"
+              ]
+            }
+          },
+          {
+            "code": "Näitaja",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "1"
+              ]
+            }
+          },
+          {
+            "code": "Hoone tüüp",
+            "selection": {
+              "filter": "item",
+              "values": [
+                "1",
+                "2",
+                "3",
+                "4",
+                "5"
+              ]
+            }
+          }
+        ],
+        "response": {
+          "format": "json-stat2"
+        }
+      },
+      "places": [
+        "Tallinn",
+        "Haabersti city district",
+        "Kesklinn city district",
+        "Kristiine city district",
+        "Lasnamäe city district",
+        "Mustamäe city district",
+        "Nõmme city district",
+        "Pirita city district",
+        "Põhja-Tallinn city district"
+      ],
+      "table_updated": "9999-12-31T21:59:59Z",
+      "matched": 45,
+      "returned": 45,
+      "page_size": 45,
+      "pages": 1,
+      "size_bytes": 2755,
+      "sha256": "sha256:5d9e7f934087c951b9e2b64489885589746b830a4e4b368c2814293f2e901950"
+    },
+    "etak_other_structures": {
+      "file": "etak-other-structures-tallinn.parquet",
+      "url": "https://gsavalik.envir.ee/geoserver/etak/wfs",
+      "layers": [
+        "etak:e_403_muu_rajatis_ka",
+        "etak:e_404_maaalune_hoone_ka"
+      ],
+      "retrieved_at": "2026-12-30T11:47:28+00:00",
+      "request": "GetFeature by bbox tile, outputFormat application/json, count 5000; tiles that return 5000 are split in four",
+      "tiles": 52,
+      "tile_features_with_duplicates": 13257,
+      "distinct_in_tiles": 13180,
+      "matched": 13257,
+      "returned": 13257,
+      "page_size": 5000,
+      "pages": 52,
+      "max_tile_returned": 1492,
+      "kept_intersecting_city_plus_margin": 10911,
+      "margin_m": 100.0,
+      "centroid_in_city": 10704,
+      "by_type": {
+        "Maa-alune hoone / Garaaž": 174,
+        "Maa-alune hoone / Kelder": 135,
+        "Maa-alune hoone / Muu": 25,
+        "Muu rajatis / Kasvuhoone": 1305,
+        "Muu rajatis / Katusealune": 7791,
+        "Muu rajatis / Muu": 1481
+      },
+      "latest_geometry_change": "2026-12-11T13:40:21+00:00",
+      "latest_change": "2026-12-11T13:39:05+00:00",
+      "out_sr": "EPSG:3301 (as published)",
+      "size_bytes": 966198,
+      "sha256": "sha256:0f7852a2797b196d5fabafa4614f4a33ae2819e1707c9fa4833e2f31e27fe3c3"
+    },
+    "ehr_attributes": {
+      "file": "ehr-attributes-tallinn.parquet",
+      "url": "https://geoportaal.maaruum.ee/index.php?lang_id=2&plugin_act=otsing&andmetyyp=ETAK&dl=1&f=tuletiskihid-etak_ehr_hooned_gpkg.zip&page_id=618",
+      "layer": "etak_ehr_hooned.gpkg",
+      "retrieved_at": "2026-12-30T11:47:32+00:00",
+      "archive_last_modified": "Mon, 28 Dec 2026 14:58:25 GMT",
+      "archive_etag": "\"8f48b341c46e99344abaec322c23ed49-18\"",
+      "archive_size_bytes": 143536834,
+      "archive_sha256": "sha256:cd77a6c1b5a42d160ac21bf82cab899c20bf01295f085d74709f717f1631c35a",
+      "features_in_national_file": 907770,
+      "rows_in_frame_bbox": 70503,
+      "etak_ids_wanted": 52448,
+      "matched": 51183,
+      "returned": 51183,
+      "etak_ids_not_in_national_file": 1265,
+      "fields": [
+        "etak_id",
+        "ehr_gid",
+        "seisund",
+        "kaos_kood_peamine",
+        "kaos_nimetus_peamine",
+        "suletud_netopind",
+        "ehitisalune_pind",
+        "max_korruste_arv",
+        "muutmisaeg"
+      ],
+      "latest_change": "2026-12-25T19:30:32+00:00",
+      "size_bytes": 743510,
+      "sha256": "sha256:6f90dc780115c789a21d6221eabe3bec127afd5984bd7c32b7a8b28a8ea889e2"
+    },
+    "osm_buildings": {
+      "file": "osm-buildings-tallinn.parquet",
+      "url": "https://overpass-api.de/api/interpreter",
+      "retrieved_at": "2026-12-30T13:39:17+00:00",
+      "osm_date": "2026-12-30T00:00:00Z",
+      "query": "[out:json][timeout:600][maxsize:1073741824][date:\"2026-12-30T00:00:00Z\"];(way[\"building\"](BBOX);relation[\"building\"](BBOX););out meta geom qt;",
+      "bbox_lon_lat": [
+        24.54,
+        59.35,
+        24.93,
+        59.6
+      ],
+      "tiles": [
+        {
+          "bbox_south_west_north_east": "59.350000,24.540000,59.433333,24.670000",
+          "endpoint": "https://overpass-api.de/api/interpreter",
+          "elements": 16715
+        },
+        {
+          "bbox_south_west_north_east": "59.433333,24.540000,59.516667,24.670000",
+          "endpoint": "https://overpass-api.de/api/interpreter",
+          "elements": 3576
+        },
+        {
+          "bbox_south_west_north_east": "59.516667,24.540000,59.600000,24.670000",
+          "endpoint": "https://overpass-api.de/api/interpreter",
+          "elements": 53
+        },
+        {
+          "bbox_south_west_north_east": "59.350000,24.670000,59.433333,24.800000",
+          "endpoint": "https://overpass-api.de/api/interpreter",
+          "elements": 20916
+        },
+        {
+          "bbox_south_west_north_east": "59.433333,24.670000,59.516667,24.800000",
+          "endpoint": "https://overpass-api.de/api/interpreter",
+          "elements": 7824
+        },
+        {
+          "bbox_south_west_north_east": "59.516667,24.670000,59.600000,24.800000",
+          "endpoint": "https://overpass-api.de/api/interpreter",
+          "elements": 1134
+        },
+        {
+          "bbox_south_west_north_east": "59.350000,24.800000,59.433333,24.930000",
+          "endpoint": "https://overpass-api.de/api/interpreter",
+          "elements": 7038
+        },
+        {
+          "bbox_south_west_north_east": "59.433333,24.800000,59.516667,24.930000",
+          "endpoint": "https://overpass-api.de/api/interpreter",
+          "elements": 18703
+        },
+        {
+          "bbox_south_west_north_east": "59.516667,24.800000,59.600000,24.930000",
+          "endpoint": "https://overpass-api.de/api/interpreter",
+          "elements": 3970
+        }
+      ],
+      "raw_response_sha256": [
+        "sha256:d9ae40548edd398d9f1348c74f2604dda8817f048ab6a5429fc87dd167d532db",
+        "sha256:534c761754530065cfbc0b881637ce05dfe447bf0115d833c16b1a274e7125b0",
+        "sha256:ffc8da6a6cb4d670b1ab4288696e4238d2b5f0d42a9f38ac158904382cba9320",
+        "sha256:c3a7792227a4b277bfdc0ee67f9f8d62c0394a741408d93f24820e836de29acf",
+        "sha256:e7c8fea190a27be5e083ffdfd45ea358441a9e255943f649243b29c7b7cc74d6",
+        "sha256:a9bf7ea9dee1f9d638a5351eb65ef4646708a5a24828b08b4f5328e2503f066f",
+        "sha256:20a4164b6fe175fa67a4cbacf9ddd756c92c9ea6d91aec361d76e742d3816338",
+        "sha256:36abfbf2616899f6fcf81c46eb8b1967013988ca9a77bd67604be50224a5ddfa",
+        "sha256:c1c8299b53d18c2a725d4ba9e35c5a4434661191528dbcc0050643c9f2f34aca"
+      ],
+      "timestamp_osm_base": [
+        "2026-12-30T13:36:36Z",
+        "2026-12-30T13:37:37Z"
+      ],
+      "matched": 79600,
+      "returned": 79600,
+      "page_size": 79600,
+      "pages": 9,
+      "without_usable_geometry": [],
+      "polygons_built": 79600,
+      "kept_intersecting_city_plus_margin": 56586,
+      "margin_m": 100.0,
+      "centroid_in_city": 55260,
+      "ways": 56426,
+      "relations": 160,
+      "latest_object_timestamp": "2026-12-29T19:47:16+00:00",
+      "tags_kept": [
+        "building",
+        "height",
+        "building:levels",
+        "maaamet:ETAK",
+        "maaamet:orig_tunnus",
+        "source",
+        "source:addr",
+        "source:geometry",
+        "amenity",
+        "location",
+        "layer"
+      ],
+      "dropped_fields": "every other tag; user, uid and changeset of the last edit",
+      "out_sr": "EPSG:4326 (as published)",
+      "size_bytes": 6828469,
+      "sha256": "sha256:a22a2096f7be1c08169cb41d98a1f6ac53d69822937a6933f3fdab045bfed5fc"
+    },
+    "overture_buildings": {
+      "file": "overture-buildings-tallinn.parquet",
+      "url": "s3://overturemaps-us-west-2/release/2026-12-16.0/theme=buildings/type=building/*",
+      "release": "2026-12-16.0",
+      "retrieved_at": "2026-12-30T11:49:02+00:00",
+      "bbox_lon_lat": [
+        24.548619702736463,
+        59.350903204984526,
+        24.92804593268949,
+        59.59238166165645
+      ],
+      "matched": 84600,
+      "returned": 84600,
+      "page_size": 84600,
+      "pages": 1,
+      "kept_intersecting_city_plus_margin": 60360,
+      "margin_m": 100.0,
+      "centroid_in_city": 58943,
+      "by_first_source": {
+        "OpenStreetMap": 56588,
+        "Microsoft ML Buildings": 2747,
+        "Esri Community Maps": 1025
+      },
+      "latest_openstreetmap_update_time": "2026-11-28T19:58:18+00:00",
+      "bbox_extract_sha256": "sha256:8a37b83e20ee682b5ff3c70159fd50c932b7a9a2c820fb78376b05918a5cfded",
+      "bbox_extract_size_bytes": 10834443,
+      "out_sr": "EPSG:4326 (as published)",
+      "size_bytes": 9169766,
+      "sha256": "sha256:4e3d300cffd57b03a87176e1d9a0f2c3ed93b6d81f3d292633a2600ddb031207"
+    }
+  },
+  "acquired_at": "2026-12-30T13:39:18+00:00",
+  "margin_m": 100.0
+}

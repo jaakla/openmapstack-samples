@@ -790,6 +790,63 @@
         }
       }
     },
+    "tallinn-building-footprints": {
+      "id": "tallinn-building-footprints",
+      "title": "Tallinn building footprints against the official map",
+      "kind": "local",
+      "tier": "canary",
+      "app_type": "builtin-dashboard",
+      "skills": {
+        "created_with": "0.7.0",
+        "created_at": "2026-12-30",
+        "upgraded_to": null,
+        "upgraded_at": null,
+        "pinned_cli": "openmapstack[geo,visual]==0.7.0"
+      },
+      "baseline_mode": "committed_artifacts",
+      "note": "Built with OpenMapStack 0.7.0. The run status is warning: the blind photo review is below its thresholds, so validate reports one warning and no failure, and validate --strict exits with an error by design. verify --rerun passes with the pinned 0.7.0 and the packages in requirements.txt. Also checked with 0.6.0 validate and verify --fast.",
+      "layers": {
+        "doctor": {
+          "status": "degraded",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-30T14:27:06Z",
+          "summary": "1/7 optional GIS tools available (degraded)"
+        },
+        "validate": {
+          "status": "warning",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-30T14:27:07Z",
+          "duration_s": 2.62,
+          "returncode": 0,
+          "counts": {
+            "passed": 51,
+            "warning": 1,
+            "not_testable": 0,
+            "failed": 0
+          },
+          "summary": "51 passed, 1 warning, 0 not_testable, 0 failed"
+        },
+        "verify_fast": {
+          "status": "warning",
+          "cli_version": "0.6.0",
+          "checked_at": "2026-12-30T14:27:10Z",
+          "duration_s": 5.06,
+          "returncode": 0,
+          "counts": {
+            "passed": 93,
+            "warning": 0,
+            "not_testable": 23,
+            "failed": 0
+          },
+          "summary": "93 passed, 0 warning, 23 not_testable, 0 failed"
+        },
+        "verify_rerun": {
+          "status": "not_run",
+          "cli_version": "0.6.0",
+          "summary": "layer not run in this invocation"
+        }
+      }
+    },
     "tallinn-transit": {
       "id": "tallinn-transit",
       "title": "Tallinn liigub",
