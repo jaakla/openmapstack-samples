@@ -1,0 +1,372 @@
+<!doctype html>
+<html lang="en" data-oms-state="canonical">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>__TITLE__</title>
+<link rel="stylesheet" href="vendor/maplibre-gl.css">
+<script src="vendor/maplibre-gl.js"></script>
+<!--__OMS_VIEW_META__-->
+<style>
+:root {
+  --bg: #f6f5f1; --panel: #ffffff; --ink: #1d1c1a; --muted: #62605a; --line: #dedbd2; --soft: #efede7;
+  --loss: #d1432f; --gain: #1f7fb8; --accent: #20543b; --warn: #8a5a00; --warnbg: #fff4d6;
+  --font: system-ui, -apple-system, "Segoe UI", Roboto, sans-serif;
+}
+* { box-sizing: border-box; }
+html, body { height: 100%; margin: 0; }
+body { font: 14px/1.45 var(--font); color: var(--ink); background: var(--bg); display: flex; flex-direction: column; }
+header { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 10px; padding: 8px 14px; background: var(--panel); border-bottom: 1px solid var(--line); }
+header h1 { font-size: 16px; margin: 0; font-weight: 650; flex: 1 1 260px; min-width: 0; }
+.badge { font-size: 12px; padding: 2px 8px; border-radius: 10px; background: var(--soft); color: var(--muted); white-space: nowrap; }
+.badge.warning { background: var(--warnbg); color: var(--warn); }
+.badge.passed { background: #dcefe3; color: #1c5a37; }
+#exploratory { display: none; align-items: center; gap: 8px; font-size: 12px; padding: 3px 8px; border-radius: 6px; background: var(--warnbg); color: var(--warn); }
+html[data-oms-state="exploratory"] #exploratory { display: inline-flex; }
+button, select { font: inherit; color: inherit; }
+button { border: 1px solid var(--line); background: var(--panel); border-radius: 6px; padding: 3px 9px; cursor: pointer; }
+button:hover { background: var(--soft); }
+main { flex: 1 1 auto; min-height: 0; display: flex; }
+aside { width: 440px; max-width: 46vw; display: flex; flex-direction: column; background: var(--panel); border-right: 1px solid var(--line); min-height: 0; }
+#controls, .tabs, .oms-footer { flex: 0 0 auto; }
+#controls { padding: 10px 14px; border-bottom: 1px solid var(--line); display: flex; flex-wrap: wrap; gap: 6px 10px; align-items: center; }
+#controls label { font-size: 12px; color: var(--muted); }
+#controls select { border: 1px solid var(--line); border-radius: 6px; padding: 3px 6px; background: var(--panel); }
+.tabs { display: flex; overflow-x: auto; border-bottom: 1px solid var(--line); }
+.tabs button { border: 0; border-bottom: 2px solid transparent; border-radius: 0; padding: 8px 12px; background: none; color: var(--muted); white-space: nowrap; }
+.tabs button[aria-selected="true"] { color: var(--ink); border-bottom-color: var(--accent); font-weight: 600; }
+.panels { flex: 1 1 auto; overflow-y: auto; min-height: 0; }
+.panel { display: none; padding: 12px 14px 20px; }
+.panel.active { display: block; }
+h2 { font-size: 13px; text-transform: uppercase; letter-spacing: .04em; color: var(--muted); margin: 18px 0 6px; }
+h2:first-child { margin-top: 0; }
+p { margin: 6px 0; }
+.small { font-size: 12px; color: var(--muted); }
+.kpis { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: 8px 0; }
+.kpi { border: 1px solid var(--line); border-radius: 8px; padding: 8px 10px; }
+.kpi .v { font-size: 24px; font-weight: 650; line-height: 1.15; }
+.kpi .u { font-size: 12px; color: var(--muted); }
+.kpi.loss .v { color: var(--loss); } .kpi.gain .v { color: var(--gain); }
+table { border-collapse: collapse; width: 100%; font-size: 12px; }
+th, td { padding: 4px 6px; border-bottom: 1px solid var(--line); text-align: right; vertical-align: top; }
+th:first-child, td:first-child { text-align: left; }
+th { position: sticky; top: 0; background: var(--panel); color: var(--muted); font-weight: 600; cursor: default; }
+th.sortable { cursor: pointer; }
+td.text, th.text { text-align: left; }
+.scroll { overflow-x: auto; max-width: 100%; }
+tr.canon td { font-weight: 650; }
+tr.click { cursor: pointer; } tr.click:hover td { background: var(--soft); }
+.layers label { display: flex; align-items: center; gap: 8px; padding: 3px 0; position: relative; }
+.sw { width: 14px; height: 14px; border-radius: 3px; flex: 0 0 14px; border: 1px solid rgba(0,0,0,.25); }
+.ramp { display: flex; margin: 4px 0 2px 22px; } .ramp span { flex: 1; height: 9px; }
+.rampl { display: flex; justify-content: space-between; margin-left: 22px; font-size: 11px; color: var(--muted); }
+details { border-top: 1px solid var(--line); padding: 6px 0; } details summary { cursor: pointer; font-weight: 600; }
+.warn { border-left: 3px solid var(--warn); background: var(--warnbg); padding: 6px 9px; margin: 6px 0; border-radius: 0 6px 6px 0; }
+.check { display: flex; gap: 8px; padding: 3px 0; border-bottom: 1px solid var(--line); font-size: 12px; }
+.check .s { flex: 0 0 62px; font-weight: 600; } .s.passed { color: #1c5a37; } .s.warning { color: var(--warn); } .s.failed { color: var(--loss); }
+.oms-footer { border-top: 1px solid var(--line); padding: 8px 14px; font-size: 11px; color: var(--muted); max-height: 22vh; overflow-y: auto; }
+.oms-footer p { margin: 2px 0; } .oms-footer a { color: inherit; }
+.oms-provenance .dl span { display: inline-block; margin-right: 6px; }
+a { color: #1c5c8a; }
+#mapwrap { flex: 1 1 auto; position: relative; min-width: 0; min-height: 0; }
+#map { position: absolute; inset: 0; }
+#tip { position: absolute; z-index: 5; pointer-events: none; background: rgba(29,28,26,.92); color: #fff; font-size: 12px; padding: 5px 8px; border-radius: 6px; display: none; max-width: 240px; }
+#selected { font-size: 12px; }
+#selected table td { border-bottom: 0; padding: 1px 6px 1px 0; }
+code { font-size: 12px; background: var(--soft); padding: 0 3px; border-radius: 3px; word-break: break-all; }
+@media (max-width: 760px) {
+  html, body { height: auto; }
+  body { display: block; }
+  main { display: block; }
+  #mapwrap { height: 62vh; min-height: 300px; }
+  aside { width: auto; max-width: none; border-right: 0; border-top: 1px solid var(--line); }
+  .panels { overflow: visible; }
+  .oms-footer { max-height: none; }
+  .kpi .v { font-size: 20px; }
+}
+</style>
+</head>
+<body>
+<header>
+  <h1 id="title"></h1>
+  <span class="badge" id="status"></span>
+  <span class="badge" id="runbadge"></span>
+  <span id="exploratory" data-oms-exploratory><span>Exploratory view – not the accepted result</span><button id="reset" type="button" data-oms-reset data-testid="canonical-reset">Reset</button></span>
+</header>
+<main>
+  <div id="mapwrap"><div id="map" data-testid="map"></div><div id="tip"></div></div>
+  <aside>
+    <div id="controls">
+      <label for="minpatch" id="lbl-minpatch">Smallest patch shown</label>
+      <select id="minpatch" data-oms-control="min_patch_ha" aria-describedby="minpatch-note"></select>
+      <span class="small" id="minpatch-note"></span>
+    </div>
+    <nav class="tabs" role="tablist" aria-label="Sections" id="tabs"></nav>
+    <div class="panels">
+      <section class="panel" role="tabpanel" id="panel-result" aria-labelledby="tab-result"></section>
+      <section class="panel" role="tabpanel" id="panel-tables" aria-labelledby="tab-tables"></section>
+      <section class="panel" role="tabpanel" id="panel-scenes" aria-labelledby="tab-scenes"></section>
+      <section class="panel" role="tabpanel" id="panel-method" aria-labelledby="tab-method"></section>
+      <section class="panel" role="tabpanel" id="panel-provenance" aria-labelledby="tab-provenance"></section>
+    </div>
+    <footer class="oms-footer">
+      <!--__OMS_PROVENANCE__-->
+      <!--__OMS_CREDITS__-->
+    </footer>
+  </aside>
+</main>
+<script>
+const P = /*__PAYLOAD__*/null;
+const F = P.facts, C = P.colours;
+const $ = (id) => document.getElementById(id);
+const esc = (v) => String(v ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
+const nf = (v, d = 0) => (v === null || v === undefined || v === "" ? "–" : Number(v).toLocaleString("en-GB", { minimumFractionDigits: d, maximumFractionDigits: d }));
+const [YA, YB] = F.years;
+const canonicalPatch = F.parameters.min_patch_ha;
+const state = { minPatch: canonicalPatch, groups: {}, selected: null };
+P.layer_groups.forEach((g) => { state.groups[g.id] = g.default_open !== false; });
+
+// ---------------------------------------------------------------- header and tabs
+$("title").textContent = P.project.title;
+$("status").textContent = "Validation: " + P.run.status;
+$("status").classList.add(P.run.status);
+$("runbadge").textContent = P.run.id;
+const TABS = [["result", "Result"], ["tables", "Tables"], ["scenes", "Scenes"], ["method", "Method and limits"], ["provenance", "Provenance"]];
+$("tabs").innerHTML = TABS.map(([id, label], i) => `<button type="button" role="tab" id="tab-${id}" aria-controls="panel-${id}" aria-selected="${i === 0}">${label}</button>`).join("");
+function showTab(id) {
+  TABS.forEach(([t]) => {
+    $("tab-" + t).setAttribute("aria-selected", String(t === id));
+    $("panel-" + t).classList.toggle("active", t === id);
+  });
+}
+$("tabs").addEventListener("click", (e) => { const b = e.target.closest("[role=tab]"); if (b) showTab(b.id.slice(4)); });
+
+// ---------------------------------------------------------------- control: smallest patch shown
+const control = P.controls.filters.find((c) => c.id === "min_patch_ha");
+$("minpatch").innerHTML = control.options.map((o) => `<option value="${o}">${o} ha</option>`).join("");
+$("minpatch").value = String(canonicalPatch);
+function sizeRow() { return F.patch_size_rows.find((r) => Number(r.min_patch_ha) === Number(state.minPatch)); }
+function setMinPatch(value) {
+  state.minPatch = Number(value);
+  $("minpatch").value = String(value);
+  const canonical = state.minPatch === canonicalPatch;
+  document.documentElement.dataset.omsState = canonical ? "canonical" : "exploratory";
+  renderHeadline();
+  applyFilters();
+  if (state.selected && state.selectedArea < state.minPatch) clearSelection();
+}
+$("minpatch").addEventListener("change", (e) => setMinPatch(e.target.value));
+$("reset").addEventListener("click", () => setMinPatch(canonicalPatch));
+
+// ---------------------------------------------------------------- result panel
+const T = F.total, TH = F.threshold, M = F.masked, X = F.cross_check;
+function renderHeadline() {
+  const row = sizeRow();
+  const canonical = state.minPatch === canonicalPatch;
+  $("kpis").innerHTML = `
+    <div class="kpi loss"><div class="v">${nf(row.loss_ha)} ha</div><div class="u">vegetation cover lost · ${nf(row.loss_patches)} patches</div></div>
+    <div class="kpi gain"><div class="v">${nf(row.gain_ha)} ha</div><div class="u">vegetation cover gained · ${nf(row.gain_patches)} patches</div></div>`;
+  $("bysize").innerHTML = `${canonical ? "" : `<b>Patches of at least ${state.minPatch} ha only.</b> `}Of ${nf(T.compared_ha)} ha of land that could be compared.
+    Net change ${row.net_ha > 0 ? "+" : ""}${nf(row.net_ha)} ha. ${nf(row.woody_loss_ha)} ha of the loss and ${nf(row.woody_gain_ha)} ha of the gain are on forest and shrub land.`;
+  $("minpatch-note").textContent = canonical ? "accepted result" : `patches of at least ${state.minPatch} ha only`;
+  document.querySelectorAll("[data-accepted-note]").forEach((e) => { e.hidden = canonical; });
+}
+const sens = [...F.sensitivity_rows].sort((a, b) => a.k - b.k);
+const groupsHtml = () => `<div class="layers" data-testid="legend" id="legend">` + P.layer_groups.map((g) => {
+  const sw = { loss: `background:${C.loss}`, gain: `background:${C.gain}`, not_analysed: `background:linear-gradient(90deg, ${C.arable} 0 34%, ${C.water} 34% 67%, ${C.no_data} 67%)`,
+    ndvi_difference: `background:linear-gradient(90deg,#d1432f,#f5f4f0,#1f7fb8)`, settlements: `background:none;border:2px solid ${C.settlement_line}` }[g.id];
+  let extra = "";
+  if (g.id === "not_analysed") extra = `<div class="small" style="margin-left:22px">grey-brown: arable land and its 10 m guard band · blue: water · dark: not enough clear data</div>`;
+  if (g.id === "ndvi_difference") extra = `<div class="ramp">${P.difference_palette.slice(1).map((c) => `<span style="background:rgb(${c[0]},${c[1]},${c[2]})"></span>`).join("")}</div><div class="rampl"><span>−0.3</span><span>0</span><span>+0.3</span></div>`;
+  return `<label><input type="checkbox" data-oms-layer-group="${g.id}" data-layer-group="${g.id}" ${state.groups[g.id] ? "checked" : ""}><span class="sw" style="${sw}"></span><span>${esc(g.title)}</span></label>${extra}`;
+}).join("") + `</div>`;
+$("panel-result").innerHTML = `
+  <h2>${esc(F.area.name)}, summer ${YA} to summer ${YB}</h2>
+  <div class="kpis" id="kpis"></div>
+  <p><b>“Lost” means still less green in summer ${YB}. It is not the area felled:</b> clearings of ${YA} to ${YB - 1} that are green again are not counted.</p>
+  <p id="bysize"></p>
+  <p class="small"><span data-accepted-note hidden><b>The rest of this page is the accepted result, with patches from ${canonicalPatch} ha.</b> </span>Loss: the summer maximum NDVI fell by ${Math.abs(TH.loss_at_or_below).toFixed(3)} or more. Gain: it rose by ${TH.gain_at_or_above.toFixed(3)} or more
+  (median change ${TH.centre.toFixed(3)} ∓ ${TH.k} × ${TH.sigma.toFixed(3)}). Patches under ${canonicalPatch} ha are not mapped.
+  For patches from ${canonicalPatch} ha, with the threshold at k = ${sens[0].k} the loss is ${nf(sens[0].loss_ha)} ha and the gain ${nf(sens[0].gain_ha)} ha; at k = ${sens[2].k}, ${nf(sens[2].loss_ha)} ha and ${nf(sens[2].gain_ha)} ha.</p>
+  <h2>Map layers</h2>
+  ${groupsHtml()}
+  <h2>Selected patch</h2>
+  <div id="selected" class="small">Click a red or blue patch on the map, or a row in the tables.</div>
+  <h2>Not counted</h2>
+  <p>Arable land (${M.arable_pct_of_municipality.toFixed(1)} % of the municipality) is left out, because fields change with the crop every year.
+  Water (${M.water_pct_of_municipality.toFixed(1)} %, mostly Lake Võrtsjärv) and a 10 m band beside both (${M.guard_pct_of_municipality.toFixed(1)} %) are left out too.
+  ${M.no_data_pct_of_analysed.toFixed(2)} % of the remaining land had too few cloud-free observations and is shown as no data, not as “no change”.</p>
+  <h2>Cross-check</h2>
+  <p class="small" data-accepted-note hidden>Figures of the accepted result, with patches from ${canonicalPatch} ha.</p>
+  <div id="crosscheck"></div>
+  <h2>Known limits</h2>
+  <div id="warnings" data-testid="warnings"></div>`;
+const fl = X.forest_loss, fn = X.forest_notices;
+const okText = (ok) => ok ? `<b style="color:#1c5a37">within the accepted difference</b>` : `<b style="color:var(--warn)">outside the accepted difference</b>`;
+$("crosscheck").innerHTML = `
+  <p><b>Global Forest Change loss year (Landsat, about 28 × 15 m pixels here).</b> On the same forest and shrub cells it reports ${nf(fl.hansen_loss_ha_matched_years)} ha of loss for
+  ${fl.matched_years[0]}–${fl.matched_years[fl.matched_years.length - 1]}; this map has ${nf(fl.mapped_woody_loss_ha)} ha
+  (${(100 * fl.area_difference).toFixed(0)} %, accepted ±${(100 * fl.area_difference_accepted).toFixed(0)} %): ${okText(fl.area_ok)}.
+  These are two totals, not an overlap: of the product's ${nf(fl.hansen_loss_ha_matched_years)} ha, ${nf(fl.hansen_matched_mapped_as_loss_ha)} ha (${(100 * fl.hansen_matched_mapped_share).toFixed(0)} %) is mapped as loss here.
+  ${(100 * fl.location_share).toFixed(0)} % of the mapped loss lies on its loss pixels of 2022–2025 (required ${(100 * fl.location_share_required).toFixed(0)} %): ${okText(fl.location_ok)}.</p>
+  <p><b>Forest notices of the forest register.</b> ${(100 * fn.share_in_regeneration_clearing_or_sanitary).toFixed(0)} % of the mapped loss on forest and shrub land lies inside a notice for
+  regeneration felling, clearing or sanitary felling (expected at least ${(100 * fn.share_required).toFixed(0)} %): ${okText(fn.share_ok)}.</p>
+  <p class="small">No independent source was found for gain. Of the ${nf(fl.mapped_woody_gain_ha)} ha gained on forest and shrub land, ${nf(fl.gain_on_hansen_2022_2025_ha + fl.gain_on_hansen_2001_2021_ha)} ha lies where the forest loss product has recorded an earlier loss: regrowth on clearings. Details by loss year are in the Tables tab.</p>`;
+$("warnings").innerHTML = P.warnings.map((w) => `<div class="warn"><b>${esc(w.id)}</b> ${esc(w.statement)}<div class="small">${esc(w.mitigation)}</div></div>`).join("");
+renderHeadline();
+
+// ---------------------------------------------------------------- tables
+function tableHtml(key, opts = {}) {
+  const t = P.tables[key];
+  const cols = opts.columns ? t.columns.filter((c) => opts.columns.includes(c.name)) : t.columns;
+  const rows = opts.rows || t.rows;
+  const head = cols.map((c) => `<th class="${c.type === "string" ? "text" : ""} ${opts.sortable ? "sortable" : ""}" data-c="${c.name}" title="${esc(c.name)}">${esc(c.label || c.name)}${c.unit ? ` <span class="small">${esc(c.unit)}</span>` : ""}</th>`).join("");
+  const body = rows.map((r) => `<tr class="${r.canonical === true ? "canon" : ""} ${opts.rowAttr ? "click" : ""}" ${opts.rowAttr ? opts.rowAttr(r) : ""}>` + cols.map((c) => {
+    const v = r[c.name];
+    if (c.type === "string" || c.type === "boolean") return `<td class="text">${esc(v === true ? "yes" : v === false ? "no" : v)}</td>`;
+    const digits = c.type === "integer" ? 0 : /ndvi|scale|offset/.test(c.name) ? 4 : c.name === "k" || c.name === "min_patch_ha" ? 2 : 1;
+    return `<td>${nf(v, digits)}</td>`;
+  }).join("") + "</tr>").join("");
+  const dl = t.downloads.map((d) => `<a href="${esc(d.href)}" download>${d.format.toUpperCase()}</a>`).join(" ");
+  return `<h2>${esc(t.title)} <span class="small" style="text-transform:none;letter-spacing:0">· ${dl}</span></h2><div class="scroll"><table data-table="${key}"><thead><tr>${head}</tr></thead><tbody>${body}</tbody></table></div>`;
+}
+let settlementSort = { column: "loss_ha", descending: true };
+function renderTables() {
+  const rows = [...P.tables.change_by_settlement.rows].sort((a, b) => {
+    const x = a[settlementSort.column], y = b[settlementSort.column];
+    const order = typeof x === "string" ? x.localeCompare(y, "et") : x - y;
+    return settlementSort.descending ? -order : order;
+  });
+  $("panel-tables").innerHTML =
+    `<p class="small" data-accepted-note ${state.minPatch === canonicalPatch ? "hidden" : ""}><b>These tables are the accepted result, with patches from ${canonicalPatch} ha.</b> Only the “Smallest patch sensitivity” table shows other sizes.</p>`
+    + tableHtml("change_by_settlement", { rows, sortable: true, columns: ["settlement", "loss_ha", "gain_ha", "net_ha", "compared_ha", "loss_pct_of_compared", "gain_pct_of_compared", "arable_masked_ha"],
+      rowAttr: (r) => `data-unit="${esc(r.ehak_code)}"` })
+    + `<p class="small">Click a column to sort and a row to zoom. The file has all columns, including the figures for forest and shrub land and the masked areas.</p>`
+    + tableHtml("change_by_land_cover", { columns: ["land_cover", "role", "area_ha", "compared_ha", "loss_ha", "gain_ha", "loss_pct_of_compared", "gain_pct_of_compared"] })
+    + tableHtml("threshold_sensitivity")
+    + tableHtml("minimum_patch_sensitivity")
+    + tableHtml("forest_loss_cross_check")
+    + `<p class="small">Forest loss by calendar year from the Global Forest Change product on the compared forest and shrub cells, and how much of it this map marks as loss. Older clearings are green again and are mostly not marked.</p>`;
+}
+renderTables();
+$("panel-tables").addEventListener("click", (e) => {
+  const th = e.target.closest("th.sortable");
+  if (th && th.closest("table").dataset.table === "change_by_settlement") {
+    settlementSort = { column: th.dataset.c, descending: settlementSort.column === th.dataset.c ? !settlementSort.descending : true };
+    renderTables();
+    return;
+  }
+  const tr = e.target.closest("tr[data-unit]");
+  if (tr) zoomToUnit(tr.dataset.unit);
+});
+
+// ---------------------------------------------------------------- scenes
+$("panel-scenes").innerHTML = F.years.map((year) => {
+  const yr = F.year_rows.find((r) => r.year === year);
+  const rows = F.scene_rows.filter((r) => r.year === year);
+  return `<h2>Summer ${year}: ${rows.length} scenes</h2>
+  <p class="small">${yr.analysed_land_with_enough_clear_data_pct.toFixed(1)} % of the analysed land has at least ${F.parameters.min_clear_observations} clear observations; median NDVI of forest and shrub land ${yr.median_ndvi_woody.toFixed(3)}.</p>
+  <div class="scroll"><table><thead><tr><th class="text">Date</th><th class="text">Scene</th><th>Clear here</th><th>Tile cloud</th><th class="text">Baseline</th></tr></thead><tbody>`
+  + rows.map((r) => `<tr><td class="text">${r.date}</td><td class="text"><a href="${P.sources.find((s) => s.key === "sentinel2_" + year).url}/items/${esc(r.scene_id)}" target="_blank" rel="noopener">${esc(r.scene_id)}</a></td><td>${r.clear_share_municipality_pct.toFixed(1)} %</td><td>${r.tile_cloud_cover_pct.toFixed(1)} %</td><td class="text">${esc(r.processing_baseline)}</td></tr>`).join("")
+  + `</tbody></table></div>`;
+}).join("") + `<p class="small">“Clear here” is the share of the municipality with a clear observation in that scene. All scenes are tile ${esc(F.scene_rows[0].tile)}.
+  Every scene declares offset ${esc(F.scene_rows[0].declared_offset)} in its metadata and the catalogue marks it as already applied to the pixels, so the pipeline applies scale ${F.scene_rows[0].applied_scale} and offset ${F.scene_rows[0].applied_offset}.</p>
+  <p>${P.tables.scenes.downloads.map((d) => `<a href="${esc(d.href)}" download>Scene table (${d.format.toUpperCase()})</a>`).join(" ")}</p>
+  <p class="small">Contains modified Copernicus Sentinel data ${YA} and ${YB}.</p>`;
+
+// ---------------------------------------------------------------- method, findings, provenance
+$("panel-method").innerHTML = `<h2>Question</h2><p>${esc(P.project.question)}</p>
+  <h2>Findings</h2>` + (P.findings ? P.findings.metadata.findings.map((f) => `<p><b>${esc(f.id)}</b> ${esc(f.statement)}</p>` + (f.limitations || []).map((l) => `<p class="small">Limit: ${esc(l)}</p>`).join("")).join("") : "")
+  + `<h2>Steps</h2><ol>` + P.steps.map((s) => `<li><code>${esc(s.id)}</code></li>`).join("") + `</ol>
+  <h2>Assumptions</h2>` + P.interpretation.assumptions.map((a) => `<details><summary>${esc(a.id)} ${esc(a.statement)}</summary><p class="small">${esc(a.rationale)}</p></details>`).join("");
+$("panel-provenance").innerHTML = `<div data-testid="provenance" id="provenance"><h2>Sources</h2>`
+  + P.sources.map((s) => `<details><summary>${esc(s.dataset)}</summary><p class="small">${esc(s.provider)} · retrieved ${esc(String(s.retrieved_at).slice(0, 10))} · ${esc(s.version)}<br>
+    Licence: ${s.license_url ? `<a href="${esc(s.license_url)}" target="_blank" rel="noopener">${esc(s.license)}</a>` : esc(s.license)}${s.attribution ? `<br>${esc(s.attribution)}` : ""}<br>
+    <a href="${esc(s.url)}" target="_blank" rel="noopener">Source</a> · pinned as <code>${esc(s.file)}</code><br><code>${esc(s.sha256)}</code></p></details>`).join("")
+  + `</div><h2>Validation: ${esc(P.validation.status)}</h2>`
+  + P.validation.checks.map((c) => `<div class="check"><span class="s ${c.status}">${c.status}</span><span>${esc(c.id)}${c.reason ? `<br><span class="small">${esc(c.reason)}</span>` : ""}</span></div>`).join("")
+  + `<h2>Run</h2><p class="small">${esc(P.run.id)} · completed ${esc(P.run.completed_at)}<br>Files: `
+  + P.outputs.filter((o) => !o.path.endsWith(".html")).map((o) => `<a href="${esc(o.path)}">${esc(o.path.split("/").pop())}</a>`).join(" · ")
+  + ` · <a href="project.yaml">project.yaml</a> · <a href="validation/latest-report.json">latest-report.json</a></p>`;
+showTab("result");
+
+// ---------------------------------------------------------------- map
+const corners = F.overview.coordinates;
+const lons = corners.map((c) => c[0]), lats = corners.map((c) => c[1]);
+const bounds = [[Math.min(...lons), Math.min(...lats)], [Math.max(...lons), Math.max(...lats)]];
+const map = new maplibregl.Map({ container: "map", style: P.basemap.url, bounds, fitBoundsOptions: { padding: 20 }, attributionControl: false });
+map.addControl(new maplibregl.AttributionControl({ compact: false, customAttribution: "Contains modified Copernicus Sentinel data " + YA + ", " + YB }));
+map.addControl(new maplibregl.NavigationControl({ showCompass: false }), "top-left");
+const GROUP_LAYERS = { not_analysed: ["status"], ndvi_difference: ["difference"], settlements: ["units-line"], loss: ["loss-fill", "loss-line"], gain: ["gain-fill", "gain-line"] };
+function applyGroups() {
+  Object.entries(GROUP_LAYERS).forEach(([group, layers]) => layers.forEach((id) => { if (map.getLayer(id)) map.setLayoutProperty(id, "visibility", state.groups[group] ? "visible" : "none"); }));
+}
+function applyFilters() {
+  if (!map.getLayer("loss-fill")) return;
+  ["loss", "gain"].forEach((kind) => ["fill", "line"].forEach((part) =>
+    map.setFilter(`${kind}-${part}`, ["all", ["==", ["get", "kind"], kind], [">=", ["get", "area_ha"], state.minPatch]])));
+}
+map.on("load", () => {
+  map.addSource("status", { type: "image", url: P.data.status_png, coordinates: F.overview.status_coordinates });
+  map.addSource("difference", { type: "image", url: P.data.difference_png, coordinates: F.overview.difference_coordinates });
+  map.addSource("units", { type: "geojson", data: P.data.settlements, promoteId: "ehak_code" });
+  map.addSource("patches", { type: "geojson", data: P.data.patches, promoteId: "id" });
+  map.addLayer({ id: "status", type: "raster", source: "status", paint: { "raster-resampling": "nearest", "raster-fade-duration": 0 } });
+  map.addLayer({ id: "difference", type: "raster", source: "difference", paint: { "raster-resampling": "nearest", "raster-fade-duration": 0 } });
+  map.addLayer({ id: "units-line", type: "line", source: "units", paint: { "line-color": C.settlement_line, "line-width": ["interpolate", ["linear"], ["zoom"], 8, 0.4, 13, 1.2], "line-opacity": 0.7 } });
+  ["gain", "loss"].forEach((kind) => {
+    map.addLayer({ id: `${kind}-fill`, type: "fill", source: "patches", paint: { "fill-color": C[kind], "fill-opacity": ["case", ["boolean", ["feature-state", "selected"], false], 1, 0.82] } });
+    map.addLayer({ id: `${kind}-line`, type: "line", source: "patches", paint: { "line-color": ["case", ["boolean", ["feature-state", "selected"], false], "#111111", C[kind]], "line-width": ["case", ["boolean", ["feature-state", "selected"], false], 2.5, 1] } });
+  });
+  applyFilters();
+  applyGroups();
+  ["loss-fill", "gain-fill"].forEach((id) => {
+    map.on("click", id, (e) => selectPatch(e.features[0].properties));
+    map.on("mousemove", id, (e) => {
+      const p = e.features[0].properties;
+      map.getCanvas().style.cursor = "pointer";
+      const tip = $("tip");
+      tip.style.display = "block";
+      tip.style.left = Math.min(e.point.x + 12, $("mapwrap").clientWidth - 200) + "px";
+      tip.style.top = e.point.y + 12 + "px";
+      tip.innerHTML = `<b>${p.kind === "loss" ? "Loss" : "Gain"} ${nf(p.area_ha, 2)} ha</b><br>${esc(p.settlement)} · ${esc(p.land_cover)}`;
+    });
+    map.on("mouseleave", id, () => { map.getCanvas().style.cursor = ""; $("tip").style.display = "none"; });
+  });
+});
+document.addEventListener("change", (e) => {
+  const group = e.target.dataset && e.target.dataset.omsLayerGroup;
+  if (group) { state.groups[group] = e.target.checked; applyGroups(); }
+});
+const NO_SELECTION = "Click a red or blue patch on the map, or a row in the tables.";
+function clearSelection() {
+  if (state.selected) map.setFeatureState({ source: "patches", id: state.selected }, { selected: false });
+  state.selected = null;
+  state.selectedArea = null;
+  $("selected").textContent = NO_SELECTION;
+}
+function selectPatch(p) {
+  if (state.selected) map.setFeatureState({ source: "patches", id: state.selected }, { selected: false });
+  state.selected = p.id;
+  state.selectedArea = Number(p.area_ha);
+  map.setFeatureState({ source: "patches", id: p.id }, { selected: true });
+  $("selected").innerHTML = `<table>
+    <tr><td>Patch</td><td><b>${esc(p.id)}</b> · ${p.kind}</td></tr>
+    <tr><td>Area</td><td>${nf(p.area_ha, 2)} ha (${nf(p.cells)} cells of 100 m²)</td></tr>
+    <tr><td>NDVI</td><td>${Number(p["ndvi_" + YA]).toFixed(3)} in ${YA} → ${Number(p["ndvi_" + YB]).toFixed(3)} in ${YB} (${Number(p.ndvi_change) > 0 ? "+" : ""}${Number(p.ndvi_change).toFixed(3)})</td></tr>
+    <tr><td>Where</td><td>${esc(p.settlement)} · ${esc(p.land_cover)} · ${nf(p.woody_share_pct)} % forest or shrub</td></tr>
+    <tr><td>Forest loss product</td><td>${nf(p.hansen_loss_2022_2025_share_pct)} % of the patch is loss of 2022–2025</td></tr>
+    <tr><td>Forest notice</td><td>${nf(p.forest_notice_share_pct)} % of the patch is inside a felling notice</td></tr>
+    <tr><td>Centre</td><td>x ${nf(p.x_3301)} · y ${nf(p.y_3301)} (EPSG:3301)</td></tr></table>`;
+}
+function zoomToUnit(code) {
+  const f = P.data.settlements.features.find((x) => x.properties.ehak_code === code);
+  if (!f) return;
+  let w = 180, s = 90, e = -180, n = -90;
+  const walk = (c) => { if (typeof c[0] === "number") { w = Math.min(w, c[0]); e = Math.max(e, c[0]); s = Math.min(s, c[1]); n = Math.max(n, c[1]); } else c.forEach(walk); };
+  walk(f.geometry.coordinates);
+  map.fitBounds([[w, s], [e, n]], { padding: 30, duration: 600 });
+}
+</script>
+</body>
+</html>

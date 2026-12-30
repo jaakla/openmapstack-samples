@@ -381,6 +381,53 @@ samples:
         - id: semantic_coherence
           description: Gulf of Finland to Gulf of Riga similarity >= 0.95, Tallinn to Tartu >= 0.75, and Soomaa to Endla raised bog >= 0.85 across 64 curated prototypes.
 
+  - id: sentinel2-vegetation-change
+    title: Elva vegetation change, 2022 to 2025
+    kind: local
+    path: sentinel2-vegetation-change
+    project_file: sentinel2-vegetation-change/project.yaml
+    live_url: https://jaakla.github.io/openmapstack-samples/sentinel2-vegetation-change/
+    app_type: builtin-dashboard
+    tier: canary
+    skills:
+      created_with: "0.7.0"
+      created_at: "2026-12-30"
+      upgraded_to: null
+      upgraded_at: null
+      pinned_cli: "openmapstack[geo,raster,visual]==0.7.0"
+      requirements_file: sentinel2-vegetation-change/requirements.txt
+    compat:
+      baseline_mode: committed_artifacts
+      rerun_eligible_ci: false
+      note: >-
+        Built with OpenMapStack 0.7.0; passes 0.6.0 and 0.7.0 validate and
+        verify --fast with zero failures. verify --rerun was run locally only:
+        the pipeline needs the packages in requirements.txt and reads about
+        600 MB of pinned Sentinel-2 windows from the public catalogue, checked
+        by hash. The run status is warning: the mapped loss on forest and
+        shrub land is 77 % below the Global Forest Change loss of 2023-2025 on
+        the same land, outside the accepted 30 %, so validate --strict does not
+        pass.
+    reanalyze:
+      prompt: >-
+        Map where vegetation cover in Elva municipality (Estonia) changed
+        between the summers of 2022 and 2025 from Sentinel-2 L2A imagery found
+        through a public STAC catalogue, and report the hectares lost and
+        gained by settlement unit. Mask farmland so crop rotation is not
+        counted, mask cloud and shadow with the scene classification, use the
+        same season window in both years, measure area in EPSG:3301, give a
+        threshold sensitivity run, and cross-check the loss against an
+        independent source.
+      pinned_sources_dir: sentinel2-vegetation-change/data/source
+      expected_crs: EPSG:3301
+      invariants:
+        - id: loss_and_gain_hectares
+          description: About 520 ha lost and 757 ha gained on about 39,700 ha of compared non-arable land at k = 4 (464-596 ha and 591-984 ha at k = 4.5 and 3.5); comparable runs within the same order, not to the hectare.
+        - id: farmland_masked
+          description: Arable land (about 38 % of the municipality) and water are masked; no loss or gain cell lies on them.
+        - id: cross_check_reported
+          description: The loss on forest and shrub land is compared with an independent forest loss source, with the accepted difference stated before the comparison and the result reported even when it fails.
+
   - id: tallinn-transit
     title: Tallinn liigub
     kind: external
