@@ -12,11 +12,14 @@ export const DEMOS = {
   'tartu-school-walk': 'tartu-school-walk',
   'pv-location': 'pv-location',
   'tallinn-tram-options': 'tallinn-tram-options',
+  'estonia-embeddings-browser': 'estonia-embeddings-browser',
 };
+// toompea-3d and urban-network-audit have a prompt too, but the card would cover their header
+// controls (the atlas navigation; the Walk and Cycling switch), so they wait for a card that
+// can be placed lower.
 
-// The corner button: the top bar would cover each demo's own header.
 export function tag(demo) {
-  return `<script src="${BANNER}" data-demo="${demo}" data-position="corner" defer></script>`;
+  return `<script src="${BANNER}" data-demo="${demo}" defer></script>`;
 }
 
 export function addBanner(html, demo) {
